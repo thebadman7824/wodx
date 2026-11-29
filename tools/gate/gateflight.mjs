@@ -128,7 +128,10 @@ export async function run() {
       await hb.deleteEmbeddedDocuments("Item", [crate.id]);
       await tp.update({elevation: ft(30)});
       const up = await waitFor(() => Math.abs(el(scene, tv) - ft(30)) < 0.6, 8000);
-      G.ok("9. a loaded hover bike stays down", on && held && !!card && up, {on, held, card: !!card, up, bike: el(scene, tv)});
+      // what is left aboard and what the last card said, so a failure names its cause
+      const left = (scene.tokens.get(tv.id)?.actor?.items?.contents ?? []).map(i => `${i.name}:${i.type}`);
+      const last = up ? "" : text(game.messages.contents.filter(m => m.timestamp >= t0).at(-1)?.content).slice(0, 200);
+      G.ok("9. a loaded hover bike stays down", on && held && !!card && up, {on, held, card: !!card, up, bike: el(scene, tv), rider: el(scene, tp), left, last});
       await tp.update({elevation: 0});
     });
   } catch (e) { G.R.errors.push(e?.message ?? String(e)); }
