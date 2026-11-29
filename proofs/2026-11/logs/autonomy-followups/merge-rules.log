@@ -1,9 +1,0 @@
-Merge rules for 6d29692e (base 98068bc0): 1 changed file(s), modules none, 0 gate(s) needed.
-ok   1. Release note
-ok   2. Gate result: no gate needed
-FAIL 3. File review
-       registry/autonomy.yaml: no review verdict; check it, then node tools/release/review.mjs add registry/autonomy.yaml --how "what you did to check it"
-ok   4. Feature registry
-ok   5. Decision numbers
-note 5. the claim registry is not readable here, so blocks were checked against main only; a thread's own run checks the registry too
-Not ready to merge: fix the lines marked FAIL (docs/WORKFLOW.md, section 6).
