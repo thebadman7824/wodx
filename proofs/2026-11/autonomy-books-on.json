@@ -1,0 +1,17 @@
+{
+ "schema": 1, "id": "autonomy-books-on", "class": "repo-change", "tier": "RED", "plan": "autonomy-framework",
+ "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "2026-11-29T18:14:44Z", "ended": "2026-11-29T18:16:04Z", "result": "pass",
+ "commit": "b67f9e21",
+ "inputs": [],
+ "outputs": [{"path":"tools/autonomy/books-gate.mjs","sha256":"5fd1adc65288d7bd219da98ee60715ede154852c3a321618628c023129c0fd2e"},{"path":"registry/autonomy.yaml","sha256":"b97982501dccc57086679d3446ab6428845853fd09c72129eaf21b4fe984847b"}],
+ "checks": [
+  {"name": "tests", "command": "node --test autonomy-books.test.mjs merge-rules.test.mjs autonomy-proof.test.mjs (in tools/harness)", "exit": 0, "log": "proofs/2026-11/logs/autonomy-books-on/tests.log", "logSha256": "6b86680484f3e76f111fb5fe52a598eba29bdeed5fe10aec8094d08c356f5ada"},
+  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 0, "log": "proofs/2026-11/logs/autonomy-books-on/merge-rules.log", "logSha256": "d369bde12c4271e379d9b200518fdf9608a0ff95b7dac5919a8dce5906371848"}
+ ],
+ "pagesOpened": [],
+ "claims": [
+  {"text": "30 of 30 tests pass", "label": "verified", "source": "proofs/2026-11/logs/autonomy-books-on/tests.log"},
+  {"text": "merge rules exit 0 on b67f9e21", "label": "verified", "source": "proofs/2026-11/logs/autonomy-books-on/merge-rules.log"}
+ ],
+ "report": "Tests: 30 of 30 pass [V] tests.log\nMerge rules exit 0 [V] merge-rules.log"
+}
