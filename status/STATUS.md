@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-11-29T19:02:22.773Z by tools/autonomy/status.mjs. Content hash d52ce056dd0d22cf.
+Generated 2026-11-29T19:17:58.312Z by tools/autonomy/status.mjs. Content hash fa83035c9146d6f7.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-11-29T15:36:07.0695611Z on main 95a4121: exit 1, failing runs 108, 1.3 min (1 runs recorded)
 
 ## PCs
-- laptop: reading 1260 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- laptop: reading 1276 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
 - main: reading 3 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 4 min old, runner up, lanes 4/4 up, 0 busy, GPU 10%
-- secondary: reading 5 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 5359 min ago
+- newpc: reading 5 min old, runner up, lanes 4/4 up, 0 busy, GPU 8%
+- secondary: reading 5 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 5374 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -29,21 +29,21 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #1846 | yes | none | none | none |  |
 | #2671 | yes | failure | none | failure |  |
 | #2693 | yes | failure | none | failure |  |
-| #2703 | no | none | none | none | merge-train |
+| #2703 | no | success | none | pending | merge-train |
 - Open PC jobs: 3, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 107 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 107.3 h ago
 
 ## Proof bundles
 - Bundles 14: pass 13, fail 1, not yet verified 0
 
 ## Sources
-- alerts: read, sha256 e224880a90c76038
+- alerts: read, sha256 ac92489e4a17cbd4
 - intake: read, sha256 95b5efecf9ecac63
 - jobs: read, sha256 11f6ff240c38d8ec
 - manifest: read, sha256 954e746a5b36eba5
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 4f8f1518aff5d2e2
-- pcStatus: read, sha256 a648b0ac5540d7cc
+- pcStatus: read, sha256 8d141fb7f049c026
 - proofs: read
-- prs: read, sha256 77e873631a459696
+- prs: read, sha256 47bef876faf95b1a
