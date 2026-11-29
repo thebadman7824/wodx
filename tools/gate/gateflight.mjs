@@ -131,7 +131,9 @@ export async function run() {
       // what is left aboard and what the last card said, so a failure names its cause
       const left = (scene.tokens.get(tv.id)?.actor?.items?.contents ?? []).map(i => `${i.name}:${i.type}`);
       const last = up ? "" : text(game.messages.contents.filter(m => m.timestamp >= t0).at(-1)?.content).slice(0, 200);
-      G.ok("9. a loaded hover bike stays down", on && held && !!card && up, {on, held, card: !!card, up, bike: el(scene, tv), rider: el(scene, tp), left, last});
+      const seated = scene.tokens.get(tv.id)?.flags?.[IX]?.driver?.t === tp.uuid;
+      const again = up ? null : await fl.onPilotHeight(scene.tokens.get(tp.id), ft(30)).catch(e => String(e?.message ?? e));
+      G.ok("9. a loaded hover bike stays down", on && held && !!card && up, {on, held, card: !!card, up, bike: el(scene, tv), rider: el(scene, tp), left, last, seated, again, bikeAfter: el(scene, tv)});
       await tp.update({elevation: 0});
     });
   } catch (e) { G.R.errors.push(e?.message ?? String(e)); }
