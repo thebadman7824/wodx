@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "autonomy-proofs",
  "class": "repo-change",
- "tier": "AMBER",
+ "tier": "RED",
  "plan": "autonomy-framework",
  "pc": "Main PC (DESKTOP-MRKCMRG)",
  "started": "2026-11-29T16:39:30Z",

@@ -1,10 +1,9 @@
 {
  "pass": false,
  "problems": [
-  "the tier script gives RED, the bundle says AMBER",
   "tier RED is not covered by plan \"autonomy-framework\": needs Ben's own words naming each RED rule"
  ],
- "bundleSha256": "f828fde91bd1cd1ee8855437a4a2e19fa26fae9a2624af3256e230c70c53db8c",
+ "bundleSha256": "1dca69ce5ac1e98cdcca3384547711a4129fd1220b9f9a5ba99670cebb53c893",
  "verifierSha256": "b9bfd38ccbdd7f8d3bece7528e77d1a20e2e5408ab1cde1b607eddc4bc9aa659",
- "at": "2026-11-29T16:49:00.068Z"
+ "at": "2026-11-29T16:49:28.068Z"
 }
