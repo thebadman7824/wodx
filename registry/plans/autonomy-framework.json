@@ -7,8 +7,25 @@
   "by": "Ben",
   "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLXeyyypQGHWXwxHLKnZcSmc",
   "at": "2026-11-29T16:35:55Z",
-  "words": "You have my approval to proceed with the build."
+  "words": "You have my approval to proceed with the build.",
+  "allowsRed": [
+   "changes registry/autonomy.yaml",
+   "changes registry/plans/autonomy-framework.json"
+  ],
+  "red": {
+   "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLD42yMHceLtpi6kTtQwobAM",
+   "at": "2026-11-29T17:03:14Z",
+   "words": "I allow the autonomy framework build to create and change registry/autonomy.yaml and registry/plans/autonomy-framework.json."
+  }
  },
- "excludes": ["the four Main PC scheduled tasks (need Ben's own words)", "decisions A to I (on the review desk)"],
- "pc": "Main PC (DESKTOP-MRKCMRG)"
+ "excludes": [
+  "registry/standing-plans/ (not covered by Ben 17:03Z words)",
+  "decisions A to I (on the review desk)"
+ ],
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "scheduledTasks": {
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLDPpjyjwbMUgT5V8ci1jzQQ",
+  "at": "2026-11-29T16:44:24Z",
+  "words": "I approve creating four scheduled tasks on the Main PC: \"WoDX status file\" every 15 minutes, \"WoDX nightly overlap\" daily at 02:41 UTC, \"WoDX daily digest\" daily at 12:00 UTC, and \"WoDX weekly spot audit\" Mondays at 03:00 UTC."
+ }
 }

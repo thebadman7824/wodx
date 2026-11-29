@@ -11,7 +11,9 @@ import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {loadPlans, ROOT} from "./proof.mjs";
+import {loadPlans, PLAN_DIRS, ROOT} from "./proof.mjs";
+/** Standing plan drafts (B8197) wait here, outside the registry, until Ben approves one; only then does it move to registry/standing-plans. */
+export const DRAFT_DIR = path.join(ROOT, "docs", "autonomy", "standing-plan-drafts");
 import {DEFAULTS} from "./status.mjs";
 
 /** Bundles with their verdicts from the proof folders: [{id, class, tier, plan, ended, result, verdict}]. */
@@ -64,7 +66,7 @@ function main() {
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : null; };
   const statusFile = opt("status") ?? path.join(DEFAULTS.out, "STATUS.json");
   let status = null; try { status = JSON.parse(fs.readFileSync(statusFile, "utf8")); } catch {}
-  const md = render({status, list: bundles(DEFAULTS.proofDirs), plans: loadPlans(), now: new Date().toISOString(), hours: Number(opt("hours") ?? 24)});
+  const md = render({status, list: bundles(DEFAULTS.proofDirs), plans: loadPlans([...PLAN_DIRS, DRAFT_DIR]), now: new Date().toISOString(), hours: Number(opt("hours") ?? 24)});
   if ( opt("out") ) fs.writeFileSync(opt("out"), md); else process.stdout.write(md);
   if ( args.includes("--issue") ) {
     const gh = a => execFileSync("gh", a, {encoding: "utf8", input: md, stdio: ["pipe", "pipe", "pipe"]});
