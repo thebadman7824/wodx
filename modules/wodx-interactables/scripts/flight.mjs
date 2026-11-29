@@ -65,10 +65,14 @@ function cargoOf(doc) {
   try { return (doc?.actor?.items?.contents ?? []).filter(i => i.type !== "Ranged Weapon" && i.type !== "Melee Weapon").length; } catch (e) { return 0; }
 }
 
-/** A token's own movement animation, done (3 seconds at most: a hidden tab may never finish one). */
+/**
+ * A token's own movement animation, done. The animation starts a frame or two after the update hook, so it is looked
+ * for over half a second; then waited on for 5 seconds at most (a hidden tab may never finish one).
+ */
 async function settled(doc) {
-  const p = doc?.object?.movementAnimationPromise;
-  if ( p ) await Promise.race([p, new Promise(r => setTimeout(r, 3000))]).catch(() => null);
+  let p = null;
+  for ( let i = 0; i < 10 && !p; i++ ) { p = doc?.object?.movementAnimationPromise ?? null; if ( !p ) await new Promise(r => setTimeout(r, 50)); }
+  if ( p ) await Promise.race([p, new Promise(r => setTimeout(r, 5000))]).catch(() => null);
 }
 
 /** Moves of our own: their hooks know not to act on them again. */
