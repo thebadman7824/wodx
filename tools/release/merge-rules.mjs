@@ -321,7 +321,9 @@ export function reviewProblems(files, items) {
   for ( const f of files ) {
     const mine = items.filter(it => it.file === f.file || (it.glob && !isScript(f.file) && globRe(it.glob).test(f.file)));
     if ( !mine.length ) { out.push(`${f.file}: no review verdict; check it, then node tools/release/review.mjs add ${f.file} --how "what you did to check it"`); continue; }
-    const it = mine.at(-1); // the newest entry wins
+    // The newest entry wins: by its "at" time where entries have one (B8194: a branch with several review files read
+    // them in name order, so an older verdict in a later-named file beat a newer one), else by order read
+    const it = mine.reduce((a, b) => (a.at && b.at && b.at < a.at) ? a : b);
     const want = f.deleted ? ["dead", "working"] : ["working"];
     if ( !want.includes(it.verdict) ) { out.push(`${f.file}: verdict "${it.verdict ?? ""}"; only ${want.join(" or ")} can merge (fix it, then review it again)`); continue; }
     if ( String(it.how ?? "").trim().length < MIN_HOW ) { out.push(`${f.file}: the review's "how" must say what was done to check it (${MIN_HOW} characters at least)`); continue; }

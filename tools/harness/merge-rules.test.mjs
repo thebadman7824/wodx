@@ -57,6 +57,11 @@ test("rule 3: every changed file has a current verdict that says how it was chec
   assert.match(R.reviewProblems([f], [{file: f.file, verdict: "working", how: "ok", hash: f.hash}]).join(), /what was done to check it/);
   // The newest entry wins
   assert.deepEqual(R.reviewProblems([f], [{file: f.file, verdict: "broken", how, hash: f.hash}, {file: f.file, verdict: "working", how, hash: f.hash}]), []);
+  // B8194: by its time, so an older entry read later (from a later-named review file) does not beat a newer one
+  assert.deepEqual(R.reviewProblems([f], [{file: f.file, verdict: "working", how, hash: f.hash, at: "2026-11-29T17:00:00Z"},
+    {file: f.file, verdict: "working", how, hash: "bbbbbbbbbbbb", at: "2026-11-29T16:00:00Z"}]), []);
+  assert.match(R.reviewProblems([f], [{file: f.file, verdict: "working", how, hash: f.hash, at: "2026-11-29T16:00:00Z"},
+    {file: f.file, verdict: "working", how, hash: "bbbbbbbbbbbb", at: "2026-11-29T17:00:00Z"}]).join(), /changed after its review/);
   // A glob covers assets, never scripts
   const png = {file: "modules/wodx-npc/assets/a/b.png", hash: "cccccccccccc", deleted: false};
   assert.deepEqual(R.reviewProblems([png], [{glob: "modules/wodx-npc/assets/**", verdict: "working", how}]), []);

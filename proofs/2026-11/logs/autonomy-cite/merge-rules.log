@@ -1,0 +1,9 @@
+Merge rules for 8102889e (base 95a4121a): 20 changed file(s), modules none, 0 gate(s) needed.
+ok   1. Release note
+ok   2. Gate result: no gate needed
+FAIL 3. File review
+       registry/autonomy.yaml: reviewed as db8b31ee7701, but the head is 171fc8417acc: the file changed after its review; review it again
+ok   4. Feature registry
+ok   5. Decision numbers
+note 5. the claim registry is not readable here, so blocks were checked against main only; a thread's own run checks the registry too
+Not ready to merge: fix the lines marked FAIL (docs/WORKFLOW.md, section 6).
