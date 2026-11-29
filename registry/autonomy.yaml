@@ -1,20 +1,58 @@
 {
  "_about": "Deterministic autonomy rules (Ben, 29 Nov 2026; B8190-B8219). Written in the JSON form of YAML so it is read with no YAML library: tools/autonomy reads it with JSON.parse. Each job class lists the checks its proof bundle must carry. A check marked rerun is run again by the verifier, which only ever runs the command written here, never one from a bundle.",
  "schema": 1,
- "labels": ["verified", "inferred", "not-checked"],
+ "labels": [
+  "verified",
+  "inferred",
+  "not-checked"
+ ],
  "clean": {
   "_about": "What counts as clean book text waits on Ben's decision A. Until rule is set, any proof that opened a book page fails with the reason.",
   "rule": null
  },
+ "cite": {
+  "_about": "Citation gate (B8193): the share of a citing line's keywords that must be on the cited page, one page either side. 0.34 is the page-reference audit's own reading-list bar (tools/audit/ref-audit.mjs).",
+  "min": 0.34
+ },
  "tiers": {
   "_about": "Fixed rules read by tools/autonomy/tier.mjs (B8192). The highest tier any rule gives wins. GREEN needs an approved plan or standing plan whose scope covers every changed path. registry/autonomy-state.json greenSuspended (the weekly spot audit) turns GREEN into AMBER.",
   "red": {
-   "actions": ["delete-outside-rule", "live-change", "install", "reboot", "scheduled-task", "lora-off-pc", "security-setting"],
-   "paths": ["registry/autonomy.yaml", "registry/autonomy-state.json", "registry/plans/**", "registry/standing-plans/**", "tools/books/overlap-allow.json", "tools/books/overlap-terms.json"]
+   "actions": [
+    "delete-outside-rule",
+    "live-change",
+    "install",
+    "reboot",
+    "scheduled-task",
+    "lora-off-pc",
+    "security-setting"
+   ],
+   "paths": [
+    "registry/autonomy.yaml",
+    "registry/autonomy-state.json",
+    "registry/plans/**",
+    "registry/standing-plans/**",
+    "tools/books/overlap-allow.json",
+    "tools/books/overlap-terms.json"
+   ]
   },
   "amber": {
-   "actions": ["delete-with-rule", "foundry-data", "book-text"],
-   "paths": [".github/**", "tools/release/**", "tools/pcq/**", "tools/lanes/**", "tools/autonomy/**", "tools/books/**", "worlds/**", "modules/*/packs/**", "modules/*/data/**", "system/**"],
+   "actions": [
+    "delete-with-rule",
+    "foundry-data",
+    "book-text"
+   ],
+   "paths": [
+    ".github/**",
+    "tools/release/**",
+    "tools/pcq/**",
+    "tools/lanes/**",
+    "tools/autonomy/**",
+    "tools/books/**",
+    "worlds/**",
+    "modules/*/packs/**",
+    "modules/*/data/**",
+    "system/**"
+   ],
    "deletedFiles": true,
    "newModule": true,
    "maxFiles": 15,
@@ -25,27 +63,49 @@
   "repo-change": {
    "about": "A change to the repository that goes through a pull request.",
    "checks": [
-    {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "rerun": false},
-    {"name": "tests", "rerun": false}
+    {
+     "name": "merge-rules",
+     "command": "node tools/release/merge-rules.mjs --base origin/main",
+     "rerun": false
+    },
+    {
+     "name": "tests",
+     "rerun": false
+    }
    ]
   },
   "status-build": {
    "about": "A run of tools/autonomy/status.mjs.",
    "checks": [
-    {"name": "status", "command": "node tools/autonomy/status.mjs --offline --out {tmp}", "rerun": true}
+    {
+     "name": "status",
+     "command": "node tools/autonomy/status.mjs --offline --out {tmp}",
+     "rerun": true
+    }
    ]
   },
   "overlap-run": {
    "about": "A book-overlap run against the canonical copy on the Main PC.",
    "checks": [
-    {"name": "overlap-gate", "command": "node tools/books/overlap-gate.mjs --require --text D:/WoDX/book-text", "rerun": false}
+    {
+     "name": "overlap-gate",
+     "command": "node tools/books/overlap-gate.mjs --require --text D:/WoDX/book-text",
+     "rerun": false
+    }
    ]
   },
   "book-intake": {
    "about": "A re-OCR book taken into D:\\WoDX\\book-text.",
    "checks": [
-    {"name": "verify-manifest", "command": "python -I D:\\WoDX\\book-text-work\\verify.py D:\\WoDX\\book-text", "rerun": false},
-    {"name": "grader-output", "rerun": false}
+    {
+     "name": "verify-manifest",
+     "command": "python -I D:\\WoDX\\book-text-work\\verify.py D:\\WoDX\\book-text",
+     "rerun": false
+    },
+    {
+     "name": "grader-output",
+     "rerun": false
+    }
    ]
   }
  }
