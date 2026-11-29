@@ -1,0 +1,37 @@
+{
+ "_about": "Deterministic autonomy rules (Ben, 29 Nov 2026; B8190-B8219). Written in the JSON form of YAML so it is read with no YAML library: tools/autonomy reads it with JSON.parse. Each job class lists the checks its proof bundle must carry. A check marked rerun is run again by the verifier, which only ever runs the command written here, never one from a bundle.",
+ "schema": 1,
+ "labels": ["verified", "inferred", "not-checked"],
+ "clean": {
+  "_about": "What counts as clean book text waits on Ben's decision A. Until rule is set, any proof that opened a book page fails with the reason.",
+  "rule": null
+ },
+ "classes": {
+  "repo-change": {
+   "about": "A change to the repository that goes through a pull request.",
+   "checks": [
+    {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "rerun": false},
+    {"name": "tests", "rerun": false}
+   ]
+  },
+  "status-build": {
+   "about": "A run of tools/autonomy/status.mjs.",
+   "checks": [
+    {"name": "status", "command": "node tools/autonomy/status.mjs --offline --out {tmp}", "rerun": true}
+   ]
+  },
+  "overlap-run": {
+   "about": "A book-overlap run against the canonical copy on the Main PC.",
+   "checks": [
+    {"name": "overlap-gate", "command": "node tools/books/overlap-gate.mjs --require --text D:/WoDX/book-text", "rerun": false}
+   ]
+  },
+  "book-intake": {
+   "about": "A re-OCR book taken into D:\\WoDX\\book-text.",
+   "checks": [
+    {"name": "verify-manifest", "command": "python -I D:\\WoDX\\book-text-work\\verify.py D:\\WoDX\\book-text", "rerun": false},
+    {"name": "grader-output", "rerun": false}
+   ]
+  }
+ }
+}

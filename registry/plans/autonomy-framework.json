@@ -1,0 +1,14 @@
+{
+ "id": "autonomy-framework",
+ "title": "Deterministic autonomy framework: status file, proofs, tiers, citation gate, gates, standing plans, digest, spot audit",
+ "plan": "https://claude.ai/artifact/H8px3QZfKmMgjSiAyKSXkU",
+ "tier": "AMBER",
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLXeyyypQGHWXwxHLKnZcSmc",
+  "at": "2026-11-29T16:35:55Z",
+  "words": "You have my approval to proceed with the build."
+ },
+ "excludes": ["the four Main PC scheduled tasks (need Ben's own words)", "decisions A to I (on the review desk)"],
+ "pc": "Main PC (DESKTOP-MRKCMRG)"
+}
