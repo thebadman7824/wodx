@@ -244,7 +244,7 @@ export function decisionClashes(frags, decisionsText) {
 }
 
 /** B7149: PC tools one helper owns while upkeep is frozen (Finish-Line Desk w4). */
-export const UPKEEP = [/^tools\/pcq\//, /^tools\/lanes\//];
+export const UPKEEP = [/^tools\/pcq\//, /^tools\/lanes\//, /^tools\/autonomy\// /* B8198 */];
 export function upkeepWarnings(files, commits, notes = []) {
   const hit = files.filter(f => UPKEEP.some(r => r.test(f.file)));
   if ( !hit.length ) return [];
@@ -321,7 +321,9 @@ export function reviewProblems(files, items) {
   for ( const f of files ) {
     const mine = items.filter(it => it.file === f.file || (it.glob && !isScript(f.file) && globRe(it.glob).test(f.file)));
     if ( !mine.length ) { out.push(`${f.file}: no review verdict; check it, then node tools/release/review.mjs add ${f.file} --how "what you did to check it"`); continue; }
-    const it = mine.at(-1); // the newest entry wins
+    // The newest entry wins: by its "at" time where entries have one (B8194: a branch with several review files read
+    // them in name order, so an older verdict in a later-named file beat a newer one), else by order read
+    const it = mine.reduce((a, b) => (a.at && b.at && b.at < a.at) ? a : b);
     const want = f.deleted ? ["dead", "working"] : ["working"];
     if ( !want.includes(it.verdict) ) { out.push(`${f.file}: verdict "${it.verdict ?? ""}"; only ${want.join(" or ")} can merge (fix it, then review it again)`); continue; }
     if ( String(it.how ?? "").trim().length < MIN_HOW ) { out.push(`${f.file}: the review's "how" must say what was done to check it (${MIN_HOW} characters at least)`); continue; }
@@ -389,14 +391,34 @@ async function githubStatuses(shas) {
   return out;
 }
 
-export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD", statuses = githubStatuses} = {}) {
+/** B8200 (Ben's decision H): GitHub's signature check for each commit; null when GitHub cannot be read here. */
+async function githubSigned(shas) {
+  const repo = process.env.GITHUB_REPOSITORY, token = process.env.GITHUB_TOKEN;
+  if ( !repo || !token ) return null;
+  const out = new Map();
+  for ( const sha of shas ) {
+    const r = await fetch(`https://api.github.com/repos/${repo}/commits/${sha}`, {headers: {Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "wodx-merge-rules"}});
+    if ( !r.ok ) return null;
+    out.set(sha, (await r.json())?.commit?.verification?.verified === true);
+  }
+  return out;
+}
+/** B8200: the owner exemption holds only for work Ben made by hand on a machine Claude does not run on. A script cannot
+ * see the machine, so it asks for what Claude on these PCs cannot make: every commit signed with a key GitHub verifies
+ * for Ben (no signing key is set up on the PCs Claude uses). Without that, or when GitHub cannot be read, every rule
+ * applies. */
+export function ownerExempt(commits, signed) {
+  return bensOwn(commits) && !!signed && commits.every(c => signed.get(c.sha) === true);
+}
+
+export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD", statuses = githubStatuses, signatures = githubSigned} = {}) {
   const g = gitIn(root);
   const mb = g.run("merge-base", base, head), headSha = g.run("rev-parse", head);
   const commits = branchCommits(g, mb, headSha);
   const files = changedFiles(g, mb, headSha);
   const own = files.filter(f => !isStamped(f.file));
   const modules = [...new Set(own.map(f => /^modules\/([\w-]+)\//.exec(f.file)?.[1]).filter(m => m && fs.existsSync(path.join(root, "modules", m, "module.json"))))].sort();
-  const result = {base: mb, head: headSha, files: own.length, modules, bensOwn: bensOwn(commits), rules: {}};
+  const result = {base: mb, head: headSha, files: own.length, modules, bensOwn: bensOwn(commits) ? ownerExempt(commits, signatures ? await signatures(commits.map(c => c.sha)) : null) : false, rules: {}};
 
   const notes = branchNotes(g, mb, headSha);
   result.rules.note = [...noteProblems(modules, notes), ...decisionClashes(branchDecisions(g, mb, headSha), g.show(mb, "docs/DECISIONS.md"))];
@@ -441,6 +463,19 @@ export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD"
   result.gateBy = gate.by;
   result.gateUnread = !!gate.unread;
   result.gateWaiting = !!gate.waiting;
+
+  // B8198: the book gates (wodx/books from the Main PC) once registry/autonomy.yaml books.required is true. The switch
+  // is read at the merge base, so a branch cannot turn it off for itself.
+  let booksRequired = false;
+  try { booksRequired = JSON.parse(g.show(mb, "registry/autonomy.yaml") ?? "{}").books?.required === true; } catch {}
+  result.booksRequired = booksRequired;
+  result.rules.books = [];
+  if ( booksRequired && !result.bensOwn ) {
+    const cands = statuses ? await statuses([headSha]) : null;
+    const b = booksVerdict(cands?.[0]?.statuses ?? null);
+    result.rules.books = b.problems;
+    result.booksWaiting = b.waiting;
+  }
   result.ok = Object.values(result.rules).every(p => !p.length);
   return result;
 }
@@ -451,16 +486,26 @@ export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD"
  * blocked because the required status is not success, and no failure mail goes out. "failure" for any broken rule.
  */
 export const RULES_CONTEXT = "wodx/merge-rules";
+export const BOOKS_CONTEXT = "wodx/books";
+/** B8198: the head's wodx/books status. statuses: [{context, state, description}] newest first, or null (not read). */
+export function booksVerdict(statuses) {
+  if ( !statuses ) return {problems: ["the book gates' result is on GitHub and was not read here (no GITHUB_TOKEN). CI checks it."], waiting: false};
+  const s = statuses.find(x => x.context === BOOKS_CONTEXT);
+  if ( !s || s.state === "pending" ) return {problems: ["the book gates (wodx/books) have not reported on this head yet; the Main PC posts them"], waiting: true};
+  if ( s.state !== "success" ) return {problems: [`the book gates failed: ${s.description ?? s.state}`], waiting: false};
+  return {problems: [], waiting: false};
+}
 export function outcome(r) {
   if ( r.ok || r.bensOwn ) return "success";
-  const others = Object.entries(r.rules).filter(([k, p]) => k !== "gates" && p.length).length;
-  return !others && r.gateWaiting ? "pending" : "failure";
+  const others = Object.entries(r.rules).filter(([k, p]) => !["gates", "books"].includes(k) && p.length).length;
+  const gatesOk = !r.rules.gates?.length || r.gateWaiting, booksOk = !r.rules.books?.length || r.booksWaiting;
+  return !others && gatesOk && booksOk && (r.gateWaiting || r.booksWaiting) ? "pending" : "failure";
 }
 export function statusBody(r, url) {
   const state = outcome(r);
-  const broken = Object.entries(r.rules).filter(([, p]) => p.length).map(([k]) => ({note: "release note", gates: "gate result", review: "file review", registry: "feature registry"})[k]);
+  const broken = Object.entries(r.rules).filter(([, p]) => p.length).map(([k]) => ({note: "release note", gates: "gate result", review: "file review", registry: "feature registry", books: "book gates"})[k] ?? k);
   const description = state === "success" ? (r.ok ? "Every merge rule is met" : "The owner's own work: reported, not blocked")
-    : state === "pending" ? `Waiting for the PC gates (${r.gatesNeeded} needed); merging stays blocked until they pass`
+    : state === "pending" ? (r.gateWaiting ? `Waiting for the PC gates (${r.gatesNeeded} needed); merging stays blocked until they pass` : "Waiting for the book gates from the Main PC; merging stays blocked until they pass")
     : `Not ready: ${broken.join(", ")}`;
   return {state, context: RULES_CONTEXT, description: description.slice(0, 140), ...(url ? {target_url: url} : {})};
 }

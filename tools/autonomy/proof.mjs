@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+/**
+ * Proof of done (Ben, 29 November 2026; B8191): every job writes a proof bundle, and a job is done only when this
+ * verifier passes it. Whatever any message says, a job whose bundle fails is not done.
+ *
+ * A bundle is one JSON file, <id>.json (repo jobs in proofs/<yyyy-mm>/, PC-only jobs in D:\WoDX\proofs\):
+ *   schema 1, id, class (a job class in registry/autonomy.yaml), tier, plan (an id in registry/plans or
+ *   registry/standing-plans), pc, started, ended (ISO times), result ("pass" or "fail"),
+ *   inputs, outputs: [{path, sha256}]            files the job read and wrote, hashed when it ended
+ *   checks: [{name, command, exit, log, logSha256}] every check run; log is a file path
+ *   pagesOpened: [{book, page, bookSha256}]       book pages opened (manifest id, pdf page, the book file's hash)
+ *   claims: [{text, label, source}]               each claim the job's report makes; label verified, inferred or
+ *                                                 not-checked; a verified claim names its source
+ *   report: "..."                                 optional free text; every line holding a number must carry a label
+ *
+ * The verifier passes a bundle only when all of these hold:
+ *   1. every field above is present and well formed, and result is "pass";
+ *   2. every input, output and check log still exists with the hash written in the bundle;
+ *   3. the class exists, and every check the class lists is in the bundle with exit 0 and the class's own command;
+ *      a check the class marks rerun is run again from the class's command (never the bundle's) and must exit 0;
+ *   4. the plan exists and carries an approval record (who, message id, time, words);
+ *   5. every page opened is in a manifest book whose sha256 still matches, and the clean rule (decision A) is set
+ *      and passes;
+ *   6. every claim has a known label, every verified claim names a source, and every number in the report has a label
+ *      (Ben, 29 November 2026: any figure without a verified or inferred label fails);
+ *   7. the tier script, run again on the job's commit (repo jobs: commit, optional base) or its job {actions, paths},
+ *      gives the bundle's tier, and the plan covers that tier (B8192).
+ * It writes <id>.verdict.json beside the bundle: {pass, problems, bundleSha256, verifierSha256, at}.
+ *
+ *   node tools/autonomy/proof.mjs verify <bundle.json> [...]      exit 0 when every bundle passes, 1 when one fails
+ *   node tools/autonomy/proof.mjs hash <file>                     the sha256 to write into a bundle
+ */
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {parseTsv} from "./status.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const ROOT = path.resolve(HERE, "../..");
+export const RULES_FILE = path.join(ROOT, "registry", "autonomy.yaml");
+export const PLAN_DIRS = [path.join(ROOT, "registry", "plans"), path.join(ROOT, "registry", "standing-plans")];
+export const MANIFEST = "D:/WoDX/book-text/MANIFEST.tsv";
+
+export const sha256 = buf => crypto.createHash("sha256").update(buf).digest("hex");
+export const hashFile = p => sha256(fs.readFileSync(p));
+export const loadRules = (file = RULES_FILE) => JSON.parse(fs.readFileSync(file, "utf8"));
+
+/** Plan records by id from the plan folders. A file that does not parse is skipped and reported by the caller. */
+export function loadPlans(dirs = PLAN_DIRS) {
+  const plans = new Map();
+  for ( const d of dirs ) {
+    if ( !fs.existsSync(d) ) continue;
+    for ( const f of fs.readdirSync(d).filter(f => f.endsWith(".json")).sort() ) {
+      try { const p = JSON.parse(fs.readFileSync(path.join(d, f), "utf8")); if ( p.id ) plans.set(p.id, p); } catch {}
+    }
+  }
+  return plans;
+}
+
+const LABEL_TAG = /\[(V|I|N)\]|\b(verified|inferred|not checked|not-checked|unmeasured guess)\b/i;
+/** Lines of a report that hold a number but no label. Dates, times, PR and issue numbers, versions, hashes and
+ * decision numbers are references, not figures, and are left out before looking for a number. */
+export function unlabelledNumbers(text) {
+  const out = [];
+  for ( const [i, raw] of String(text ?? "").split(/\r?\n/).entries() ) {
+    const line = raw.replace(/\b\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?\b/g, " ").replace(/\b\d{1,2}:\d{2}(:\d{2})?Z?\b/g, " ")
+      .replace(/#\d+/g, " ").replace(/\bB\d{3,5}\b/g, " ").replace(/\bv?\d+\.\d+\.\d+\b/g, " ").replace(/\b[0-9a-f]{7,64}\b/g, " ");
+    if ( /\d/.test(line) && !LABEL_TAG.test(raw) ) out.push(i + 1);
+  }
+  return out;
+}
+
+/** The clean rule from autonomy.yaml applied to one manifest row and pdf page. null rule: not set yet (decision A). */
+export function isClean(rule, row, page, graderProofs = null) {
+  if ( !rule ) return {ok: false, why: "the clean rule waits on Ben's decision A"};
+  const g = String(row.interleave ?? "");
+  if ( !(rule.grades ?? []).some(p => g.startsWith(p)) ) return {ok: false, why: `grade "${g.split(" (")[0]}" is not clean`};
+  if ( rule.noSuspects && String(row.suspect ?? "").trim() ) return {ok: false, why: "same text under several titles"};
+  // Decision A: a re-OCR grade counts only with the grader's own output, recorded by an intake proof for this book
+  if ( rule.reocrNeedsGraderProof && g.startsWith("re-OCR passed") && !(graderProofs?.has(row.id)) ) return {ok: false, why: "re-OCR grade has no intake proof with the grader's own output (decision A)"};
+  if ( rule.flaggedPagesFail ) {
+    const m = g.match(/\(pages ([\d,\-]+)\)/);
+    if ( m && pageInList(m[1], page) ) return {ok: false, why: `page ${page} is flagged in the grade`};
+  }
+  return {ok: true};
+}
+export function pageInList(list, page) {
+  return String(list).split(",").some(part => { const [a, b] = part.split("-").map(Number); return b ? page >= a && page <= b : page === a; });
+}
+
+/** Books whose re-OCR grade is backed by the grader's own output (decision A): every book listed in a passed
+ * book-intake bundle that carries a passing grader-output check. */
+export function graderProofBooks(dirs = ["D:/WoDX/proofs", path.join(ROOT, "proofs")]) {
+  const out = new Set();
+  const walk = d => fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
+  for ( const f of dirs.flatMap(walk) ) {
+    if ( !f.endsWith(".json") || f.endsWith(".verdict.json") ) continue;
+    try {
+      const b = JSON.parse(fs.readFileSync(f, "utf8")), v = JSON.parse(fs.readFileSync(f.replace(/.json$/, ".verdict.json"), "utf8"));
+      if ( b.class === "book-intake" && v.pass && (b.checks ?? []).some(c => c.name === "grader-output" && c.exit === 0) ) for ( const id of b.books ?? [] ) out.add(id);
+    } catch {}
+  }
+  return out;
+}
+
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
+const HEX = /^[0-9a-f]{64}$/;
+
+/**
+ * Verify one bundle. Everything outside the bundle comes in through `ctx`, so tests can swap it:
+ *   rules, plans (Map), manifestRows (array or null when unreadable), root (folder relative paths start from),
+ *   rerun(command) -> exit code
+ */
+export function verify(bundle, ctx) {
+  const P = [], add = m => P.push(m);
+  const {rules, plans, root = ROOT} = ctx;
+  const abs = p => path.isAbsolute(p) ? p : path.join(root, p);
+  // 1. form
+  if ( bundle?.schema !== 1 ) add("schema must be 1");
+  for ( const k of ["id", "class", "tier", "plan", "pc", "started", "ended", "result"] ) if ( typeof bundle?.[k] !== "string" || !bundle[k] ) add(`${k} is missing`);
+  for ( const k of ["inputs", "outputs", "checks", "pagesOpened", "claims"] ) if ( !Array.isArray(bundle?.[k]) ) add(`${k} must be a list`);
+  if ( P.length ) return P;
+  if ( !ISO.test(bundle.started) || !ISO.test(bundle.ended) ) add("started and ended must be UTC ISO times");
+  else if ( bundle.ended < bundle.started ) add("ended is before started");
+  if ( !["GREEN", "AMBER", "RED"].includes(bundle.tier) ) add(`tier "${bundle.tier}" is not GREEN, AMBER or RED`);
+  if ( bundle.result !== "pass" ) add(`result is "${bundle.result}", not pass`);
+  // 2. files: a repo job's inputs and outputs are read as they stand at its commit, anything else from disk
+  const at = p => {
+    if ( bundle.commit && ctx.readAt && !path.isAbsolute(p) ) return ctx.readAt(bundle.commit, p);
+    return fs.existsSync(abs(p)) ? fs.readFileSync(abs(p)) : null;
+  };
+  for ( const [kind, list] of [["input", bundle.inputs], ["output", bundle.outputs]] ) for ( const f of list ) {
+    if ( !f?.path || !HEX.test(f?.sha256 ?? "") ) { add(`${kind} entry needs path and sha256`); continue; }
+    const buf = at(f.path);
+    if ( !buf ) add(`${kind} ${f.path} is missing${bundle.commit && ctx.readAt ? ` at ${bundle.commit}` : ""}`);
+    else if ( sha256(buf) !== f.sha256 ) add(`${kind} ${f.path} differs from the job's (hash differs)`);
+  }
+  // 3. checks
+  const cls = rules.classes?.[bundle.class];
+  if ( !cls ) add(`job class "${bundle.class}" is not in registry/autonomy.yaml`);
+  for ( const c of bundle.checks ) {
+    if ( !c?.name || typeof c.exit !== "number" ) { add("check entry needs name and exit"); continue; }
+    if ( c.exit !== 0 ) add(`check ${c.name} exited ${c.exit}`);
+    if ( !c.log || !HEX.test(c.logSha256 ?? "") ) add(`check ${c.name} has no log with a hash`);
+    else if ( !fs.existsSync(abs(c.log)) ) add(`check ${c.name}: log ${c.log} is missing`);
+    else if ( hashFile(abs(c.log)) !== c.logSha256 ) add(`check ${c.name}: log ${c.log} changed since the job`);
+  }
+  for ( const need of cls?.checks ?? [] ) {
+    const got = bundle.checks.find(c => c?.name === need.name);
+    if ( !got ) { add(`required check ${need.name} is not in the bundle`); continue; }
+    if ( need.command && got.command !== need.command ) add(`check ${need.name} ran "${got.command}", not the class's command`);
+    if ( need.rerun && need.command ) {
+      const code = ctx.rerun ? ctx.rerun(need.command) : 1;
+      if ( code !== 0 ) add(`check ${need.name} failed when run again (exit ${code})`);
+    }
+  }
+  // 4. plan
+  const plan = plans.get(bundle.plan), ap = plan?.approval;
+  if ( !plan ) add(`plan "${bundle.plan}" is not in registry/plans or registry/standing-plans`);
+  else if ( !ap?.by || !/^cmsg_/.test(ap.messageId ?? "") || !ISO.test(ap.at ?? "") || !String(ap.words ?? "").trim() ) add(`plan "${bundle.plan}" has no full approval record (by, messageId, at, words)`);
+  // 5. pages
+  if ( bundle.pagesOpened.length ) {
+    if ( !ctx.manifestRows ) add("pages were opened but the manifest is not readable here");
+    else {
+      const byId = new Map(ctx.manifestRows.map(r => [r.id, r]));
+      for ( const pg of bundle.pagesOpened ) {
+        const row = byId.get(pg?.book);
+        if ( !row ) { add(`book ${pg?.book} is not in the manifest`); continue; }
+        if ( row.sha256 !== pg.bookSha256 ) add(`book ${pg.book} changed since the job (manifest hash differs)`);
+        const c = isClean(rules.clean?.rule, row, Number(pg.page), ctx.graderProofs ?? null);
+        if ( !c.ok ) add(`book ${pg.book} page ${pg.page}: ${c.why}`);
+      }
+    }
+  }
+  // 6. labels
+  const labels = new Set(rules.labels ?? []);
+  for ( const [i, c] of bundle.claims.entries() ) {
+    if ( !labels.has(c?.label) ) add(`claim ${i + 1} has no label from ${[...labels].join(", ")}`);
+    else if ( c.label === "verified" && !String(c.source ?? "").trim() ) add(`claim ${i + 1} is marked verified but names no source`);
+  }
+  const bare = unlabelledNumbers(bundle.report);
+  if ( bare.length ) add(`report lines ${bare.join(", ")} hold a number with no label`);
+  // 7. the tier, worked out again by the tier script (B8192): it must match the bundle's and be covered by the plan
+  if ( ctx.retier ) {
+    const t = ctx.retier(bundle, plan ?? null);
+    if ( t.error ) add(`tier could not be worked out again: ${t.error}`);
+    else {
+      if ( t.tier !== bundle.tier ) add(`the tier script gives ${t.tier}, the bundle says ${bundle.tier}`);
+      if ( !t.covered ) add(`tier ${t.tier} is not covered by plan "${bundle.plan}": needs ${t.needs}`);
+    }
+  }
+  return P;
+}
+
+/** Verify a bundle file and write its verdict beside it. */
+export function verifyFile(file, ctx) {
+  const raw = fs.readFileSync(file);
+  let bundle = null, problems;
+  try { bundle = JSON.parse(raw.toString("utf8")); problems = verify(bundle, ctx); } catch (e) { problems = [`not readable as JSON: ${e.message}`]; }
+  const verdict = {pass: problems.length === 0, problems, bundleSha256: sha256(raw), verifierSha256: hashFile(fileURLToPath(import.meta.url)), at: new Date().toISOString()};
+  fs.writeFileSync(file.replace(/\.json$/, ".verdict.json"), JSON.stringify(verdict, null, 1) + "\n");
+  return verdict;
+}
+
+export async function defaultCtx() {
+  let manifestRows = null;
+  try { manifestRows = parseTsv(fs.readFileSync(MANIFEST, "utf8")); } catch {}
+  const T = await import("./tier.mjs"), rules = loadRules();
+  // A repo job names its commit (and optionally its base, default origin/main); the tier is worked out from that diff.
+  const retier = (b, plan) => {
+    if ( b.class !== "repo-change" ) return b.job ? T.classify({actions: b.job.actions ?? [], files: (b.job.paths ?? []).map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules, plan, state: T.loadState()}) : {error: "a PC job bundle needs a job {actions, paths}"};
+    if ( !b.commit ) return {error: "a repo-change bundle needs its commit"};
+    try { return T.classify({files: T.diffOf(b.base ?? "origin/main", b.commit), actions: []}, {rules, plan, state: T.loadState()}); }
+    catch (e) { return {error: String(e.message).split("\n")[0]}; }
+  };
+  const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
+  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, graderProofs: graderProofBooks(),
+    // Only a command written in registry/autonomy.yaml reaches here. It is split on spaces and run with no shell.
+    rerun: cmd => { const tmp = fs.mkdtempSync(path.join(ROOT, ".proof-rerun-"));
+      const [exe, ...args] = cmd.split(/\s+/).filter(Boolean).map(a => a.replace("{tmp}", tmp));
+      try { execFileSync(exe, args, {cwd: ROOT, stdio: "ignore"}); return 0; } catch (e) { return e.status ?? 1; }
+      finally { fs.rmSync(tmp, {recursive: true, force: true}); } }};
+}
+
+async function main() {
+  const [cmd, ...files] = process.argv.slice(2);
+  if ( cmd === "hash" && files.length ) { for ( const f of files ) console.log(`${hashFile(f)}  ${f}`); return; }
+  if ( cmd !== "verify" || !files.length ) { console.error("usage: proof.mjs verify <bundle.json> [...] | proof.mjs hash <file>"); process.exit(2); }
+  const ctx = await defaultCtx(); let bad = 0;
+  for ( const f of files ) {
+    const v = verifyFile(f, ctx);
+    console.log(`${v.pass ? "PASS" : "FAIL"} ${f}`); for ( const p of v.problems ) console.log(`  - ${p}`);
+    if ( !v.pass ) bad++;
+  }
+  process.exit(bad ? 1 : 0);
+}
+
+if ( process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ) main();
