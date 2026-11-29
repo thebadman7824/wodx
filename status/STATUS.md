@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-11-29T18:41:36.446Z by tools/autonomy/status.mjs. Content hash 1455e5e012c3e44f.
+Generated 2026-11-29T18:48:01.343Z by tools/autonomy/status.mjs. Content hash 17ba85be893749ac.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-11-29T15:36:07.0695611Z on main 95a4121: exit 1, failing runs 108, 1.3 min (1 runs recorded)
 
 ## PCs
-- laptop: reading 1240 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 3%
-- newpc: reading 4 min old, runner up, lanes 4/4 up, 0 busy, GPU 11%
-- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 5339 min ago
+- laptop: reading 1246 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 4 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 5 min old, runner up, lanes 4/4 up, 0 busy, GPU 11%
+- secondary: reading 5 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 5344 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -29,10 +29,9 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #1846 | yes | none | none | none |  |
 | #2671 | yes | failure | none | failure |  |
 | #2693 | yes | failure | none | failure |  |
-| #2702 | no | success | none | success | merge-train |
 - Open PC jobs: 3, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 106.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 106.8 h ago
 
 ## Proof bundles
 - Bundles 12: pass 11, fail 1, not yet verified 0
@@ -44,6 +43,6 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - manifest: read, sha256 a018c295b63d6053
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 4f8f1518aff5d2e2
-- pcStatus: read, sha256 8de4a64b7c1c84f9
+- pcStatus: read, sha256 827445b619ae190b
 - proofs: read
-- prs: read, sha256 5dbcbdbee2c8363e
+- prs: read, sha256 59cdf5c92bc5dbbc
