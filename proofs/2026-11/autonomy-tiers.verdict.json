@@ -1,0 +1,9 @@
+{
+ "pass": false,
+ "problems": [
+  "tier RED is not covered by plan \"autonomy-framework\": needs Ben's own words naming each RED rule"
+ ],
+ "bundleSha256": "6cf9ec5fbc8afb608ccaaf7928ff2bdbae3c80a1cbb519121f7cec8539add63e",
+ "verifierSha256": "7674db2a513a38abd5c3edbede13cc6b36db55a96ed3c79fb5cf9f6fec67cc69",
+ "at": "2026-11-29T16:48:43.728Z"
+}

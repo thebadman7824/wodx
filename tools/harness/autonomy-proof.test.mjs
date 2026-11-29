@@ -31,7 +31,7 @@ test("a complete bundle passes", () => assert.deepEqual(V.verify(good(), ctx()),
 test("a changed input, a missing output and a changed log fail", () => {
   const b = good(); b.inputs[0].sha256 = "0".repeat(64); b.outputs[0].path = "gone.txt"; b.checks[0].logSha256 = "1".repeat(64);
   const p = V.verify(b, ctx());
-  assert.ok(p.some(x => /input in.txt changed/.test(x)));
+  assert.ok(p.some(x => /input in.txt differs from the job's/.test(x)));
   assert.ok(p.some(x => /output gone.txt is missing/.test(x)));
   assert.ok(p.some(x => /log logs\/tests.log changed/.test(x)));
 });
@@ -95,6 +95,14 @@ test("a broken bundle file gets a failing verdict written beside it", () => {
   assert.ok(fs.existsSync(path.join(dir, "bad.verdict.json")));
   fs.writeFileSync(path.join(dir, "job1.json"), JSON.stringify(good()));
   assert.equal(V.verifyFile(path.join(dir, "job1.json"), ctx()).pass, true);
+});
+
+test("the tier is worked out again: a different or uncovered tier fails", () => {
+  assert.deepEqual(V.verify(good(), ctx({retier: () => ({tier: "GREEN", covered: true})})), []);
+  assert.ok(V.verify(good(), ctx({retier: () => ({tier: "AMBER", covered: true})})).some(x => /tier script gives AMBER, the bundle says GREEN/.test(x)));
+  const b = good(); b.tier = "RED";
+  assert.ok(V.verify(b, ctx({retier: () => ({tier: "RED", covered: false, needs: "Ben's own words naming each RED rule"})})).some(x => /not covered by plan "p1": needs Ben's own words/.test(x)));
+  assert.ok(V.verify(good(), ctx({retier: () => ({error: "no commit"})})).some(x => /could not be worked out again: no commit/.test(x)));
 });
 
 test("the repo's own rules file and plan records load and are well formed", () => {

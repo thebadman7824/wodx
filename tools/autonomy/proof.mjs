@@ -22,7 +22,9 @@
  *   5. every page opened is in a manifest book whose sha256 still matches, and the clean rule (decision A) is set
  *      and passes;
  *   6. every claim has a known label, every verified claim names a source, and every number in the report has a label
- *      (Ben, 29 November 2026: any figure without a verified or inferred label fails).
+ *      (Ben, 29 November 2026: any figure without a verified or inferred label fails);
+ *   7. the tier script, run again on the job's commit (repo jobs: commit, optional base) or its job {actions, paths},
+ *      gives the bundle's tier, and the plan covers that tier (B8192).
  * It writes <id>.verdict.json beside the bundle: {pass, problems, bundleSha256, verifierSha256, at}.
  *
  *   node tools/autonomy/proof.mjs verify <bundle.json> [...]      exit 0 when every bundle passes, 1 when one fails
@@ -107,11 +109,16 @@ export function verify(bundle, ctx) {
   else if ( bundle.ended < bundle.started ) add("ended is before started");
   if ( !["GREEN", "AMBER", "RED"].includes(bundle.tier) ) add(`tier "${bundle.tier}" is not GREEN, AMBER or RED`);
   if ( bundle.result !== "pass" ) add(`result is "${bundle.result}", not pass`);
-  // 2. files
+  // 2. files: a repo job's inputs and outputs are read as they stand at its commit, anything else from disk
+  const at = p => {
+    if ( bundle.commit && ctx.readAt && !path.isAbsolute(p) ) return ctx.readAt(bundle.commit, p);
+    return fs.existsSync(abs(p)) ? fs.readFileSync(abs(p)) : null;
+  };
   for ( const [kind, list] of [["input", bundle.inputs], ["output", bundle.outputs]] ) for ( const f of list ) {
     if ( !f?.path || !HEX.test(f?.sha256 ?? "") ) { add(`${kind} entry needs path and sha256`); continue; }
-    if ( !fs.existsSync(abs(f.path)) ) add(`${kind} ${f.path} is missing`);
-    else if ( hashFile(abs(f.path)) !== f.sha256 ) add(`${kind} ${f.path} changed since the job (hash differs)`);
+    const buf = at(f.path);
+    if ( !buf ) add(`${kind} ${f.path} is missing${bundle.commit && ctx.readAt ? ` at ${bundle.commit}` : ""}`);
+    else if ( sha256(buf) !== f.sha256 ) add(`${kind} ${f.path} differs from the job's (hash differs)`);
   }
   // 3. checks
   const cls = rules.classes?.[bundle.class];
@@ -158,6 +165,15 @@ export function verify(bundle, ctx) {
   }
   const bare = unlabelledNumbers(bundle.report);
   if ( bare.length ) add(`report lines ${bare.join(", ")} hold a number with no label`);
+  // 7. the tier, worked out again by the tier script (B8192): it must match the bundle's and be covered by the plan
+  if ( ctx.retier ) {
+    const t = ctx.retier(bundle, plan ?? null);
+    if ( t.error ) add(`tier could not be worked out again: ${t.error}`);
+    else {
+      if ( t.tier !== bundle.tier ) add(`the tier script gives ${t.tier}, the bundle says ${bundle.tier}`);
+      if ( !t.covered ) add(`tier ${t.tier} is not covered by plan "${bundle.plan}": needs ${t.needs}`);
+    }
+  }
   return P;
 }
 
@@ -171,10 +187,19 @@ export function verifyFile(file, ctx) {
   return verdict;
 }
 
-export function defaultCtx() {
+export async function defaultCtx() {
   let manifestRows = null;
   try { manifestRows = parseTsv(fs.readFileSync(MANIFEST, "utf8")); } catch {}
-  return {rules: loadRules(), plans: loadPlans(), manifestRows, root: ROOT,
+  const T = await import("./tier.mjs"), rules = loadRules();
+  // A repo job names its commit (and optionally its base, default origin/main); the tier is worked out from that diff.
+  const retier = (b, plan) => {
+    if ( b.class !== "repo-change" ) return b.job ? T.classify({actions: b.job.actions ?? [], files: (b.job.paths ?? []).map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules, plan, state: T.loadState()}) : {error: "a PC job bundle needs a job {actions, paths}"};
+    if ( !b.commit ) return {error: "a repo-change bundle needs its commit"};
+    try { return T.classify({files: T.diffOf(b.base ?? "origin/main", b.commit), actions: []}, {rules, plan, state: T.loadState()}); }
+    catch (e) { return {error: String(e.message).split("\n")[0]}; }
+  };
+  const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
+  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt,
     // Only a command written in registry/autonomy.yaml reaches here. It is split on spaces and run with no shell.
     rerun: cmd => { const tmp = fs.mkdtempSync(path.join(ROOT, ".proof-rerun-"));
       const [exe, ...args] = cmd.split(/\s+/).filter(Boolean).map(a => a.replace("{tmp}", tmp));
@@ -182,11 +207,11 @@ export function defaultCtx() {
       finally { fs.rmSync(tmp, {recursive: true, force: true}); } }};
 }
 
-function main() {
+async function main() {
   const [cmd, ...files] = process.argv.slice(2);
   if ( cmd === "hash" && files.length ) { for ( const f of files ) console.log(`${hashFile(f)}  ${f}`); return; }
   if ( cmd !== "verify" || !files.length ) { console.error("usage: proof.mjs verify <bundle.json> [...] | proof.mjs hash <file>"); process.exit(2); }
-  const ctx = defaultCtx(); let bad = 0;
+  const ctx = await defaultCtx(); let bad = 0;
   for ( const f of files ) {
     const v = verifyFile(f, ctx);
     console.log(`${v.pass ? "PASS" : "FAIL"} ${f}`); for ( const p of v.problems ) console.log(`  - ${p}`);

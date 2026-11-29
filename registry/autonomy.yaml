@@ -6,6 +6,21 @@
   "_about": "What counts as clean book text waits on Ben's decision A. Until rule is set, any proof that opened a book page fails with the reason.",
   "rule": null
  },
+ "tiers": {
+  "_about": "Fixed rules read by tools/autonomy/tier.mjs (B8192). The highest tier any rule gives wins. GREEN needs an approved plan or standing plan whose scope covers every changed path. registry/autonomy-state.json greenSuspended (the weekly spot audit) turns GREEN into AMBER.",
+  "red": {
+   "actions": ["delete-outside-rule", "live-change", "install", "reboot", "scheduled-task", "lora-off-pc", "security-setting"],
+   "paths": ["registry/autonomy.yaml", "registry/autonomy-state.json", "registry/plans/**", "registry/standing-plans/**", "tools/books/overlap-allow.json", "tools/books/overlap-terms.json"]
+  },
+  "amber": {
+   "actions": ["delete-with-rule", "foundry-data", "book-text"],
+   "paths": [".github/**", "tools/release/**", "tools/pcq/**", "tools/lanes/**", "tools/autonomy/**", "tools/books/**", "worlds/**", "modules/*/packs/**", "modules/*/data/**", "system/**"],
+   "deletedFiles": true,
+   "newModule": true,
+   "maxFiles": 15,
+   "maxChangedLines": 400
+  }
+ },
  "classes": {
   "repo-change": {
    "about": "A change to the repository that goes through a pull request.",
