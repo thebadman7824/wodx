@@ -120,7 +120,14 @@ and Trove file name searches as `trove-find`.
 
 A pull request merges only when it meets the merge rules (B7000-B7009). CI's "merge rules" job checks them on every
 pull request, including handoff/ HOLD pull requests and local-agent drafts, and its result is part of the one required
-"checks" result. Work whose every commit is the owner's own (no Claude or agent trailer) is reported, never blocked.
+"checks" result. Work whose every commit is the owner's own (no Claude or agent trailer) is reported, never blocked,
+and since B8200 only when every commit is signed with a key GitHub verifies for Ben.
+
+Merging without being named (Ben, 29 November 2026, 20:34 UTC; B8207): a pull request that passes every gate and proof
+merges on its own. `tools/autonomy/auto-merge.mjs` puts it on the merge train only when checks, wodx/merge-rules and
+wodx/books are success on its head, every proof bundle the branch adds passes `proof.mjs check` with its tier covered,
+and it is not a HOLD or handoff pull request or on `merge.held` in registry/autonomy.yaml. The daily digest lists every
+pull request it queued. A pull request with no proof bundle is never queued this way. Live changes stay RED.
 
 1. **Release note.** Every module with a changed file has a note in `changes/<module>/`, in the form of
    changes/README.md, with `effect:` and `visible:` when it is minor or major. A missing `effect:` now blocks, as a

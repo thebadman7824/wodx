@@ -46,7 +46,12 @@ export function approvalsIn(plans, since) {
   return out.sort((a, b) => a.at.localeCompare(b.at));
 }
 
-export function render({status, list, plans, now, hours}) {
+/** Pull requests auto-merge.mjs put on the merge train in the window (B8207): lines "time<TAB>number<TAB>title". */
+export function autoQueued(text, since) {
+  return String(text ?? "").split(String.fromCharCode(10)).map(l => l.replace(/\r$/, "")).filter(Boolean).map(l => l.split(String.fromCharCode(9))).filter(c => c[0] >= since).map(c => ({at: c[0], number: c[1], title: c[2] ?? ""}));
+}
+
+export function render({status, list, plans, now, hours, autoLog = ""}) {
   const since = new Date(Date.parse(now) - hours * 3600e3).toISOString();
   const recent = list.filter(b => b.ended && b.ended >= since);
   const pass = recent.filter(b => b.verdict?.pass), fail = recent.filter(b => b.verdict && !b.verdict.pass), unver = recent.filter(b => !b.verdict);
@@ -60,6 +65,9 @@ export function render({status, list, plans, now, hours}) {
   L.push(``, `## Approvals recorded in the last ${hours} hours`);
   const appr = approvalsIn(plans, since);
   L.push(appr.length ? appr.map(a => `- ${a.at} plan ${a.plan} (${a.kind}), message ${a.messageId}: "${a.words}"`).join("\n") : `- None.`);
+  L.push(``, `## Put on the merge train without being named (Ben's rule, 29 Nov 20:34 UTC)`);
+  const aq = autoQueued(autoLog, since);
+  L.push(aq.length ? aq.map(a => `- #${a.number} at ${a.at}: ${a.title}`).join(String.fromCharCode(10)) : "- None.");
   L.push(``, `## Waiting for you`);
   const w = waitingPlans(plans);
   L.push(w.length ? w.map(p => `- Plan ${p.id}: ${p.title ?? ""}${p.plan ? ` (${p.plan})` : ""}`).join("\n") : `- No plan is waiting for approval.`);
@@ -82,7 +90,7 @@ function main() {
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : null; };
   const statusFile = opt("status") ?? path.join(DEFAULTS.out, "STATUS.json");
   let status = null; try { status = JSON.parse(fs.readFileSync(statusFile, "utf8")); } catch {}
-  const md = render({status, list: bundles(DEFAULTS.proofDirs), plans: loadPlans([...PLAN_DIRS, DRAFT_DIR]), now: new Date().toISOString(), hours: Number(opt("hours") ?? 24)});
+  const md = render({status, list: bundles(DEFAULTS.proofDirs), plans: loadPlans([...PLAN_DIRS, DRAFT_DIR]), autoLog: (() => { try { return fs.readFileSync("D:/WoDX/status/auto-merge.tsv", "utf8"); } catch { return ""; } })(), now: new Date().toISOString(), hours: Number(opt("hours") ?? 24)});
   if ( opt("out") ) fs.writeFileSync(opt("out"), md); else process.stdout.write(md);
   if ( args.includes("--issue") ) {
     const gh = a => execFileSync("gh", a, {encoding: "utf8", input: md, stdio: ["pipe", "pipe", "pipe"]});
