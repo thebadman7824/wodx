@@ -10,17 +10,21 @@
   "words": "You have my approval to proceed with the build.",
   "allowsRed": [
    "changes registry/autonomy.yaml",
-   "changes registry/plans/autonomy-framework.json"
+   "changes registry/plans/autonomy-framework.json",
+   "changes registry/standing-plans/"
   ],
   "red": {
    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLD42yMHceLtpi6kTtQwobAM",
    "at": "2026-11-29T17:03:14Z",
    "words": "I allow the autonomy framework build to create and change registry/autonomy.yaml and registry/plans/autonomy-framework.json."
+  },
+  "redStandingPlans": {
+   "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLKGGkLz3rerSQpP5NCj9sw1",
+   "at": "2026-11-29T18:12:41Z",
+   "words": "allow registry/standing-plans/"
   }
  },
- "excludes": [
-  "registry/standing-plans/ (not covered by Ben 17:03Z words)"
- ],
+ "excludes": [],
  "pc": "Main PC (DESKTOP-MRKCMRG)",
  "scheduledTasks": {
   "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLDPpjyjwbMUgT5V8ci1jzQQ",
