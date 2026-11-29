@@ -57,6 +57,11 @@ test("rule 3: every changed file has a current verdict that says how it was chec
   assert.match(R.reviewProblems([f], [{file: f.file, verdict: "working", how: "ok", hash: f.hash}]).join(), /what was done to check it/);
   // The newest entry wins
   assert.deepEqual(R.reviewProblems([f], [{file: f.file, verdict: "broken", how, hash: f.hash}, {file: f.file, verdict: "working", how, hash: f.hash}]), []);
+  // B8194: by its time, so an older entry read later (from a later-named review file) does not beat a newer one
+  assert.deepEqual(R.reviewProblems([f], [{file: f.file, verdict: "working", how, hash: f.hash, at: "2026-11-29T17:00:00Z"},
+    {file: f.file, verdict: "working", how, hash: "bbbbbbbbbbbb", at: "2026-11-29T16:00:00Z"}]), []);
+  assert.match(R.reviewProblems([f], [{file: f.file, verdict: "working", how, hash: f.hash, at: "2026-11-29T16:00:00Z"},
+    {file: f.file, verdict: "working", how, hash: "bbbbbbbbbbbb", at: "2026-11-29T17:00:00Z"}]).join(), /changed after its review/);
   // A glob covers assets, never scripts
   const png = {file: "modules/wodx-npc/assets/a/b.png", hash: "cccccccccccc", deleted: false};
   assert.deepEqual(R.reviewProblems([png], [{glob: "modules/wodx-npc/assets/**", verdict: "working", how}]), []);
@@ -148,14 +153,17 @@ test("a docs-only branch needs a review but no note and no gate; the owner's own
   try {
     s.put("docs/WORKFLOW.md", "# Workflow\n\nMore.\n");
     s.commit("Docs", "thebadman7824");
-    let r = await R.evaluate({root: s.dir, base: "main", head: "HEAD", statuses: async () => []});
+    // B8200: unsigned, or GitHub not read, the owner's work goes through every rule
+    assert.equal((await R.evaluate({root: s.dir, base: "main", head: "HEAD", statuses: async () => [], signatures: async () => null})).bensOwn, false);
+    const signed = async shas => new Map(shas.map(x => [x, true]));
+    let r = await R.evaluate({root: s.dir, base: "main", head: "HEAD", statuses: async () => [], signatures: signed});
     assert.deepEqual(r.rules.note, []);
     assert.deepEqual(r.rules.gates, []);
     assert.equal(r.rules.review.length, 1);
     assert.ok(!r.ok && r.bensOwn, "reported, not blocked");
     s.put("docs/WORKFLOW.md", "# Workflow\n\nMore still.\n");
     s.commit(`Docs again${trailer}`);
-    r = await R.evaluate({root: s.dir, base: "main", head: "HEAD", statuses: async () => []});
+    r = await R.evaluate({root: s.dir, base: "main", head: "HEAD", statuses: async () => [], signatures: signed});
     assert.ok(!r.bensOwn, "a commit by an agent makes the branch not Ben's own");
   } finally { fs.rmSync(s.dir, {recursive: true, force: true}); }
 });
@@ -301,4 +309,25 @@ test("B7520: notes and decision fragments stay found after a stamp and a second 
     assert.ok(R.branchNotes(g, base, "HEAD")[0].frag, "the note is read as it stood before the stamp");
     assert.deepEqual(R.branchDecisions(g, base, "HEAD").map(d => d.file), ["changes/decisions/B9001.md"]);
   } finally { fs.rmSync(s.dir, {recursive: true, force: true}); }
+});
+
+test("rule 6 (B8198): the book gates' status on the head, and pending while it has not come in", () => {
+  assert.equal(R.booksVerdict(null).waiting, false);
+  assert.equal(R.booksVerdict([]).waiting, true);
+  assert.deepEqual(R.booksVerdict([{context: "wodx/books", state: "success"}]).problems, []);
+  assert.match(R.booksVerdict([{context: "wodx/books", state: "failure", description: "Failed: 1 new book-overlap run(s)"}]).problems.join(), /book gates failed: Failed: 1 new/);
+  const base = {ok: false, bensOwn: false, rules: {note: [], gates: [], review: [], registry: [], decisions: [], books: ["not yet"]}, booksWaiting: true, gatesNeeded: 0};
+  assert.equal(R.outcome(base), "pending");
+  assert.match(R.statusBody(base).description, /book gates from the Main PC/);
+  assert.equal(R.outcome({...base, booksWaiting: false}), "failure");
+  assert.equal(R.outcome({...base, rules: {...base.rules, review: ["x"]}}), "failure");
+  assert.equal(R.outcome({...base, rules: {...base.rules, gates: ["waiting"]}, gateWaiting: true}), "pending");
+});
+
+test("decision H (B8200): the owner exemption needs every commit signed and verified for Ben", () => {
+  const c = [{sha: "a", author: "thebadman7824", body: "by hand"}, {sha: "b", author: "thebadman7824", body: "also"}];
+  assert.equal(R.ownerExempt(c, null), false, "GitHub not read: every rule applies");
+  assert.equal(R.ownerExempt(c, new Map([["a", true], ["b", false]])), false);
+  assert.equal(R.ownerExempt(c, new Map([["a", true], ["b", true]])), true);
+  assert.equal(R.ownerExempt([{sha: "a", author: "thebadman7824", body: "Co-Authored-By: Claude x"}], new Map([["a", true]])), false);
 });

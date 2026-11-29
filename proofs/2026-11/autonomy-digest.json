@@ -1,0 +1,17 @@
+{
+ "schema": 1, "id": "autonomy-digest", "class": "repo-change", "tier": "RED", "plan": "autonomy-framework",
+ "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "2026-11-29T16:58:21Z", "ended": "2026-11-29T17:00:37Z", "result": "pass",
+ "commit": "8e107a8a",
+ "inputs": [{"path":"registry/autonomy.yaml","sha256":"0625ada4c900ebf15a96c58f02fe50dff2adebd633684f746cb7ec5e0b745faa"}],
+ "outputs": [{"path":"tools/autonomy/digest.mjs","sha256":"fa903aaebcf38a7287e8b991e77b829a683be5f71424b4e89dae3b4be9aadd0b"},{"path":"tools/autonomy/spot-audit.mjs","sha256":"4ee166b46e9f6d53e336463efb594b9c5439f293aeb606dc2b81e5fd489977e1"},{"path":"tools/autonomy/tier.mjs","sha256":"9a7e89ec800e7408dcd7a2b11f9d2783e0a2021b31234941bceb3a11c20f1b84"},{"path":"tools/harness/autonomy-digest.test.mjs","sha256":"c4f08532758e584f790a2a9db719bfd2b966d036d07bb5caa3b802bb35b13d04"}],
+ "checks": [
+  {"name": "tests", "command": "node --test autonomy-digest.test.mjs autonomy-cite.test.mjs autonomy-tier.test.mjs autonomy-proof.test.mjs autonomy-status.test.mjs merge-rules.test.mjs (in tools/harness)", "exit": 0, "log": "proofs/2026-11/logs/autonomy-digest/tests.log", "logSha256": "d81d77cd2064f6df4e0210fbdd6787689b7ecfbe8f807d95b68df62971792b88"},
+  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 0, "log": "proofs/2026-11/logs/autonomy-digest/merge-rules.log", "logSha256": "e629a5ffaa68e8c772a988c47fa79d4609c2a9250e679e8f58a93792b702a4a1"}
+ ],
+ "pagesOpened": [],
+ "claims": [
+  {"text": "51 of 51 tests pass", "label": "verified", "source": "proofs/2026-11/logs/autonomy-digest/tests.log"},
+  {"text": "merge rules exit 0 on 8e107a8a", "label": "verified", "source": "proofs/2026-11/logs/autonomy-digest/merge-rules.log"}
+ ],
+ "report": "Tests: 51 of 51 pass [V] tests.log\nMerge rules exit 0 [V] merge-rules.log"
+}

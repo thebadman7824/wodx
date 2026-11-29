@@ -1,0 +1,20 @@
+{
+ "id": "spot-audit",
+ "standing": true,
+ "draft": true,
+ "approval": null,
+ "title": "Weekly random re-check of 10 done items",
+ "pc": "Main PC",
+ "class": "spot-audit",
+ "commands": [
+  "node tools/autonomy/spot-audit.mjs"
+ ],
+ "schedule": "Mondays 03:00 UTC (scheduled task, RED)",
+ "checks": [],
+ "job": {
+  "actions": [],
+  "paths": [
+   "D:/WoDX/status/**"
+  ]
+ }
+}

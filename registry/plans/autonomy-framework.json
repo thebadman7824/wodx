@@ -1,0 +1,45 @@
+{
+ "id": "autonomy-framework",
+ "title": "Deterministic autonomy framework: status file, proofs, tiers, citation gate, gates, standing plans, digest, spot audit",
+ "plan": "https://claude.ai/artifact/H8px3QZfKmMgjSiAyKSXkU",
+ "tier": "AMBER",
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLXeyyypQGHWXwxHLKnZcSmc",
+  "at": "2026-11-29T16:35:55Z",
+  "words": "You have my approval to proceed with the build.",
+  "allowsRed": [
+   "changes registry/autonomy.yaml",
+   "changes registry/plans/autonomy-framework.json"
+  ],
+  "red": {
+   "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLD42yMHceLtpi6kTtQwobAM",
+   "at": "2026-11-29T17:03:14Z",
+   "words": "I allow the autonomy framework build to create and change registry/autonomy.yaml and registry/plans/autonomy-framework.json."
+  }
+ },
+ "excludes": [
+  "registry/standing-plans/ (not covered by Ben 17:03Z words)"
+ ],
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "scheduledTasks": {
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLDPpjyjwbMUgT5V8ci1jzQQ",
+  "at": "2026-11-29T16:44:24Z",
+  "words": "I approve creating four scheduled tasks on the Main PC: \"WoDX status file\" every 15 minutes, \"WoDX nightly overlap\" daily at 02:41 UTC, \"WoDX daily digest\" daily at 12:00 UTC, and \"WoDX weekly spot audit\" Mondays at 03:00 UTC."
+ },
+ "decisions": {
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLXTgWGXZrGDsMvMt1YKF1oT",
+  "at": "2026-11-29T17:16:53Z",
+  "picks": {
+   "A": "strict",
+   "B": "grade V20, V20 Dark Ages, Dark Ages: Vampire, W20 and Inquisitor on the Main PC after the re-OCR ends, and settle their several-titles flags",
+   "C": "message id and exact words in the plan file; the digest lists every new approval",
+   "D": "framework exempt from the upkeep freeze; the warning also watches tools/autonomy/",
+   "E": "a ref that does not agree blocks the merge; only new or changed citations",
+   "F": "lifting a suspension needs a passing proof of the fix, a fresh passing audit, and Ben's words",
+   "G": "daily GitHub issue plus a coordinator link each morning",
+   "H": "owner exemption only for commits Ben makes by hand on a machine Claude does not run on",
+   "I": "fix the header read and take in the 7 refused books, with a proof bundle"
+  }
+ }
+}
