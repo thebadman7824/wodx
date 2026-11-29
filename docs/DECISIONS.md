@@ -487,7 +487,7 @@ Next free block: B8220
 | B8160-B8169 | Off-screen lives on a one-year Pass the years (used B8160-B8161) | NPC |
 | B8170-B8179 | Merge train batches of up to five (used B8170-B8172) | Repository workflow |
 | B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
-| B8190-B8219 | Re-OCR intake under decision A, and the book-intake check's real command (used B8190-B8201) | tools |
+| B8190-B8219 | Book gates turned on for every merge (used B8190-B8203) | tools |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17354,3 +17354,13 @@ the clean rule now counts their grades. The book-intake class in registry/autono
 without its inventories, which fails; it now names the command that runs.
 
 Reverse: restore the old command; the intake itself reverses from D:\WoDX\book-text-backup.
+
+## B8203. The book gates are required for merging (2026-11-29)
+Tools. Ben (29 November 2026, 18:12 UTC): "turn on the book gates". registry/autonomy.yaml books.required is now true,
+so merge rule 6 needs a success wodx/books status on every pull request head once this is on main (the switch is read at
+the merge base). The Main PC's "WoDX status file" task now also runs `tools/autonomy/books-gate.mjs --open --post` every
+15 minutes, which posts wodx/books for each open claude/ pull request whose head has none, and then starts the checks
+workflow on that branch again so the merge rules read the new status instead of staying pending. A head with a new
+book-overlap run, or a page reference that does not agree with clean book text, fails it.
+
+Reverse: set books.required to false; the posting step can stay, since the status is then only a report.
