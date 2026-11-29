@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-11-29T23:15:06.187Z by tools/autonomy/status.mjs. Content hash 8edda2544f61ad0e.
+Generated 2026-11-29T23:33:26.749Z by tools/autonomy/status.mjs. Content hash 2c20f2eecb1f8090.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,16 +14,16 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-11-29T15:36:07.0695611Z on main 95a4121: exit 1, failing runs 108, 1.3 min (1 runs recorded)
 
 ## PCs
-- laptop: reading 1513 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 0 min old, runner up, lanes 4/5 up, 0 busy, GPU 69%
-- newpc: reading 4 min old, runner up, lanes 1/4 up, 4 busy, GPU 6%
-- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 5613 min ago
+- laptop: reading 1531 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 3 min old, runner up, lanes 4/5 up, 0 busy, GPU 64%
+- newpc: reading 7 min old, runner up, lanes 4/4 up, 4 busy, GPU 16%
+- secondary: reading 7 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 5628 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
 |---|---|---|---|---|---|
 | #1584 | no | none | none | none |  |
-| #1715 | no | failure | failure | failure |  |
+| #1715 | no | failure | none | failure |  |
 | #1727 | no | failure | failure | failure |  |
 | #1763 | yes | failure | none | failure |  |
 | #1846 | yes | none | none | none |  |
@@ -34,7 +34,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2706 | yes | success | none | success |  |
 - Open PC jobs: 4, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 111.2 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 111.5 h ago
 
 ## Proof bundles
 - Bundles 18: pass 16, fail 1, not yet verified 1
@@ -42,10 +42,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 ## Sources
 - alerts: read, sha256 6edd3fc793f674bd
 - intake: read, sha256 6444c74603d68d05
-- jobs: read, sha256 e7ea9dc2f40d7353
+- jobs: read, sha256 5e4ca615da82a4dd
 - manifest: read, sha256 0e7ae27d3943ef40
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 4f8f1518aff5d2e2
-- pcStatus: read, sha256 1b94d76ec2145e1c
+- pcStatus: read, sha256 5f8a15ae69a03869
 - proofs: read
-- prs: read, sha256 1ac03a2d8b6f3766
+- prs: read, sha256 30626f6dc29f4d97
