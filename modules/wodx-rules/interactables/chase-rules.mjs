@@ -97,8 +97,8 @@ export const WAYS = {
   tram:       {label: "By tram", pool: ["dexterity", "drive"], rails: true, streets: true, motor: true, mounted: true, mount: "tram", from: 1860,
     chart: [[1860, 5, 8, 1], [1895, 10, 20, 1], [1930, 15, 30, 1], [1960, 20, 40, 1], [2040, 25, 45, 1]]},
   // B6620, B6621 (desk 2026-11-16): flying cars on the World of Future Darkness branch (from 2023, past the main
-  // timeline's last year). Their figures are Storyteller figures, as every other row here: each kind sits on the Mage
-  // 20th chart row (pp. 460-462) of the aircraft that does its job, and the Cyberpunk 2020 books only say what the
+  // timeline's last year). Their figures are Storyteller figures, as every other row here: each kind sits on the
+  // Mage 20th chart row (pp. 460-462) of the aircraft that does its job, and the Cyberpunk 2020 books only say what the
   // kind is and does (who flies it, how many it carries, that a hover bike rides on the ground and flies low). From
   // 2040 they go a quarter faster and handle one better (the desk's pick, house reading):
   //   aerodyne   a private flying car: the News Copter's row, 140 / 220, Maneuver 6;

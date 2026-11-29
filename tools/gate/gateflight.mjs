@@ -118,6 +118,8 @@ export async function run() {
       const [hb] = await G.make(Actor, [{name: "Gate Hover Bike", type: "wodx-interactables.vehicle", system: {kind: "hoverbike", built: 2030}}]);
       const [crate] = await hb.createEmbeddedDocuments("Item", [{name: "Gate crate", type: "Item"}]);
       const [tv] = await G.tokens(scene, [{actor: hb, x: 6, y: 12, actorLink: true}]);
+      // the pilot still holds the aerodyne from check 2: they climb out of it first, as anyone taking a new seat does
+      await scene.tiles.get(av.id).update({[`flags.${IX}.driver`]: null, [`flags.${IX}.riders`]: []});
       await tp.update({x: tv.x, y: tv.y + (scene.grid?.size ?? 100), elevation: 0}, {animate: false, teleport: true});
       await waitFor(() => tv?.object && tp?.object, 6000);
       await scene.tokens.get(tv.id).update({[`flags.${IX}.driver`]: seat(tp, scene.tokens.get(tv.id))});

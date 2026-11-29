@@ -65,6 +65,12 @@ function cargoOf(doc) {
   try { return (doc?.actor?.items?.contents ?? []).filter(i => i.type !== "Ranged Weapon" && i.type !== "Melee Weapon").length; } catch (e) { return 0; }
 }
 
+/** A token's own movement animation, done (3 seconds at most: a hidden tab may never finish one). */
+async function settled(doc) {
+  const p = doc?.object?.movementAnimationPromise;
+  if ( p ) await Promise.race([p, new Promise(r => setTimeout(r, 3000))]).catch(() => null);
+}
+
 /** Moves of our own: their hooks know not to act on them again. */
 const lifting = new Set();
 async function setElevation(doc, elevation) {
@@ -90,7 +96,8 @@ export async function onPilotHeight(tokDoc, want) {
       ? {to: toFeet(scene, num(doc.elevation)), held: "wrecked", note: "It is wrecked: it goes nowhere but down.", takeoff: false, landing: false}
       : F.climb(kind, {ground: gFt, from: toFeet(scene, num(doc.elevation)), want: toFeet(scene, want), pilotDots: dots, cargo: cargoOf(doc)});
     const to = fromFeet(scene, res.to);
-    if ( Math.abs(to - num(want)) > 0.001 ) await setElevation(tokDoc, to);
+    // held lower than asked: let the climb the user started finish first, or Foundry's movement lands it after ours
+    if ( Math.abs(to - num(want)) > 0.001 ) { await settled(tokDoc); await setElevation(tokDoc, to); }
     await setElevation(doc, to);
     for ( const r of aboardOf(doc) ) {
       if ( r.t === tokDoc.uuid ) continue;
