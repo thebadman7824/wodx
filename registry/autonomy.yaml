@@ -107,6 +107,25 @@
      "rerun": false
     }
    ]
+  },
+  "gates-run": {
+   "about": "A full or touched gate run on a PC lane (tools/pcq).",
+   "checks": [
+    {
+     "name": "gates",
+     "rerun": false
+    }
+   ]
+  },
+  "spot-audit": {
+   "about": "The weekly spot audit (tools/autonomy/spot-audit.mjs); its report is its proof.",
+   "checks": [
+    {
+     "name": "spot-audit",
+     "command": "node tools/autonomy/spot-audit.mjs",
+     "rerun": false
+    }
+   ]
   }
  }
 }

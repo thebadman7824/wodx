@@ -1,0 +1,23 @@
+{
+ "id": "status-digest",
+ "standing": true,
+ "draft": true,
+ "approval": null,
+ "title": "Build the status file every 15 minutes and the daily digest",
+ "pc": "Main PC",
+ "class": "status-build",
+ "commands": [
+  "node tools/autonomy/status.mjs --publish D:/WoDX/pcq/status-autonomy-clone",
+  "node tools/autonomy/digest.mjs --issue"
+ ],
+ "schedule": "status every 15 minutes; digest daily 12:00 UTC (scheduled tasks, RED)",
+ "checks": [
+  "status"
+ ],
+ "job": {
+  "actions": [],
+  "paths": [
+   "D:/WoDX/status/**"
+  ]
+ }
+}

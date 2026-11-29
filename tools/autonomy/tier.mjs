@@ -91,8 +91,14 @@ export function classify(change, {rules, plan = null, state = {}} = {}) {
   return {tier, covered, rules: found, needs: covered ? "nothing more" : tier === "RED" ? "Ben's own words naming each RED rule" : "a plan Ben approves"};
 }
 
-export function loadState(file = STATE_FILE) {
-  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; }
+/** The PC's own copy, written by the weekly spot audit (B8196); read beside the repository's. */
+export const STATE_PC = "D:/WoDX/status/autonomy-state.json";
+/** The spot-audit state: suspended when either the repository's file or the PC's says so. */
+export function loadState(files = [STATE_FILE, STATE_PC]) {
+  const read = f => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return {}; } };
+  const all = [files].flat().map(read);
+  const hit = all.find(s => s.greenSuspended);
+  return hit ?? all[0] ?? {};
 }
 
 function main() {

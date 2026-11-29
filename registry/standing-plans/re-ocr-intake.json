@@ -1,0 +1,26 @@
+{
+ "id": "re-ocr-intake",
+ "standing": true,
+ "draft": true,
+ "approval": null,
+ "title": "Take passed re-OCR books from the Secondary PC into D:/WoDX/book-text",
+ "pc": "Main PC",
+ "class": "book-intake",
+ "commands": [
+  "python -I D:/WoDX/book-text-work/intake.py"
+ ],
+ "schedule": "every 5 minutes (intake-loop.ps1, already running)",
+ "checks": [
+  "verify-manifest",
+  "grader-output"
+ ],
+ "job": {
+  "actions": [
+   "book-text"
+  ],
+  "paths": [
+   "D:/WoDX/book-text/**"
+  ]
+ },
+ "note": "Waits on decision I (the header bug) and decision A (what the grader output must show)."
+}

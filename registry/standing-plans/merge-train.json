@@ -1,0 +1,23 @@
+{
+ "id": "merge-train",
+ "standing": true,
+ "draft": true,
+ "approval": null,
+ "title": "Merge pull requests labelled merge-train once checks, wodx/gates and wodx/merge-rules are green",
+ "pc": "New PC",
+ "class": "repo-change",
+ "commands": [
+  "node tools/pcq/train.mjs (inside the New PC runner)"
+ ],
+ "schedule": "every few minutes",
+ "scope": {
+  "paths": [
+   "**"
+  ]
+ },
+ "checks": [
+  "merge-rules",
+  "tests"
+ ],
+ "note": "Covers merging only; each pull request still needs its own plan and tier."
+}
