@@ -46,7 +46,7 @@ export function parseTsv(text) {
 }
 
 /** The manifest's reading-order column sorted into fixed groups. The rule for "clean" waits on Ben (decision A), so
- * this reports the groups as written and does not call anything clean. */
+ * the clean rule itself (decision A, registry/autonomy.yaml) is applied per page by the gates and the verifier. */
 export function gradeGroup(g) {
   const v = String(g ?? "").trim();
   if ( v === "" || v === "not graded" ) return "notGraded";
@@ -197,7 +197,7 @@ export function render(doc, {pub = false} = {}) {
     `Every line below is read from a source file or GitHub; nothing is written by hand.`, ``);
   L.push(`## Book text (canonical copy on the Main PC)`);
   L.push(v(s.manifest, m => [`- Manifest rows: ${m.rows}`, `- Reading-order grades: not graded ${m.groups.notGraded}, ok ${m.groups.ok}, re-OCR passed ${m.groups.reocrPassed}, partly interleaved ${m.groups.partlyInterleaved}, interleaved ${m.groups.interleaved}, too little text ${m.groups.tooLittleText}, other ${m.groups.other}`,
-    `- Same text under several titles: ${m.suspects}`, `- Ok or re-OCR passed and not a suspect: ${m.okOrReocrNotSuspect} (the rule for "clean" waits on Ben's decision A)`].join("\n")));
+    `- Same text under several titles: ${m.suspects}`, `- Ok or re-OCR passed and not a suspect: ${m.okOrReocrNotSuspect} (the strict clean rule, Ben's decision A, also needs an intake proof for a re-OCR grade and an unflagged page)`].join("\n")));
   L.push(v(s.intake, i => `- Re-OCR intake: ${i.taken} taken, ${i.refused} refused, ${i.notSwapped} not swapped; last entry ${i.last ?? "none"}; last refusal ${i.lastRefused ?? "none"}`), ``);
   L.push(`## Book overlap`);
   L.push(v(s.overlap, o => o.last ? `- Last run ${o.last.time} on main ${o.last.main}: exit ${o.last.exit}, failing runs ${o.last.failingRuns}, ${o.last.minutes} min (${o.runs} runs recorded)` : `- No run recorded`), ``);

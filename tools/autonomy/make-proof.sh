@@ -15,7 +15,8 @@ month=$(date -u +%Y-%m); L=proofs/$month/logs/$id; mkdir -p "$L"
 ( cd tools/harness && node --test $tests ) > "$L/tests.raw" 2>&1 && tx=0 || tx=$?
 grep -E '^ℹ (tests|pass|fail) ' "$L/tests.raw" > "$L/tests.log" || true
 rm -f "$L/tests.raw"
-node tools/release/merge-rules.mjs --base origin/main > "$L/merge-rules.log" 2>&1 && mx=0 || mx=$?
+# B8204: read the wodx/books and wodx/gates results from GitHub, as CI does
+GITHUB_REPOSITORY=thebadman7824/wodx GITHUB_TOKEN="$(gh auth token)" node tools/release/merge-rules.mjs --base origin/main > "$L/merge-rules.log" 2>&1 && mx=0 || mx=$?
 ended=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 H() { node tools/autonomy/proof.mjs hash "$1" | cut -d' ' -f1; }
 list() { local first=1; for p in $1; do [ $first = 1 ] || printf ','; first=0; printf '{"path":"%s","sha256":"%s"}' "$p" "$(H "$p")"; done; }

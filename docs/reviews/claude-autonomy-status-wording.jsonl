@@ -1,0 +1,6 @@
+{"file":"tools/autonomy/status.mjs","verdict":"working","how":"Read the changed lines; autonomy-status.test.mjs 7 of 7 pass; wording only, no figure changes","hash":"aa8ab2f4328a","at":"2026-11-29T18:52Z"}
+{"file":"changes/decisions/B8204.md","verdict":"working","how":"Read the changed lines; autonomy-status.test.mjs 7 of 7 pass; wording only, no figure changes","hash":"90e500712b64","at":"2026-11-29T18:52Z"}
+{"file":"tools/release/merge-rules.mjs","verdict":"working","how":"Read the changed lines; merge-rules.test.mjs 17 of 17 pass; a local run now prints rule 6","hash":"f8f0206247dc","at":"2026-11-29T18:53Z"}
+{"file":"tools/autonomy/make-proof.sh","verdict":"working","how":"Read the changed lines; merge-rules.test.mjs 17 of 17 pass; a local run now prints rule 6","hash":"0f7862d010d1","at":"2026-11-29T18:53Z"}
+{"file":"changes/decisions/B8204.md","verdict":"working","how":"Read the changed lines; merge-rules.test.mjs 17 of 17 pass; a local run now prints rule 6","hash":"8be393684d2a","at":"2026-11-29T18:53Z"}
+{"glob":"proofs/**","verdict":"working","how":"Proof bundle for this follow-up, written by make-proof.sh with GitHub results read; passes","at":"2026-11-29T18:55Z"}
