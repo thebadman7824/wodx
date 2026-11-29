@@ -487,7 +487,7 @@ Next free block: B8220
 | B8160-B8169 | Off-screen lives on a one-year Pass the years (used B8160-B8161) | NPC |
 | B8170-B8179 | Merge train batches of up to five (used B8170-B8172) | Repository workflow |
 | B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
-| B8190-B8219 | Ben's decisions A to I on the autonomy framework (used B8190-B8200) | tools |
+| B8190-B8219 | Docs follow the 29 November rules: no approval by silence, one canonical book text (used B8190-B8200) | tools |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17304,6 +17304,20 @@ Measured on 29 November 2026 (dry run, nothing posted): #2697 success, no new ov
 run, 3 citations unclean.
 
 Reverse: set books.required false (it ships false), or delete books-gate.mjs, booksVerdict and rule 6.
+
+## B8199. Pending review and the book tools follow the 29 November rules (2026-11-29)
+Tools. docs/PENDING-REVIEW.md still said Claude does not wait for an answer and that waiting rows are settled by
+auto-approval at 06:00 UTC, and tools/books/README.md still sent book text to the project files folder. Both contradict
+Ben's 29 November rules. PENDING-REVIEW now gives the new rule: only a small, reversible choice nothing else builds on
+may take the recommendation and be logged; anything larger waits; nothing is approved by silence and no row is settled
+automatically; the tier script sets which approval a job needs. The book tools README now names D:\WoDX\book-text on the
+Main PC, with its MANIFEST.tsv, as the one canonical copy, and retires the copy to the project files folder.
+
+Not done here: whatever performs the 06:00 UTC auto-approval was not found on the Main PC (no Windows task, no local
+scheduled task, nothing in tools/ or .github/). If it is a scheduled cloud routine, switching it off is a scheduled-task
+change and needs Ben's own words.
+
+Reverse: restore the two paragraphs from the previous version of each file.
 
 ## B8200. Ben's decisions A to I, put into the rules (2026-11-29)
 Tools. Ben picked all nine on 29 November 2026 at 17:16 UTC (thread message cmsg_01KdbQ42xdsXoiatTz7WdKcLXTgWGXZrGDsMvMt1YKF1oT,
