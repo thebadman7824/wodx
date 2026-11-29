@@ -62,3 +62,11 @@ test("the tier script reads a suspension from either state file", () => {
   assert.equal(T.loadState([s1, s2]).greenSuspended, true);
   assert.deepEqual(T.loadState([s1, path.join(dir, "none.json")]), {});
 });
+
+test("decision C: the digest lists every approval recorded in the window", () => {
+  const plans = new Map([["p", {id: "p", approval: {messageId: "cmsg_a", at: "2026-11-29T12:00:00Z", words: "Go.", red: {messageId: "cmsg_b", at: "2026-11-29T12:30:00Z", words: "I allow x."}},
+    decisions: {messageId: "cmsg_c", at: "2026-11-20T00:00:00Z", picks: {A: "strict"}}}]]);
+  const a = D.approvalsIn(plans, "2026-11-28T13:00:00Z");
+  assert.deepEqual(a.map(x => [x.kind, x.messageId]), [["approval", "cmsg_a"], ["RED words", "cmsg_b"]]);
+  assert.match(D.render({status: null, list: [], plans, now: NOW, hours: 24}), /plan p \(RED words\), message cmsg_b: "I allow x\."/);
+});

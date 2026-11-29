@@ -73,11 +73,13 @@ export function unlabelledNumbers(text) {
 }
 
 /** The clean rule from autonomy.yaml applied to one manifest row and pdf page. null rule: not set yet (decision A). */
-export function isClean(rule, row, page) {
+export function isClean(rule, row, page, graderProofs = null) {
   if ( !rule ) return {ok: false, why: "the clean rule waits on Ben's decision A"};
   const g = String(row.interleave ?? "");
   if ( !(rule.grades ?? []).some(p => g.startsWith(p)) ) return {ok: false, why: `grade "${g.split(" (")[0]}" is not clean`};
   if ( rule.noSuspects && String(row.suspect ?? "").trim() ) return {ok: false, why: "same text under several titles"};
+  // Decision A: a re-OCR grade counts only with the grader's own output, recorded by an intake proof for this book
+  if ( rule.reocrNeedsGraderProof && g.startsWith("re-OCR passed") && !(graderProofs?.has(row.id)) ) return {ok: false, why: "re-OCR grade has no intake proof with the grader's own output (decision A)"};
   if ( rule.flaggedPagesFail ) {
     const m = g.match(/\(pages ([\d,\-]+)\)/);
     if ( m && pageInList(m[1], page) ) return {ok: false, why: `page ${page} is flagged in the grade`};
@@ -86,6 +88,21 @@ export function isClean(rule, row, page) {
 }
 export function pageInList(list, page) {
   return String(list).split(",").some(part => { const [a, b] = part.split("-").map(Number); return b ? page >= a && page <= b : page === a; });
+}
+
+/** Books whose re-OCR grade is backed by the grader's own output (decision A): every book listed in a passed
+ * book-intake bundle that carries a passing grader-output check. */
+export function graderProofBooks(dirs = ["D:/WoDX/proofs", path.join(ROOT, "proofs")]) {
+  const out = new Set();
+  const walk = d => fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
+  for ( const f of dirs.flatMap(walk) ) {
+    if ( !f.endsWith(".json") || f.endsWith(".verdict.json") ) continue;
+    try {
+      const b = JSON.parse(fs.readFileSync(f, "utf8")), v = JSON.parse(fs.readFileSync(f.replace(/.json$/, ".verdict.json"), "utf8"));
+      if ( b.class === "book-intake" && v.pass && (b.checks ?? []).some(c => c.name === "grader-output" && c.exit === 0) ) for ( const id of b.books ?? [] ) out.add(id);
+    } catch {}
+  }
+  return out;
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
@@ -152,7 +169,7 @@ export function verify(bundle, ctx) {
         const row = byId.get(pg?.book);
         if ( !row ) { add(`book ${pg?.book} is not in the manifest`); continue; }
         if ( row.sha256 !== pg.bookSha256 ) add(`book ${pg.book} changed since the job (manifest hash differs)`);
-        const c = isClean(rules.clean?.rule, row, Number(pg.page));
+        const c = isClean(rules.clean?.rule, row, Number(pg.page), ctx.graderProofs ?? null);
         if ( !c.ok ) add(`book ${pg.book} page ${pg.page}: ${c.why}`);
       }
     }
@@ -199,7 +216,7 @@ export async function defaultCtx() {
     catch (e) { return {error: String(e.message).split("\n")[0]}; }
   };
   const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
-  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt,
+  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, graderProofs: graderProofBooks(),
     // Only a command written in registry/autonomy.yaml reaches here. It is split on spaces and run with no shell.
     rerun: cmd => { const tmp = fs.mkdtempSync(path.join(ROOT, ".proof-rerun-"));
       const [exe, ...args] = cmd.split(/\s+/).filter(Boolean).map(a => a.replace("{tmp}", tmp));

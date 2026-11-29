@@ -34,6 +34,18 @@ export function bundles(dirs) {
 /** Plans with no full approval record: these wait for Ben. */
 export const waitingPlans = plans => [...plans.values()].filter(p => !(p.approval?.messageId && String(p.approval?.words ?? "").trim())).sort((a, b) => a.id.localeCompare(b.id));
 
+/** Every approval record in the plan files at or after `since`: the plan's approval, its RED words, its scheduled-task
+ * words and its decision picks. */
+export function approvalsIn(plans, since) {
+  const out = [];
+  for ( const p of plans.values() ) {
+    const recs = [["approval", p.approval], ["RED words", p.approval?.red], ["scheduled tasks", p.scheduledTasks], ["decisions", p.decisions]];
+    for ( const [kind, r] of recs ) if ( r?.messageId && r?.at && r.at >= since )
+      out.push({plan: p.id, kind, at: r.at, messageId: r.messageId, words: r.words ?? Object.entries(r.picks ?? {}).map(([k, v]) => `${k}: ${v}`).join("; ")});
+  }
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+
 export function render({status, list, plans, now, hours}) {
   const since = new Date(Date.parse(now) - hours * 3600e3).toISOString();
   const recent = list.filter(b => b.ended && b.ended >= since);
@@ -44,6 +56,10 @@ export function render({status, list, plans, now, hours}) {
   for ( const b of fail ) L.push(`- FAILED ${b.id} (${b.class}, ${b.tier}): ${(b.verdict.problems ?? []).slice(0, 3).join("; ")}`);
   for ( const b of unver ) L.push(`- NOT VERIFIED ${b.id} (${b.class}, ${b.tier})`);
   for ( const b of pass ) L.push(`- passed ${b.id} (${b.class}, ${b.tier})`);
+  // Decision C (Ben, 29 Nov): every approval recorded in a plan file in the window, so a false one can be caught
+  L.push(``, `## Approvals recorded in the last ${hours} hours`);
+  const appr = approvalsIn(plans, since);
+  L.push(appr.length ? appr.map(a => `- ${a.at} plan ${a.plan} (${a.kind}), message ${a.messageId}: "${a.words}"`).join("\n") : `- None.`);
   L.push(``, `## Waiting for you`);
   const w = waitingPlans(plans);
   L.push(w.length ? w.map(p => `- Plan ${p.id}: ${p.title ?? ""}${p.plan ? ` (${p.plan})` : ""}`).join("\n") : `- No plan is waiting for approval.`);

@@ -7,13 +7,21 @@
   "not-checked"
  ],
  "clean": {
-  "_about": "What counts as clean book text waits on Ben's decision A. Until rule is set, any proof that opened a book page fails with the reason.",
-  "rule": null
+  "_about": "Ben decision A (29 Nov 17:16Z, cmsg_01KdbQ42xdsXoiatTz7WdKcLXTgWGXZrGDsMvMt1YKF1oT): strict. A page is clean when its book grade starts with ok, or with re-OCR passed backed by the grader's own output in an intake proof; the page is not on the grade's flagged list; and the book is not a several-titles suspect.",
+  "rule": {
+   "grades": [
+    "ok",
+    "re-OCR passed"
+   ],
+   "noSuspects": true,
+   "flaggedPagesFail": true,
+   "reocrNeedsGraderProof": true
+  }
  },
  "cite": {
-  "_about": "Citation gate (B8193): the share of a citing line's keywords that must be on the cited page, one page either side. 0.34 is the page-reference audit's own reading-list bar (tools/audit/ref-audit.mjs). enforce stays false until Ben takes decisions A, B and E.",
+  "_about": "Citation gate (B8193): the share of a citing line's keywords that must be on the cited page, one page either side. 0.34 is the page-reference audit's own reading-list bar (tools/audit/ref-audit.mjs). enforce: Ben decision E (29 Nov 17:16Z): a ref that does not agree blocks the merge; only new or changed citations are gated.",
   "min": 0.34,
-  "enforce": false
+  "enforce": true
  },
  "books": {
   "_about": "B8198: when required is true, merge rule 6 needs a success wodx/books status (posted by tools/autonomy/books-gate.mjs on the Main PC) on every pull request head. Read at the merge base. Turning it on is Ben's call: it is RED.",
@@ -128,6 +136,19 @@
     {
      "name": "spot-audit",
      "command": "node tools/autonomy/spot-audit.mjs",
+     "rerun": false
+    }
+   ]
+  },
+  "pc-script-change": {
+   "about": "A change to a script on a PC outside the repository (B8200).",
+   "checks": [
+    {
+     "name": "test",
+     "rerun": false
+    },
+    {
+     "name": "verify-manifest",
      "rerun": false
     }
    ]

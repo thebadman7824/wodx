@@ -28,7 +28,7 @@ import {fileURLToPath} from "node:url";
 import * as R from "../audit/ref-rules.mjs";
 import {splitPages} from "../books/books.mjs";
 import {parseTsv} from "./status.mjs";
-import {isClean, loadRules, ROOT} from "./proof.mjs";
+import {isClean, loadRules, graderProofBooks, ROOT} from "./proof.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const BOOK_MAP = JSON.parse(fs.readFileSync(path.join(HERE, "cite-books.json"), "utf8"));
@@ -76,10 +76,10 @@ export function refsOf(lines) {
 }
 
 /** One ref's verdict. `book` = {row, pages: Map(n -> text)} or null. */
-export function judgeRef(ref, book, {rule, offset, min}) {
+export function judgeRef(ref, book, {rule, offset, min, graderProofs = null}) {
   if ( !ref.book || !book ) return {verdict: "no-book", why: ref.book ? `${ref.book} is not in the manifest` : "no book named"};
   const page = ref.pdf ?? (ref.kind === "pdf" ? ref.page : offset != null ? ref.page + offset : null);
-  const c = isClean(rule, book.row, page ?? ref.page);
+  const c = isClean(rule, book.row, page ?? ref.page, graderProofs);
   if ( !c.ok ) return {verdict: "unclean", why: c.why};
   const words = R.keywords(ref.text);
   if ( words.length < 3 ) return {verdict: "check", why: "too few words on the line to judge"};
@@ -104,7 +104,7 @@ export function judgeRef(ref, book, {rule, offset, min}) {
 }
 
 /** Run the gate over refs. Books are read once each from the manifest's paths. */
-export function run(refs, {manifestRows, textRoot, rule, offsets, min}) {
+export function run(refs, {manifestRows, textRoot, rule, offsets, min, graderProofs = null}) {
   const byId = new Map(manifestRows.map(r => [r.id, r])), cache = new Map();
   const bookOf = id => {
     const mid = BOOK_MAP.ids[id] ?? id, row = byId.get(mid);
@@ -118,7 +118,7 @@ export function run(refs, {manifestRows, textRoot, rule, offsets, min}) {
   };
   return refs.map(r => { const b = bookOf(r.book);
     return {file: r.file, line: r.line, book: r.book, manifestId: b?.id ?? null, page: r.page, pdf: r.pdf ?? null, kind: r.kind,
-      ...judgeRef(r, b, {rule, offset: offsets[r.book] ?? null, min})}; });
+      ...judgeRef(r, b, {rule, offset: offsets[r.book] ?? null, min, graderProofs})}; });
 }
 
 function main() {
@@ -138,7 +138,7 @@ function main() {
   const preview = opt("preview");
   if ( preview && !PREVIEW[preview] ) { console.error("--preview takes strict, loose or none"); process.exit(2); }
   const rule = preview ? PREVIEW[preview] : rules.clean?.rule ?? null;
-  const res = run(refsOf(lines), {manifestRows, textRoot, rule, offsets: encyOffsets(), min: rules.cite?.min ?? 0.34});
+  const res = run(refsOf(lines), {manifestRows, textRoot, rule, offsets: encyOffsets(), min: rules.cite?.min ?? 0.34, graderProofs: graderProofBooks()});
   if ( preview ) { console.log(`PREVIEW of clean rule "${preview}" (not Ben's decision; nothing enforced)`); args.splice(args.indexOf("--enforce") >>> 0, args.includes("--enforce") ? 1 : 0); }
   const count = {}; for ( const r of res ) count[r.verdict] = (count[r.verdict] ?? 0) + 1;
   for ( const r of res.filter(x => x.verdict !== "agrees") ) console.log(`${r.verdict.padEnd(8)} ${r.file}:${r.line}  ${r.book ?? "?"} ${r.pdf != null ? `pdf ${r.pdf}` : `${r.kind ?? "p."} ${r.page}`}  ${r.why}`);

@@ -23,7 +23,7 @@ import {overlap, SHINGLE} from "../books/books.mjs";
 import {loadLists, judge, readableBooks, PUBLIC} from "../books/overlap-gate.mjs";
 import {refsOf, run as citeRun, encyOffsets} from "./cite-gate.mjs";
 import {parseTsv} from "./status.mjs";
-import {loadRules, ROOT} from "./proof.mjs";
+import {loadRules, graderProofBooks, ROOT} from "./proof.mjs";
 
 export const CONTEXT = "wodx/books";
 const TEXT = "D:/WoDX/book-text", REPO = "thebadman7824/wodx";
@@ -68,7 +68,7 @@ export function gateHead(head, {base = "origin/main", books, lists, manifestRows
   const at = ref => changed.map(f => ({file: f, text: show(ref, f)})).filter(x => x.text !== null);
   const fail = files => judge(overlap(files, books, {n: SHINGLE}), lists).fail;
   const overlapNew = newRuns(fail(at(head)), fail(at(mb)));
-  const cite = citeRun(refsOf(addedBetween(mb, head)), {manifestRows, textRoot: TEXT, rule: rules.clean?.rule ?? null, offsets, min: rules.cite?.min ?? 0.34});
+  const cite = citeRun(refsOf(addedBetween(mb, head)), {manifestRows, textRoot: TEXT, rule: rules.clean?.rule ?? null, offsets, min: rules.cite?.min ?? 0.34, graderProofs: graderProofBooks()});
   const verdict = decide({overlapNew, cite, enforceCite: rules.cite?.enforce === true});
   return {head, base: mb, files: changed.length, ...verdict,
     overlapNew: overlapNew.map(({run, ...f}) => f), cite: cite.filter(r => r.verdict !== "agrees")};

@@ -23,7 +23,9 @@ No new machines, lanes, runners, status pushes or PC tools until the feature reg
 Dark Ages Vampire) is verified; fixes to what exists are fine. One Sonnet PC helper owns upkeep on all three PCs, and
 game threads do not edit `tools/pcq/` or `tools/lanes/`. The merge rules warn when a branch does, unless a commit says
 `upkeep: <reason>` (B7149). The owner allowed one exception on 18 November: `tools/pcq/prio.mjs`, the reader of
-[PRIORITIES.md](PRIORITIES.md) that every PC tool shares (B7356).
+[PRIORITIES.md](PRIORITIES.md) that every PC tool shares (B7356). A second exception (Ben's decision D, 29 November
+2026, B8200): the deterministic autonomy framework in `tools/autonomy/` is exempt from the freeze, and the warning
+watches that folder too, so each of its commits still says `upkeep: <reason>`.
 
 ## Merge rules warning
 

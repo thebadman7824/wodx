@@ -391,14 +391,34 @@ async function githubStatuses(shas) {
   return out;
 }
 
-export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD", statuses = githubStatuses} = {}) {
+/** B8200 (Ben's decision H): GitHub's signature check for each commit; null when GitHub cannot be read here. */
+async function githubSigned(shas) {
+  const repo = process.env.GITHUB_REPOSITORY, token = process.env.GITHUB_TOKEN;
+  if ( !repo || !token ) return null;
+  const out = new Map();
+  for ( const sha of shas ) {
+    const r = await fetch(`https://api.github.com/repos/${repo}/commits/${sha}`, {headers: {Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "wodx-merge-rules"}});
+    if ( !r.ok ) return null;
+    out.set(sha, (await r.json())?.commit?.verification?.verified === true);
+  }
+  return out;
+}
+/** B8200: the owner exemption holds only for work Ben made by hand on a machine Claude does not run on. A script cannot
+ * see the machine, so it asks for what Claude on these PCs cannot make: every commit signed with a key GitHub verifies
+ * for Ben (no signing key is set up on the PCs Claude uses). Without that, or when GitHub cannot be read, every rule
+ * applies. */
+export function ownerExempt(commits, signed) {
+  return bensOwn(commits) && !!signed && commits.every(c => signed.get(c.sha) === true);
+}
+
+export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD", statuses = githubStatuses, signatures = githubSigned} = {}) {
   const g = gitIn(root);
   const mb = g.run("merge-base", base, head), headSha = g.run("rev-parse", head);
   const commits = branchCommits(g, mb, headSha);
   const files = changedFiles(g, mb, headSha);
   const own = files.filter(f => !isStamped(f.file));
   const modules = [...new Set(own.map(f => /^modules\/([\w-]+)\//.exec(f.file)?.[1]).filter(m => m && fs.existsSync(path.join(root, "modules", m, "module.json"))))].sort();
-  const result = {base: mb, head: headSha, files: own.length, modules, bensOwn: bensOwn(commits), rules: {}};
+  const result = {base: mb, head: headSha, files: own.length, modules, bensOwn: bensOwn(commits) ? ownerExempt(commits, signatures ? await signatures(commits.map(c => c.sha)) : null) : false, rules: {}};
 
   const notes = branchNotes(g, mb, headSha);
   result.rules.note = [...noteProblems(modules, notes), ...decisionClashes(branchDecisions(g, mb, headSha), g.show(mb, "docs/DECISIONS.md"))];
