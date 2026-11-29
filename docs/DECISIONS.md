@@ -487,7 +487,7 @@ Next free block: B8220
 | B8160-B8169 | Off-screen lives on a one-year Pass the years (used B8160-B8161) | NPC |
 | B8170-B8179 | Merge train batches of up to five (used B8170-B8172) | Repository workflow |
 | B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
-| B8190-B8219 | Docs follow the 29 November rules: no approval by silence, one canonical book text (used B8190-B8200) | tools |
+| B8190-B8219 | Re-OCR intake under decision A, and the book-intake check's real command (used B8190-B8201) | tools |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17342,3 +17342,15 @@ A job class pc-script-change is added for changes to scripts on a PC outside the
 
 Reverse: restore the clean rule to null and cite.enforce to false, remove ownerExempt from evaluate, remove approvalsIn
 from the digest, and restore intake.py from intake.py.bak-20261129-preBOM on the Main PC.
+
+## B8201. Re-OCR books are graded on the Main PC before they are taken (2026-11-29)
+Tools. Under Ben's decision A a re-OCR grade counts only with the grader's own output. On 29 November the Main PC
+re-ran the Secondary's grader (interleave.py and ref-bigrams.pkl as received, a stand-in book_pipeline.py holding only
+its score() so PyMuPDF is not needed, and score-fixed.py's pass rule) over the 168 books of five re-OCR batches; every
+result agreed with the Secondary's. 105 books were taken; 56 were held because the manifest's several-titles aliases
+would have put 2 to 9 different texts on each of 18 rows, which waits on Ben's collisions desk. The intake's proof
+bundle (D:\WoDX\proofs\2026-11\reocr-intake-2026-11-29.json) lists the 105 books with a passing grader-output check, so
+the clean rule now counts their grades. The book-intake class in registry/autonomy.yaml named a verify.py command
+without its inventories, which fails; it now names the command that runs.
+
+Reverse: restore the old command; the intake itself reverses from D:\WoDX\book-text-backup.

@@ -112,8 +112,9 @@
    "checks": [
     {
      "name": "verify-manifest",
-     "command": "python -I D:\\WoDX\\book-text-work\\verify.py D:\\WoDX\\book-text",
-     "rerun": false
+     "command": "python -I verify.py D:/WoDX/book-text inventory-main.tsv inventory-sec.tsv inventory-shared.tsv",
+     "rerun": false,
+     "about": "run in D:/WoDX/book-text-work; verify.py needs its three inventories (the earlier command lacked them and fails)"
     },
     {
      "name": "grader-output",
