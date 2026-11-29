@@ -69,12 +69,9 @@ export async function run() {
       await tb.update({elevation: ft(30)});
       const held = await waitFor(() => el(scene, tb) === 0 && el(scene, bike) === 0, 6000);
       const card = await waitFor(() => newestMessage(t0, m => /Pilot, not Drive/.test(text(m.content))), 6000);
-      const seen = [], hk = Hooks.on("updateToken", (d, ch, o) => { if ( d.id === tf.id && "elevation" in ch ) seen.push([Math.round(ch.elevation * 100) / 100, Object.keys(o ?? {}).filter(k => !/^(diff|recursive|render|modifiedTime)$/.test(k)).join("+"), Date.now() % 100000]); });
-      const warns = [], cw = console.warn; console.warn = (...a) => { warns.push(a.map(String).join(" ").slice(0, 160)); cw(...a); };
       await tf.update({elevation: ft(200)});
       const capped = await waitFor(() => Math.abs(el(scene, bike2) - ft(66)) < 0.6 && Math.abs(el(scene, tf) - ft(66)) < 0.6, 8000);
-      Hooks.off("updateToken", hk); console.warn = cw;
-      G.ok("3. hover bike: Pilot to fly, 20 metres at most", held && !!card && capped, {held, card: !!card, bike2: el(scene, bike2), flyer: el(scene, tf), seen, warns});
+      G.ok("3. hover bike: Pilot to fly, 20 metres at most", held && !!card && capped, {held, card: !!card, bike2: el(scene, bike2), flyer: el(scene, tf)});
     });
 
     await G.step("4. stepping off in the air", async () => {
@@ -137,8 +134,7 @@ export async function run() {
       const left = (scene.tokens.get(tv.id)?.actor?.items?.contents ?? []).map(i => `${i.name}:${i.type}`);
       const last = up ? "" : text(game.messages.contents.filter(m => m.timestamp >= t0).at(-1)?.content).slice(0, 200);
       const seated = scene.tokens.get(tv.id)?.flags?.[IX]?.driver?.t === tp.uuid;
-      const again = up ? null : await fl.onPilotHeight(scene.tokens.get(tp.id), ft(30)).catch(e => String(e?.message ?? e));
-      G.ok("9. a loaded hover bike stays down", on && held && !!card && up, {on, held, card: !!card, up, bike: el(scene, tv), rider: el(scene, tp), left, last, seated, again, bikeAfter: el(scene, tv)});
+      G.ok("9. a loaded hover bike stays down", on && held && !!card && up, {on, held, card: !!card, up, bike: el(scene, tv), rider: el(scene, tp), left, last, seated});
       await tp.update({elevation: 0});
     });
   } catch (e) { G.R.errors.push(e?.message ?? String(e)); }

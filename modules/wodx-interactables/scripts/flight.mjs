@@ -65,16 +65,6 @@ function cargoOf(doc) {
   try { return (doc?.actor?.items?.contents ?? []).filter(i => i.type !== "Ranged Weapon" && i.type !== "Melee Weapon").length; } catch (e) { return 0; }
 }
 
-/**
- * A token's own movement animation, done. The animation starts a frame or two after the update hook, so it is looked
- * for over half a second; then waited on for 5 seconds at most (a hidden tab may never finish one).
- */
-async function settled(doc) {
-  let p = null;
-  for ( let i = 0; i < 10 && !p; i++ ) { p = doc?.object?.movementAnimationPromise ?? null; if ( !p ) await new Promise(r => setTimeout(r, 50)); }
-  if ( p ) await Promise.race([p, new Promise(r => setTimeout(r, 5000))]).catch(() => null);
-}
-
 /** Moves of our own: their hooks know not to act on them again. */
 const lifting = new Set();
 async function setElevation(doc, elevation) {
@@ -86,22 +76,37 @@ async function card(title, lines, whisper = []) {
   return ChatMessage.create({speaker: {alias: "WoDX"}, whisper, content: `<div class="wodx-card wix-flight"><h3>${esc(title)}</h3>${lines.map(l => `<p>${esc(l)}</p>`).join("")}</div>`});
 }
 
-/** Active GM: the one at the controls set their height. Takes the craft and everyone aboard with them. */
-export async function onPilotHeight(tokDoc, want) {
-  const scene = tokDoc.parent;
+/**
+ * What the craft a token is at the controls of does when they ask for a height (no changes made): its mount, the
+ * rules' answer and the elevation it ends at. null when they hold no craft that flies.
+ */
+export function planHeight(tokDoc, want) {
+  const scene = tokDoc?.parent;
   for ( const doc of deps.mountsOf?.(scene) ?? [] ) {
     if ( doc.id === tokDoc.id || doc.flags?.[MOD]?.driver?.t !== tokDoc.uuid ) continue;
     const o = deps.describeObj?.(doc), kind = o?.kind;
-    if ( !F.flies(kind) ) return;
+    if ( !F.flies(kind) ) return null;
     const ground = groundUnder(doc), gFt = toFeet(scene, ground);
     const skill = F.FLYERS[kind].skill, dots = dotsOf(tokDoc.actor, skill);
     const wrecked = isWrecked(o, kind);
     const res = wrecked && num(want) > num(doc.elevation)
       ? {to: toFeet(scene, num(doc.elevation)), held: "wrecked", note: "It is wrecked: it goes nowhere but down.", takeoff: false, landing: false}
       : F.climb(kind, {ground: gFt, from: toFeet(scene, num(doc.elevation)), want: toFeet(scene, want), pilotDots: dots, cargo: cargoOf(doc)});
-    const to = fromFeet(scene, res.to);
-    // held lower than asked: let the climb the user started finish first, or Foundry's movement lands it after ours
-    if ( Math.abs(to - num(want)) > 0.001 ) { await settled(tokDoc); await setElevation(tokDoc, to); }
+    return {doc, o, kind, gFt, res, to: fromFeet(scene, res.to)};
+  }
+  return null;
+}
+
+/**
+ * Active GM: the one at the controls set their height. Takes the craft and everyone aboard with them. asked: the
+ * height they first asked for, when it was held lower before it was made (their client turned the climb down).
+ */
+export async function onPilotHeight(tokDoc, want, asked = want) {
+  const scene = tokDoc.parent, p = planHeight(tokDoc, asked);
+  if ( !p ) return null;
+  const {doc, o, kind, gFt, res, to} = p;
+  {
+    if ( Math.abs(to - num(tokDoc.elevation)) > 0.001 ) await setElevation(tokDoc, to);
     await setElevation(doc, to);
     for ( const r of aboardOf(doc) ) {
       if ( r.t === tokDoc.uuid ) continue;
@@ -112,7 +117,6 @@ export async function onPilotHeight(tokDoc, want) {
     if ( res.takeoff || res.landing ) deps.mapEvent?.(res.takeoff ? "takeoff" : "landing", {doc, tokDoc, noise: R.MOUNTS[kind]?.noise ?? "loud", object: kind, extra: {feet: Math.round(res.to - gFt)}});
     return res;
   }
-  return null;
 }
 
 /** Damage through WoDX Combat's soak, as a fall is. */
@@ -193,8 +197,20 @@ export function setupFlight(d = {}) {
   const go = fn => (...a) => { if ( isActiveGM() ) fn(...a).catch(e => console.error(`${MOD} | flight`, e)); };
   Hooks.on("updateToken", (doc, changes, options) => {
     if ( !isActiveGM() || options?.wodxFlight || lifting.has(doc.uuid) ) return;
-    if ( "elevation" in (changes ?? {}) ) go(onPilotHeight)(doc, changes.elevation);
+    if ( "elevation" in (changes ?? {}) ) go(onPilotHeight)(doc, changes.elevation, options?.wodxAsked ?? changes.elevation);
     if ( changes?.flags?.[MOD] && deps.beastOf?.(doc) ) go(onCraftChanged)(doc);
+  });
+  // The one who moves the token: a climb the craft cannot make is turned down before Foundry starts it (an animated
+  // climb cut short later stops where the animation was), and the height it can make is asked for instead
+  Hooks.on("preMoveToken", (doc, move, options) => {
+    if ( options?.wodxFlight || lifting.has(doc.uuid) ) return;
+    const want = move?.destination?.elevation;
+    if ( !Number.isFinite(want) || Math.abs(want - num(doc.elevation)) < 0.001 ) return;
+    let p = null;
+    try { p = planHeight(doc, want); } catch (e) { console.warn(`${MOD} | flight`, e); return; }
+    if ( !p || Math.abs(p.to - want) < 0.001 ) return;
+    setTimeout(() => doc.update({elevation: p.to}, {diff: false, wodxAsked: want}).catch(e => console.warn(`${MOD} | flight`, e)), 0);
+    return false;
   });
   Hooks.on("updateTile", (doc, changes) => { if ( changes?.flags?.[MOD] && doc.flags?.[MOD]?.mount ) go(onCraftChanged)(doc); });
   // a vehicle on its own sheet: its damage is on the sheet (B4968)
@@ -203,5 +219,5 @@ export function setupFlight(d = {}) {
     for ( const t of actor.getActiveTokens?.(false, true) ?? [] ) go(onCraftChanged)(t);
   });
   Hooks.on("canvasReady", () => { for ( const doc of deps.mountsOf?.(canvas.scene) ?? [] ) remember(doc); });
-  return {rules: F, altOf, groundUnder, onPilotHeight, bringDown, toFeet, fromFeet};
+  return {rules: F, altOf, groundUnder, onPilotHeight, planHeight, bringDown, toFeet, fromFeet};
 }
