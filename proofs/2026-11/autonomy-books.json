@@ -1,17 +1,17 @@
 {
  "schema": 1, "id": "autonomy-books", "class": "repo-change", "tier": "RED", "plan": "autonomy-framework",
- "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "2026-11-29T17:02:23Z", "ended": "2026-11-29T17:08:03Z", "result": "pass",
- "commit": "478dd656",
+ "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "2026-11-29T17:02:23Z", "ended": "2026-11-29T17:13:46Z", "result": "pass",
+ "commit": "94e24acf",
  "inputs": [{"path":"registry/autonomy.yaml","sha256":"040f3ba6a6e984e89b646aeb230f25a58ac675f31f5bb7f01b72531d0fd49721"}],
- "outputs": [{"path":"tools/autonomy/books-gate.mjs","sha256":"1d12ddb4bfb50a88d0ded07675c28ae9d92fd8a823ff288f1a8ade8c8727469b"},{"path":"tools/release/merge-rules.mjs","sha256":"26dbde53c8ec187897304661517d8e1dffcac5e703d092b0bd45654b94c58fe7"},{"path":"tools/harness/autonomy-books.test.mjs","sha256":"753b1181f37b1ac83df3fa4466e0f80f79d5256d61feef8faf511c24517bf9ea"},{"path":"tools/harness/merge-rules.test.mjs","sha256":"cfa4383685ec09158fc11298916beecde44a633eaab090f3ae5999af63cacd7c"}],
+ "outputs": [{"path":"tools/autonomy/books-gate.mjs","sha256":"1d12ddb4bfb50a88d0ded07675c28ae9d92fd8a823ff288f1a8ade8c8727469b"},{"path":"tools/release/merge-rules.mjs","sha256":"26dbde53c8ec187897304661517d8e1dffcac5e703d092b0bd45654b94c58fe7"},{"path":"tools/autonomy/digest.mjs","sha256":"391554b91b6aedc1198c0f2270bbdd6e72a5ce82c7c6ba0abd8f1b6d4ea6e577"},{"path":"registry/plans/autonomy-framework.json","sha256":"4ed22ab9e0780a959e8b2c8ec1bcf8c3ec4470f589bf8ad8475c31a7ee7c0151"}],
  "checks": [
   {"name": "tests", "command": "node --test autonomy-books.test.mjs autonomy-digest.test.mjs autonomy-cite.test.mjs autonomy-tier.test.mjs autonomy-proof.test.mjs autonomy-status.test.mjs merge-rules.test.mjs (in tools/harness)", "exit": 0, "log": "proofs/2026-11/logs/autonomy-books/tests.log", "logSha256": "3f517a36cbd47cb44f8e7d8336eacfcfe1643b5fc18ce6802b1ab945269f5ca4"},
-  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 0, "log": "proofs/2026-11/logs/autonomy-books/merge-rules.log", "logSha256": "712c9efe74b03b9c7ea8732b2d3cf7875ca8529216084304b100282e8990a5f1"}
+  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 0, "log": "proofs/2026-11/logs/autonomy-books/merge-rules.log", "logSha256": "1be629b87320dc42c2022f1e036ac52656ff4e0b4206bed8d577827ac930d614"}
  ],
  "pagesOpened": [],
  "claims": [
   {"text": "54 of 54 tests pass", "label": "verified", "source": "proofs/2026-11/logs/autonomy-books/tests.log"},
-  {"text": "merge rules exit 0 on 478dd656", "label": "verified", "source": "proofs/2026-11/logs/autonomy-books/merge-rules.log"}
+  {"text": "merge rules exit 0 on 94e24acf", "label": "verified", "source": "proofs/2026-11/logs/autonomy-books/merge-rules.log"}
  ],
  "report": "Tests: 54 of 54 pass [V] tests.log\nMerge rules exit 0 [V] merge-rules.log"
 }
