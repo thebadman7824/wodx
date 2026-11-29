@@ -1,0 +1,17 @@
+{
+ "schema": 1, "id": "autonomy-followups", "class": "repo-change", "tier": "RED", "plan": "autonomy-framework",
+ "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "2026-11-29T17:37:23Z", "ended": "2026-11-29T17:37:47Z", "result": "fail",
+ "commit": "6d29692e",
+ "inputs": [],
+ "outputs": [{"path":"registry/autonomy.yaml","sha256":"aedd2b54e6e21365196d4662b73893bd18ad53988c4e5693eeaab061c52766d4"}],
+ "checks": [
+  {"name": "tests", "command": "node --test autonomy-proof.test.mjs autonomy-digest.test.mjs (in tools/harness)", "exit": 0, "log": "proofs/2026-11/logs/autonomy-followups/tests.log", "logSha256": "8df11af90eaacee211fd2984f8cbe0a780dc004311db6c45b5b5181caa9a9d0a"},
+  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 1, "log": "proofs/2026-11/logs/autonomy-followups/merge-rules.log", "logSha256": "e671b5d59f849395cded79f53929db48a7c835c397d04368188b0e468c91d729"}
+ ],
+ "pagesOpened": [],
+ "claims": [
+  {"text": "17 of 17 tests pass", "label": "verified", "source": "proofs/2026-11/logs/autonomy-followups/tests.log"},
+  {"text": "merge rules exit 1 on 6d29692e", "label": "verified", "source": "proofs/2026-11/logs/autonomy-followups/merge-rules.log"}
+ ],
+ "report": "Tests: 17 of 17 pass [V] tests.log\nMerge rules exit 1 [V] merge-rules.log"
+}
