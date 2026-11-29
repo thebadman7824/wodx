@@ -24,8 +24,8 @@
   "enforce": true
  },
  "books": {
-  "_about": "B8198: when required is true, merge rule 6 needs a success wodx/books status (posted by tools/autonomy/books-gate.mjs on the Main PC) on every pull request head. Read at the merge base. Turning it on is Ben's call: it is RED.",
-  "required": false
+  "_about": "B8198: when required is true, merge rule 6 needs a success wodx/books status (posted by tools/autonomy/books-gate.mjs on the Main PC) on every pull request head. Read at the merge base. Turning it on is Ben's call: it is RED. Turned on by Ben, 29 Nov 2026 18:12Z (cmsg_01KdbQ42xdsXoiatTz7WdKcLWRQpXdwoXn3TKPrq9TGLkW). The Main PC posts it for every open claude/ pull request every 15 minutes (the WoDX status file task).",
+  "required": true
  },
  "tiers": {
   "_about": "Fixed rules read by tools/autonomy/tier.mjs (B8192). The highest tier any rule gives wins. GREEN needs an approved plan or standing plan whose scope covers every changed path. registry/autonomy-state.json greenSuspended (the weekly spot audit) turns GREEN into AMBER.",

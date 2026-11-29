@@ -1,0 +1,2 @@
+{"file":"tools/autonomy/books-gate.mjs","verdict":"working","how":"Read in full; 57 of 57 autonomy and merge-rules tests pass; the switch and the re-run step follow Ben's 18:12Z words; dry runs of books-gate.mjs on earlier PRs passed","hash":"5fd1adc65288","at":"2026-11-29T18:15Z"}
+{"file":"registry/autonomy.yaml","verdict":"working","how":"Read in full; 57 of 57 autonomy and merge-rules tests pass; the switch and the re-run step follow Ben's 18:12Z words; dry runs of books-gate.mjs on earlier PRs passed","hash":"b97982501dcc","at":"2026-11-29T18:15Z"}

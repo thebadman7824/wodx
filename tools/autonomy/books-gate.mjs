@@ -99,7 +99,13 @@ function main() {
     const r = gateHead(head, {books, lists, manifestRows, rules, offsets});
     fs.writeFileSync(path.join(out, `pr-${n}-${head.slice(0, 8)}.json`), JSON.stringify(r, null, 1) + "\n");
     console.log(`#${n} ${head.slice(0, 8)}: ${r.state}: ${r.description}`);
-    if ( args.includes("--post") ) gh(["api", "-X", "POST", `repos/${REPO}/statuses/${head}`, "-f", `state=${r.state}`, "-f", `context=${CONTEXT}`, "-f", `description=${r.description}`]);
+    if ( args.includes("--post") ) {
+      gh(["api", "-X", "POST", `repos/${REPO}/statuses/${head}`, "-f", `state=${r.state}`, "-f", `context=${CONTEXT}`, "-f", `description=${r.description}`]);
+      // B8203: the merge rules read wodx/books when they run, so run them again on the branch now that it is in, the
+      // same way the PC runner does when wodx/gates lands; otherwise wodx/merge-rules would stay pending
+      const ref = JSON.parse(gh(["pr", "view", String(n), "--repo", REPO, "--json", "headRefName"])).headRefName;
+      try { gh(["workflow", "run", "checks.yml", "--repo", REPO, "--ref", ref]); } catch (e) { console.log(`#${n}: could not start the checks again: ${String(e.message).split(String.fromCharCode(10))[0]}`); }
+    }
   }
 }
 
