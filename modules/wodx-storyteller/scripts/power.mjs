@@ -16,12 +16,13 @@
  * the Weaver pressing in, caern wars, and a caern dying or being taken. A lapse or a lost raid steps the scene's
  * Gauntlet drift (WoDX Otherworlds); a moot that ends a lapse, or a caern that grows, thins it again.
  */
-import * as P from "./power-rules.mjs";
-import * as C from "./caern-rules.mjs";
-import * as U from "./upkeep-rules.mjs";
+import * as P from "../../wodx-rules/storyteller/power-rules.mjs";
+import * as C from "../../wodx-rules/storyteller/caern-rules.mjs";
+import * as U from "../../wodx-rules/storyteller/upkeep-rules.mjs";
 import * as Sites from "./sites.mjs";
 import {MOD, esc, chron, isActiveGM, gmIds, setting} from "./core.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
+import * as Local from "../../wodx-rules/chronicle/chronicle-local-rules.mjs";
 
 const now = () => game.time?.worldTime ?? 0;
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -37,7 +38,7 @@ async function save(st) { if ( game.user.isGM ) await game.settings.set(MOD, "po
 
 export function registerPowerSettings() {
   game.settings.register(MOD, "placesOfPower", {name: "Places of power run on the clock", scope: "world", config: true, type: Boolean, default: true,
-    hint: "Nodes fill with Quintessence and Tass week by week, lost balefire ranks come back, an untended freehold in a dull place fades, and a caern without its monthly moot lapses, loses levels and draws raids (Upkeep, Places of power). Off: the places stay as they are."});
+    hint: "Places of power fill, fade or lapse week by week depending on how they're tended. Off: they stay as they are."});
   game.settings.register(MOD, "powerState", {scope: "world", config: false, type: Object, default: P.blankState()});
 }
 
@@ -285,6 +286,14 @@ export async function holdMoot(placeId, actorIds = [], {extra = 0} = {}) {
   return r;
 }
 
+/** B7876: a sept office given (the sept window): the caern's office holder by actor id, or cleared. */
+export async function setOffice(placeId, key, actorId = null) {
+  const p = caernAt(placeId);
+  if ( !p ) return null;
+  const who = actorId ? game.actors.get(actorId) : null;
+  return update(placeId, x => ({...x, offices: {...(x.offices ?? {}), [key]: who ? who.id : ""}}), who ? `${who.name} takes an office.` : "An office is left empty.");
+}
+
 export async function openCaern(placeId, actorId) {
   const p = caernAt(placeId), a = game.actors.get(actorId);
   if ( !p || !a ) return null;
@@ -346,7 +355,7 @@ export async function raiseCaern(placeId, offered = 0) {
   if ( !r.ok ) { ui.notifications.warn(`${p.name}: ${r.why}`); return r; }
   await update(placeId, x => ({...x, ...r.caern}), `Grew to level ${r.caern.level}.`);
   await stepDrift(p.scene, "rite", "the caern grows");
-  await say([`${p.name} grows to level ${r.caern.level}: Gauntlet ${C.gauntletFor(r.caern.level)}, Moon Bridges to ${C.bridgeMiles(r.caern.level).toLocaleString("en")} miles.`], "A caern grows");
+  await say([`${p.name} grows to level ${r.caern.level}: Gauntlet ${C.gauntletFor(r.caern.level)}, Moon Bridges to ${C.bridgeMilesFor(r.caern.level, yearNow()).toLocaleString("en")} miles (${C.bridgeBook(yearNow())}).`], "A caern grows");
   return r;
 }
 
@@ -429,8 +438,8 @@ export async function editPlace(placeId = null, kind = "node") {
       <label>State <select name="status" data-fixed>${Object.entries(C.STATUS).map(([k, v]) => opt(k, v, k === p.status)).join("")}</select></label>
       <label><input type="checkbox" name="urban" ${p.urban ? "checked" : ""}> An urban caern (the Weaver presses harder)</label>
       <label><input type="checkbox" name="raids" ${p.raids ? "checked" : ""}> Raids come on the clock</label>
-      <fieldset><legend>Offices</legend>${Object.entries(C.OFFICES).map(([k, o]) => `<label>${esc(o.label)} ${holder(k)}</label>`).join("")}</fieldset>
-      <p class="hint">Offices of consequence (Warder, Master of the Rite, Gatekeeper) go to Adren and up; the Master of the Rite is the sept's highest-ranking Theurge${sug ? ` (here ${esc(nameOf(sug))})` : ""} (W20 pp. 55-56, 252). A level ${p.level} caern has a Gauntlet of ${C.gauntletFor(p.level)} and needs ${C.mootNeed(p.level)} Gnosis at each monthly moot (W20 pp. 206, 311).</p>`;
+      <fieldset><legend>Offices</legend>${Object.entries(C.officesFor(y)).map(([k, o]) => `<label>${esc(o.label)} ${holder(k)}</label>`).join("")}</fieldset>
+      <p class="hint">${C.daYear(y) ? `Dark Ages septs keep a leader, a caern Marshall over the bawn, a ritemaster (Master of the Rite) and a council of elders, with a Gatekeeper, a Wyrm Foe, a Talesinger and, in a big or quarrelsome sept, a Master of the Challenge (DA:W pp. 169-170). Moon Bridges from a level ${p.level} caern reach ${C.bridgeMilesFor(p.level, y).toLocaleString("en")} miles (DA:W p. 169).` : `Offices of consequence (Warder, Master of the Rite, Gatekeeper) go to Adren and up; the Master of the Rite is the Theurge of highest rank in the sept${sug ? ` (here ${esc(nameOf(sug))})` : ""} (W20 pp. 55-56, 252).`} A level ${p.level} caern has a Gauntlet of ${C.gauntletFor(p.level)} and needs ${C.mootNeed(p.level)} Gnosis at each monthly moot (W20 pp. 206, 311).</p>`;
   } else {
     body = `<label>Rating (Holdings) <input type="number" name="base" min="1" max="5" value="${p.base}"></label>
       <label>Its balefire now <input type="number" name="rating" min="0" max="5" value="${p.rating}"></label>
@@ -455,7 +464,7 @@ export async function editPlace(placeId = null, kind = "node") {
     if ( res["m.new.actor"] ) members.push({actor: res["m.new.actor"], name: nameOf(res["m.new.actor"]), points: res["m.new.points"]});
     next = {...next, side: res.side, duties: res.duties, node: res.node || null, members: [...members, ...p.members.filter(m => m.gone)]};
   } else if ( p.kind === "caern" ) {
-    const offices = Object.fromEntries(Object.keys(C.OFFICES).map(k => [k, res[`o.${k}`] || null]).filter(([, v]) => v));
+    const offices = Object.fromEntries(Object.keys(C.officesFor(y)).map(k => [k, res[`o.${k}`] || null]).filter(([, v]) => v));
     next = {...next, level: res.level, type: res.type, totem: res.totem, sept: res.sept, tribes: res.tribes, garou: res.garou, status: res.status,
       urban: res.urban === "on", raids: res.raids === "on", offices, ...(res.status !== p.status && ["held", "lapsed"].includes(res.status) ? {lastMoot: now(), missed: 0} : {})};
   } else next = {...next, base: res.base, rating: Math.min(num(res.rating), num(res.base)), form: res.form, banality: res.banality, creator: res.creator || null};
@@ -545,7 +554,25 @@ export async function powerDialog() {
 /** The places in a scene: for other modules (a Node nearby, a freehold's rights). */
 export function placesIn(sceneId) { return state().list.filter(p => p.scene === sceneId); }
 
+/**
+ * B7615: put the chronicle in play's caerns (manifest.local.caerns) on the register, each once, when its scene is in
+ * the world. A caern the Storyteller removes later stays removed. Returns the places added.
+ */
+export async function seedChronicleCaerns() {
+  if ( !isActiveGM() ) return [];
+  const pack = chron()?.chronicle?.current?.() ?? null;
+  if ( !pack ) return [];
+  const st = state();
+  const seeds = Local.caernSeeds(Local.localOf(pack), pack.id, {scenes: all(game.scenes).map(sc => ({id: sc.id, name: sc.name})), have: st.list.map(p => p.id), seeded: st.seeded});
+  if ( !seeds.length ) return [];
+  const places = seeds.map(x => P.logLine(P.normPlace(x.place), now(), "Put on the register by the chronicle."));
+  await save({...st, list: [...st.list, ...places], seeded: [...st.seeded, ...seeds.map(x => x.id)]});
+  return places;
+}
+
 export async function setupPower() {
+  seedChronicleCaerns().catch(e => console.error(`${MOD} | chronicle caerns`, e));
+  Hooks.on("createScene", () => { seedChronicleCaerns().catch(e => console.error(`${MOD} | chronicle caerns`, e)); });
   let lastHour = -1;
   Hooks.on("updateWorldTime", () => {
     const hour = Math.floor(now() / 3600);
@@ -557,5 +584,5 @@ export async function setupPower() {
 }
 
 export const rules = P;
-export const api = () => ({open: powerDialog, state, on, run, edit: editPlace, remove: removePlace, meditate, gatherTass, absorbTass, dream, reave, memberLeaves, destroy, placesIn, rules: P,
+export const api = () => ({open: powerDialog, state, setOffice, on, run, edit: editPlace, remove: removePlace, seedChronicle: seedChronicleCaerns, meditate, gatherTass, absorbTass, dream, reave, memberLeaves, destroy, placesIn, rules: P,
   caern: {moot: holdMoot, open: openCaern, raid: meetRaid, war: caernWar, reclaim: reclaimCaern, raise: raiseCaern, rules: C}});

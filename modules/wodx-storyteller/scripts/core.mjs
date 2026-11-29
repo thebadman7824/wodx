@@ -9,17 +9,17 @@
  * asks first), while anything automation does to a player character (an encounter on the road, a beat that calls
  * characters together, a solo result that changes the world) waits in the approval queue.
  */
-import * as W from "./world-rules.mjs";
-import * as Road from "./road-rules.mjs";
-import * as Country from "./country-rules.mjs";
-import * as MoneyRules from "./money-rules.mjs";
-import {secondsToNextDawn, secondsToNextDusk, describeTime} from "../../wodx-chronicle/scripts/calendar.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import * as W from "../../wodx-rules/storyteller/world-rules.mjs";
+import * as Road from "../../wodx-rules/storyteller/road-rules.mjs";
+import * as Country from "../../wodx-rules/storyteller/country-rules.mjs";
+import * as MoneyRules from "../../wodx-rules/storyteller/money-rules.mjs";
+import {secondsToNextDawn, secondsToNextDusk, describeTime} from "../../wodx-rules/core/calendar.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 export const MOD = "wodx-storyteller";
 export const SOCKET = `module.${MOD}`;
-export const VERSION = "0.111.1";
+export const VERSION = "0.118.8";
 export const T = {travel: `${MOD}.travel`, encounter: `${MOD}.encounter`, solo: `${MOD}.solo`, beat: `${MOD}.beat`};
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
@@ -321,8 +321,48 @@ export function tripWords(plan) {
 }
 
 /** Where a token lands on a scene: the place's own spot, else the middle of the scene. */
-function landing(scene, actor, at = null) {
-  const t = {...travelOf(scene), ...(at ? {x: at.x, y: at.y} : {})};
+/** #2490: the box round a region's shapes (rectangles, ellipses and polygons), or null. */
+export function regionBox(shapes = []) {
+  const xs = [], ys = [];
+  for ( const sh of shapes ?? [] ) {
+    if ( !sh ) continue;
+    if ( Array.isArray(sh.points) && sh.points.length >= 2 ) for ( let i = 0; i + 1 < sh.points.length; i += 2 ) { xs.push(sh.points[i]); ys.push(sh.points[i + 1]); }
+    else if ( sh.type === "ellipse" || sh.type === "circle" ) { const rx = sh.radiusX ?? sh.radius ?? 0, ry = sh.radiusY ?? sh.radius ?? 0; xs.push(sh.x - rx, sh.x + rx); ys.push(sh.y - ry, sh.y + ry); }
+    else if ( Number.isFinite(sh.x) && Number.isFinite(sh.y) ) { xs.push(sh.x, sh.x + (sh.width ?? 0)); ys.push(sh.y, sh.y + (sh.height ?? 0)); }
+  }
+  if ( !xs.length ) return null;
+  const x = Math.min(...xs), y = Math.min(...ys);
+  return {x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y};
+}
+const WAY_TYPE = `${MOD}.way`;
+const DOOR_NAME = /\b(door|doors|gate|entrance|entry|way in|threshold|front)\b/i;
+const OPEN_NAME = /\b(common room|taproom|tap room|hall|nave|street|square|market|yard|courtyard|bar|parlou?r|foyer|lobby)\b/i;
+/**
+ * #2490: where a traveller comes in when the place has no landing spot of its own: the Way on that scene that leads back
+ * to where they came from, else any Way there (a door or gate), else a region named for a door or a public room. The
+ * spot is a step inside, toward the middle of the map, so they stand by the door and not on the Way itself.
+ */
+export function entranceSpot(scene, from = null) {
+  const regions = all(scene?.regions);
+  if ( !regions.length ) return null;
+  const ways = regions.filter(r => all(r.behaviors).some(b => b.type === WAY_TYPE && !b.disabled));
+  const back = from ? ways.find(r => all(r.behaviors).some(b => b.type === WAY_TYPE && b.system?.to === from.id)) : null;
+  const pick = back ?? ways[0] ?? regions.find(r => DOOR_NAME.test(r.name ?? "")) ?? regions.find(r => OPEN_NAME.test(r.name ?? ""));
+  const box = pick ? regionBox(pick.shapes) : null;
+  if ( !box ) return null;
+  const d = scene.dimensions ?? {}, size = d.size ?? scene.grid?.size ?? 100;
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  if ( !ways.includes(pick) ) return {x: cx, y: cy};
+  const mx = (d.sceneX ?? 0) + (d.sceneWidth ?? scene.width ?? 1000) / 2, my = (d.sceneY ?? 0) + (d.sceneHeight ?? scene.height ?? 1000) / 2;
+  const dx = mx - cx, dy = my - cy, len = Math.hypot(dx, dy) || 1;
+  const step = Math.max(box.w, box.h) / 2 + size;
+  return {x: cx + (dx / len) * step, y: cy + (dy / len) * step};
+}
+
+function landing(scene, actor, at = null, from = null) {
+  const spot = travelOf(scene), own = Number.isFinite(spot?.x) && Number.isFinite(spot?.y);
+  const door = !at && !own ? entranceSpot(scene, from) : null;
+  const t = {...spot, ...(at ? {x: at.x, y: at.y} : door ?? {})};
   const d = scene.dimensions ?? {};
   const size = (d.size ?? scene.grid?.size ?? 100);
   const w = (actor?.prototypeToken?.width ?? 1) * size, h = (actor?.prototypeToken?.height ?? 1) * size;
@@ -339,7 +379,7 @@ export async function moveToScene(actor, scene, {from = null, at = null} = {}) {
   if ( !isActiveGM() || !actor || !scene ) return null;
   const origin = from ?? whereIs(actor);
   if ( origin?.id === scene.id ) return all(scene.tokens).find(t => t.actorId === actor.id) ?? null;
-  const td = await actor.getTokenDocument(landing(scene, actor, at));
+  const td = await actor.getTokenDocument(landing(scene, actor, at, origin));
   const data = td?.toObject ? td.toObject() : td;
   const [made] = await scene.createEmbeddedDocuments("Token", [data], {wodxTravel: true});
   if ( origin ) {
@@ -438,6 +478,8 @@ export async function travel({actorId, destId, userId = null, approved = false, 
     text: `${plan.from ? `From ${sceneName(plan.from)} to` : "To"} ${plan.dest.name}, ${plan.trip?.modeLabel ? `${plan.trip.modeLabel.toLowerCase()}, ` : ""}${W.spanLabel(plan.minutes * 60)} on the way${plan.trip?.why?.length ? ` (slowed by ${plan.trip.why.join(", ")})` : ""}.${route}${halts}${paid}`,
     ...(sched?.toll ? {attention: `Forced pace: a Stamina roll (difficulty 7) for each of ${sched.toll} ${sched.toll === 1 ? "day" : "days"}, or a level of bashing harm each, for mounts too`} : {})});
   pull(user, plan.dest.id);
+  // #2490: the trip's time, for a table that keeps one clock (the Lone Chronicle moves the world clock on by it)
+  if ( plan.minutes ) Hooks.callAll("wodxTravelled", {actorId, userId: user, seconds: plan.minutes * 60, place: plan.dest.name, scene: plan.dest.scene?.id ?? null});
   // 0.49.0: a caravan out on the same road is noted for the Storyteller
   try { await game.modules.get(MOD)?.api?.upkeep?.caravans?.onTrip?.({actor, fromScene: plan.from?.id ?? null, destScene: plan.dest.id, start: plan.start, arrive: plan.arrive}); }
   catch (e) { console.error(`${MOD} | caravans`, e); }
@@ -487,7 +529,8 @@ export async function solo({actorId, kind = "other", hours = null, note = "", ch
   await log({kind: "solo", actor: actorId, name: actor.name, user, scene: where?.uuid ?? null, place: where ? sceneName(where) : null, hours: h, night, text,
     attention: changesWorld ? "A result that changes the world" : (pastDawn && sunBurns(actor) ? "Acting past dawn" : W.attentionOf(note))});
   if ( changesWorld ) {
-    await chron()?.propose?.({type: T.solo, title: `${actor.name}: ${label}`, detail: `${note || "No details given."} The player says this changes the world.`, data: {actorId, userId: user}});
+    await chron()?.propose?.({type: T.solo, title: `${actor.name}: ${label}`, detail: `${note || "No details given."} The player says this changes the world.`,
+      data: {actorId, userId: user, kind, label, note: String(note).slice(0, 300), place: where ? sceneName(where) : ""}});
   }
   return {ok: true, hours: h, end, pastDawn, waiting: !!changesWorld};
 }
@@ -626,9 +669,36 @@ export function registerHandlers() {
     // B4862: approved, the encounter is put on the map by the traveller (reach.mjs road)
     approve: async e => { const made = await game.modules.get(MOD)?.api?.reach?.road?.({actorId: e.data?.actorId, text: e.data?.text ?? ""}); if ( !made?.length ) { const a = game.actors.get(e.data?.actorId); await log({kind: "note", actor: e.data?.actorId, name: a?.name, user: e.data?.userId, text: `On the road: ${e.data?.text ?? ""}`}); } },
     reject: async e => { const a = game.actors.get(e.data?.actorId); await log({kind: "note", actor: e.data?.actorId, name: a?.name, user: e.data?.userId, text: "The road was quiet after all."}); }});
-  c.registerApprovalHandler(T.solo, {label: "Solo result"});
+  // B6751: a solo result that changes the world stands as a deed: on the character's standing (WoDX NPC) and as a tale
+  // that goes round, which the player sees in What they say about you. Turned down, it stays a private act.
+  c.registerApprovalHandler(T.solo, {label: "Solo result", approve: e => soloStands(e, true), reject: e => soloStands(e, false)});
   c.registerApprovalHandler(T.beat, {label: "Beat",
     approve: async e => { const d = e.data ?? {}; const r = await convene({actorIds: d.actorIds ?? [], sceneId: d.sceneId, reason: d.reason ?? "", by: "a beat"}); if ( !r.ok ) ui.notifications.warn(r.why); }});
+}
+
+/** A solo result that changes the world, decided: approved, a deed and a tale; turned down, a private act. */
+export async function soloStands(e, ok) {
+  const d = e?.data ?? {}, actor = game.actors.get(d.actorId);
+  if ( !actor ) return null;
+  const did = W.plain(d.note || String(e?.detail ?? "").replace(/ The player says this changes the world\.$/, "") || d.label || "").slice(0, 200);
+  const user = d.userId ?? ownerOf(actor)?.id ?? null;
+  if ( !ok ) {
+    await log({kind: "note", actor: actor.id, name: actor.name, user, text: `The Storyteller kept it a private act: ${did || d.label || "a solo act"}.`});
+    await tell(user, `<p><strong>${esc(actor.name)}</strong>: ${esc(did || "the act")} stays between you and the night; the world does not hear of it.</p>`, {alsoGM: true});
+    return null;
+  }
+  let tale = null;
+  if ( did ) {
+    const standing = npc()?.standing?.deed;
+    try {
+      // WoDX NPC keeps the deed on the character's standing and starts the tale; without it, the tale alone
+      if ( typeof standing === "function" ) await standing(actor, {community: "town", delta: 0, text: did});
+      else tale = await game.modules.get(MOD)?.api?.rumours?.tale?.({about: actor.id, did, where: d.place ?? "", tone: 0});
+    } catch (err) { console.error(`${MOD} | solo deed`, err); }
+  }
+  await log({kind: "note", actor: actor.id, name: actor.name, user, text: `The Storyteller let it stand: ${did || d.label || "a solo act"}. Word of it goes round.`});
+  await tell(user, `<p><strong>${esc(actor.name)}</strong>: ${esc(did || "the act")} stands. Word of it goes round; see What they say about you.</p>`, {alsoGM: true});
+  return tale;
 }
 
 /* ------------------------------------------------------------------ */

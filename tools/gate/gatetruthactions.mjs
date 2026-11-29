@@ -29,6 +29,10 @@
  *   10. the same in WoDX Combat's attack window (B6378): a mortal with Destiny 2 punches from the window with the box
  *      ticked; the first attack roll comes up 1s, it is rolled again at once (10s) before the defence and damage, the
  *      blow lands (the target is hurt) and one reroll of the story is spent
+ *   11. Drained on a social roll (B6663): a mortal persuades an NPC from "With this person", Drained off then on; the
+ *      card's difficulty is one higher with Drained named (the attitude is put back between the two)
+ *   12. Drained on a feeding roll (B6663): a hungry vampire feeds, Drained off then on; the Hunger roll is at 6, then 7
+ *      with Drained named
  * Result: Data/wodx-gate/gatetruthactions-result.json.
  */
 import {gate, waitFor, newestMessage} from "./kit.mjs";
@@ -55,6 +59,12 @@ async function uFor(face) {
     if ( (await new Roll("1d10").evaluate()).dice[0].results[0].result === face ) return u;
   }
   throw new Error(`no value gives a ${face}`);
+}
+
+/** B7311: the first frames of a stack that are not Foundry's own or this helper's, short (module and file:line). */
+function callers(stack, n = 3) {
+  return String(stack ?? "").split("\n").slice(1).filter(l => /\bat\b/.test(l) && !/\/scripts\/foundry|\/foundry\.m?js|callers|\bwho\b|onPre|onHold/.test(l))
+    .slice(0, n).map(l => l.trim().replace(/^at\s+/, "").replace(/\(?https?:\/\/[^/]+\//, "(").replace(/\?[^:)]*/, "")).join(" < ");
 }
 
 /** Answer the next Actions window: fill the fields, press OK. */
@@ -231,27 +241,48 @@ export async function run() {
 
     await G.step("6. a frenzy check in a fight is held turn by turn", async () => {
       await fixDice(10); // every die a 10: Self-Control 2 gives 2 successes a roll
-      const [fight] = await G.make(Combat, [{scene: scene.id}]);
-      await fight.createEmbeddedDocuments("Combatant", [{tokenId: tBeast.id, sceneId: scene.id, actorId: beast.id, initiative: 20},
-        {tokenId: tOther.id, sceneId: scene.id, actorId: other.id, initiative: 5}]);
-      await fight.startCombat();
-      const onBeast = () => fight.combatant?.actorId === beast.id;
-      const toTurn = async want => { for ( let i = 0; i < 4 && onBeast() !== want; i++ ) { await fight.nextTurn(); await wait(400); } };
-      await toTurn(false);
-      const since = Date.now(), re = /Frenzy check|Instinct check/;
-      await beast.update({"system.health.damage.lethal": 4});
-      await waitFor(() => cardsOf(since, beast, re).length >= 1, 10000);
-      await wait(1500);
-      const first = {cards: cardsOf(since, beast, re).length, total: num(beast.getFlag(MOD, "beastHold")?.d?.total), left: num(beast.getFlag(MOD, "beastHold")?.left)};
-      await toTurn(true); await wait(800);
-      const held = {cards: cardsOf(since, beast, re).length, left: num(beast.getFlag(MOD, "beastHold")?.left)};
-      await toTurn(false); await toTurn(true);
-      await waitFor(() => cardsOf(since, beast, re).length >= 2, 8000);
-      await wait(500);
-      const second = {cards: cardsOf(since, beast, re).length, total: num(beast.getFlag(MOD, "beastHold")?.d?.total)};
-      G.ok("6. a frenzy check in a fight is held turn by turn", first.cards === 1 && first.total === 2 && first.left === 2 && held.cards === 1 && held.left === 1
-        && second.cards === 2 && second.total === 4 && !beast.system?.conditions?.isfrenzy, {first, held, second});
-      CONFIG.Dice.randomUniform = dice;
+      // B7311: this step moves the turns by hand and counts the Beast's turns, so nothing else may move them or act in
+      // the fight: the turn conductor is off and WoDX NPC is off on this scene (the other fighter is an NPC, and a world
+      // at Balanced runs NPC turns by itself). Every turn move and every change to the hold is logged with who made it,
+      // so a failure names what moved the fight.
+      const was = {conductor: (() => { try { return game.settings.get("wodx-combat", "turnConductor"); } catch (e) { return undefined; } })(),
+        npc: scene.getFlag("wodx-npc", "mode") ?? null};
+      if ( was.conductor !== undefined && was.conductor !== "off" ) await game.settings.set("wodx-combat", "turnConductor", "off");
+      if ( game.modules.get("wodx-npc")?.active ) await scene.setFlag("wodx-npc", "mode", "off");
+      const log = [], t6 = Date.now(), who = () => callers(new Error().stack);
+      const onPre = (c, ch) => { if ( "turn" in (ch ?? {}) || "round" in (ch ?? {}) ) log.push({ms: Date.now() - t6, pre: `${c.round}.${c.turn} to ${ch.round ?? c.round}.${ch.turn ?? c.turn}`, by: who()}); };
+      const onTurn = (c, ch) => { if ( "turn" in (ch ?? {}) || "round" in (ch ?? {}) ) log.push({ms: Date.now() - t6, turn: `${c.round}.${c.turn}`, on: c.combatant?.name ?? null, same: c.id === fight?.id}); };
+      const onHold = (a, ch) => { if ( a.id === beast.id && foundry.utils.hasProperty(ch ?? {}, `flags.${MOD}`) && JSON.stringify(ch.flags[MOD]).includes("beastHold") )
+        log.push({ms: Date.now() - t6, hold: a.getFlag(MOD, "beastHold")?.left ?? null, by: who()}); };
+      const hooks = [["preUpdateCombat", Hooks.on("preUpdateCombat", onPre)], ["updateCombat", Hooks.on("updateCombat", onTurn)], ["updateActor", Hooks.on("updateActor", onHold)]];
+      let fight;
+      try {
+        [fight] = await G.make(Combat, [{scene: scene.id}]);
+        await fight.createEmbeddedDocuments("Combatant", [{tokenId: tBeast.id, sceneId: scene.id, actorId: beast.id, initiative: 20},
+          {tokenId: tOther.id, sceneId: scene.id, actorId: other.id, initiative: 5}]);
+        await fight.startCombat();
+        const onBeast = () => fight.combatant?.actorId === beast.id;
+        const toTurn = async want => { for ( let i = 0; i < 4 && onBeast() !== want; i++ ) { await fight.nextTurn(); await wait(400); } };
+        await toTurn(false);
+        const since = Date.now(), re = /Frenzy check|Instinct check/;
+        await beast.update({"system.health.damage.lethal": 4});
+        await waitFor(() => cardsOf(since, beast, re).length >= 1, 10000);
+        await wait(1500);
+        const first = {cards: cardsOf(since, beast, re).length, total: num(beast.getFlag(MOD, "beastHold")?.d?.total), left: num(beast.getFlag(MOD, "beastHold")?.left)};
+        await toTurn(true); await wait(800);
+        const held = {cards: cardsOf(since, beast, re).length, left: num(beast.getFlag(MOD, "beastHold")?.left)};
+        await toTurn(false); await toTurn(true);
+        await waitFor(() => cardsOf(since, beast, re).length >= 2, 8000);
+        await wait(500);
+        const second = {cards: cardsOf(since, beast, re).length, total: num(beast.getFlag(MOD, "beastHold")?.d?.total)};
+        G.ok("6. a frenzy check in a fight is held turn by turn", first.cards === 1 && first.total === 2 && first.left === 2 && held.cards === 1 && held.left === 1
+          && second.cards === 2 && second.total === 4 && !beast.system?.conditions?.isfrenzy, {first, held, second, was, log: log.slice(0, 30)});
+      } finally {
+        for ( const [h, id] of hooks ) Hooks.off(h, id);
+        CONFIG.Dice.randomUniform = dice;
+        if ( was.conductor !== undefined && was.conductor !== "off" ) await game.settings.set("wodx-combat", "turnConductor", was.conductor);
+        if ( game.modules.get("wodx-npc")?.active ) { if ( was.npc === null ) await scene.unsetFlag("wodx-npc", "mode"); else await scene.setFlag("wodx-npc", "mode", was.npc); }
+      }
     });
 
     await G.step("7. the voice's before level rides in the update", async () => {
@@ -367,6 +398,64 @@ export async function run() {
       G.ok("10. Destiny rolls a failed attack again in WoDX Combat's window", offered === true && !!card && num(res?.attack?.successes) > 0 && used === 1 && hurt() > hurt0,
         {offered, card: !!card, atk: res?.attack?.successes ?? null, used, hurt: [hurt0, hurt()]});
       for ( const c of game.combats.filter(c => c.combatants.some(x => x.tokenId === tH.id)) ) { try { await c.delete(); } catch (e) { /* gone */ } }
+    });
+    await G.step("11. Drained reaches a social roll", async () => {
+      // B6663: the same Persuade from "With this person", Drained off then on: the card's difficulty is one higher, named
+      const N = game.modules.get("wodx-npc")?.active ? game.modules.get("wodx-npc").api : null;
+      const [talker, mark] = await G.make(Actor, [{name: "Gate TA Talker", type: "Mortal", ownership: {default: 3}, prototypeToken: {actorLink: true}},
+        {name: "Gate TA Mark", type: "Mortal", prototypeToken: {actorLink: true}}]);
+      await talker.update({"system.attributes.charisma.value": 3, "system.attributes.charisma.total": 3, "system.abilities.expression.value": 2});
+      const [, tMark] = await G.tokens(scene, [{actor: talker, x: 14, y: 6}, {actor: mark, x: 15, y: 6}]);
+      await waitFor(() => !!tMark?.object, 6000);
+      const fd = {bonus: 0, extraDiff: 0, specialty: false, wp: false, aura: false, offer: "fair", offerText: ""};
+      const roll = async () => {
+        // the attitude is put back before each roll, so only the condition moves the difficulty
+        try { await N?.attitude?.apply?.(mark, talker, {to: 0, why: "gate"}); } catch (e) { /* no NPC api: the shift stays 0 */ }
+        const since = Date.now();
+        await A.social(talker, tMark.object, "persuade", fd);
+        const test = m => !m.blind && m.speaker?.actor === talker.id && /dice, diff/.test(m.content ?? "");
+        await waitFor(() => newestMessage(since, test), 6000);
+        const m = newestMessage(since, test);
+        return {diff: diffOn(m), named: /Drained/.test(m?.content ?? "")};
+      };
+      let off, on;
+      try {
+        await fixDice(10);
+        off = await roll();
+        await C.conditions.setCondition(talker, "drained", true);
+        await waitFor(() => talker.statuses?.has?.("wodx-drained"), 4000);
+        on = await roll();
+      } finally { CONFIG.Dice.randomUniform = dice; await C.conditions.setCondition(talker, "drained", false).catch(() => null); }
+      G.ok("11. Drained reaches a social roll", off?.diff > 0 && on?.diff === Math.min(10, off.diff + 1) && on.named && !off.named, {off, on});
+    });
+
+    await G.step("12. Drained reaches a feeding roll", async () => {
+      // B6663: a hungry vampire's Hunger roll when feeding (Self-Control at 6), Drained off then on: 6, then 7 and named
+      const [hungry, donor] = await G.make(Actor, [vamp("Gate TA Hungry"), {name: "Gate TA Donor", type: "Mortal"}]);
+      await hungry.update({...base});
+      const [, tDonor] = await G.tokens(scene, [{actor: hungry, x: 14, y: 8}, {actor: donor, x: 15, y: 8}]);
+      await waitFor(() => !!tDonor?.object, 6000);
+      const hunger = async () => {
+        await hungry.update({"system.advantages.bloodpool.temporary": 2}); // under 7 - Self-Control 2: hungry
+        const since = Date.now();
+        const p = answer({take: 1, willing: true});
+        await A.feed({actor: hungry, vessel: tDonor.object});
+        await p;
+        const test = m => /Hunger:/.test(m.content ?? "") && (m.speaker?.actor === hungry.id || (m.content ?? "").includes(hungry.name));
+        await waitFor(() => newestMessage(since, test), 8000);
+        const m = newestMessage(since, test);
+        const hit = /Hunger:[\s\S]*?(\d+) dice, diff (\d+)([\s\S]*?)<\/div>/.exec(m?.content ?? "");
+        return {diff: num(hit?.[2]), named: /Drained/.test(hit?.[3] ?? "")};
+      };
+      let off, on;
+      try {
+        await fixDice(10); // the Hunger roll holds: no gorging
+        off = await hunger();
+        await C.conditions.setCondition(hungry, "drained", true);
+        await waitFor(() => hungry.statuses?.has?.("wodx-drained"), 4000);
+        on = await hunger();
+      } finally { CONFIG.Dice.randomUniform = dice; await C.conditions.setCondition(hungry, "drained", false).catch(() => null); }
+      G.ok("12. Drained reaches a feeding roll", off?.diff === 6 && on?.diff === 7 && on.named && !off.named, {off, on});
     });
     G.R.notes.push(`ran ${Math.round((Date.now() - t0) / 1000)} s`);
   } catch (e) {

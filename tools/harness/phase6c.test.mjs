@@ -51,8 +51,8 @@ function actor(name, {type = "Mortal", wp = [5, 5], attrs = {}, abilities = {}, 
   return a;
 }
 
-const WR = await import(join(root, "modules/wodx-actions/scripts/wraith-rules.js"));
-const HR = await import(join(root, "modules/wodx-actions/scripts/hunter-rules.js"));
+const WR = await import(join(root, "modules/wodx-rules/actions/wraith-rules.js"));
+const HR = await import(join(root, "modules/wodx-rules/actions/hunter-rules.js"));
 const ARC = JSON.parse(readFileSync(join(root, "modules/wodx-actions/data/arcanoi-w20.json"), "utf8"));
 const WD = JSON.parse(readFileSync(join(root, "modules/wodx-actions/data/wraith-w20.json"), "utf8"));
 
@@ -79,6 +79,8 @@ test("an art's difficulty: the Shroud across, the target's traits, the realm for
   assert.equal(WR.realmAngst("Outrage", "labyrinth"), 1);
   assert.equal(WR.realmAngst("Pandemonium", "tempest", [1, 1, 7]), 2);
   assert.equal(WR.realmAngst("Pandemonium", "shadowlands", [1]), 0);
+  // B6920: Wraith 20th p. 204, the Shadow never gains Angst from Pandemonium in the Labyrinth
+  assert.equal(WR.realmAngst("Pandemonium", "labyrinth", [1, 1, 2, 7]), 0, "no Angst from Pandemonium in the Labyrinth");
 });
 
 test("the Arcanoi library: every art has a known Arcanos, a page, a pool and cost the rules can read", () => {
@@ -441,13 +443,15 @@ test("ghouls outside the Dark Ages: overfeeding past the pool plus Stamina calls
 
 /* ---------------- Hunter: The Reckoning ---------------- */
 
-const KR2 = await import(join(root, "modules/wodx-actions/scripts/reckoning-rules.js"));
+const KR2 = await import(join(root, "modules/wodx-rules/actions/reckoning-rules.js"));
 const RX = await import(join(root, "modules/wodx-actions/scripts/reckoning.js"));
 
 test("the imbued: creeds, 35 edges in seven paths, edge levels follow the Virtue, risking, cashing in, derangements", () => {
   assert.equal(Object.keys(KR2.CREEDS).length, 7);
-  assert.equal(KR2.EDGES.length, 35);
-  for ( const p of Object.keys(KR2.PATHS) ) assert.deepEqual(KR2.EDGES.filter(e => e.path === p).map(e => e.level), [1, 2, 3, 4, 5], p);
+  // the core book's 35 (the creed books' edges, B7834, are counted in hunter-creed-edges.test.mjs)
+  const core = KR2.EDGES.filter(e => !e.book);
+  assert.equal(core.length, 35);
+  for ( const p of Object.keys(KR2.PATHS).filter(p => !KR2.PATHS[p].book) ) assert.deepEqual(core.filter(e => e.path === p).map(e => e.level), [1, 2, 3, 4, 5], p);
   assert.equal(KR2.edgeAllowed(KR2.edgeFor("Cleave"), {zeal: 1}), true);
   assert.equal(KR2.edgeAllowed(KR2.edgeFor("Smite"), {zeal: 3}), false);
   assert.equal(KR2.edgeDifficulty(KR2.edgeFor("Burden"), {t: {stamina: 4}}), 7);

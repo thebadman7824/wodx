@@ -1,6 +1,6 @@
 /**
  * A first-login walk through The Lone Chronicle, with a screenshot at every step (B5145). It plays a brand-new lone
- * player in a real browser, so what Ben sees on his first night is seen first.
+ * player in a real browser, so what the owner sees on his first night is seen first.
  *   node tools/solo/walk.mjs --phase setup   --url https://localhost:30010 --out <folder>   (no seat running)
  *   node tools/solo/seat.mjs --url https://localhost:30010                                    (leave it running)
  *   node tools/solo/walk.mjs --phase walk    --url https://localhost:30010 --out <folder>
@@ -13,7 +13,7 @@
  *   panel window opened and closed (time, travel, I am stuck, the curtain; pause twice); 08 the Storyteller tools on,
  *   each tool window, then off. Each step is pass or fail in walk-result.json; nothing moves the clock.
  * cleanup (as Gamemaster Test): deletes the Walk Test user, the character the walk made and its token, puts the
- *   clock back. The landing stays the active scene, for Ben's own first login.
+ *   clock back. The landing stays the active scene, for the owner's own first login.
  * No password is typed or stored. Playwright comes from tools/harness.
  */
 import {createRequire} from "node:module";
@@ -96,8 +96,13 @@ try {
     });
     await step("02 the first screen", async () => {
       await sleep(2500);
-      const s = await evalIn(() => ({scene: canvas.scene?.name ?? null, map: !!(canvas.scene?.background?.src), dark: canvas.scene?.environment?.darknessLevel ?? null, seat: !!game.users.activeGM}));
-      return {pass: !!s.scene && s.seat, ...s, shot: await shot("first-screen")};
+      // #2476: the map's file must load on the player's client, not just be named on the scene
+      const s = await evalIn(async () => {
+        const src = canvas.scene?.background?.src ?? "";
+        const loads = src ? await fetch(src, {method: "HEAD"}).then(r => r.ok).catch(() => false) : false;
+        return {scene: canvas.scene?.name ?? null, map: !!src, src, loads, dark: canvas.scene?.environment?.darknessLevel ?? null, seat: !!game.users.activeGM};
+      });
+      return {pass: !!s.scene && s.seat && (!s.map || s.loads), ...s, shot: await shot("first-screen")};
     });
     await step("03 the arrival window", async () => {
       const dlg = page.locator(".wsolo-arrive");
@@ -112,8 +117,11 @@ try {
       await page.waitForFunction(() => !!game.user.character && canvas.tokens?.controlled?.some(t => t.actor?.id === game.user.character.id), null, {timeout: 30000});
       await sleep(1500);
       const s = await evalIn(() => ({name: game.user.character?.name, type: game.user.character?.type, scene: canvas.scene?.name, controlled: canvas.tokens.controlled.length,
-        wizard: [...foundry.applications.instances.values()].some(a => String(a.id).startsWith("wodx-wizard-") && a.rendered)}));
-      return {pass: s.controlled > 0 && s.wizard && s.type === "Vampire", ...s, shot: await shot("token-and-wizard")};
+        wizard: [...foundry.applications.instances.values()].some(a => String(a.id).startsWith("wodx-wizard-") && a.rendered),
+        // #2475: the token sees something in the dark
+        sight: canvas.tokens.controlled[0]?.document?.sight?.range ?? 0,
+        want: game.modules.get("wodx-solo")?.api?.rules?.sightRange?.(canvas.scene?.grid?.distance) ?? null}));
+      return {pass: s.controlled > 0 && s.wizard && s.type === "Vampire" && s.sight > 0 && (s.want === null || s.sight === s.want), ...s, shot: await shot("token-and-wizard")};
     });
     await step("05 the first-night tour", async () => {
       await evalIn(() => { for ( const a of [...foundry.applications.instances.values()] ) if ( String(a.id).startsWith("wodx-wizard-") ) a.close(); });
@@ -158,6 +166,9 @@ try {
     await step("08 the Storyteller tools", async () => {
       await evalIn(() => { const d = document.querySelector("#wodx-solo-panel details.wsolo-more"); if ( d ) d.open = true; });
       await page.locator("#wodx-solo-panel [data-action=sttoggle]").click();
+      // Turning them on asks first (a Yes/No window): answer Yes as the player would
+      const yes = page.locator(".application.dialog button[data-action=yes]").last();
+      await yes.waitFor({state: "visible", timeout: 10000}).then(() => yes.click()).catch(() => null);
       await page.waitForSelector("#wodx-solo-panel [data-action=st]", {timeout: 10000});
       const ids = await evalIn(() => [...document.querySelectorAll("#wodx-solo-panel [data-action=st]")].map(b => b.dataset.id));
       const seen = [];

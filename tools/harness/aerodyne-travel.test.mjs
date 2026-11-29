@@ -1,9 +1,9 @@
 // B6628: travel by aerodyne and aerocab on the World of Future Darkness branch (desk 2026-11-16).
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import * as R from "../../modules/wodx-storyteller/scripts/road-rules.mjs";
-import * as C from "../../modules/wodx-storyteller/scripts/country-rules.mjs";
-import * as D from "../../modules/wodx-storyteller/data/country.mjs";
+import * as R from "../../modules/wodx-rules/storyteller/road-rules.mjs";
+import * as C from "../../modules/wodx-rules/storyteller/country-rules.mjs";
+import * as D from "../../modules/wodx-rules/storyteller/data/country.mjs";
 
 const at = (town, km = 0, dir = "N") => ({at: {town, km, dir}, name: D.TOWNS[town][0]});
 

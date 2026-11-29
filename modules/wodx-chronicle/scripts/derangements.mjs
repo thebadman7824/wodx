@@ -11,11 +11,11 @@
  * game.modules.get("wodx-chronicle").api.derangements = {rules, of, hold, gain, end, boutOf}.
  */
 import {MODULE_ID, esc} from "./util.mjs";
-import * as D from "./derangement-rules.mjs";
+import * as D from "../../wodx-rules/chronicle/derangement-rules.mjs";
 import {registerCondition, setCondition, hasCondition} from "./conditions.mjs";
 import {addSource} from "./traits.mjs";
 import {isQuiet, isLightTouch} from "./quiet.mjs";
-import * as TERMS from "./terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 const FLAG = "bout";
 const now = () => game.time?.worldTime ?? 0;

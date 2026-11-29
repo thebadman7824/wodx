@@ -14,8 +14,8 @@
  * bonus rows: [type, setting, value] as wodx-library gear-rules.mjs writes them (attr, dice, fixed, ab, abd, soak,
  * health, move, init). spec: an effects result (mage-da-effects.js helpers). once: per "scene" or "day".
  */
-import { H, T, C, N, S, MV, outcomesOf } from "./mage-da-effects.js";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import { H, T, C, N, S, MV, outcomesOf } from "../../wodx-rules/actions/mage-da-effects.js";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
 export const BOOK = "W20";
@@ -242,3 +242,14 @@ export function burstDice(p, levels = 1) {
 
 /** The page line for a card. */
 export const pageOf = p => W(p.p);
+
+/**
+ * B6662: a power aimed at another character (harm, a hold, sway or fear, or a change put straight on the target's
+ * sheet), so a carried ward or Magic Resistance on that target makes its roll harder. A power on the fomor's own
+ * body, a sense, a summoning or a way of moving is not.
+ */
+const AIMED = ["harm", "hold", "sway", "fear"];
+export function aimedAtOther(p) {
+    if (!p || p.self || p.sense || p.numbing || p.feed) return false;
+    return !!(p.drain || p.dull || p.sick || p.gnosisDrain || (p.keywords ?? []).some(k => AIMED.includes(k)));
+}

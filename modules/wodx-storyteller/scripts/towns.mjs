@@ -13,19 +13,19 @@
  * Hidden world state wodx-storyteller.townState. Big events start rumours from the town's traders, go in the
  * Storyteller's log, and fire wodxTown {town, kind, text, big} for other modules (passers-by, factions, town scars).
  */
-import * as TR from "./town-rules.mjs";
+import * as TR from "../../wodx-rules/storyteller/town-rules.mjs";
 import * as TownLooks from "./town-looks.mjs";
 import * as TownScars from "./town-scars.mjs";
-import * as MT from "./market-turn-rules.mjs";
-import * as MK from "./market-rules.mjs";
-import * as MV from "./market-moves-rules.mjs";
-import * as News from "./market-news-rules.mjs";
+import * as MT from "../../wodx-rules/storyteller/market-turn-rules.mjs";
+import * as MK from "../../wodx-rules/storyteller/market-rules.mjs";
+import * as MV from "../../wodx-rules/storyteller/market-moves-rules.mjs";
+import * as News from "../../wodx-rules/storyteller/market-news-rules.mjs";
 import * as Markets from "./markets.mjs";
 import * as Rumours from "./rumours.mjs";
 import * as Battles from "./battles.mjs";
 import {MOD, esc, chron, isActiveGM, isPC, gmIds, setting, log} from "./core.mjs";
-import {describeTime} from "../../wodx-chronicle/scripts/calendar.mjs";
-import {WORLD_REGIONS} from "../../wodx-chronicle/scripts/world-rules.mjs";
+import {describeTime} from "../../wodx-rules/core/calendar.mjs";
+import {WORLD_REGIONS} from "../../wodx-rules/chronicle/world-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 
 export const TYPE = `${MOD}.town`;
@@ -43,7 +43,7 @@ function seeded(seed) { let a = hashOf(seed) || 1; return () => { a |= 0; a = (a
 
 export function registerTownSettings() {
   game.settings.register(MOD, "townTurn", {name: "Towns change over time", scope: "world", config: true, type: String, default: "auto",
-    hint: "Once a week of game time every market's town grows or shrinks, does better or worse and grows angrier or calmer, from its market, sieges, plague years and disasters (fire, flood, storm, earthquake, failed harvests), with riots and risings when anger boils over. Auto: the week lands with an Undo card; an event where a player character stands waits in the approval queue. Suggest: every change waits in the queue. Off: towns change only by hand.",
+    hint: "Each week every town grows or shrinks and grows angrier or calmer, with riots when anger boils over.",
     choices: {auto: "Auto", suggest: "Suggest", off: "Off"}});
   game.settings.register(MOD, "townState", {scope: "world", config: false, type: Object, default: TR.blankState()});
 }
@@ -251,35 +251,44 @@ async function onEventFired(e) {
   if ( n ) await landNow([n], e?.name ? `the news (${e.name})` : "the news");
 }
 
+/** B7177: town and key pairs being landed now. A second battle step that arrives while the first is still landing
+ * (a slow world, two assaults close together) used to pass the seen check and sack the town twice. */
+const LANDING = new Set();
 async function onBattle({battle, step} = {}) {
   if ( !isActiveGM() || !battle?.over || !step ) return;
   const m = TR.townOfPlace(battle.place || battle.war?.place, Markets.state().markets, sceneName);
   if ( !m ) return;
   const st = state();
   const key = `battle:${battle.id}`;
-  if ( st.towns[m.id]?.seen?.includes(key) ) return;
+  if ( st.towns[m.id]?.seen?.includes(key) || LANDING.has(`${m.id}|${key}`) ) return;
   const n = TR.battleEvent(battle, m.id);
   if ( !n ) return;
-  const r = await landNow([n], battle.name || "the battle");
-  // A battle reaches a town once, whatever is undone or fought on after
-  const s2 = state();
-  if ( s2.towns[m.id] ) { s2.towns[m.id].seen = [...s2.towns[m.id].seen, key].slice(-40); await save(s2); }
-  return r;
+  LANDING.add(`${m.id}|${key}`);
+  try {
+    const r = await landNow([n], battle.name || "the battle");
+    // A battle reaches a town once, whatever is undone or fought on after
+    const s2 = state();
+    if ( s2.towns[m.id] ) { s2.towns[m.id].seen = [...s2.towns[m.id].seen, key].slice(-40); await save(s2); }
+    return r;
+  } finally { LANDING.delete(`${m.id}|${key}`); }
 }
 
-/** A Rothenstein saga step that changes its town (hook wodxSaga with `town`; B3670). Once per step. */
+/** A chronicle's saga step that changes its town (hook wodxSaga with `town`; B3670). Once per step. */
 async function onSaga(p = {}) {
   if ( !isActiveGM() || !p.town || !p.where ) return null;
   const m = TR.townOfPlace(p.where, Markets.state().markets, sceneName);
   if ( !m ) return null;
   const key = `saga:${p.book}:${p.step}`;
-  if ( state().towns[m.id]?.seen?.includes(key) ) return null;
+  if ( state().towns[m.id]?.seen?.includes(key) || LANDING.has(`${m.id}|${key}`) ) return null;
   const n = TR.sagaEvent(p.town, m.id, p.title ?? "");
   if ( !n ) return null;
-  const r = await landNow([n], p.title ? `the saga (${p.title})` : "the saga");
-  const s2 = state();
-  if ( s2.towns[m.id] ) { s2.towns[m.id].seen = [...s2.towns[m.id].seen, key].slice(-40); await save(s2); }
-  return r;
+  LANDING.add(`${m.id}|${key}`);
+  try {
+    const r = await landNow([n], p.title ? `the saga (${p.title})` : "the saga");
+    const s2 = state();
+    if ( s2.towns[m.id] ) { s2.towns[m.id].seen = [...s2.towns[m.id].seen, key].slice(-40); await save(s2); }
+    return r;
+  } finally { LANDING.delete(`${m.id}|${key}`); }
 }
 
 /**

@@ -5,7 +5,7 @@
    "action"
   ],
   "uses": [
-   "modules/wodx-library/scripts/use.mjs:431"
+   "modules/wodx-library/scripts/use.mjs:435"
   ]
  },
  {
@@ -33,7 +33,7 @@
    "autoTorporRise"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/fate.mjs:249"
+   "modules/wodx-solo/scripts/fate.mjs:250"
   ]
  },
  {
@@ -43,7 +43,7 @@
   ],
   "uses": [
    "modules/wodx-combat/scripts/conductor.js:66",
-   "modules/wodx-combat/scripts/main.js:802"
+   "modules/wodx-combat/scripts/main.js:840"
   ]
  },
  {
@@ -52,7 +52,47 @@
    "clock"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:311"
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:313"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "curses",
+   "RETREAT",
+   "kinds"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/cell.mjs:244"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "domain",
+   "oaths"
+  ],
+  "uses": [
+   "modules/wodx-sheets/scripts/main.mjs:389"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "domain",
+   "state"
+  ],
+  "uses": [
+   "modules/wodx-sheets/scripts/main.mjs:388"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "domainDA"
+  ],
+  "uses": [
+   "modules/wodx-sheets/scripts/main.mjs:399"
   ]
  },
  {
@@ -68,11 +108,20 @@
  {
   "target": "wodx-actions",
   "path": [
+   "endRetreat"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/cell.mjs:178"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
    "enterTorpor"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:224",
-   "modules/wodx-solo/scripts/fate.mjs:232"
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:226",
+   "modules/wodx-solo/scripts/fate.mjs:233"
   ]
  },
  {
@@ -81,7 +130,7 @@
    "fortune"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:190"
+   "modules/wodx-combat/scripts/main.js:197"
   ]
  },
  {
@@ -91,7 +140,7 @@
    "html"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:191"
+   "modules/wodx-combat/scripts/main.js:198"
   ]
  },
  {
@@ -101,7 +150,7 @@
    "name"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:1046"
+   "modules/wodx-combat/scripts/main.js:1114"
   ]
  },
  {
@@ -111,7 +160,7 @@
    "use"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:1040"
+   "modules/wodx-combat/scripts/main.js:1108"
   ]
  },
  {
@@ -148,7 +197,7 @@
    "getKind"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:202",
+   "modules/wodx-actions/scripts/social.js:235",
    "modules/wodx-chronicle/scripts/player-view.mjs:68",
    "modules/wodx-solo/scripts/fate.mjs:49"
   ]
@@ -159,7 +208,9 @@
    "harrowing"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/advance.mjs:230"
+   "modules/wodx-creation/scripts/advance.mjs:236",
+   "modules/wodx-storyteller/scripts/upkeep.mjs:389",
+   "modules/wodx-storyteller/scripts/upkeep.mjs:422"
   ]
  },
  {
@@ -168,9 +219,9 @@
    "healPlan"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/aftercare.mjs:151",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:276",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:329"
+   "modules/wodx-npc/scripts/aftercare.mjs:217",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:278",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:331"
   ]
  },
  {
@@ -185,11 +236,30 @@
  {
   "target": "wodx-actions",
   "path": [
+   "homestead"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/cell.mjs:156"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "hunt"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/apps.mjs:186",
+   "modules/wodx-storyteller/scripts/between.mjs:432"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
    "learnGift"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/apps.mjs:359",
-   "modules/wodx-creation/scripts/apps.mjs:432"
+   "modules/wodx-creation/scripts/apps.mjs:381",
+   "modules/wodx-creation/scripts/apps.mjs:475"
   ]
  },
  {
@@ -204,12 +274,31 @@
  {
   "target": "wodx-actions",
   "path": [
+   "pietyPrompt"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/cell.mjs:98"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "powerMods",
+   "defend"
+  ],
+  "uses": [
+   "modules/wodx-combat/scripts/main.js:1474"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
    "powerMods",
    "of"
   ],
   "uses": [
    "modules/wodx-combat/scripts/conductor.js:56",
-   "modules/wodx-combat/scripts/main.js:1349"
+   "modules/wodx-combat/scripts/main.js:1517"
   ]
  },
  {
@@ -219,7 +308,7 @@
    "spend"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:1052"
+   "modules/wodx-combat/scripts/main.js:1125"
   ]
  },
  {
@@ -248,8 +337,8 @@
    "quickCheck"
   ],
   "uses": [
-   "modules/wodx-library/scripts/use.mjs:222",
-   "modules/wodx-library/scripts/use.mjs:427"
+   "modules/wodx-library/scripts/use.mjs:226",
+   "modules/wodx-library/scripts/use.mjs:431"
   ]
  },
  {
@@ -264,6 +353,25 @@
  {
   "target": "wodx-actions",
   "path": [
+   "renownDeeds",
+   "rankChallenge"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/sept.mjs:150"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "retreat"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/cell.mjs:177"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
    "revealed"
   ],
   "uses": [
@@ -273,11 +381,29 @@
  {
   "target": "wodx-actions",
   "path": [
+   "roadFaith"
+  ],
+  "uses": [
+   "modules/wodx-sheets/scripts/main.mjs:399"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "roadFaithInfo"
+  ],
+  "uses": [
+   "modules/wodx-sheets/scripts/main.mjs:387"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
    "rotschreckAuto"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1404",
-   "modules/wodx-interactables/scripts/main.mjs:1423"
+   "modules/wodx-interactables/scripts/main.mjs:1411",
+   "modules/wodx-interactables/scripts/main.mjs:1430"
   ]
  },
  {
@@ -286,7 +412,7 @@
    "setWitnessState"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/orders.mjs:251"
+   "modules/wodx-npc/scripts/orders.mjs:257"
   ]
  },
  {
@@ -302,6 +428,15 @@
  {
   "target": "wodx-actions",
   "path": [
+   "suggestDeed"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/sept.mjs:44"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
    "trueFaith"
   ],
   "uses": [
@@ -312,11 +447,30 @@
  {
   "target": "wodx-actions",
   "path": [
+   "wakeOnHolyGround"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/cell.mjs:165"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
    "withPerson"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/talk.mjs:530",
-   "modules/wodx-npc/scripts/talk.mjs:554"
+   "modules/wodx-npc/scripts/talk.mjs:555",
+   "modules/wodx-npc/scripts/talk.mjs:579"
+  ]
+ },
+ {
+  "target": "wodx-actions",
+  "path": [
+   "witnessStep"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/c20.js:373",
+   "modules/wodx-actions/scripts/mummy.js:286"
   ]
  },
  {
@@ -337,7 +491,7 @@
    "play"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/between.mjs:137"
+   "modules/wodx-storyteller/scripts/between.mjs:138"
   ]
  },
  {
@@ -358,7 +512,7 @@
    "show"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/between.mjs:138"
+   "modules/wodx-storyteller/scripts/between.mjs:139"
   ]
  },
  {
@@ -367,11 +521,12 @@
    "weather"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/demon.js:295",
-   "modules/wodx-actions/scripts/effects.js:651",
-   "modules/wodx-actions/scripts/main.js:1736",
-   "modules/wodx-combat/scripts/main.js:2540",
-   "modules/wodx-library/scripts/hygiene-use.mjs:47"
+   "modules/wodx-actions/scripts/demon.js:298",
+   "modules/wodx-actions/scripts/effects.js:685",
+   "modules/wodx-actions/scripts/main.js:1894",
+   "modules/wodx-combat/scripts/main.js:2866",
+   "modules/wodx-library/scripts/hygiene-use.mjs:50",
+   "modules/wodx-otherworlds/scripts/ratings.mjs:122"
   ]
  },
  {
@@ -391,11 +546,11 @@
    "isOutdoor"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:1738",
-   "modules/wodx-actions/scripts/main.js:1738",
-   "modules/wodx-actions/scripts/wraith.js:119",
-   "modules/wodx-combat/scripts/main.js:2542",
-   "modules/wodx-combat/scripts/main.js:2542",
+   "modules/wodx-actions/scripts/main.js:1896",
+   "modules/wodx-actions/scripts/main.js:1896",
+   "modules/wodx-actions/scripts/wraith.js:131",
+   "modules/wodx-combat/scripts/main.js:2868",
+   "modules/wodx-combat/scripts/main.js:2868",
    "modules/wodx-storyteller/scripts/hardship.mjs:170",
    "modules/wodx-storyteller/scripts/remains.mjs:51"
   ]
@@ -407,8 +562,8 @@
    "night"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/demon.js:297",
-   "modules/wodx-actions/scripts/demon.js:299"
+   "modules/wodx-actions/scripts/demon.js:300",
+   "modules/wodx-actions/scripts/demon.js:302"
   ]
  },
  {
@@ -418,10 +573,10 @@
    "now"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:1738",
+   "modules/wodx-actions/scripts/main.js:1896",
    "modules/wodx-chronicle/scripts/signatures.mjs:1015",
-   "modules/wodx-chronicle/scripts/signatures.mjs:1135",
-   "modules/wodx-combat/scripts/main.js:2541",
+   "modules/wodx-chronicle/scripts/signatures.mjs:1140",
+   "modules/wodx-combat/scripts/main.js:2867",
    "modules/wodx-interactables/scripts/living.mjs:30",
    "modules/wodx-senses/scripts/main.mjs:160",
    "modules/wodx-storyteller/scripts/core.mjs:279"
@@ -444,9 +599,9 @@
    "set"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/demon.js:297",
-   "modules/wodx-actions/scripts/demon.js:301",
-   "modules/wodx-actions/scripts/effects.js:1018"
+   "modules/wodx-actions/scripts/demon.js:300",
+   "modules/wodx-actions/scripts/demon.js:304",
+   "modules/wodx-actions/scripts/effects.js:1063"
   ]
  },
  {
@@ -465,13 +620,13 @@
    "romance"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/fae-da.js:212",
-   "modules/wodx-actions/scripts/main.js:2837",
+   "modules/wodx-actions/scripts/fae-da.js:238",
+   "modules/wodx-actions/scripts/main.js:3140",
    "modules/wodx-actions/scripts/treasures.js:190",
    "modules/wodx-actions/scripts/treasures.js:224",
-   "modules/wodx-npc/scripts/family.mjs:45",
+   "modules/wodx-npc/scripts/family.mjs:47",
    "modules/wodx-npc/scripts/hearts.mjs:37",
-   "modules/wodx-storyteller/scripts/threads.mjs:113"
+   "modules/wodx-storyteller/scripts/threads.mjs:119"
   ]
  },
  {
@@ -481,7 +636,7 @@
    "rules"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/family.mjs:280"
+   "modules/wodx-npc/scripts/family.mjs:282"
   ]
  },
  {
@@ -492,7 +647,7 @@
    "ageFacts"
   ],
   "uses": [
-   "modules/wodx-paperdoll/scripts/sprites.mjs:668"
+   "modules/wodx-paperdoll/scripts/sprites.mjs:704"
   ]
  },
  {
@@ -503,8 +658,8 @@
    "isMinor"
   ],
   "uses": [
-   "modules/wodx-paperdoll/scripts/sprites.mjs:675",
-   "modules/wodx-paperdoll/scripts/sprites.mjs:675"
+   "modules/wodx-paperdoll/scripts/sprites.mjs:711",
+   "modules/wodx-paperdoll/scripts/sprites.mjs:711"
   ]
  },
  {
@@ -513,16 +668,26 @@
    "applyTimed"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/demon.js:323",
-   "modules/wodx-actions/scripts/demon.js:352",
-   "modules/wodx-actions/scripts/garou.js:554",
-   "modules/wodx-actions/scripts/garou.js:555",
-   "modules/wodx-actions/scripts/kindred.js:261",
-   "modules/wodx-actions/scripts/kindred.js:262",
-   "modules/wodx-actions/scripts/main.js:1153",
-   "modules/wodx-actions/scripts/main.js:1948",
-   "modules/wodx-combat/scripts/main.js:654",
-   "modules/wodx-npc/scripts/family.mjs:127"
+   "modules/wodx-actions/scripts/demon.js:326",
+   "modules/wodx-actions/scripts/demon.js:363",
+   "modules/wodx-actions/scripts/garou.js:641",
+   "modules/wodx-actions/scripts/garou.js:642",
+   "modules/wodx-actions/scripts/garou.js:919",
+   "modules/wodx-actions/scripts/kindred.js:330",
+   "modules/wodx-actions/scripts/kindred.js:331",
+   "modules/wodx-actions/scripts/kindred.js:384",
+   "modules/wodx-actions/scripts/kindred.js:384",
+   "modules/wodx-actions/scripts/kindred.js:425",
+   "modules/wodx-actions/scripts/kindred.js:426",
+   "modules/wodx-actions/scripts/mage-household.js:31",
+   "modules/wodx-actions/scripts/mage-wonders.js:23",
+   "modules/wodx-actions/scripts/main.js:1254",
+   "modules/wodx-actions/scripts/main.js:1472",
+   "modules/wodx-actions/scripts/main.js:1472",
+   "modules/wodx-actions/scripts/main.js:2164",
+   "modules/wodx-combat/scripts/main.js:684",
+   "modules/wodx-combat/scripts/swarm.js:163",
+   "modules/wodx-npc/scripts/family.mjs:129"
   ]
  },
  {
@@ -531,12 +696,14 @@
    "approvals"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/main.mjs:85",
-   "modules/wodx-storyteller/scripts/haven-works.mjs:133",
+   "modules/wodx-actions/scripts/domain-da.js:160",
+   "modules/wodx-actions/scripts/road-faith.js:58",
+   "modules/wodx-solo/scripts/main.mjs:88",
+   "modules/wodx-storyteller/scripts/haven-works.mjs:184",
    "modules/wodx-storyteller/scripts/inherit.mjs:72",
-   "modules/wodx-storyteller/scripts/institutions.mjs:230",
+   "modules/wodx-storyteller/scripts/institutions.mjs:237",
    "modules/wodx-storyteller/scripts/omens.mjs:150",
-   "modules/wodx-storyteller/scripts/upkeep.mjs:396"
+   "modules/wodx-storyteller/scripts/upkeep.mjs:399"
   ]
  },
  {
@@ -547,7 +714,7 @@
   ],
   "uses": [
    "modules/wodx-creation/scripts/animal-stock.mjs:170",
-   "modules/wodx-creation/scripts/feed-vitae.mjs:67"
+   "modules/wodx-creation/scripts/feed-vitae.mjs:68"
   ]
  },
  {
@@ -557,7 +724,7 @@
    "decide"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1049"
+   "modules/wodx-interactables/scripts/main.mjs:1055"
   ]
  },
  {
@@ -568,13 +735,13 @@
   ],
   "uses": [
    "modules/wodx-combat/scripts/conductor.js:130",
-   "modules/wodx-creation/scripts/first-night.mjs:322",
-   "modules/wodx-interactables/scripts/main.mjs:1047",
-   "modules/wodx-solo/scripts/main.mjs:209",
-   "modules/wodx-solo/scripts/main.mjs:215",
-   "modules/wodx-storyteller/scripts/core.mjs:634",
-   "modules/wodx-storyteller/scripts/core.mjs:678",
-   "modules/wodx-storyteller/scripts/core.mjs:681"
+   "modules/wodx-creation/scripts/first-night.mjs:327",
+   "modules/wodx-interactables/scripts/main.mjs:1053",
+   "modules/wodx-solo/scripts/main.mjs:212",
+   "modules/wodx-solo/scripts/main.mjs:218",
+   "modules/wodx-storyteller/scripts/core.mjs:704",
+   "modules/wodx-storyteller/scripts/core.mjs:748",
+   "modules/wodx-storyteller/scripts/core.mjs:751"
   ]
  },
  {
@@ -584,9 +751,10 @@
    "propose"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:155",
+   "modules/wodx-actions/scripts/debts-marks.js:156",
+   "modules/wodx-actions/scripts/garou.js:393",
    "modules/wodx-otherworlds/scripts/drift.mjs:47",
-   "modules/wodx-storyteller/scripts/hunters.mjs:269",
+   "modules/wodx-storyteller/scripts/hunters.mjs:278",
    "modules/wodx-storyteller/scripts/sites.mjs:109",
    "modules/wodx-storyteller/scripts/upkeep.mjs:82",
    "modules/wodx-storyteller/scripts/upkeep.mjs:209",
@@ -601,10 +769,13 @@
    "registerHandler"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:168",
-   "modules/wodx-npc/scripts/memory.mjs:217",
+   "modules/wodx-actions/scripts/debts-marks.js:169",
+   "modules/wodx-actions/scripts/domain-da.js:188",
+   "modules/wodx-actions/scripts/garou.js:402",
+   "modules/wodx-actions/scripts/road-faith.js:66",
+   "modules/wodx-npc/scripts/memory.mjs:219",
    "modules/wodx-otherworlds/scripts/drift.mjs:54",
-   "modules/wodx-storyteller/scripts/hunters.mjs:368",
+   "modules/wodx-storyteller/scripts/hunters.mjs:377",
    "modules/wodx-storyteller/scripts/patronage.mjs:119",
    "modules/wodx-storyteller/scripts/sites.mjs:184",
    "modules/wodx-storyteller/scripts/sites.mjs:185",
@@ -614,11 +785,18 @@
  {
   "target": "wodx-chronicle",
   "path": [
-   "calendar",
-   "yearOf"
+   "chronicle",
+   "current"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/fate.mjs:57"
+   "modules/wodx-creation/scripts/kit.mjs:39",
+   "modules/wodx-creation/scripts/wizard.mjs:46",
+   "modules/wodx-otherworlds/scripts/corruption.mjs:318",
+   "modules/wodx-solo/scripts/arrival.mjs:39",
+   "modules/wodx-solo/scripts/arrival.mjs:41",
+   "modules/wodx-storyteller/scripts/hunters.mjs:197",
+   "modules/wodx-storyteller/scripts/institutions.mjs:52",
+   "modules/wodx-storyteller/scripts/power.mjs:563"
   ]
  },
  {
@@ -647,7 +825,7 @@
    "faithOf"
   ],
   "uses": [
-   "modules/wodx-atmosphere/scripts/main.mjs:452"
+   "modules/wodx-atmosphere/scripts/main.mjs:454"
   ]
  },
  {
@@ -657,7 +835,7 @@
    "on"
   ],
   "uses": [
-   "modules/wodx-atmosphere/scripts/main.mjs:1279",
+   "modules/wodx-atmosphere/scripts/main.mjs:1294",
    "modules/wodx-interactables/scripts/living.mjs:29",
    "modules/wodx-senses/scripts/main.mjs:175"
   ]
@@ -669,7 +847,7 @@
    "today"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/factions.mjs:585"
+   "modules/wodx-npc/scripts/factions.mjs:588"
   ]
  },
  {
@@ -678,14 +856,16 @@
    "conditions"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:289",
+   "modules/wodx-actions/scripts/debts-marks.js:290",
    "modules/wodx-combat/scripts/conductor.js:63",
-   "modules/wodx-combat/scripts/main.js:2138",
-   "modules/wodx-combat/scripts/main.js:2328",
-   "modules/wodx-combat/scripts/main.js:2705",
+   "modules/wodx-combat/scripts/main.js:2338",
+   "modules/wodx-combat/scripts/main.js:2619",
+   "modules/wodx-combat/scripts/main.js:3039",
+   "modules/wodx-interactables/scripts/hook-listeners.mjs:28",
+   "modules/wodx-interactables/scripts/hook-listeners.mjs:36",
    "modules/wodx-library/scripts/arms-use.mjs:146",
-   "modules/wodx-library/scripts/hygiene-use.mjs:9",
-   "modules/wodx-npc/scripts/main.mjs:1037"
+   "modules/wodx-library/scripts/hygiene-use.mjs:11",
+   "modules/wodx-npc/scripts/main.mjs:1044"
   ]
  },
  {
@@ -695,10 +875,13 @@
    "conditionsOf"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/limits.js:221",
-   "modules/wodx-combat/scripts/main.js:215",
+   "modules/wodx-actions/scripts/limits.js:222",
+   "modules/wodx-combat/scripts/main.js:222",
+   "modules/wodx-combat/scripts/main.js:3031",
+   "modules/wodx-combat/scripts/main.js:3033",
    "modules/wodx-library/scripts/look.mjs:57",
-   "modules/wodx-sheets/scripts/extras.mjs:262",
+   "modules/wodx-npc/scripts/main.mjs:1267",
+   "modules/wodx-sheets/scripts/extras.mjs:265",
    "modules/wodx-sheets/scripts/sheet-rolls.mjs:47"
   ]
  },
@@ -709,7 +892,7 @@
    "defenseDifficulty"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:2739"
+   "modules/wodx-combat/scripts/main.js:3075"
   ]
  },
  {
@@ -719,20 +902,26 @@
    "hasCondition"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:290",
    "modules/wodx-actions/scripts/debts-marks.js:291",
-   "modules/wodx-combat/scripts/main.js:698",
-   "modules/wodx-combat/scripts/main.js:2259",
-   "modules/wodx-combat/scripts/main.js:2278",
-   "modules/wodx-combat/scripts/movement.js:328",
-   "modules/wodx-library/scripts/hygiene-use.mjs:10",
-   "modules/wodx-library/scripts/hygiene-use.mjs:38",
-   "modules/wodx-library/scripts/hygiene-use.mjs:45",
-   "modules/wodx-library/scripts/hygiene-use.mjs:56",
-   "modules/wodx-npc/scripts/main.mjs:174",
-   "modules/wodx-npc/scripts/main.mjs:300",
-   "modules/wodx-npc/scripts/main.mjs:301",
-   "modules/wodx-senses/scripts/main.mjs:349",
+   "modules/wodx-actions/scripts/debts-marks.js:292",
+   "modules/wodx-actions/scripts/main.js:2858",
+   "modules/wodx-combat/scripts/main.js:734",
+   "modules/wodx-combat/scripts/main.js:841",
+   "modules/wodx-combat/scripts/main.js:1019",
+   "modules/wodx-combat/scripts/main.js:2476",
+   "modules/wodx-combat/scripts/main.js:2499",
+   "modules/wodx-combat/scripts/main.js:2524",
+   "modules/wodx-combat/scripts/main.js:2549",
+   "modules/wodx-combat/scripts/main.js:3156",
+   "modules/wodx-combat/scripts/movement.js:350",
+   "modules/wodx-library/scripts/hygiene-use.mjs:12",
+   "modules/wodx-library/scripts/hygiene-use.mjs:41",
+   "modules/wodx-library/scripts/hygiene-use.mjs:48",
+   "modules/wodx-library/scripts/hygiene-use.mjs:59",
+   "modules/wodx-npc/scripts/main.mjs:178",
+   "modules/wodx-npc/scripts/main.mjs:304",
+   "modules/wodx-npc/scripts/main.mjs:305",
+   "modules/wodx-senses/scripts/main.mjs:357",
    "modules/wodx-storyteller/scripts/sick-looks.mjs:28",
    "modules/wodx-targeting/scripts/main.mjs:79"
   ]
@@ -744,21 +933,26 @@
    "setCondition"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/charms.js:420",
-   "modules/wodx-actions/scripts/garou.js:312",
-   "modules/wodx-actions/scripts/garou.js:333",
-   "modules/wodx-actions/scripts/main.js:2591",
-   "modules/wodx-actions/scripts/turns.js:94",
-   "modules/wodx-combat/scripts/main.js:2264",
+   "modules/wodx-actions/scripts/charms.js:484",
+   "modules/wodx-actions/scripts/garou.js:373",
+   "modules/wodx-actions/scripts/garou.js:417",
+   "modules/wodx-actions/scripts/main.js:2841",
+   "modules/wodx-actions/scripts/turns.js:97",
+   "modules/wodx-actions/scripts/turns.js:128",
+   "modules/wodx-combat/scripts/main.js:2484",
+   "modules/wodx-combat/scripts/main.js:2521",
+   "modules/wodx-combat/scripts/main.js:2549",
+   "modules/wodx-combat/scripts/main.js:3142",
+   "modules/wodx-combat/scripts/main.js:3143",
    "modules/wodx-library/scripts/arms-use.mjs:160",
-   "modules/wodx-library/scripts/hygiene-use.mjs:15",
-   "modules/wodx-library/scripts/hygiene-use.mjs:39",
-   "modules/wodx-library/scripts/hygiene-use.mjs:48",
-   "modules/wodx-library/scripts/hygiene-use.mjs:60",
-   "modules/wodx-npc/scripts/fates.mjs:122",
-   "modules/wodx-npc/scripts/fates.mjs:141",
-   "modules/wodx-npc/scripts/main.mjs:621",
-   "modules/wodx-npc/scripts/main.mjs:869",
+   "modules/wodx-library/scripts/hygiene-use.mjs:17",
+   "modules/wodx-library/scripts/hygiene-use.mjs:42",
+   "modules/wodx-library/scripts/hygiene-use.mjs:51",
+   "modules/wodx-library/scripts/hygiene-use.mjs:63",
+   "modules/wodx-npc/scripts/fates.mjs:123",
+   "modules/wodx-npc/scripts/fates.mjs:142",
+   "modules/wodx-npc/scripts/main.mjs:628",
+   "modules/wodx-npc/scripts/main.mjs:876",
    "modules/wodx-storyteller/scripts/sick-looks.mjs:28"
   ]
  },
@@ -769,7 +963,7 @@
    "gain"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3339",
+   "modules/wodx-actions/scripts/main.js:3718",
    "modules/wodx-npc/scripts/hearts.mjs:267",
    "modules/wodx-npc/scripts/hearts.mjs:279"
   ]
@@ -781,7 +975,7 @@
    "hold"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3413"
+   "modules/wodx-actions/scripts/main.js:3798"
   ]
  },
  {
@@ -790,8 +984,8 @@
    "endScene"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:2525",
-   "modules/wodx-actions/scripts/main.js:2526",
+   "modules/wodx-actions/scripts/main.js:2770",
+   "modules/wodx-actions/scripts/main.js:2771",
    "modules/wodx-chronicle/scripts/clock-app.mjs:32"
   ]
  },
@@ -801,9 +995,10 @@
    "eras"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/hunter.js:37",
-   "modules/wodx-creation/scripts/time.mjs:102",
-   "modules/wodx-interactables/scripts/main.mjs:303"
+   "modules/wodx-actions/scripts/hunter.js:39",
+   "modules/wodx-creation/scripts/time.mjs:103",
+   "modules/wodx-interactables/scripts/main.mjs:306",
+   "modules/wodx-npc/scripts/trust.mjs:26"
   ]
  },
  {
@@ -813,40 +1008,42 @@
    "activeEra"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/fae-da.js:37",
-   "modules/wodx-actions/scripts/garou.js:93",
-   "modules/wodx-actions/scripts/hunter.js:39",
-   "modules/wodx-actions/scripts/kindred.js:182",
-   "modules/wodx-actions/scripts/kindred.js:294",
-   "modules/wodx-actions/scripts/kindred.js:1135",
-   "modules/wodx-actions/scripts/m20.js:41",
-   "modules/wodx-actions/scripts/mage-da.js:46",
+   "modules/wodx-actions/scripts/effects.js:511",
+   "modules/wodx-actions/scripts/fae-da.js:40",
+   "modules/wodx-actions/scripts/garou.js:154",
+   "modules/wodx-actions/scripts/hunter.js:41",
+   "modules/wodx-actions/scripts/kindred.js:221",
+   "modules/wodx-actions/scripts/kindred.js:449",
+   "modules/wodx-actions/scripts/kindred.js:1361",
+   "modules/wodx-actions/scripts/m20.js:42",
+   "modules/wodx-actions/scripts/mage-da.js:49",
    "modules/wodx-actions/scripts/voice.js:60",
-   "modules/wodx-actions/scripts/wraith.js:46",
+   "modules/wodx-actions/scripts/wraith.js:49",
    "modules/wodx-atmosphere/scripts/main.mjs:296",
-   "modules/wodx-atmosphere/scripts/main.mjs:1280",
-   "modules/wodx-creation/scripts/actor-data.mjs:147",
-   "modules/wodx-creation/scripts/actor-data.mjs:151",
+   "modules/wodx-atmosphere/scripts/main.mjs:1295",
+   "modules/wodx-creation/scripts/actor-data.mjs:154",
+   "modules/wodx-creation/scripts/actor-data.mjs:158",
    "modules/wodx-creation/scripts/first-change.mjs:100",
    "modules/wodx-creation/scripts/first-night-build.mjs:37",
    "modules/wodx-creation/scripts/first-night-prelude.mjs:55",
    "modules/wodx-creation/scripts/group-sheet.mjs:20",
-   "modules/wodx-creation/scripts/lifepath.mjs:43",
+   "modules/wodx-creation/scripts/kit.mjs:35",
+   "modules/wodx-creation/scripts/lifepath.mjs:46",
    "modules/wodx-creation/scripts/skip-test.mjs:82",
-   "modules/wodx-creation/scripts/time.mjs:294",
-   "modules/wodx-creation/scripts/totals-check.mjs:75",
-   "modules/wodx-creation/scripts/wizard.mjs:28",
+   "modules/wodx-creation/scripts/time.mjs:320",
+   "modules/wodx-creation/scripts/totals-check.mjs:77",
+   "modules/wodx-creation/scripts/wizard.mjs:31",
    "modules/wodx-interactables/scripts/fill.mjs:17",
    "modules/wodx-library/scripts/examine.mjs:81",
    "modules/wodx-library/scripts/look.mjs:17",
    "modules/wodx-library/scripts/main.mjs:39",
    "modules/wodx-library/scripts/shelves.mjs:12",
-   "modules/wodx-npc/scripts/main.mjs:121",
+   "modules/wodx-npc/scripts/main.mjs:125",
    "modules/wodx-otherworlds/scripts/ratings.mjs:64",
-   "modules/wodx-senses/scripts/perception.mjs:199",
+   "modules/wodx-senses/scripts/perception.mjs:201",
    "modules/wodx-sheets/scripts/anachronism.mjs:30",
-   "modules/wodx-sheets/scripts/extras.mjs:25",
-   "modules/wodx-sheets/scripts/main.mjs:40",
+   "modules/wodx-sheets/scripts/extras.mjs:26",
+   "modules/wodx-sheets/scripts/main.mjs:41",
    "modules/wodx-storyteller/scripts/money.mjs:135"
   ]
  },
@@ -859,22 +1056,28 @@
   "uses": [
    "modules/wodx-actions/scripts/banal-life.js:22",
    "modules/wodx-actions/scripts/charms.js:32",
-   "modules/wodx-actions/scripts/debts-marks.js:34",
+   "modules/wodx-actions/scripts/debts-marks.js:35",
    "modules/wodx-actions/scripts/deeper-hooks.js:31",
-   "modules/wodx-actions/scripts/hunter.js:39",
-   "modules/wodx-actions/scripts/kindred.js:451",
-   "modules/wodx-actions/scripts/m20.js:37",
-   "modules/wodx-actions/scripts/main.js:1788",
+   "modules/wodx-actions/scripts/domain-da.js:161",
+   "modules/wodx-actions/scripts/hunter.js:125",
+   "modules/wodx-actions/scripts/hunter.js:41",
+   "modules/wodx-actions/scripts/kindred.js:643",
+   "modules/wodx-actions/scripts/m20.js:38",
+   "modules/wodx-actions/scripts/main.js:1961",
    "modules/wodx-actions/scripts/soulforge.js:26",
-   "modules/wodx-actions/scripts/wraith.js:47",
+   "modules/wodx-actions/scripts/wraith.js:50",
    "modules/wodx-chronicle/scripts/when.mjs:110",
    "modules/wodx-combat/scripts/aftermath.js:17",
-   "modules/wodx-combat/scripts/main.js:2527",
-   "modules/wodx-combat/scripts/main.js:2532",
+   "modules/wodx-combat/scripts/main.js:2853",
+   "modules/wodx-combat/scripts/main.js:2858",
+   "modules/wodx-creation/scripts/change-of-state.mjs:280",
+   "modules/wodx-creation/scripts/kit.mjs:34",
+   "modules/wodx-creation/scripts/revenant.mjs:14",
+   "modules/wodx-creation/scripts/wizard.mjs:30",
    "modules/wodx-interactables/scripts/carry.mjs:20",
    "modules/wodx-interactables/scripts/case.mjs:28",
    "modules/wodx-interactables/scripts/chase.mjs:26",
-   "modules/wodx-interactables/scripts/fill.mjs:64",
+   "modules/wodx-interactables/scripts/fill.mjs:66",
    "modules/wodx-interactables/scripts/investigation.mjs:21",
    "modules/wodx-interactables/scripts/vehicle-sheet.mjs:15",
    "modules/wodx-library/scripts/examine.mjs:19",
@@ -883,33 +1086,35 @@
    "modules/wodx-library/scripts/main.mjs:47",
    "modules/wodx-library/scripts/use.mjs:35",
    "modules/wodx-library/scripts/weight.mjs:14",
-   "modules/wodx-npc/scripts/main.mjs:133",
+   "modules/wodx-npc/scripts/main.mjs:137",
    "modules/wodx-npc/scripts/servant-world.mjs:25",
-   "modules/wodx-npc/scripts/trust.mjs:173",
-   "modules/wodx-otherworlds/scripts/corruption.mjs:31",
-   "modules/wodx-otherworlds/scripts/corruption.mjs:234",
+   "modules/wodx-otherworlds/scripts/corruption.mjs:37",
+   "modules/wodx-otherworlds/scripts/corruption.mjs:240",
    "modules/wodx-otherworlds/scripts/journey.mjs:40",
+   "modules/wodx-otherworlds/scripts/net.mjs:33",
    "modules/wodx-otherworlds/scripts/realm-maps.mjs:17",
    "modules/wodx-otherworlds/scripts/realm-worlds.mjs:27",
-   "modules/wodx-otherworlds/scripts/realms.mjs:17",
+   "modules/wodx-otherworlds/scripts/realms.mjs:18",
    "modules/wodx-otherworlds/scripts/reflect.mjs:14",
    "modules/wodx-paperdoll/scripts/main.mjs:348",
    "modules/wodx-paperdoll/scripts/mounts.mjs:15",
-   "modules/wodx-paperdoll/scripts/sprites.mjs:696",
-   "modules/wodx-paperdoll/scripts/sprites.mjs:663",
+   "modules/wodx-paperdoll/scripts/sprites.mjs:798",
+   "modules/wodx-paperdoll/scripts/sprites.mjs:699",
    "modules/wodx-senses/scripts/main.mjs:163",
    "modules/wodx-senses/scripts/otherworld-sight.mjs:32",
    "modules/wodx-sheets/scripts/anachronism.mjs:31",
-   "modules/wodx-sheets/scripts/beginner.mjs:23",
-   "modules/wodx-sheets/scripts/extras.mjs:26",
+   "modules/wodx-sheets/scripts/beginner.mjs:24",
+   "modules/wodx-sheets/scripts/extras.mjs:27",
+   "modules/wodx-solo/scripts/fate.mjs:58",
    "modules/wodx-storyteller/scripts/caravans.mjs:30",
+   "modules/wodx-storyteller/scripts/cell.mjs:25",
    "modules/wodx-storyteller/scripts/cookery.mjs:24",
    "modules/wodx-storyteller/scripts/haven-works.mjs:21",
    "modules/wodx-storyteller/scripts/herds.mjs:22",
-   "modules/wodx-storyteller/scripts/hunt-follow.mjs:26",
-   "modules/wodx-storyteller/scripts/hunters.mjs:30",
+   "modules/wodx-storyteller/scripts/hunt-follow.mjs:29",
+   "modules/wodx-storyteller/scripts/hunters.mjs:31",
    "modules/wodx-storyteller/scripts/inherit.mjs:22",
-   "modules/wodx-storyteller/scripts/institutions.mjs:29",
+   "modules/wodx-storyteller/scripts/institutions.mjs:30",
    "modules/wodx-storyteller/scripts/letters.mjs:26",
    "modules/wodx-storyteller/scripts/levers.mjs:19",
    "modules/wodx-storyteller/scripts/market-news.mjs:66",
@@ -918,18 +1123,30 @@
    "modules/wodx-storyteller/scripts/omens.mjs:33",
    "modules/wodx-storyteller/scripts/owners.mjs:27",
    "modules/wodx-storyteller/scripts/patronage.mjs:22",
-   "modules/wodx-storyteller/scripts/power.mjs:29",
+   "modules/wodx-storyteller/scripts/power.mjs:30",
    "modules/wodx-storyteller/scripts/reach.mjs:36",
    "modules/wodx-storyteller/scripts/remains.mjs:19",
    "modules/wodx-storyteller/scripts/rumours.mjs:31",
+   "modules/wodx-storyteller/scripts/sept.mjs:27",
    "modules/wodx-storyteller/scripts/signals.mjs:61",
    "modules/wodx-storyteller/scripts/sites.mjs:21",
    "modules/wodx-storyteller/scripts/tasks.mjs:22",
    "modules/wodx-storyteller/scripts/tasks.mjs:83",
    "modules/wodx-storyteller/scripts/tasks.mjs:378",
-   "modules/wodx-storyteller/scripts/threads.mjs:32",
+   "modules/wodx-storyteller/scripts/threads.mjs:33",
    "modules/wodx-storyteller/scripts/upkeep.mjs:35",
    "modules/wodx-storyteller/scripts/wonders.mjs:23"
+  ]
+ },
+ {
+  "target": "wodx-chronicle",
+  "path": [
+   "eras",
+   "eraSwitch"
+  ],
+  "uses": [
+   "modules/wodx-interactables/scripts/fill.mjs:19",
+   "modules/wodx-sheets/scripts/beginner.mjs:26"
   ]
  },
  {
@@ -939,7 +1156,7 @@
    "getProfile"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/fill.mjs:18",
+   "modules/wodx-interactables/scripts/fill.mjs:20",
    "modules/wodx-library/scripts/main.mjs:55",
    "modules/wodx-library/scripts/shelves.mjs:13"
   ]
@@ -951,7 +1168,7 @@
    "profiles"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/setup.mjs:167"
+   "modules/wodx-storyteller/scripts/setup.mjs:169"
   ]
  },
  {
@@ -960,7 +1177,7 @@
    "events"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/wraith.js:108",
+   "modules/wodx-actions/scripts/wraith.js:120",
    "modules/wodx-storyteller/scripts/signals.mjs:59"
   ]
  },
@@ -983,9 +1200,9 @@
    "has"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/wraith.js:108",
-   "modules/wodx-actions/scripts/wraith.js:108",
-   "modules/wodx-otherworlds/scripts/realms.mjs:18"
+   "modules/wodx-actions/scripts/wraith.js:120",
+   "modules/wodx-actions/scripts/wraith.js:120",
+   "modules/wodx-otherworlds/scripts/realms.mjs:19"
   ]
  },
  {
@@ -995,8 +1212,8 @@
    "list"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:103",
-   "modules/wodx-actions/scripts/debts-marks.js:373",
+   "modules/wodx-actions/scripts/debts-marks.js:104",
+   "modules/wodx-actions/scripts/debts-marks.js:374",
    "modules/wodx-interactables/scripts/living.mjs:116",
    "modules/wodx-storyteller/scripts/omens.mjs:55"
   ]
@@ -1008,8 +1225,8 @@
    "load"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:102",
-   "modules/wodx-actions/scripts/debts-marks.js:372"
+   "modules/wodx-actions/scripts/debts-marks.js:103",
+   "modules/wodx-actions/scripts/debts-marks.js:373"
   ]
  },
  {
@@ -1024,7 +1241,7 @@
    "modules/wodx-otherworlds/scripts/journey.mjs:32",
    "modules/wodx-otherworlds/scripts/journey.mjs:37",
    "modules/wodx-otherworlds/scripts/realm-worlds.mjs:146",
-   "modules/wodx-storyteller/scripts/core.mjs:344",
+   "modules/wodx-storyteller/scripts/core.mjs:384",
    "modules/wodx-storyteller/scripts/night.mjs:33",
    "modules/wodx-storyteller/scripts/night.mjs:91",
    "modules/wodx-storyteller/scripts/night.mjs:201",
@@ -1060,7 +1277,7 @@
    "draw"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/core.mjs:361"
+   "modules/wodx-storyteller/scripts/core.mjs:401"
   ]
  },
  {
@@ -1107,8 +1324,8 @@
    "modules/wodx-atmosphere/scripts/main.mjs:137",
    "modules/wodx-creation/scripts/people.mjs:85",
    "modules/wodx-creation/scripts/people.mjs:173",
-   "modules/wodx-senses/scripts/main.mjs:479",
-   "modules/wodx-senses/scripts/main.mjs:645"
+   "modules/wodx-senses/scripts/main.mjs:487",
+   "modules/wodx-senses/scripts/main.mjs:653"
   ]
  },
  {
@@ -1117,10 +1334,10 @@
    "gender"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:2072",
-   "modules/wodx-npc/scripts/family.mjs:30",
+   "modules/wodx-actions/scripts/main.js:2295",
+   "modules/wodx-npc/scripts/family.mjs:32",
    "modules/wodx-npc/scripts/hearts.mjs:90",
-   "modules/wodx-sheets/scripts/main.mjs:476",
+   "modules/wodx-sheets/scripts/main.mjs:501",
    "modules/wodx-storyteller/scripts/wills.mjs:48"
   ]
  },
@@ -1131,7 +1348,7 @@
    "forRules"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:2072",
+   "modules/wodx-actions/scripts/main.js:2295",
    "modules/wodx-storyteller/scripts/wonders.mjs:33"
   ]
  },
@@ -1144,7 +1361,7 @@
   "uses": [
    "modules/wodx-paperdoll/scripts/face64.mjs:44",
    "modules/wodx-paperdoll/scripts/main.mjs:92",
-   "modules/wodx-sheets/scripts/main.mjs:484"
+   "modules/wodx-sheets/scripts/main.mjs:509"
   ]
  },
  {
@@ -1154,7 +1371,7 @@
    "set"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/main.mjs:489"
+   "modules/wodx-sheets/scripts/main.mjs:518"
   ]
  },
  {
@@ -1172,14 +1389,27 @@
    "isHeld"
   ],
   "uses": [
+   "modules/wodx-atmosphere/scripts/main.mjs:1325",
    "modules/wodx-chronicle/scripts/clock-app.mjs:208",
-   "modules/wodx-interactables/scripts/carry.mjs:120",
+   "modules/wodx-creation/scripts/animal-keepers.mjs:191",
+   "modules/wodx-interactables/scripts/carry.mjs:126",
    "modules/wodx-interactables/scripts/chase.mjs:370",
    "modules/wodx-interactables/scripts/living.mjs:93",
+   "modules/wodx-library/scripts/hygiene-use.mjs:10",
+   "modules/wodx-library/scripts/use.mjs:115",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:27",
+   "modules/wodx-npc/scripts/carry-goals.mjs:19",
+   "modules/wodx-npc/scripts/cults.mjs:26",
+   "modules/wodx-npc/scripts/family.mjs:13",
+   "modules/wodx-npc/scripts/legacy.mjs:21",
+   "modules/wodx-npc/scripts/memory.mjs:18",
+   "modules/wodx-npc/scripts/orders.mjs:22",
+   "modules/wodx-npc/scripts/prowl.mjs:10",
+   "modules/wodx-npc/scripts/servants.mjs:24",
    "modules/wodx-storyteller/scripts/dreams.mjs:129",
    "modules/wodx-storyteller/scripts/hardship.mjs:104",
    "modules/wodx-storyteller/scripts/herds.mjs:23",
-   "modules/wodx-storyteller/scripts/hunters.mjs:31",
+   "modules/wodx-storyteller/scripts/hunters.mjs:32",
    "modules/wodx-storyteller/scripts/ledger.mjs:248",
    "modules/wodx-storyteller/scripts/letters.mjs:257",
    "modules/wodx-storyteller/scripts/money.mjs:26",
@@ -1191,37 +1421,47 @@
  {
   "target": "wodx-chronicle",
   "path": [
+   "isQuiet"
+  ],
+  "uses": [
+   "modules/wodx-creation/scripts/archive.mjs:47"
+  ]
+ },
+ {
+  "target": "wodx-chronicle",
+  "path": [
    "isSkipping"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3574",
-   "modules/wodx-actions/scripts/main.js:3615",
-   "modules/wodx-actions/scripts/main.js:3622",
-   "modules/wodx-actions/scripts/main.js:3637",
-   "modules/wodx-actions/scripts/main.js:3641",
+   "modules/wodx-actions/scripts/main.js:3974",
+   "modules/wodx-actions/scripts/main.js:4015",
+   "modules/wodx-actions/scripts/main.js:4022",
+   "modules/wodx-actions/scripts/main.js:4024",
+   "modules/wodx-actions/scripts/main.js:4039",
+   "modules/wodx-actions/scripts/main.js:4043",
    "modules/wodx-actions/scripts/summons.js:507",
    "modules/wodx-atmosphere/scripts/main.mjs:237",
-   "modules/wodx-atmosphere/scripts/main.mjs:471",
-   "modules/wodx-atmosphere/scripts/main.mjs:721",
-   "modules/wodx-atmosphere/scripts/main.mjs:1260",
-   "modules/wodx-interactables/scripts/carry.mjs:120",
+   "modules/wodx-atmosphere/scripts/main.mjs:473",
+   "modules/wodx-atmosphere/scripts/main.mjs:723",
+   "modules/wodx-atmosphere/scripts/main.mjs:1275",
+   "modules/wodx-interactables/scripts/carry.mjs:126",
    "modules/wodx-interactables/scripts/living.mjs:93",
    "modules/wodx-interactables/scripts/stock.mjs:43",
    "modules/wodx-npc/scripts/line-refill.mjs:110",
    "modules/wodx-npc/scripts/servant-world.mjs:241",
-   "modules/wodx-otherworlds/scripts/corruption.mjs:29",
+   "modules/wodx-otherworlds/scripts/corruption.mjs:35",
    "modules/wodx-otherworlds/scripts/fading.mjs:76",
-   "modules/wodx-otherworlds/scripts/main.mjs:117",
-   "modules/wodx-otherworlds/scripts/realms.mjs:408",
+   "modules/wodx-otherworlds/scripts/main.mjs:129",
+   "modules/wodx-otherworlds/scripts/realms.mjs:462",
    "modules/wodx-sheets/scripts/anachronism.mjs:35",
    "modules/wodx-storyteller/scripts/caravans.mjs:209",
    "modules/wodx-storyteller/scripts/cookery.mjs:247",
    "modules/wodx-storyteller/scripts/dreams.mjs:16",
    "modules/wodx-storyteller/scripts/hardship.mjs:221",
-   "modules/wodx-storyteller/scripts/haven-works.mjs:139",
-   "modules/wodx-storyteller/scripts/hunt-follow.mjs:315",
-   "modules/wodx-storyteller/scripts/hunters.mjs:32",
-   "modules/wodx-storyteller/scripts/institutions.mjs:237",
+   "modules/wodx-storyteller/scripts/haven-works.mjs:190",
+   "modules/wodx-storyteller/scripts/hunt-follow.mjs:370",
+   "modules/wodx-storyteller/scripts/hunters.mjs:33",
+   "modules/wodx-storyteller/scripts/institutions.mjs:244",
    "modules/wodx-storyteller/scripts/ledger.mjs:25",
    "modules/wodx-storyteller/scripts/letters.mjs:257",
    "modules/wodx-storyteller/scripts/market-turn.mjs:35",
@@ -1229,13 +1469,13 @@
    "modules/wodx-storyteller/scripts/night.mjs:187",
    "modules/wodx-storyteller/scripts/omens.mjs:173",
    "modules/wodx-storyteller/scripts/patronage.mjs:123",
-   "modules/wodx-storyteller/scripts/power.mjs:30",
-   "modules/wodx-storyteller/scripts/remains.mjs:160",
+   "modules/wodx-storyteller/scripts/power.mjs:31",
+   "modules/wodx-storyteller/scripts/remains.mjs:158",
    "modules/wodx-storyteller/scripts/rumours.mjs:18",
    "modules/wodx-storyteller/scripts/tasks.mjs:462",
-   "modules/wodx-storyteller/scripts/threads.mjs:283",
+   "modules/wodx-storyteller/scripts/threads.mjs:289",
    "modules/wodx-storyteller/scripts/towns.mjs:36",
-   "modules/wodx-storyteller/scripts/upkeep.mjs:414",
+   "modules/wodx-storyteller/scripts/upkeep.mjs:428",
    "modules/wodx-storyteller/scripts/wonders.mjs:236"
   ]
  },
@@ -1245,8 +1485,8 @@
    "languages"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/first-night.mjs:153",
-   "modules/wodx-storyteller/scripts/reach.mjs:421"
+   "modules/wodx-creation/scripts/first-night.mjs:158",
+   "modules/wodx-storyteller/scripts/reach.mjs:506"
   ]
  },
  {
@@ -1256,7 +1496,7 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:370"
+   "modules/wodx-actions/scripts/debts-marks.js:371"
   ]
  },
  {
@@ -1267,6 +1507,16 @@
   ],
   "uses": [
    "modules/wodx-chronicle/scripts/clock-app.mjs:49"
+  ]
+ },
+ {
+  "target": "wodx-chronicle",
+  "path": [
+   "languages",
+   "set"
+  ],
+  "uses": [
+   "modules/wodx-creation/scripts/wizard.mjs:186"
   ]
  },
  {
@@ -1287,8 +1537,10 @@
    "add"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/trust.mjs:185",
-   "modules/wodx-storyteller/scripts/hunters.mjs:131"
+   "modules/wodx-npc/scripts/trust.mjs:196",
+   "modules/wodx-otherworlds/scripts/net.mjs:501",
+   "modules/wodx-otherworlds/scripts/net.mjs:696",
+   "modules/wodx-storyteller/scripts/hunters.mjs:132"
   ]
  },
  {
@@ -1310,7 +1562,7 @@
    "officeCap"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/institutions.mjs:111"
+   "modules/wodx-storyteller/scripts/institutions.mjs:118"
   ]
  },
  {
@@ -1331,7 +1583,7 @@
   ],
   "uses": [
    "modules/wodx-combat/scripts/aftermath.js:119",
-   "modules/wodx-storyteller/scripts/threads.mjs:236"
+   "modules/wodx-storyteller/scripts/threads.mjs:242"
   ]
  },
  {
@@ -1341,7 +1593,7 @@
   ],
   "uses": [
    "modules/wodx-otherworlds/scripts/corruption-looks.mjs:15",
-   "modules/wodx-storyteller/scripts/town-looks.mjs:27"
+   "modules/wodx-storyteller/scripts/town-looks.mjs:28"
   ]
  },
  {
@@ -1351,8 +1603,8 @@
    "end"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:913",
-   "modules/wodx-actions/scripts/effects.js:1025"
+   "modules/wodx-actions/scripts/effects.js:958",
+   "modules/wodx-actions/scripts/effects.js:1070"
   ]
  },
  {
@@ -1362,7 +1614,7 @@
    "shake"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:89"
+   "modules/wodx-chronicle/scripts/fronts.mjs:90"
   ]
  },
  {
@@ -1372,7 +1624,7 @@
    "show"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:938",
+   "modules/wodx-actions/scripts/effects.js:983",
    "modules/wodx-actions/scripts/summons.js:159"
   ]
  },
@@ -1383,9 +1635,9 @@
    "weather"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/charms.js:349",
-   "modules/wodx-actions/scripts/charms.js:407",
-   "modules/wodx-actions/scripts/effects.js:903"
+   "modules/wodx-actions/scripts/charms.js:413",
+   "modules/wodx-actions/scripts/charms.js:471",
+   "modules/wodx-actions/scripts/effects.js:948"
   ]
  },
  {
@@ -1394,8 +1646,8 @@
    "nightwork"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/main.mjs:155",
-   "modules/wodx-solo/scripts/st-tools.mjs:208"
+   "modules/wodx-solo/scripts/main.mjs:158",
+   "modules/wodx-solo/scripts/st-tools.mjs:240"
   ]
  },
  {
@@ -1416,9 +1668,9 @@
    "latitudeFor"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/family.mjs:38",
-   "modules/wodx-solo/scripts/panel.mjs:73",
-   "modules/wodx-solo/scripts/world.mjs:191"
+   "modules/wodx-npc/scripts/family.mjs:40",
+   "modules/wodx-solo/scripts/panel.mjs:78",
+   "modules/wodx-solo/scripts/world.mjs:214"
   ]
  },
  {
@@ -1427,7 +1679,7 @@
    "playerView"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:471"
+   "modules/wodx-sheets/scripts/extras.mjs:485"
   ]
  },
  {
@@ -1437,9 +1689,19 @@
    "current"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:480",
-   "modules/wodx-sheets/scripts/beginner.mjs:20",
-   "modules/wodx-sheets/scripts/extras.mjs:471"
+   "modules/wodx-actions/scripts/main.js:533",
+   "modules/wodx-sheets/scripts/beginner.mjs:21",
+   "modules/wodx-sheets/scripts/extras.mjs:485"
+  ]
+ },
+ {
+  "target": "wodx-chronicle",
+  "path": [
+   "pod",
+   "saga"
+  ],
+  "uses": [
+   "modules/wodx-otherworlds/scripts/corruption.mjs:321"
   ]
  },
  {
@@ -1450,7 +1712,7 @@
    "current"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/threads.mjs:212"
+   "modules/wodx-storyteller/scripts/threads.mjs:218"
   ]
  },
  {
@@ -1459,48 +1721,48 @@
    "propose"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:886",
-   "modules/wodx-actions/scripts/effects.js:1061",
+   "modules/wodx-actions/scripts/effects.js:931",
+   "modules/wodx-actions/scripts/effects.js:1106",
    "modules/wodx-actions/scripts/servant-actions.js:77",
    "modules/wodx-actions/scripts/servant-actions.js:120",
    "modules/wodx-actions/scripts/servant-actions.js:154",
    "modules/wodx-actions/scripts/servant-actions.js:259",
-   "modules/wodx-actions/scripts/social.js:330",
+   "modules/wodx-actions/scripts/social.js:365",
    "modules/wodx-actions/scripts/voice.js:175",
    "modules/wodx-actions/scripts/voice.js:176",
-   "modules/wodx-creation/scripts/first-night.mjs:395",
-   "modules/wodx-creation/scripts/first-night.mjs:416",
-   "modules/wodx-creation/scripts/lifepath.mjs:449",
-   "modules/wodx-creation/scripts/lifepath.mjs:460",
+   "modules/wodx-creation/scripts/first-night.mjs:400",
+   "modules/wodx-creation/scripts/first-night.mjs:421",
+   "modules/wodx-creation/scripts/lifepath.mjs:456",
+   "modules/wodx-creation/scripts/lifepath.mjs:467",
    "modules/wodx-creation/scripts/people.mjs:215",
-   "modules/wodx-interactables/scripts/main.mjs:758",
-   "modules/wodx-npc/scripts/family.mjs:183",
-   "modules/wodx-npc/scripts/family.mjs:271",
-   "modules/wodx-npc/scripts/family.mjs:411",
-   "modules/wodx-npc/scripts/fates.mjs:97",
-   "modules/wodx-npc/scripts/kin.mjs:168",
-   "modules/wodx-npc/scripts/legacy.mjs:208",
-   "modules/wodx-npc/scripts/memory.mjs:119",
-   "modules/wodx-npc/scripts/servants.mjs:117",
-   "modules/wodx-npc/scripts/servants.mjs:222",
-   "modules/wodx-otherworlds/scripts/corruption.mjs:204",
+   "modules/wodx-interactables/scripts/main.mjs:762",
+   "modules/wodx-npc/scripts/family.mjs:185",
+   "modules/wodx-npc/scripts/family.mjs:273",
+   "modules/wodx-npc/scripts/family.mjs:413",
+   "modules/wodx-npc/scripts/fates.mjs:98",
+   "modules/wodx-npc/scripts/kin.mjs:169",
+   "modules/wodx-npc/scripts/legacy.mjs:210",
+   "modules/wodx-npc/scripts/memory.mjs:121",
+   "modules/wodx-npc/scripts/servants.mjs:119",
+   "modules/wodx-npc/scripts/servants.mjs:231",
+   "modules/wodx-otherworlds/scripts/corruption.mjs:210",
    "modules/wodx-otherworlds/scripts/crossing.mjs:363",
    "modules/wodx-otherworlds/scripts/crossing.mjs:371",
    "modules/wodx-otherworlds/scripts/journey.mjs:72",
-   "modules/wodx-otherworlds/scripts/realms.mjs:193",
-   "modules/wodx-otherworlds/scripts/realms.mjs:201",
-   "modules/wodx-storyteller/scripts/contagion.mjs:306",
-   "modules/wodx-storyteller/scripts/contagion.mjs:343",
-   "modules/wodx-storyteller/scripts/core.mjs:391",
-   "modules/wodx-storyteller/scripts/core.mjs:428",
-   "modules/wodx-storyteller/scripts/core.mjs:463",
-   "modules/wodx-storyteller/scripts/core.mjs:574",
-   "modules/wodx-storyteller/scripts/haven-works.mjs:73",
-   "modules/wodx-storyteller/scripts/haven-works.mjs:110",
+   "modules/wodx-otherworlds/scripts/realms.mjs:194",
+   "modules/wodx-otherworlds/scripts/realms.mjs:202",
+   "modules/wodx-storyteller/scripts/contagion.mjs:325",
+   "modules/wodx-storyteller/scripts/contagion.mjs:362",
+   "modules/wodx-storyteller/scripts/core.mjs:431",
+   "modules/wodx-storyteller/scripts/core.mjs:470",
+   "modules/wodx-storyteller/scripts/core.mjs:505",
+   "modules/wodx-storyteller/scripts/core.mjs:617",
+   "modules/wodx-storyteller/scripts/haven-works.mjs:124",
+   "modules/wodx-storyteller/scripts/haven-works.mjs:161",
    "modules/wodx-storyteller/scripts/inherit.mjs:138",
-   "modules/wodx-storyteller/scripts/institutions.mjs:112",
-   "modules/wodx-storyteller/scripts/institutions.mjs:138",
-   "modules/wodx-storyteller/scripts/institutions.mjs:182",
+   "modules/wodx-storyteller/scripts/institutions.mjs:119",
+   "modules/wodx-storyteller/scripts/institutions.mjs:145",
+   "modules/wodx-storyteller/scripts/institutions.mjs:189",
    "modules/wodx-storyteller/scripts/market-moves.mjs:164",
    "modules/wodx-storyteller/scripts/market-moves.mjs:179",
    "modules/wodx-storyteller/scripts/market-turn.mjs:128",
@@ -1511,7 +1773,7 @@
    "modules/wodx-storyteller/scripts/owners.mjs:401",
    "modules/wodx-storyteller/scripts/patronage.mjs:76",
    "modules/wodx-storyteller/scripts/spend.mjs:81",
-   "modules/wodx-storyteller/scripts/threads.mjs:117",
+   "modules/wodx-storyteller/scripts/threads.mjs:123",
    "modules/wodx-storyteller/scripts/towns.mjs:179",
    "modules/wodx-storyteller/scripts/ventures.mjs:120",
    "modules/wodx-storyteller/scripts/wills.mjs:82",
@@ -1524,30 +1786,30 @@
    "registerApprovalHandler"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3489",
-   "modules/wodx-actions/scripts/main.js:3489",
+   "modules/wodx-actions/scripts/main.js:3885",
+   "modules/wodx-actions/scripts/main.js:3885",
    "modules/wodx-actions/scripts/servant-actions.js:310",
-   "modules/wodx-actions/scripts/social.js:322",
+   "modules/wodx-actions/scripts/social.js:357",
    "modules/wodx-creation/scripts/animal-stock.mjs:232",
-   "modules/wodx-creation/scripts/feed-vitae.mjs:76",
-   "modules/wodx-creation/scripts/lifepath.mjs:101",
-   "modules/wodx-creation/scripts/lifepath.mjs:102",
+   "modules/wodx-creation/scripts/feed-vitae.mjs:77",
+   "modules/wodx-creation/scripts/lifepath.mjs:106",
+   "modules/wodx-creation/scripts/lifepath.mjs:107",
    "modules/wodx-creation/scripts/people.mjs:47",
-   "modules/wodx-creation/scripts/xp.mjs:139",
-   "modules/wodx-interactables/scripts/main.mjs:1825",
-   "modules/wodx-interactables/scripts/main.mjs:2148",
-   "modules/wodx-npc/scripts/family.mjs:453",
-   "modules/wodx-npc/scripts/fates.mjs:189",
-   "modules/wodx-npc/scripts/kin.mjs:173",
-   "modules/wodx-npc/scripts/legacy.mjs:211",
-   "modules/wodx-npc/scripts/main.mjs:1345",
-   "modules/wodx-npc/scripts/servants.mjs:412",
-   "modules/wodx-npc/scripts/servants.mjs:418",
+   "modules/wodx-creation/scripts/xp.mjs:171",
+   "modules/wodx-interactables/scripts/main.mjs:1889",
+   "modules/wodx-interactables/scripts/main.mjs:2214",
+   "modules/wodx-npc/scripts/family.mjs:455",
+   "modules/wodx-npc/scripts/fates.mjs:201",
+   "modules/wodx-npc/scripts/kin.mjs:174",
+   "modules/wodx-npc/scripts/legacy.mjs:213",
+   "modules/wodx-npc/scripts/main.mjs:1485",
+   "modules/wodx-npc/scripts/servants.mjs:421",
+   "modules/wodx-npc/scripts/servants.mjs:427",
    "modules/wodx-otherworlds/scripts/crossing.mjs:383",
    "modules/wodx-otherworlds/scripts/journey.mjs:30",
-   "modules/wodx-otherworlds/scripts/realms.mjs:209",
-   "modules/wodx-otherworlds/scripts/realms.mjs:410",
-   "modules/wodx-storyteller/scripts/contagion.mjs:385",
+   "modules/wodx-otherworlds/scripts/realms.mjs:210",
+   "modules/wodx-otherworlds/scripts/realms.mjs:464",
+   "modules/wodx-storyteller/scripts/contagion.mjs:404",
    "modules/wodx-storyteller/scripts/inherit.mjs:143",
    "modules/wodx-storyteller/scripts/market-moves.mjs:240",
    "modules/wodx-storyteller/scripts/market-turn.mjs:182",
@@ -1555,8 +1817,8 @@
    "modules/wodx-storyteller/scripts/night.mjs:31",
    "modules/wodx-storyteller/scripts/owners.mjs:410",
    "modules/wodx-storyteller/scripts/spend.mjs:89",
-   "modules/wodx-storyteller/scripts/threads.mjs:272",
-   "modules/wodx-storyteller/scripts/towns.mjs:370",
+   "modules/wodx-storyteller/scripts/threads.mjs:278",
+   "modules/wodx-storyteller/scripts/towns.mjs:379",
    "modules/wodx-storyteller/scripts/ventures.mjs:308"
   ]
  },
@@ -1568,6 +1830,16 @@
   "uses": [
    "modules/wodx-actions/scripts/acts.js:98",
    "modules/wodx-storyteller/scripts/sick-looks.mjs:21"
+  ]
+ },
+ {
+  "target": "wodx-chronicle",
+  "path": [
+   "release",
+   "check"
+  ],
+  "uses": [
+   "modules/wodx-solo/scripts/report.mjs:62"
   ]
  },
  {
@@ -1587,7 +1859,7 @@
    "play"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/fate.mjs:435"
+   "modules/wodx-solo/scripts/fate.mjs:436"
   ]
  },
  {
@@ -1599,11 +1871,12 @@
    "modules/wodx-actions/scripts/voice.js:132",
    "modules/wodx-actions/scripts/voice.js:150",
    "modules/wodx-combat/scripts/start.js:78",
+   "modules/wodx-otherworlds/scripts/net.mjs:34",
    "modules/wodx-otherworlds/scripts/realm-maps.mjs:18",
    "modules/wodx-otherworlds/scripts/realm-worlds.mjs:28",
    "modules/wodx-otherworlds/scripts/reflect.mjs:15",
    "modules/wodx-senses/scripts/otherworld-sight.mjs:33",
-   "modules/wodx-solo/scripts/fate.mjs:227"
+   "modules/wodx-solo/scripts/fate.mjs:228"
   ]
  },
  {
@@ -1613,7 +1886,7 @@
    "openSessionZero"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/first-night.mjs:431"
+   "modules/wodx-creation/scripts/first-night.mjs:436"
   ]
  },
  {
@@ -1632,7 +1905,7 @@
    "scar"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:949"
+   "modules/wodx-actions/scripts/effects.js:994"
   ]
  },
  {
@@ -1642,7 +1915,7 @@
    "undo"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:990"
+   "modules/wodx-actions/scripts/effects.js:1035"
   ]
  },
  {
@@ -1662,8 +1935,8 @@
    "allRowsOf"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/hunter.js:354",
-   "modules/wodx-actions/scripts/m20.js:118"
+   "modules/wodx-actions/scripts/hunter.js:609",
+   "modules/wodx-actions/scripts/m20.js:121"
   ]
  },
  {
@@ -1673,7 +1946,7 @@
    "ghoulFed"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/change-of-state.mjs:219"
+   "modules/wodx-creation/scripts/change-of-state.mjs:233"
   ]
  },
  {
@@ -1693,7 +1966,7 @@
    "setOff"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:580"
+   "modules/wodx-sheets/scripts/extras.mjs:594"
   ]
  },
  {
@@ -1703,7 +1976,7 @@
    "soakFor"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:1372"
+   "modules/wodx-combat/scripts/main.js:1540"
   ]
  },
  {
@@ -1713,7 +1986,7 @@
    "summary"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:437"
+   "modules/wodx-sheets/scripts/extras.mjs:451"
   ]
  },
  {
@@ -1722,8 +1995,8 @@
    "terms"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/daysleep.js:65",
-   "modules/wodx-npc/scripts/passersby.mjs:96"
+   "modules/wodx-actions/scripts/daysleep.js:67",
+   "modules/wodx-npc/scripts/passersby.mjs:103"
   ]
  },
  {
@@ -1750,12 +2023,22 @@
   "target": "wodx-chronicle",
   "path": [
    "terms",
+   "sceneNo"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/main.js:122"
+  ]
+ },
+ {
+  "target": "wodx-chronicle",
+  "path": [
+   "terms",
    "turnSeconds"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/daysleep.js:180",
-   "modules/wodx-actions/scripts/limits.js:39",
-   "modules/wodx-interactables/scripts/main.mjs:425"
+   "modules/wodx-actions/scripts/daysleep.js:197",
+   "modules/wodx-actions/scripts/limits.js:40",
+   "modules/wodx-interactables/scripts/main.mjs:429"
   ]
  },
  {
@@ -1765,7 +2048,7 @@
    "ask"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/approvals.mjs:435"
+   "modules/wodx-chronicle/scripts/approvals.mjs:436"
   ]
  },
  {
@@ -1788,16 +2071,16 @@
    "applyTimed"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/charms.js:107",
-   "modules/wodx-actions/scripts/charms.js:239",
-   "modules/wodx-actions/scripts/charms.js:404",
-   "modules/wodx-actions/scripts/charms.js:421",
-   "modules/wodx-actions/scripts/charms.js:442",
-   "modules/wodx-actions/scripts/fae-da.js:235",
-   "modules/wodx-actions/scripts/fomor.js:199",
-   "modules/wodx-actions/scripts/fomor.js:369",
-   "modules/wodx-actions/scripts/fomor.js:405",
-   "modules/wodx-actions/scripts/fomor.js:418",
+   "modules/wodx-actions/scripts/charms.js:117",
+   "modules/wodx-actions/scripts/charms.js:251",
+   "modules/wodx-actions/scripts/charms.js:468",
+   "modules/wodx-actions/scripts/charms.js:485",
+   "modules/wodx-actions/scripts/charms.js:506",
+   "modules/wodx-actions/scripts/fae-da.js:261",
+   "modules/wodx-actions/scripts/fomor.js:200",
+   "modules/wodx-actions/scripts/fomor.js:372",
+   "modules/wodx-actions/scripts/fomor.js:408",
+   "modules/wodx-actions/scripts/fomor.js:421",
    "modules/wodx-actions/scripts/treasures.js:104",
    "modules/wodx-actions/scripts/treasures.js:114",
    "modules/wodx-npc/scripts/hearts.mjs:407"
@@ -1811,7 +2094,7 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/after-costs.js:231",
-   "modules/wodx-actions/scripts/main.js:2536"
+   "modules/wodx-actions/scripts/main.js:2781"
   ]
  },
  {
@@ -1821,8 +2104,10 @@
    "registerReverter"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3486",
-   "modules/wodx-actions/scripts/main.js:3487",
+   "modules/wodx-actions/scripts/mage-wonders.js:30",
+   "modules/wodx-actions/scripts/main.js:3881",
+   "modules/wodx-actions/scripts/main.js:3882",
+   "modules/wodx-actions/scripts/main.js:3883",
    "modules/wodx-actions/scripts/treasures.js:53"
   ]
  },
@@ -1832,7 +2117,7 @@
    "timeSkip"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/time.mjs:293"
+   "modules/wodx-creation/scripts/time.mjs:319"
   ]
  },
  {
@@ -1852,11 +2137,11 @@
    "refresh"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:542",
-   "modules/wodx-actions/scripts/effects.js:752",
+   "modules/wodx-actions/scripts/effects.js:576",
+   "modules/wodx-actions/scripts/effects.js:797",
    "modules/wodx-actions/scripts/servant-actions.js:127",
    "modules/wodx-actions/scripts/summons.js:468",
-   "modules/wodx-npc/scripts/servants.mjs:428",
+   "modules/wodx-npc/scripts/servants.mjs:437",
    "modules/wodx-otherworlds/scripts/fading.mjs:44",
    "modules/wodx-otherworlds/scripts/veil-looks.mjs:72",
    "modules/wodx-storyteller/scripts/sick-looks.mjs:36",
@@ -1872,7 +2157,7 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/servant-actions.js:316",
-   "modules/wodx-npc/scripts/servants.mjs:427",
+   "modules/wodx-npc/scripts/servants.mjs:436",
    "modules/wodx-otherworlds/scripts/veil-looks.mjs:76",
    "modules/wodx-storyteller/scripts/sick-looks.mjs:22"
   ]
@@ -1893,11 +2178,13 @@
    "traits"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:1337",
-   "modules/wodx-combat/scripts/main.js:2750",
-   "modules/wodx-creation/scripts/first-night.mjs:119",
+   "modules/wodx-actions/scripts/mage-household.js:28",
+   "modules/wodx-actions/scripts/main.js:3874",
+   "modules/wodx-combat/scripts/main.js:1505",
+   "modules/wodx-combat/scripts/main.js:3086",
+   "modules/wodx-creation/scripts/first-night.mjs:124",
    "modules/wodx-library/scripts/faith-use.mjs:58",
-   "modules/wodx-library/scripts/use.mjs:112",
+   "modules/wodx-library/scripts/use.mjs:116",
    "modules/wodx-otherworlds/scripts/crossing.mjs:484",
    "modules/wodx-sheets/scripts/sheet-rolls.mjs:34",
    "modules/wodx-storyteller/scripts/hardship.mjs:219",
@@ -1912,8 +2199,8 @@
    "addBite"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:2000",
-   "modules/wodx-storyteller/scripts/reach.mjs:364"
+   "modules/wodx-actions/scripts/main.js:2216",
+   "modules/wodx-storyteller/scripts/reach.mjs:449"
   ]
  },
  {
@@ -1923,7 +2210,12 @@
    "addSource"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3480",
+   "modules/wodx-actions/scripts/main.js:3866",
+   "modules/wodx-actions/scripts/main.js:3869",
+   "modules/wodx-actions/scripts/main.js:3871",
+   "modules/wodx-actions/scripts/main.js:3873",
+   "modules/wodx-atmosphere/scripts/main.mjs:1252",
+   "modules/wodx-creation/scripts/revenant.mjs:46",
    "modules/wodx-library/scripts/faith-use.mjs:60",
    "modules/wodx-storyteller/scripts/hardship.mjs:218"
   ]
@@ -1935,7 +2227,10 @@
    "has"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:431",
+   "modules/wodx-actions/scripts/effects.js:445",
+   "modules/wodx-actions/scripts/fae-da.js:86",
+   "modules/wodx-actions/scripts/mage-household.js:30",
+   "modules/wodx-actions/scripts/thrall.js:34",
    "modules/wodx-creation/scripts/first-night-seed.mjs:28",
    "modules/wodx-library/scripts/look.mjs:66",
    "modules/wodx-storyteller/scripts/dreams.mjs:87",
@@ -1946,11 +2241,23 @@
   "target": "wodx-chronicle",
   "path": [
    "traits",
+   "mockeryOf"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/garou.js:1199"
+  ]
+ },
+ {
+  "target": "wodx-chronicle",
+  "path": [
+   "traits",
    "of"
   ],
   "uses": [
+   "modules/wodx-actions/scripts/mage-household.js:62",
+   "modules/wodx-actions/scripts/mage-household.js:63",
    "modules/wodx-creation/scripts/first-night-build.mjs:57",
-   "modules/wodx-creation/scripts/first-night.mjs:332"
+   "modules/wodx-creation/scripts/first-night.mjs:337"
   ]
  },
  {
@@ -1960,7 +2267,7 @@
    "prompt"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:2011",
+   "modules/wodx-actions/scripts/main.js:2227",
    "modules/wodx-storyteller/scripts/night.mjs:155"
   ]
  },
@@ -1981,7 +2288,7 @@
    "rules"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1334"
+   "modules/wodx-interactables/scripts/main.mjs:1341"
   ]
  },
  {
@@ -1992,7 +2299,7 @@
    "triggered"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1335"
+   "modules/wodx-interactables/scripts/main.mjs:1342"
   ]
  },
  {
@@ -2022,7 +2329,7 @@
    "toughness"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:202"
+   "modules/wodx-combat/scripts/main.js:209"
   ]
  },
  {
@@ -2032,7 +2339,7 @@
    "triggers"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1332"
+   "modules/wodx-interactables/scripts/main.mjs:1339"
   ]
  },
  {
@@ -2063,10 +2370,10 @@
   "uses": [
    "modules/wodx-atmosphere/scripts/mood.mjs:37",
    "modules/wodx-atmosphere/scripts/mood.mjs:91",
-   "modules/wodx-interactables/scripts/main.mjs:2030",
+   "modules/wodx-interactables/scripts/main.mjs:2094",
    "modules/wodx-interactables/scripts/stock.mjs:18",
-   "modules/wodx-npc/scripts/main.mjs:156",
-   "modules/wodx-npc/scripts/main.mjs:1144"
+   "modules/wodx-npc/scripts/main.mjs:160",
+   "modules/wodx-npc/scripts/main.mjs:1154"
   ]
  },
  {
@@ -2076,7 +2383,7 @@
    "check"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:344"
+   "modules/wodx-interactables/scripts/main.mjs:348"
   ]
  },
  {
@@ -2086,8 +2393,9 @@
    "context"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:269",
-   "modules/wodx-actions/scripts/trait-hooks.js:25",
+   "modules/wodx-actions/scripts/social.js:304",
+   "modules/wodx-actions/scripts/trait-hooks.js:28",
+   "modules/wodx-creation/scripts/revenant.mjs:107",
    "modules/wodx-interactables/scripts/chase.mjs:382"
   ]
  },
@@ -2098,7 +2406,7 @@
    "run"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:314"
+   "modules/wodx-actions/scripts/social.js:349"
   ]
  },
  {
@@ -2109,14 +2417,14 @@
   "uses": [
    "modules/wodx-atmosphere/scripts/main.mjs:122",
    "modules/wodx-sheets/scripts/anachronism.mjs:133",
-   "modules/wodx-sheets/scripts/extras.mjs:39",
+   "modules/wodx-sheets/scripts/extras.mjs:40",
    "modules/wodx-storyteller/scripts/core.mjs:282",
    "modules/wodx-storyteller/scripts/letters.mjs:41",
    "modules/wodx-storyteller/scripts/money.mjs:359",
    "modules/wodx-storyteller/scripts/money.mjs:439",
    "modules/wodx-storyteller/scripts/setup.mjs:81",
-   "modules/wodx-storyteller/scripts/setup.mjs:129",
-   "modules/wodx-storyteller/scripts/setup.mjs:161",
+   "modules/wodx-storyteller/scripts/setup.mjs:131",
+   "modules/wodx-storyteller/scripts/setup.mjs:163",
    "modules/wodx-storyteller/scripts/towns.mjs:74",
    "modules/wodx-storyteller/scripts/ventures.mjs:53"
   ]
@@ -2130,24 +2438,24 @@
   "uses": [
    "modules/wodx-atmosphere/scripts/main.mjs:128",
    "modules/wodx-atmosphere/scripts/main.mjs:135",
-   "modules/wodx-interactables/scripts/fill.mjs:65",
+   "modules/wodx-interactables/scripts/fill.mjs:67",
    "modules/wodx-library/scripts/main.mjs:48",
-   "modules/wodx-npc/scripts/trust.mjs:176",
-   "modules/wodx-otherworlds/scripts/corruption.mjs:47",
+   "modules/wodx-npc/scripts/trust.mjs:187",
+   "modules/wodx-otherworlds/scripts/corruption.mjs:53",
    "modules/wodx-storyteller/scripts/contagion.mjs:52",
    "modules/wodx-storyteller/scripts/haven-works.mjs:33",
-   "modules/wodx-storyteller/scripts/hunters.mjs:57",
-   "modules/wodx-storyteller/scripts/institutions.mjs:43",
+   "modules/wodx-storyteller/scripts/hunters.mjs:58",
+   "modules/wodx-storyteller/scripts/institutions.mjs:44",
    "modules/wodx-storyteller/scripts/levers.mjs:22",
    "modules/wodx-storyteller/scripts/omens.mjs:44",
    "modules/wodx-storyteller/scripts/patronage.mjs:37",
-   "modules/wodx-storyteller/scripts/reach.mjs:329",
-   "modules/wodx-storyteller/scripts/reach.mjs:331",
-   "modules/wodx-storyteller/scripts/reach.mjs:333",
-   "modules/wodx-storyteller/scripts/reach.mjs:357",
-   "modules/wodx-storyteller/scripts/reach.mjs:374",
-   "modules/wodx-storyteller/scripts/reach.mjs:430",
-   "modules/wodx-storyteller/scripts/setup.mjs:114",
+   "modules/wodx-storyteller/scripts/reach.mjs:414",
+   "modules/wodx-storyteller/scripts/reach.mjs:416",
+   "modules/wodx-storyteller/scripts/reach.mjs:418",
+   "modules/wodx-storyteller/scripts/reach.mjs:442",
+   "modules/wodx-storyteller/scripts/reach.mjs:459",
+   "modules/wodx-storyteller/scripts/reach.mjs:515",
+   "modules/wodx-storyteller/scripts/setup.mjs:116",
    "modules/wodx-storyteller/scripts/signals.mjs:23",
    "modules/wodx-storyteller/scripts/upkeep.mjs:271"
   ]
@@ -2159,25 +2467,29 @@
    "homeland"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/lifepath.mjs:38",
-   "modules/wodx-npc/scripts/factions.mjs:101",
-   "modules/wodx-npc/scripts/family.mjs:36",
+   "modules/wodx-creation/scripts/kit.mjs:39",
+   "modules/wodx-creation/scripts/lifepath.mjs:41",
+   "modules/wodx-creation/scripts/wizard.mjs:46",
+   "modules/wodx-npc/scripts/factions.mjs:104",
+   "modules/wodx-npc/scripts/family.mjs:38",
    "modules/wodx-npc/scripts/hearts.mjs:54",
    "modules/wodx-npc/scripts/kin.mjs:24",
-   "modules/wodx-npc/scripts/standing.mjs:23",
+   "modules/wodx-npc/scripts/standing.mjs:25",
    "modules/wodx-storyteller/scripts/contagion.mjs:48",
-   "modules/wodx-storyteller/scripts/hunters.mjs:58",
+   "modules/wodx-storyteller/scripts/hunters.mjs:59",
+   "modules/wodx-storyteller/scripts/hunters.mjs:198",
    "modules/wodx-storyteller/scripts/inherit.mjs:23",
    "modules/wodx-storyteller/scripts/letters.mjs:48",
    "modules/wodx-storyteller/scripts/levers.mjs:23",
    "modules/wodx-storyteller/scripts/market-news.mjs:66",
-   "modules/wodx-storyteller/scripts/reach.mjs:329",
-   "modules/wodx-storyteller/scripts/reach.mjs:333",
-   "modules/wodx-storyteller/scripts/reach.mjs:386",
+   "modules/wodx-storyteller/scripts/reach.mjs:414",
+   "modules/wodx-storyteller/scripts/reach.mjs:418",
+   "modules/wodx-storyteller/scripts/reach.mjs:471",
    "modules/wodx-storyteller/scripts/rumours.mjs:34",
    "modules/wodx-storyteller/scripts/setup.mjs:83",
-   "modules/wodx-storyteller/scripts/setup.mjs:163",
-   "modules/wodx-storyteller/scripts/threads.mjs:34",
+   "modules/wodx-storyteller/scripts/setup.mjs:165",
+   "modules/wodx-storyteller/scripts/threads.mjs:35",
+   "modules/wodx-storyteller/scripts/town-looks.mjs:320",
    "modules/wodx-storyteller/scripts/wills.mjs:22"
   ]
  },
@@ -2201,14 +2513,14 @@
    "regions"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/factions.mjs:103",
-   "modules/wodx-storyteller/scripts/builder.mjs:57",
+   "modules/wodx-npc/scripts/factions.mjs:106",
+   "modules/wodx-storyteller/scripts/builder.mjs:58",
    "modules/wodx-storyteller/scripts/contagion.mjs:55",
    "modules/wodx-storyteller/scripts/core.mjs:269",
-   "modules/wodx-storyteller/scripts/hunters.mjs:61",
+   "modules/wodx-storyteller/scripts/hunters.mjs:62",
    "modules/wodx-storyteller/scripts/letters.mjs:34",
    "modules/wodx-storyteller/scripts/levers.mjs:20",
-   "modules/wodx-storyteller/scripts/setup.mjs:162"
+   "modules/wodx-storyteller/scripts/setup.mjs:164"
   ]
  },
  {
@@ -2218,7 +2530,7 @@
    "rules"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/fill.mjs:67",
+   "modules/wodx-interactables/scripts/fill.mjs:69",
    "modules/wodx-library/scripts/main.mjs:49"
   ]
  },
@@ -2230,10 +2542,11 @@
    "sphereFor"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/family.mjs:37",
+   "modules/wodx-creation/scripts/kit.mjs:41",
+   "modules/wodx-npc/scripts/family.mjs:39",
    "modules/wodx-npc/scripts/hearts.mjs:55",
    "modules/wodx-npc/scripts/kin.mjs:25",
-   "modules/wodx-npc/scripts/standing.mjs:24",
+   "modules/wodx-npc/scripts/standing.mjs:26",
    "modules/wodx-storyteller/scripts/wills.mjs:23"
   ]
  },
@@ -2254,13 +2567,16 @@
    "applyDamage"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/fomor.js:395",
-   "modules/wodx-actions/scripts/fomor.js:395",
+   "modules/wodx-actions/scripts/charms.js:348",
+   "modules/wodx-actions/scripts/fomor.js:398",
+   "modules/wodx-actions/scripts/fomor.js:398",
    "modules/wodx-actions/scripts/treasures.js:91",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:340",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:407",
-   "modules/wodx-npc/scripts/family.mjs:124",
-   "modules/wodx-storyteller/scripts/contagion.mjs:221",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:342",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:409",
+   "modules/wodx-npc/scripts/family.mjs:126",
+   "modules/wodx-storyteller/scripts/contagion.mjs:225",
+   "modules/wodx-storyteller/scripts/contagion.mjs:240",
+   "modules/wodx-storyteller/scripts/fae-oaths.mjs:171",
    "modules/wodx-storyteller/scripts/hardship.mjs:97"
   ]
  },
@@ -2311,10 +2627,10 @@
    "start"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:1050",
-   "modules/wodx-npc/scripts/factions.mjs:249",
-   "modules/wodx-storyteller/scripts/reach.mjs:105",
-   "modules/wodx-storyteller/scripts/reach.mjs:207"
+   "modules/wodx-actions/scripts/kindred.js:1274",
+   "modules/wodx-npc/scripts/factions.mjs:252",
+   "modules/wodx-storyteller/scripts/reach.mjs:169",
+   "modules/wodx-storyteller/scripts/reach.mjs:280"
   ]
  },
  {
@@ -2324,13 +2640,13 @@
   ],
   "uses": [
    "modules/wodx-chronicle/scripts/legends.mjs:51",
-   "modules/wodx-chronicle/scripts/pod.mjs:51",
+   "modules/wodx-chronicle/scripts/pod.mjs:60",
    "modules/wodx-chronicle/scripts/signatures.mjs:81",
    "modules/wodx-chronicle/scripts/signatures.mjs:547",
-   "modules/wodx-chronicle/scripts/traits.mjs:26",
+   "modules/wodx-chronicle/scripts/traits.mjs:27",
    "modules/wodx-chronicle/scripts/when.mjs:59",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:36",
-   "modules/wodx-npc/scripts/cults.mjs:54",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:38",
+   "modules/wodx-npc/scripts/cults.mjs:57",
    "modules/wodx-paperdoll/scripts/face64.mjs:36"
   ]
  },
@@ -2340,11 +2656,11 @@
    "healDamage"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/fomor.js:164",
-   "modules/wodx-actions/scripts/fomor.js:164",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:97",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:275",
-   "modules/wodx-storyteller/scripts/contagion.mjs:330",
+   "modules/wodx-actions/scripts/fomor.js:165",
+   "modules/wodx-actions/scripts/fomor.js:165",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:99",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:277",
+   "modules/wodx-storyteller/scripts/contagion.mjs:349",
    "modules/wodx-storyteller/scripts/hardship.mjs:126"
   ]
  },
@@ -2373,10 +2689,10 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/treasures.js:77",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:93",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:273",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:277",
-   "modules/wodx-npc/scripts/carry-aftercare.mjs:331"
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:95",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:275",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:279",
+   "modules/wodx-npc/scripts/carry-aftercare.mjs:333"
   ]
  },
  {
@@ -2385,8 +2701,28 @@
    "soakAndApply"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:1260",
+   "modules/wodx-actions/scripts/effects.js:1308",
    "modules/wodx-actions/scripts/treasures.js:294"
+  ]
+ },
+ {
+  "target": "wodx-combat",
+  "path": [
+   "swarm",
+   "make"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/main.js:3812"
+  ]
+ },
+ {
+  "target": "wodx-combat",
+  "path": [
+   "swarm",
+   "spider"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/main.js:3812"
   ]
  },
  {
@@ -2395,9 +2731,31 @@
    "animals"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:156",
-   "modules/wodx-npc/scripts/orders.mjs:123",
+   "modules/wodx-actions/scripts/kindred.js:192",
+   "modules/wodx-actions/scripts/main.js:2088",
+   "modules/wodx-npc/scripts/orders.mjs:129",
    "modules/wodx-npc/scripts/residents.mjs:26"
+  ]
+ },
+ {
+  "target": "wodx-creation",
+  "path": [
+   "animals",
+   "canDrink"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/main.js:2093"
+  ]
+ },
+ {
+  "target": "wodx-creation",
+  "path": [
+   "animals",
+   "feed"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/main.js:2089",
+   "modules/wodx-actions/scripts/main.js:2096"
   ]
  },
  {
@@ -2438,8 +2796,8 @@
    "ownBeast"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:157",
-   "modules/wodx-actions/scripts/kindred.js:169"
+   "modules/wodx-actions/scripts/kindred.js:193",
+   "modules/wodx-actions/scripts/kindred.js:205"
   ]
  },
  {
@@ -2471,7 +2829,7 @@
   ],
   "uses": [
    "modules/wodx-solo/scripts/director.mjs:166",
-   "modules/wodx-solo/scripts/st-tools.mjs:153",
+   "modules/wodx-solo/scripts/st-tools.mjs:185",
    "modules/wodx-storyteller/scripts/hand.mjs:297",
    "modules/wodx-storyteller/scripts/hand.mjs:337"
   ]
@@ -2483,8 +2841,8 @@
    "newPowerOption"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:601",
-   "modules/wodx-actions/scripts/garou.js:602"
+   "modules/wodx-actions/scripts/garou.js:689",
+   "modules/wodx-actions/scripts/garou.js:690"
   ]
  },
  {
@@ -2495,7 +2853,36 @@
   "uses": [
    "modules/wodx-chronicle/scripts/clock-app.mjs:40",
    "modules/wodx-chronicle/scripts/clock-app.mjs:150",
-   "modules/wodx-storyteller/scripts/setup.mjs:227"
+   "modules/wodx-storyteller/scripts/setup.mjs:243"
+  ]
+ },
+ {
+  "target": "wodx-creation",
+  "path": [
+   "kit",
+   "ensure"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/social.js:77"
+  ]
+ },
+ {
+  "target": "wodx-creation",
+  "path": [
+   "learn"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/road-faith.js:14"
+  ]
+ },
+ {
+  "target": "wodx-creation",
+  "path": [
+   "learn",
+   "terms"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/road-faith.js:154"
   ]
  },
  {
@@ -2504,8 +2891,8 @@
    "lifepathThreads"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/pod.mjs:469",
-   "modules/wodx-storyteller/scripts/threads.mjs:87"
+   "modules/wodx-chronicle/scripts/pod.mjs:608",
+   "modules/wodx-storyteller/scripts/threads.mjs:93"
   ]
  },
  {
@@ -2546,7 +2933,7 @@
    "generate"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/fates.mjs:166",
+   "modules/wodx-npc/scripts/fates.mjs:168",
    "modules/wodx-npc/scripts/kin.mjs:44"
   ]
  },
@@ -2563,10 +2950,35 @@
  {
   "target": "wodx-creation",
   "path": [
+   "revenant",
+   "mark"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/main.js:307",
+   "modules/wodx-chronicle/scripts/traits.mjs:96"
+  ]
+ },
+ {
+  "target": "wodx-creation",
+  "path": [
+   "unfinished"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/main.js:3448",
+   "modules/wodx-atmosphere/scripts/main.mjs:437",
+   "modules/wodx-senses/scripts/perception.mjs:65",
+   "modules/wodx-solo/scripts/panel.mjs:73"
+  ]
+ },
+ {
+  "target": "wodx-creation",
+  "path": [
    "wizard"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/arrival.mjs:157"
+   "modules/wodx-actions/scripts/main.js:3450",
+   "modules/wodx-solo/scripts/arrival.mjs:204",
+   "modules/wodx-solo/scripts/panel.mjs:450"
   ]
  },
  {
@@ -2575,7 +2987,7 @@
    "xp"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:610"
+   "modules/wodx-actions/scripts/garou.js:698"
   ]
  },
  {
@@ -2585,7 +2997,7 @@
    "award"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:611"
+   "modules/wodx-actions/scripts/garou.js:699"
   ]
  },
  {
@@ -2595,8 +3007,8 @@
    "requestSpend"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:601",
-   "modules/wodx-actions/scripts/garou.js:605"
+   "modules/wodx-actions/scripts/garou.js:689",
+   "modules/wodx-actions/scripts/garou.js:693"
   ]
  },
  {
@@ -2606,7 +3018,7 @@
    "writeLogPage"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:614"
+   "modules/wodx-actions/scripts/garou.js:702"
   ]
  },
  {
@@ -2615,7 +3027,7 @@
    "adopt"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2140"
+   "modules/wodx-interactables/scripts/main.mjs:2204"
   ]
  },
  {
@@ -2633,8 +3045,8 @@
    "carry"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2135",
-   "modules/wodx-library/scripts/use.mjs:233"
+   "modules/wodx-interactables/scripts/main.mjs:2199",
+   "modules/wodx-library/scripts/use.mjs:237"
   ]
  },
  {
@@ -2644,8 +3056,8 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/acts.js:227",
-   "modules/wodx-chronicle/scripts/fronts.mjs:193",
-   "modules/wodx-interactables/scripts/main.mjs:2145"
+   "modules/wodx-chronicle/scripts/fronts.mjs:205",
+   "modules/wodx-interactables/scripts/main.mjs:2211"
   ]
  },
  {
@@ -2655,8 +3067,8 @@
    "change"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:196",
-   "modules/wodx-chronicle/scripts/fronts.mjs:197"
+   "modules/wodx-chronicle/scripts/fronts.mjs:208",
+   "modules/wodx-chronicle/scripts/fronts.mjs:209"
   ]
  },
  {
@@ -2666,8 +3078,8 @@
    "open"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:199",
-   "modules/wodx-chronicle/scripts/fronts.mjs:199"
+   "modules/wodx-chronicle/scripts/fronts.mjs:211",
+   "modules/wodx-chronicle/scripts/fronts.mjs:211"
   ]
  },
  {
@@ -2677,7 +3089,7 @@
    "openBoard"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:194"
+   "modules/wodx-chronicle/scripts/fronts.mjs:206"
   ]
  },
  {
@@ -2698,8 +3110,8 @@
    "addCard"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:197",
-   "modules/wodx-chronicle/scripts/fronts.mjs:197"
+   "modules/wodx-chronicle/scripts/fronts.mjs:209",
+   "modules/wodx-chronicle/scripts/fronts.mjs:209"
   ]
  },
  {
@@ -2708,7 +3120,7 @@
    "chase"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2143"
+   "modules/wodx-interactables/scripts/main.mjs:2209"
   ]
  },
  {
@@ -2718,7 +3130,7 @@
    "fled"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/main.mjs:773"
+   "modules/wodx-npc/scripts/main.mjs:780"
   ]
  },
  {
@@ -2728,8 +3140,8 @@
    "join"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/orders.mjs:358",
-   "modules/wodx-npc/scripts/orders.mjs:368"
+   "modules/wodx-npc/scripts/orders.mjs:364",
+   "modules/wodx-npc/scripts/orders.mjs:374"
   ]
  },
  {
@@ -2739,7 +3151,7 @@
    "pcMoved"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1252"
+   "modules/wodx-interactables/scripts/main.mjs:1258"
   ]
  },
  {
@@ -2749,7 +3161,7 @@
    "rideOf"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2144"
+   "modules/wodx-interactables/scripts/main.mjs:2210"
   ]
  },
  {
@@ -2758,7 +3170,7 @@
    "coverOnShot"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:2695"
+   "modules/wodx-combat/scripts/main.js:3021"
   ]
  },
  {
@@ -2777,9 +3189,9 @@
    "haul"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2137",
+   "modules/wodx-interactables/scripts/main.mjs:2201",
    "modules/wodx-solo/scripts/companions.mjs:18",
-   "modules/wodx-solo/scripts/panel.mjs:278"
+   "modules/wodx-solo/scripts/panel.mjs:371"
   ]
  },
  {
@@ -2791,7 +3203,19 @@
   "uses": [
    "modules/wodx-solo/scripts/companions.mjs:87",
    "modules/wodx-solo/scripts/companions.mjs:106",
-   "modules/wodx-solo/scripts/panel.mjs:280"
+   "modules/wodx-solo/scripts/panel.mjs:373",
+   "modules/wodx-solo/scripts/panel.mjs:380"
+  ]
+ },
+ {
+  "target": "wodx-interactables",
+  "path": [
+   "haul",
+   "optionsFor"
+  ],
+  "uses": [
+   "modules/wodx-solo/scripts/panel.mjs:383",
+   "modules/wodx-solo/scripts/panel.mjs:386"
   ]
  },
  {
@@ -2801,7 +3225,7 @@
    "release"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/hunt-follow.mjs:103"
+   "modules/wodx-storyteller/scripts/hunt-follow.mjs:106"
   ]
  },
  {
@@ -2811,9 +3235,9 @@
    "rules"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:233",
-   "modules/wodx-combat/scripts/main.js:1441",
-   "modules/wodx-combat/scripts/movement.js:80"
+   "modules/wodx-combat/scripts/main.js:241",
+   "modules/wodx-combat/scripts/main.js:1618",
+   "modules/wodx-combat/scripts/movement.js:86"
   ]
  },
  {
@@ -2824,8 +3248,18 @@
    "liftKg"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/movement.js:81",
-   "modules/wodx-combat/scripts/movement.js:81"
+   "modules/wodx-combat/scripts/movement.js:87",
+   "modules/wodx-combat/scripts/movement.js:87"
+  ]
+ },
+ {
+  "target": "wodx-interactables",
+  "path": [
+   "haul",
+   "take"
+  ],
+  "uses": [
+   "modules/wodx-solo/scripts/panel.mjs:385"
   ]
  },
  {
@@ -2835,7 +3269,7 @@
    "thingOf"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:243"
+   "modules/wodx-interactables/scripts/main.mjs:246"
   ]
  },
  {
@@ -2844,7 +3278,7 @@
    "holyUnder"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/hunter.js:341"
+   "modules/wodx-actions/scripts/hunter.js:596"
   ]
  },
  {
@@ -2853,7 +3287,7 @@
    "living"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2134"
+   "modules/wodx-interactables/scripts/main.mjs:2198"
   ]
  },
  {
@@ -2872,7 +3306,30 @@
    "loose"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2139"
+   "modules/wodx-combat/scripts/main.js:2664",
+   "modules/wodx-interactables/scripts/main.mjs:2203",
+   "modules/wodx-sheets/scripts/extras.mjs:627",
+   "modules/wodx-sheets/scripts/extras.mjs:634"
+  ]
+ },
+ {
+  "target": "wodx-interactables",
+  "path": [
+   "loose",
+   "setDown"
+  ],
+  "uses": [
+   "modules/wodx-combat/scripts/main.js:2667",
+   "modules/wodx-combat/scripts/main.js:2676"
+  ]
+ },
+ {
+  "target": "wodx-interactables",
+  "path": [
+   "mapEvent"
+  ],
+  "uses": [
+   "modules/wodx-otherworlds/scripts/net.mjs:419"
   ]
  },
  {
@@ -2881,7 +3338,7 @@
    "rideOf"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2144"
+   "modules/wodx-interactables/scripts/main.mjs:2210"
   ]
  },
  {
@@ -2910,7 +3367,7 @@
    "FAITH_WORDS"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/hunter.js:344"
+   "modules/wodx-actions/scripts/hunter.js:599"
   ]
  },
  {
@@ -2930,8 +3387,8 @@
    "sameFaith"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/hunter.js:343",
-   "modules/wodx-actions/scripts/hunter.js:343"
+   "modules/wodx-actions/scripts/hunter.js:598",
+   "modules/wodx-actions/scripts/hunter.js:598"
   ]
  },
  {
@@ -2940,7 +3397,7 @@
    "setConcealed"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/carry-goals.mjs:104"
+   "modules/wodx-npc/scripts/carry-goals.mjs:106"
   ]
  },
  {
@@ -2949,7 +3406,7 @@
    "states"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2133"
+   "modules/wodx-interactables/scripts/main.mjs:2197"
   ]
  },
  {
@@ -2958,7 +3415,7 @@
    "stock"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:2142"
+   "modules/wodx-interactables/scripts/main.mjs:2208"
   ]
  },
  {
@@ -2976,7 +3433,7 @@
    "useRoom"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:2697"
+   "modules/wodx-combat/scripts/main.js:3023"
   ]
  },
  {
@@ -2985,7 +3442,7 @@
    "arms"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:240"
+   "modules/wodx-combat/scripts/main.js:248"
   ]
  },
  {
@@ -2995,7 +3452,7 @@
    "installedFx"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:220",
+   "modules/wodx-combat/scripts/main.js:227",
    "modules/wodx-senses/scripts/main.mjs:239"
   ]
  },
@@ -3049,11 +3506,11 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:219",
+   "modules/wodx-actions/scripts/social.js:252",
    "modules/wodx-chronicle/scripts/when.mjs:79",
    "modules/wodx-npc/scripts/faces.mjs:54",
-   "modules/wodx-npc/scripts/rivalry.mjs:59",
-   "modules/wodx-npc/scripts/routines.mjs:731"
+   "modules/wodx-npc/scripts/rivalry.mjs:60",
+   "modules/wodx-npc/scripts/routines.mjs:772"
   ]
  },
  {
@@ -3063,7 +3520,7 @@
    "station"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:234"
+   "modules/wodx-actions/scripts/social.js:267"
   ]
  },
  {
@@ -3073,7 +3530,7 @@
    "open"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:602"
+   "modules/wodx-sheets/scripts/extras.mjs:616"
   ]
  },
  {
@@ -3103,7 +3560,7 @@
    "weight"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/movement.js:79"
+   "modules/wodx-combat/scripts/movement.js:85"
   ]
  },
  {
@@ -3113,7 +3570,7 @@
    "ready"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:186"
+   "modules/wodx-interactables/scripts/main.mjs:189"
   ]
  },
  {
@@ -3196,14 +3653,15 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/acts.js:344",
-   "modules/wodx-actions/scripts/effects.js:478",
-   "modules/wodx-actions/scripts/effects.js:1001",
-   "modules/wodx-actions/scripts/effects.js:1013",
+   "modules/wodx-actions/scripts/effects.js:492",
+   "modules/wodx-actions/scripts/effects.js:1046",
+   "modules/wodx-actions/scripts/effects.js:1058",
    "modules/wodx-chronicle/scripts/bg-world.mjs:51",
+   "modules/wodx-chronicle/scripts/reveals.mjs:203",
    "modules/wodx-interactables/scripts/chase.mjs:335",
    "modules/wodx-interactables/scripts/chase.mjs:355",
    "modules/wodx-storyteller/scripts/inherit.mjs:78",
-   "modules/wodx-storyteller/scripts/reach.mjs:338"
+   "modules/wodx-storyteller/scripts/reach.mjs:423"
   ]
  },
  {
@@ -3213,11 +3671,13 @@
    "apply"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:88",
+   "modules/wodx-actions/scripts/social.js:104",
    "modules/wodx-chronicle/scripts/bg-world.mjs:54",
+   "modules/wodx-chronicle/scripts/reveals.mjs:205",
+   "modules/wodx-chronicle/scripts/reveals.mjs:208",
    "modules/wodx-creation/scripts/first-night-prelude.mjs:196",
    "modules/wodx-interactables/scripts/chase.mjs:280",
-   "modules/wodx-npc/scripts/trust.mjs:58"
+   "modules/wodx-npc/scripts/trust.mjs:69"
   ]
  },
  {
@@ -3227,11 +3687,11 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:46",
+   "modules/wodx-actions/scripts/social.js:59",
    "modules/wodx-chronicle/scripts/when.mjs:99",
    "modules/wodx-chronicle/scripts/when.mjs:180",
    "modules/wodx-npc/scripts/faces.mjs:57",
-   "modules/wodx-storyteller/scripts/hunt-follow.mjs:235",
+   "modules/wodx-storyteller/scripts/hunt-follow.mjs:238",
    "modules/wodx-storyteller/scripts/rumours.mjs:76"
   ]
  },
@@ -3242,8 +3702,8 @@
    "propose"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:200",
-   "modules/wodx-actions/scripts/social.js:404"
+   "modules/wodx-actions/scripts/social.js:233",
+   "modules/wodx-actions/scripts/social.js:442"
   ]
  },
  {
@@ -3254,8 +3714,8 @@
    "difficultyShift"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:94",
-   "modules/wodx-actions/scripts/social.js:121"
+   "modules/wodx-actions/scripts/social.js:114",
+   "modules/wodx-actions/scripts/social.js:134"
   ]
  },
  {
@@ -3266,7 +3726,7 @@
    "STEPS"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:64"
+   "modules/wodx-actions/scripts/social.js:80"
   ]
  },
  {
@@ -3276,7 +3736,7 @@
    "socialShift"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:123"
+   "modules/wodx-actions/scripts/social.js:136"
   ]
  },
  {
@@ -3286,7 +3746,7 @@
    "stepToward"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/trust.mjs:51"
+   "modules/wodx-npc/scripts/trust.mjs:62"
   ]
  },
  {
@@ -3295,7 +3755,7 @@
    "endSession"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/core.mjs:614"
+   "modules/wodx-storyteller/scripts/core.mjs:684"
   ]
  },
  {
@@ -3304,7 +3764,8 @@
    "factions"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:316",
+   "modules/wodx-actions/scripts/road-faith.js:13",
+   "modules/wodx-actions/scripts/social.js:351",
    "modules/wodx-chronicle/scripts/signatures.mjs:636",
    "modules/wodx-chronicle/scripts/when.mjs:165",
    "modules/wodx-storyteller/scripts/owners.mjs:31"
@@ -3317,11 +3778,31 @@
    "adjustPeople"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:318",
+   "modules/wodx-actions/scripts/social.js:353",
    "modules/wodx-chronicle/scripts/when.mjs:166",
    "modules/wodx-chronicle/scripts/when.mjs:168",
    "modules/wodx-creation/scripts/first-night-seed.mjs:111",
-   "modules/wodx-storyteller/scripts/reach.mjs:395"
+   "modules/wodx-storyteller/scripts/reach.mjs:480"
+  ]
+ },
+ {
+  "target": "wodx-npc",
+  "path": [
+   "factions",
+   "flocksOf"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/road-faith.js:83"
+  ]
+ },
+ {
+  "target": "wodx-npc",
+  "path": [
+   "factions",
+   "gatherFlock"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/road-faith.js:126"
   ]
  },
  {
@@ -3364,7 +3845,7 @@
    "peopleWord"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/first-night.mjs:212"
+   "modules/wodx-creation/scripts/first-night.mjs:217"
   ]
  },
  {
@@ -3374,21 +3855,21 @@
    "state"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:317",
-   "modules/wodx-chronicle/scripts/signatures.mjs:1453",
+   "modules/wodx-actions/scripts/social.js:352",
+   "modules/wodx-chronicle/scripts/signatures.mjs:1470",
    "modules/wodx-chronicle/scripts/when.mjs:66",
-   "modules/wodx-creation/scripts/first-night.mjs:211",
+   "modules/wodx-creation/scripts/first-night.mjs:216",
    "modules/wodx-npc/scripts/bonds.mjs:26",
-   "modules/wodx-npc/scripts/fates.mjs:45",
-   "modules/wodx-npc/scripts/standing.mjs:136",
-   "modules/wodx-storyteller/scripts/core.mjs:630",
-   "modules/wodx-storyteller/scripts/institutions.mjs:158",
+   "modules/wodx-npc/scripts/fates.mjs:46",
+   "modules/wodx-npc/scripts/standing.mjs:153",
+   "modules/wodx-storyteller/scripts/core.mjs:700",
+   "modules/wodx-storyteller/scripts/institutions.mjs:165",
    "modules/wodx-storyteller/scripts/market-moves.mjs:41",
    "modules/wodx-storyteller/scripts/owners.mjs:44",
    "modules/wodx-storyteller/scripts/owners.mjs:51",
    "modules/wodx-storyteller/scripts/owners.mjs:244",
    "modules/wodx-storyteller/scripts/owners.mjs:528",
-   "modules/wodx-storyteller/scripts/reach.mjs:377",
+   "modules/wodx-storyteller/scripts/reach.mjs:462",
    "modules/wodx-storyteller/scripts/rumours.mjs:42",
    "modules/wodx-storyteller/scripts/rumours.mjs:116"
   ]
@@ -3400,7 +3881,7 @@
    "askChild"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:670"
+   "modules/wodx-sheets/scripts/extras.mjs:695"
   ]
  },
  {
@@ -3410,7 +3891,7 @@
    "conceive"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:670"
+   "modules/wodx-sheets/scripts/extras.mjs:695"
   ]
  },
  {
@@ -3430,7 +3911,17 @@
    "propose"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:665"
+   "modules/wodx-sheets/scripts/extras.mjs:690"
+  ]
+ },
+ {
+  "target": "wodx-npc",
+  "path": [
+   "fates",
+   "apply"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/herds.mjs:101"
   ]
  },
  {
@@ -3440,7 +3931,7 @@
    "court"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/memory.mjs:172",
+   "modules/wodx-npc/scripts/memory.mjs:174",
    "modules/wodx-storyteller/scripts/tasks.mjs:105"
   ]
  },
@@ -3451,8 +3942,8 @@
    "lineOf"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/legacy.mjs:32",
-   "modules/wodx-npc/scripts/trust.mjs:156",
+   "modules/wodx-npc/scripts/legacy.mjs:34",
+   "modules/wodx-npc/scripts/trust.mjs:167",
    "modules/wodx-storyteller/scripts/inherit.mjs:25"
   ]
  },
@@ -3463,7 +3954,7 @@
    "lineOf"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/standing.mjs:133"
+   "modules/wodx-npc/scripts/standing.mjs:150"
   ]
  },
  {
@@ -3473,8 +3964,8 @@
    "lines"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/legacy.mjs:193",
-   "modules/wodx-npc/scripts/standing.mjs:134"
+   "modules/wodx-npc/scripts/legacy.mjs:195",
+   "modules/wodx-npc/scripts/standing.mjs:151"
   ]
  },
  {
@@ -3485,7 +3976,7 @@
    "relationWord"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/legacy.mjs:195"
+   "modules/wodx-npc/scripts/legacy.mjs:197"
   ]
  },
  {
@@ -3513,7 +4004,7 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/acts.js:87",
-   "modules/wodx-storyteller/scripts/haven-works.mjs:82",
+   "modules/wodx-storyteller/scripts/haven-works.mjs:133",
    "modules/wodx-storyteller/scripts/omens.mjs:59"
   ]
  },
@@ -3524,7 +4015,7 @@
    "fromTrust"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/trust.mjs:37"
+   "modules/wodx-npc/scripts/trust.mjs:48"
   ]
  },
  {
@@ -3534,8 +4025,8 @@
    "remember"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/reach.mjs:396",
-   "modules/wodx-storyteller/scripts/reach.mjs:397"
+   "modules/wodx-storyteller/scripts/reach.mjs:481",
+   "modules/wodx-storyteller/scripts/reach.mjs:482"
   ]
  },
  {
@@ -3545,7 +4036,7 @@
    "restore"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:1009"
+   "modules/wodx-actions/scripts/effects.js:1054"
   ]
  },
  {
@@ -3556,7 +4047,7 @@
    "temperOf"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/haven-works.mjs:94"
+   "modules/wodx-storyteller/scripts/haven-works.mjs:145"
   ]
  },
  {
@@ -3574,7 +4065,7 @@
    "nameFor"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:45"
+   "modules/wodx-actions/scripts/social.js:58"
   ]
  },
  {
@@ -3583,7 +4074,7 @@
    "openFollowers"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:672"
+   "modules/wodx-sheets/scripts/extras.mjs:697"
   ]
  },
  {
@@ -3592,7 +4083,7 @@
    "openSecrets"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/extras.mjs:673"
+   "modules/wodx-sheets/scripts/extras.mjs:698"
   ]
  },
  {
@@ -3601,8 +4092,8 @@
    "openTalk"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:70",
-   "modules/wodx-actions/scripts/social.js:91"
+   "modules/wodx-actions/scripts/social.js:86",
+   "modules/wodx-actions/scripts/social.js:111"
   ]
  },
  {
@@ -3611,9 +4102,9 @@
    "openTree"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/apps.mjs:64",
-   "modules/wodx-creation/scripts/apps.mjs:64",
-   "modules/wodx-sheets/scripts/extras.mjs:662"
+   "modules/wodx-creation/scripts/apps.mjs:70",
+   "modules/wodx-creation/scripts/apps.mjs:70",
+   "modules/wodx-sheets/scripts/extras.mjs:687"
   ]
  },
  {
@@ -3622,7 +4113,7 @@
    "orderCarry"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/hunt-follow.mjs:92"
+   "modules/wodx-storyteller/scripts/hunt-follow.mjs:95"
   ]
  },
  {
@@ -3651,7 +4142,7 @@
    "passersby"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3043"
+   "modules/wodx-actions/scripts/main.js:3373"
   ]
  },
  {
@@ -3661,7 +4152,7 @@
    "rules"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:3051"
+   "modules/wodx-actions/scripts/main.js:3381"
   ]
  },
  {
@@ -3670,7 +4161,7 @@
    "profileFor"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:930",
+   "modules/wodx-interactables/scripts/main.mjs:936",
    "modules/wodx-npc/scripts/faces.mjs:51"
   ]
  },
@@ -3680,7 +4171,7 @@
    "rivalry"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/first-night.mjs:215"
+   "modules/wodx-creation/scripts/first-night.mjs:220"
   ]
  },
  {
@@ -3729,7 +4220,7 @@
    "pickReaction"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:930"
+   "modules/wodx-interactables/scripts/main.mjs:936"
   ]
  },
  {
@@ -3739,7 +4230,7 @@
    "RESPONSES"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:931"
+   "modules/wodx-interactables/scripts/main.mjs:937"
   ]
  },
  {
@@ -3748,10 +4239,20 @@
    "routines"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/memory.mjs:201",
+   "modules/wodx-npc/scripts/memory.mjs:203",
    "modules/wodx-npc/scripts/servant-world.mjs:187",
    "modules/wodx-npc/scripts/servant-world.mjs:193",
-   "modules/wodx-storyteller/scripts/hunt-follow.mjs:31"
+   "modules/wodx-storyteller/scripts/hunt-follow.mjs:34"
+  ]
+ },
+ {
+  "target": "wodx-npc",
+  "path": [
+   "routines",
+   "listPlaces"
+  ],
+  "uses": [
+   "modules/wodx-chronicle/scripts/encounters.mjs:119"
   ]
  },
  {
@@ -3771,7 +4272,8 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/acts.js:217",
-   "modules/wodx-chronicle/scripts/when.mjs:189"
+   "modules/wodx-chronicle/scripts/when.mjs:189",
+   "modules/wodx-otherworlds/scripts/net.mjs:504"
   ]
  },
  {
@@ -3781,7 +4283,7 @@
    "add"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/fates.mjs:156",
+   "modules/wodx-npc/scripts/fates.mjs:157",
    "modules/wodx-storyteller/scripts/wills.mjs:114"
   ]
  },
@@ -3792,7 +4294,7 @@
    "expose"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/trust.mjs:118"
+   "modules/wodx-npc/scripts/trust.mjs:129"
   ]
  },
  {
@@ -3802,7 +4304,7 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/trust.mjs:91"
+   "modules/wodx-npc/scripts/trust.mjs:102"
   ]
  },
  {
@@ -3854,7 +4356,7 @@
    "restrain"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:909"
+   "modules/wodx-combat/scripts/main.js:954"
   ]
  },
  {
@@ -3873,8 +4375,19 @@
    "standing"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/family.mjs:316",
-   "modules/wodx-npc/scripts/family.mjs:388"
+   "modules/wodx-npc/scripts/family.mjs:318",
+   "modules/wodx-npc/scripts/family.mjs:390",
+   "modules/wodx-storyteller/scripts/haven-works.mjs:100"
+  ]
+ },
+ {
+  "target": "wodx-npc",
+  "path": [
+   "standing",
+   "deed"
+  ],
+  "uses": [
+   "modules/wodx-storyteller/scripts/core.mjs:665"
   ]
  },
  {
@@ -3884,7 +4397,7 @@
    "feuds"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/legacy.mjs:186"
+   "modules/wodx-npc/scripts/legacy.mjs:188"
   ]
  },
  {
@@ -3894,8 +4407,8 @@
    "feudsOf"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/family.mjs:317",
-   "modules/wodx-npc/scripts/family.mjs:317"
+   "modules/wodx-npc/scripts/family.mjs:319",
+   "modules/wodx-npc/scripts/family.mjs:319"
   ]
  },
  {
@@ -3906,10 +4419,10 @@
   ],
   "uses": [
    "modules/wodx-chronicle/scripts/law-standing.mjs:24",
-   "modules/wodx-npc/scripts/family.mjs:390",
-   "modules/wodx-npc/scripts/family.mjs:390",
-   "modules/wodx-npc/scripts/legacy.mjs:190",
-   "modules/wodx-npc/scripts/legacy.mjs:190"
+   "modules/wodx-npc/scripts/family.mjs:392",
+   "modules/wodx-npc/scripts/family.mjs:392",
+   "modules/wodx-npc/scripts/legacy.mjs:192",
+   "modules/wodx-npc/scripts/legacy.mjs:192"
   ]
  },
  {
@@ -3919,7 +4432,7 @@
    "rankShift"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:125"
+   "modules/wodx-actions/scripts/social.js:138"
   ]
  },
  {
@@ -3930,7 +4443,7 @@
    "matchObjection"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/family.mjs:390"
+   "modules/wodx-npc/scripts/family.mjs:392"
   ]
  },
  {
@@ -3950,7 +4463,7 @@
    "openLine"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1628"
+   "modules/wodx-interactables/scripts/main.mjs:1687"
   ]
  },
  {
@@ -3960,7 +4473,7 @@
    "stock"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:47"
+   "modules/wodx-actions/scripts/social.js:60"
   ]
  },
  {
@@ -3972,11 +4485,11 @@
   "uses": [
    "modules/wodx-npc/scripts/bonds.mjs:49",
    "modules/wodx-npc/scripts/hearts.mjs:247",
-   "modules/wodx-npc/scripts/kin.mjs:153",
-   "modules/wodx-npc/scripts/legacy.mjs:89",
-   "modules/wodx-npc/scripts/legacy.mjs:95",
-   "modules/wodx-npc/scripts/legacy.mjs:136",
-   "modules/wodx-npc/scripts/servants.mjs:51",
+   "modules/wodx-npc/scripts/kin.mjs:154",
+   "modules/wodx-npc/scripts/legacy.mjs:91",
+   "modules/wodx-npc/scripts/legacy.mjs:97",
+   "modules/wodx-npc/scripts/legacy.mjs:138",
+   "modules/wodx-npc/scripts/servants.mjs:53",
    "modules/wodx-storyteller/scripts/rumours.mjs:45"
   ]
  },
@@ -3998,7 +4511,7 @@
    "wanted"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/hunters.mjs:292"
+   "modules/wodx-storyteller/scripts/hunters.mjs:301"
   ]
  },
  {
@@ -4019,8 +4532,8 @@
    "list"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/hunt-follow.mjs:256",
-   "modules/wodx-storyteller/scripts/hunters.mjs:151"
+   "modules/wodx-storyteller/scripts/hunt-follow.mjs:259",
+   "modules/wodx-storyteller/scripts/hunters.mjs:152"
   ]
  },
  {
@@ -4029,9 +4542,10 @@
    "corruption"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:37",
+   "modules/wodx-actions/scripts/effects.js:39",
    "modules/wodx-library/scripts/wonders-garou.mjs:70",
-   "modules/wodx-npc/scripts/cults.mjs:240",
+   "modules/wodx-npc/scripts/cults.mjs:243",
+   "modules/wodx-senses/scripts/main.mjs:347",
    "modules/wodx-storyteller/scripts/upkeep.mjs:350"
   ]
  },
@@ -4052,9 +4566,9 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/cults.mjs:241",
-   "modules/wodx-npc/scripts/cults.mjs:241",
-   "modules/wodx-senses/scripts/otherworld-sight.mjs:250"
+   "modules/wodx-npc/scripts/cults.mjs:244",
+   "modules/wodx-npc/scripts/cults.mjs:244",
+   "modules/wodx-senses/scripts/otherworld-sight.mjs:251"
   ]
  },
  {
@@ -4064,9 +4578,9 @@
    "set"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:1023",
-   "modules/wodx-npc/scripts/cults.mjs:241",
-   "modules/wodx-npc/scripts/cults.mjs:241"
+   "modules/wodx-actions/scripts/effects.js:1068",
+   "modules/wodx-npc/scripts/cults.mjs:244",
+   "modules/wodx-npc/scripts/cults.mjs:244"
   ]
  },
  {
@@ -4086,7 +4600,7 @@
    "decayCss"
   ],
   "uses": [
-   "modules/wodx-atmosphere/scripts/main.mjs:739",
+   "modules/wodx-atmosphere/scripts/main.mjs:741",
    "modules/wodx-senses/scripts/otherworld-sight.mjs:98"
   ]
  },
@@ -4096,7 +4610,7 @@
    "drift"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/power.mjs:56",
+   "modules/wodx-storyteller/scripts/power.mjs:57",
    "modules/wodx-storyteller/scripts/upkeep.mjs:348"
   ]
  },
@@ -4117,8 +4631,8 @@
    "lever"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/charms.js:78",
-   "modules/wodx-actions/scripts/charms.js:469",
+   "modules/wodx-actions/scripts/charms.js:88",
+   "modules/wodx-actions/scripts/charms.js:533",
    "modules/wodx-storyteller/scripts/levers.mjs:79",
    "modules/wodx-storyteller/scripts/levers.mjs:114"
   ]
@@ -4130,7 +4644,7 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/power.mjs:48",
+   "modules/wodx-storyteller/scripts/power.mjs:49",
    "modules/wodx-storyteller/scripts/sites.mjs:35"
   ]
  },
@@ -4141,7 +4655,7 @@
    "undo"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:1021"
+   "modules/wodx-actions/scripts/effects.js:1066"
   ]
  },
  {
@@ -4159,10 +4673,10 @@
    "placeOf"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/charms.js:195",
-   "modules/wodx-actions/scripts/charms.js:292",
-   "modules/wodx-actions/scripts/garou.js:511",
-   "modules/wodx-actions/scripts/wraith.js:99",
+   "modules/wodx-actions/scripts/charms.js:207",
+   "modules/wodx-actions/scripts/charms.js:304",
+   "modules/wodx-actions/scripts/garou.js:595",
+   "modules/wodx-actions/scripts/wraith.js:102",
    "modules/wodx-senses/scripts/otherworld-sight.mjs:94"
   ]
  },
@@ -4201,9 +4715,9 @@
    "sendAcross"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/charms.js:295",
-   "modules/wodx-actions/scripts/charms.js:295",
-   "modules/wodx-actions/scripts/effects.js:1017"
+   "modules/wodx-actions/scripts/charms.js:307",
+   "modules/wodx-actions/scripts/charms.js:307",
+   "modules/wodx-actions/scripts/effects.js:1062"
   ]
  },
  {
@@ -4222,7 +4736,7 @@
    "spirits"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:672",
+   "modules/wodx-actions/scripts/garou.js:760",
    "modules/wodx-storyteller/scripts/wonders.mjs:22"
   ]
  },
@@ -4233,7 +4747,7 @@
    "courtOptions"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:673"
+   "modules/wodx-actions/scripts/garou.js:761"
   ]
  },
  {
@@ -4243,7 +4757,7 @@
    "effect"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:674",
+   "modules/wodx-actions/scripts/garou.js:762",
    "modules/wodx-storyteller/scripts/wonders.mjs:122"
   ]
  },
@@ -4254,7 +4768,7 @@
    "move"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:925"
+   "modules/wodx-actions/scripts/garou.js:1133"
   ]
  },
  {
@@ -4264,7 +4778,7 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:593"
+   "modules/wodx-actions/scripts/garou.js:681"
   ]
  },
  {
@@ -4275,7 +4789,7 @@
    "summary"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:593"
+   "modules/wodx-actions/scripts/garou.js:681"
   ]
  },
  {
@@ -4295,8 +4809,8 @@
    "stepSideways"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/profile-menus.js:445",
-   "modules/wodx-actions/scripts/profile-menus.js:445"
+   "modules/wodx-actions/scripts/profile-menus.js:464",
+   "modules/wodx-actions/scripts/profile-menus.js:464"
   ]
  },
  {
@@ -4306,7 +4820,7 @@
    "make"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/charms.js:370"
+   "modules/wodx-actions/scripts/charms.js:434"
   ]
  },
  {
@@ -4325,7 +4839,7 @@
    "faces"
   ],
   "uses": [
-   "modules/wodx-senses/scripts/otherworld-sight.mjs:307"
+   "modules/wodx-senses/scripts/otherworld-sight.mjs:308"
   ]
  },
  {
@@ -4335,8 +4849,17 @@
    "uncanny"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:992",
+   "modules/wodx-actions/scripts/kindred.js:1213",
    "modules/wodx-library/scripts/look.mjs:100"
+  ]
+ },
+ {
+  "target": "wodx-senses",
+  "path": [
+   "indoorAt"
+  ],
+  "uses": [
+   "modules/wodx-solo/scripts/arrival.mjs:72"
   ]
  },
  {
@@ -4345,7 +4868,7 @@
    "anachronism"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/first-night.mjs:161"
+   "modules/wodx-creation/scripts/first-night.mjs:166"
   ]
  },
  {
@@ -4354,8 +4877,8 @@
    "sheetFor"
   ],
   "uses": [
-   "modules/wodx-creation/scripts/advance.mjs:265",
-   "modules/wodx-creation/scripts/advance.mjs:211"
+   "modules/wodx-creation/scripts/advance.mjs:271",
+   "modules/wodx-creation/scripts/advance.mjs:217"
   ]
  },
  {
@@ -4365,7 +4888,7 @@
    "pick"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/fate.mjs:436"
+   "modules/wodx-solo/scripts/fate.mjs:437"
   ]
  },
  {
@@ -4374,7 +4897,7 @@
    "director"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/panel.mjs:175"
+   "modules/wodx-solo/scripts/panel.mjs:226"
   ]
  },
  {
@@ -4384,8 +4907,17 @@
    "direct"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/panel.mjs:176",
-   "modules/wodx-solo/scripts/panel.mjs:177"
+   "modules/wodx-solo/scripts/panel.mjs:227",
+   "modules/wodx-solo/scripts/panel.mjs:228"
+  ]
+ },
+ {
+  "target": "wodx-solo",
+  "path": [
+   "isOn"
+  ],
+  "uses": [
+   "modules/wodx-otherworlds/scripts/net.mjs:77"
   ]
  },
  {
@@ -4394,8 +4926,8 @@
    "aid"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/panel.mjs:184",
-   "modules/wodx-solo/scripts/world.mjs:43"
+   "modules/wodx-solo/scripts/panel.mjs:235",
+   "modules/wodx-solo/scripts/world.mjs:44"
   ]
  },
  {
@@ -4405,8 +4937,8 @@
    "draw"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/panel.mjs:185",
-   "modules/wodx-solo/scripts/panel.mjs:185"
+   "modules/wodx-solo/scripts/panel.mjs:236",
+   "modules/wodx-solo/scripts/panel.mjs:236"
   ]
  },
  {
@@ -4416,7 +4948,7 @@
    "propose"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/panel.mjs:187"
+   "modules/wodx-solo/scripts/panel.mjs:238"
   ]
  },
  {
@@ -4426,7 +4958,7 @@
    "rules"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/factions.mjs:1109"
+   "modules/wodx-npc/scripts/factions.mjs:1142"
   ]
  },
  {
@@ -4435,7 +4967,7 @@
    "battles"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/factions.mjs:1093"
+   "modules/wodx-npc/scripts/factions.mjs:1126"
   ]
  },
  {
@@ -4444,8 +4976,9 @@
    "body"
   ],
   "uses": [
+   "modules/wodx-actions/scripts/hunter.js:827",
    "modules/wodx-combat/scripts/body.js:108",
-   "modules/wodx-sheets/scripts/extras.mjs:648"
+   "modules/wodx-sheets/scripts/extras.mjs:673"
   ]
  },
  {
@@ -4455,8 +4988,32 @@
    "add"
   ],
   "uses": [
+   "modules/wodx-actions/scripts/hunter.js:852",
    "modules/wodx-combat/scripts/body.js:110",
    "modules/wodx-combat/scripts/body.js:112"
+  ]
+ },
+ {
+  "target": "wodx-storyteller",
+  "path": [
+   "body",
+   "of"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/hunter.js:828"
+  ]
+ },
+ {
+  "target": "wodx-storyteller",
+  "path": [
+   "body",
+   "remove"
+  ],
+  "uses": [
+   "modules/wodx-actions/scripts/hunter.js:851",
+   "modules/wodx-actions/scripts/hunter.js:851",
+   "modules/wodx-actions/scripts/hunter.js:853",
+   "modules/wodx-actions/scripts/hunter.js:853"
   ]
  },
  {
@@ -4465,7 +5022,7 @@
    "clocks"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/core.mjs:621"
+   "modules/wodx-storyteller/scripts/core.mjs:691"
   ]
  },
  {
@@ -4493,8 +5050,8 @@
    "cookery"
   ],
   "uses": [
-   "modules/wodx-library/scripts/use.mjs:376",
-   "modules/wodx-library/scripts/use.mjs:392"
+   "modules/wodx-library/scripts/use.mjs:380",
+   "modules/wodx-library/scripts/use.mjs:396"
   ]
  },
  {
@@ -4522,7 +5079,8 @@
    "entries"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/director.mjs:47"
+   "modules/wodx-solo/scripts/director.mjs:47",
+   "modules/wodx-solo/scripts/world.mjs:60"
   ]
  },
  {
@@ -4531,7 +5089,7 @@
    "hand"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/law-regime.mjs:20"
+   "modules/wodx-chronicle/scripts/law-regime.mjs:21"
   ]
  },
  {
@@ -4541,7 +5099,7 @@
    "call"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/law-regime.mjs:92",
+   "modules/wodx-chronicle/scripts/law-regime.mjs:93",
    "modules/wodx-chronicle/scripts/law-trial.mjs:59"
   ]
  },
@@ -4562,7 +5120,7 @@
    "mark"
   ],
   "uses": [
-   "modules/wodx-library/scripts/use.mjs:97"
+   "modules/wodx-library/scripts/use.mjs:99"
   ]
  },
  {
@@ -4592,7 +5150,7 @@
    "found"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/factions.mjs:261"
+   "modules/wodx-npc/scripts/factions.mjs:264"
   ]
  },
  {
@@ -4612,19 +5170,20 @@
    "save"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:205",
-   "modules/wodx-chronicle/scripts/pod.mjs:181",
+   "modules/wodx-actions/scripts/road-faith.js:161",
+   "modules/wodx-actions/scripts/social.js:238",
+   "modules/wodx-chronicle/scripts/pod.mjs:202",
    "modules/wodx-chronicle/scripts/signatures.mjs:581",
    "modules/wodx-chronicle/scripts/signatures.mjs:600",
    "modules/wodx-npc/scripts/hearts.mjs:421",
-   "modules/wodx-npc/scripts/legacy.mjs:84",
-   "modules/wodx-npc/scripts/legacy.mjs:213",
+   "modules/wodx-npc/scripts/legacy.mjs:86",
+   "modules/wodx-npc/scripts/legacy.mjs:215",
    "modules/wodx-npc/scripts/people.mjs:143",
-   "modules/wodx-npc/scripts/trust.mjs:62",
-   "modules/wodx-npc/scripts/trust.mjs:83",
-   "modules/wodx-npc/scripts/trust.mjs:96",
-   "modules/wodx-npc/scripts/trust.mjs:115",
-   "modules/wodx-npc/scripts/trust.mjs:122"
+   "modules/wodx-npc/scripts/trust.mjs:73",
+   "modules/wodx-npc/scripts/trust.mjs:94",
+   "modules/wodx-npc/scripts/trust.mjs:107",
+   "modules/wodx-npc/scripts/trust.mjs:126",
+   "modules/wodx-npc/scripts/trust.mjs:133"
   ]
  },
  {
@@ -4634,11 +5193,11 @@
    "state"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/legacy.mjs:183",
-   "modules/wodx-npc/scripts/talk.mjs:259",
-   "modules/wodx-npc/scripts/trust.mjs:79",
-   "modules/wodx-npc/scripts/trust.mjs:104",
-   "modules/wodx-solo/scripts/world.mjs:96"
+   "modules/wodx-npc/scripts/legacy.mjs:185",
+   "modules/wodx-npc/scripts/talk.mjs:284",
+   "modules/wodx-npc/scripts/trust.mjs:90",
+   "modules/wodx-npc/scripts/trust.mjs:115",
+   "modules/wodx-solo/scripts/world.mjs:119"
   ]
  },
  {
@@ -4650,9 +5209,9 @@
   "uses": [
    "modules/wodx-creation/scripts/first-night-seed.mjs:103",
    "modules/wodx-npc/scripts/people.mjs:168",
-   "modules/wodx-npc/scripts/trust.mjs:114",
-   "modules/wodx-npc/scripts/trust.mjs:119",
-   "modules/wodx-npc/scripts/trust.mjs:121"
+   "modules/wodx-npc/scripts/trust.mjs:125",
+   "modules/wodx-npc/scripts/trust.mjs:130",
+   "modules/wodx-npc/scripts/trust.mjs:132"
   ]
  },
  {
@@ -4662,7 +5221,7 @@
    "plan"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/standing.mjs:53"
+   "modules/wodx-npc/scripts/standing.mjs:70"
   ]
  },
  {
@@ -4673,7 +5232,7 @@
    "massOf"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/standing.mjs:63"
+   "modules/wodx-npc/scripts/standing.mjs:80"
   ]
  },
  {
@@ -4691,7 +5250,7 @@
    "night"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/world.mjs:177"
+   "modules/wodx-solo/scripts/world.mjs:200"
   ]
  },
  {
@@ -4709,7 +5268,7 @@
    "openOnYourOwn"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/panel.mjs:265"
+   "modules/wodx-solo/scripts/panel.mjs:347"
   ]
  },
  {
@@ -4718,7 +5277,7 @@
    "owners"
   ],
   "uses": [
-   "modules/wodx-solo/scripts/fate.mjs:307"
+   "modules/wodx-solo/scripts/fate.mjs:308"
   ]
  },
  {
@@ -4738,7 +5297,7 @@
    "whose"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:483"
+   "modules/wodx-interactables/scripts/main.mjs:487"
   ]
  },
  {
@@ -4766,7 +5325,8 @@
    "reach"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/law-punish.mjs:80"
+   "modules/wodx-chronicle/scripts/law-heat.mjs:138",
+   "modules/wodx-chronicle/scripts/law-punish.mjs:81"
   ]
  },
  {
@@ -4776,7 +5336,7 @@
    "callHelp"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1633"
+   "modules/wodx-interactables/scripts/main.mjs:1692"
   ]
  },
  {
@@ -4786,6 +5346,8 @@
    "lawCome"
   ],
   "uses": [
+   "modules/wodx-chronicle/scripts/law-heat.mjs:140",
+   "modules/wodx-chronicle/scripts/law-heat.mjs:140",
    "modules/wodx-npc/scripts/wanted.mjs:274",
    "modules/wodx-npc/scripts/wanted.mjs:274"
   ]
@@ -4797,7 +5359,7 @@
    "road"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/core.mjs:600"
+   "modules/wodx-storyteller/scripts/core.mjs:643"
   ]
  },
  {
@@ -4807,8 +5369,8 @@
    "send"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/cults.mjs:185",
-   "modules/wodx-npc/scripts/memory.mjs:209"
+   "modules/wodx-npc/scripts/cults.mjs:188",
+   "modules/wodx-npc/scripts/memory.mjs:211"
   ]
  },
  {
@@ -4818,7 +5380,7 @@
    "whereIs"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/memory.mjs:205"
+   "modules/wodx-npc/scripts/memory.mjs:207"
   ]
  },
  {
@@ -4827,7 +5389,7 @@
    "rumours"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:460"
+   "modules/wodx-actions/scripts/kindred.js:652"
   ]
  },
  {
@@ -4837,7 +5399,7 @@
    "end"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:189"
+   "modules/wodx-actions/scripts/debts-marks.js:190"
   ]
  },
  {
@@ -4847,9 +5409,10 @@
    "heardBy"
   ],
   "uses": [
+   "modules/wodx-npc/scripts/main.mjs:1304",
    "modules/wodx-npc/scripts/overheard.mjs:100",
    "modules/wodx-npc/scripts/overheard.mjs:100",
-   "modules/wodx-npc/scripts/talk.mjs:264"
+   "modules/wodx-npc/scripts/talk.mjs:289"
   ]
  },
  {
@@ -4859,14 +5422,15 @@
    "start"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/debts-marks.js:119",
-   "modules/wodx-actions/scripts/kindred.js:484",
-   "modules/wodx-chronicle/scripts/pod.mjs:118",
+   "modules/wodx-actions/scripts/debts-marks.js:120",
+   "modules/wodx-actions/scripts/kindred.js:676",
+   "modules/wodx-actions/scripts/mage-household.js:32",
+   "modules/wodx-chronicle/scripts/pod.mjs:136",
    "modules/wodx-combat/scripts/aftermath.js:138",
-   "modules/wodx-npc/scripts/aftercare.mjs:219",
-   "modules/wodx-npc/scripts/cults.mjs:303",
+   "modules/wodx-npc/scripts/aftercare.mjs:289",
+   "modules/wodx-npc/scripts/cults.mjs:306",
    "modules/wodx-npc/scripts/hearts.mjs:237",
-   "modules/wodx-npc/scripts/trust.mjs:59"
+   "modules/wodx-npc/scripts/trust.mjs:70"
   ]
  },
  {
@@ -4876,7 +5440,8 @@
    "tale"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/standing.mjs:39"
+   "modules/wodx-npc/scripts/standing.mjs:56",
+   "modules/wodx-storyteller/scripts/core.mjs:669"
   ]
  },
  {
@@ -4896,7 +5461,9 @@
    "post"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:94"
+   "modules/wodx-chronicle/scripts/encounters.mjs:63",
+   "modules/wodx-chronicle/scripts/fronts.mjs:95",
+   "modules/wodx-chronicle/scripts/reveals.mjs:57"
   ]
  },
  {
@@ -4906,9 +5473,9 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/orders.mjs:158",
-   "modules/wodx-npc/scripts/orders.mjs:235",
-   "modules/wodx-npc/scripts/orders.mjs:436"
+   "modules/wodx-npc/scripts/orders.mjs:164",
+   "modules/wodx-npc/scripts/orders.mjs:241",
+   "modules/wodx-npc/scripts/orders.mjs:442"
   ]
  },
  {
@@ -4918,8 +5485,8 @@
    "remove"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/orders.mjs:208",
-   "modules/wodx-npc/scripts/orders.mjs:208"
+   "modules/wodx-npc/scripts/orders.mjs:214",
+   "modules/wodx-npc/scripts/orders.mjs:214"
   ]
  },
  {
@@ -4931,12 +5498,21 @@
   "uses": [
    "modules/wodx-actions/scripts/soulforge.js:32",
    "modules/wodx-actions/scripts/soulforge.js:48",
-   "modules/wodx-creation/scripts/learn.mjs:39",
+   "modules/wodx-creation/scripts/learn.mjs:46",
    "modules/wodx-npc/scripts/day-jobs.mjs:49",
    "modules/wodx-npc/scripts/day-jobs.mjs:58",
-   "modules/wodx-npc/scripts/orders.mjs:157",
-   "modules/wodx-npc/scripts/orders.mjs:198",
-   "modules/wodx-npc/scripts/orders.mjs:238"
+   "modules/wodx-npc/scripts/orders.mjs:163",
+   "modules/wodx-npc/scripts/orders.mjs:204",
+   "modules/wodx-npc/scripts/orders.mjs:244"
+  ]
+ },
+ {
+  "target": "wodx-storyteller",
+  "path": [
+   "threads"
+  ],
+  "uses": [
+   "modules/wodx-solo/scripts/world.mjs:66"
   ]
  },
  {
@@ -4947,7 +5523,7 @@
   "uses": [
    "modules/wodx-actions/scripts/spend-time.js:10",
    "modules/wodx-combat/scripts/fight-time.js:32",
-   "modules/wodx-interactables/scripts/main.mjs:427",
+   "modules/wodx-interactables/scripts/main.mjs:431",
    "modules/wodx-otherworlds/scripts/journey.mjs:179"
   ]
  },
@@ -5004,8 +5580,8 @@
   "uses": [
    "modules/wodx-combat/scripts/fight-time.js:34",
    "modules/wodx-combat/scripts/fight-time.js:34",
-   "modules/wodx-interactables/scripts/main.mjs:428",
-   "modules/wodx-interactables/scripts/main.mjs:430",
+   "modules/wodx-interactables/scripts/main.mjs:432",
+   "modules/wodx-interactables/scripts/main.mjs:434",
    "modules/wodx-otherworlds/scripts/journey.mjs:181",
    "modules/wodx-otherworlds/scripts/journey.mjs:182"
   ]
@@ -5017,7 +5593,7 @@
    "unspend"
   ],
   "uses": [
-   "modules/wodx-interactables/scripts/main.mjs:1045"
+   "modules/wodx-interactables/scripts/main.mjs:1051"
   ]
  },
  {
@@ -5026,7 +5602,8 @@
    "townLooks"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:80"
+   "modules/wodx-chronicle/scripts/fronts.mjs:81",
+   "modules/wodx-chronicle/scripts/reveals.mjs:196"
   ]
  },
  {
@@ -5035,7 +5612,7 @@
    "towns"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/pod.mjs:175"
+   "modules/wodx-chronicle/scripts/pod.mjs:196"
   ]
  },
  {
@@ -5053,9 +5630,9 @@
    "upkeep"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:36",
+   "modules/wodx-actions/scripts/effects.js:38",
    "modules/wodx-actions/scripts/trade.js:13",
-   "modules/wodx-chronicle/scripts/law-regime.mjs:19",
+   "modules/wodx-chronicle/scripts/law-regime.mjs:20",
    "modules/wodx-chronicle/scripts/law-tax.mjs:20",
    "modules/wodx-creation/scripts/advance.mjs:77"
   ]
@@ -5079,7 +5656,7 @@
    "onTrip"
   ],
   "uses": [
-   "modules/wodx-storyteller/scripts/core.mjs:417"
+   "modules/wodx-storyteller/scripts/core.mjs:459"
   ]
  },
  {
@@ -5090,7 +5667,7 @@
    "end"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/effects.js:1024"
+   "modules/wodx-actions/scripts/effects.js:1069"
   ]
  },
  {
@@ -5100,7 +5677,18 @@
    "herds"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:480"
+   "modules/wodx-actions/scripts/kindred.js:672"
+  ]
+ },
+ {
+  "target": "wodx-storyteller",
+  "path": [
+   "upkeep",
+   "herds",
+   "feed"
+  ],
+  "uses": [
+   "modules/wodx-npc/scripts/factions.mjs:675"
   ]
  },
  {
@@ -5110,9 +5698,9 @@
    "huntHere"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/main.js:1639",
-   "modules/wodx-actions/scripts/main.js:1909",
-   "modules/wodx-npc/scripts/passersby.mjs:102"
+   "modules/wodx-actions/scripts/main.js:1791",
+   "modules/wodx-actions/scripts/main.js:2125",
+   "modules/wodx-npc/scripts/passersby.mjs:109"
   ]
  },
  {
@@ -5123,9 +5711,19 @@
    "seatsOf"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/law-regime.mjs:72",
+   "modules/wodx-chronicle/scripts/law-regime.mjs:73",
    "modules/wodx-chronicle/scripts/law-tax.mjs:33",
    "modules/wodx-chronicle/scripts/law-trial.mjs:27"
+  ]
+ },
+ {
+  "target": "wodx-storyteller",
+  "path": [
+   "upkeep",
+   "markets"
+  ],
+  "uses": [
+   "modules/wodx-creation/scripts/learn.mjs:122"
   ]
  },
  {
@@ -5148,7 +5746,7 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/trade.js:21",
-   "modules/wodx-npc/scripts/factions.mjs:442"
+   "modules/wodx-npc/scripts/factions.mjs:445"
   ]
  },
  {
@@ -5158,16 +5756,18 @@
    "money"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:449",
-   "modules/wodx-actions/scripts/social.js:266",
+   "modules/wodx-actions/scripts/kindred.js:641",
+   "modules/wodx-actions/scripts/social.js:301",
    "modules/wodx-actions/scripts/trade.js:14",
    "modules/wodx-chronicle/scripts/law-punish.mjs:65",
    "modules/wodx-chronicle/scripts/law-tax.mjs:47",
-   "modules/wodx-chronicle/scripts/pod.mjs:167",
+   "modules/wodx-chronicle/scripts/pod.mjs:188",
+   "modules/wodx-creation/scripts/kit.mjs:19",
    "modules/wodx-library/scripts/examine.mjs:74",
    "modules/wodx-library/scripts/gamble-use.mjs:11",
    "modules/wodx-npc/scripts/hearts.mjs:217",
-   "modules/wodx-storyteller/scripts/core.mjs:399"
+   "modules/wodx-otherworlds/scripts/net.mjs:496",
+   "modules/wodx-storyteller/scripts/core.mjs:439"
   ]
  },
  {
@@ -5178,10 +5778,10 @@
    "format"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:382",
+   "modules/wodx-actions/scripts/social.js:420",
    "modules/wodx-library/scripts/gamble-use.mjs:21",
-   "modules/wodx-npc/scripts/orders.mjs:223",
-   "modules/wodx-npc/scripts/prowl.mjs:83"
+   "modules/wodx-npc/scripts/orders.mjs:229",
+   "modules/wodx-npc/scripts/prowl.mjs:85"
   ]
  },
  {
@@ -5194,8 +5794,8 @@
   "uses": [
    "modules/wodx-npc/scripts/day-jobs.mjs:85",
    "modules/wodx-npc/scripts/hearts.mjs:231",
-   "modules/wodx-npc/scripts/orders.mjs:222",
-   "modules/wodx-storyteller/scripts/core.mjs:401"
+   "modules/wodx-npc/scripts/orders.mjs:228",
+   "modules/wodx-storyteller/scripts/core.mjs:441"
   ]
  },
  {
@@ -5206,7 +5806,7 @@
    "priceSync"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:74"
+   "modules/wodx-actions/scripts/social.js:90"
   ]
  },
  {
@@ -5217,11 +5817,11 @@
    "purse"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:342",
+   "modules/wodx-actions/scripts/social.js:377",
    "modules/wodx-library/scripts/gamble-use.mjs:56",
    "modules/wodx-npc/scripts/hearts.mjs:118",
-   "modules/wodx-npc/scripts/prowl.mjs:78",
-   "modules/wodx-sheets/scripts/extras.mjs:468"
+   "modules/wodx-npc/scripts/prowl.mjs:80",
+   "modules/wodx-sheets/scripts/extras.mjs:482"
   ]
  },
  {
@@ -5251,14 +5851,26 @@
   "path": [
    "upkeep",
    "money",
+   "rules",
+   "moneyFor"
+  ],
+  "uses": [
+   "modules/wodx-npc/scripts/talk.mjs:264"
+  ]
+ },
+ {
+  "target": "wodx-storyteller",
+  "path": [
+   "upkeep",
+   "money",
    "transfer"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/social.js:307",
-   "modules/wodx-actions/scripts/social.js:307",
+   "modules/wodx-actions/scripts/social.js:342",
+   "modules/wodx-actions/scripts/social.js:342",
    "modules/wodx-npc/scripts/hearts.mjs:120",
-   "modules/wodx-npc/scripts/prowl.mjs:81",
-   "modules/wodx-npc/scripts/trust.mjs:113"
+   "modules/wodx-npc/scripts/prowl.mjs:83",
+   "modules/wodx-npc/scripts/trust.mjs:124"
   ]
  },
  {
@@ -5279,8 +5891,21 @@
    "townLooks"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/fronts.mjs:80",
+   "modules/wodx-chronicle/scripts/fronts.mjs:81",
+   "modules/wodx-chronicle/scripts/reveals.mjs:196",
    "modules/wodx-npc/scripts/faction-looks.mjs:13"
+  ]
+ },
+ {
+  "target": "wodx-storyteller",
+  "path": [
+   "upkeep",
+   "townLooks",
+   "setLooks"
+  ],
+  "uses": [
+   "modules/wodx-chronicle/scripts/reveals.mjs:198",
+   "modules/wodx-chronicle/scripts/reveals.mjs:200"
   ]
  },
  {
@@ -5290,7 +5915,7 @@
    "towns"
   ],
   "uses": [
-   "modules/wodx-chronicle/scripts/pod.mjs:175"
+   "modules/wodx-chronicle/scripts/pod.mjs:196"
   ]
  },
  {
@@ -5302,7 +5927,7 @@
   ],
   "uses": [
    "modules/wodx-npc/scripts/overheard.mjs:113",
-   "modules/wodx-npc/scripts/passersby.mjs:240"
+   "modules/wodx-npc/scripts/passersby.mjs:247"
   ]
  },
  {
@@ -5311,7 +5936,7 @@
    "wills"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/kin.mjs:113"
+   "modules/wodx-npc/scripts/kin.mjs:114"
   ]
  },
  {
@@ -5321,7 +5946,7 @@
    "open"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/kin.mjs:129"
+   "modules/wodx-npc/scripts/kin.mjs:130"
   ]
  },
  {
@@ -5339,7 +5964,7 @@
    "attackPanel"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:846"
+   "modules/wodx-combat/scripts/main.js:891"
   ]
  },
  {
@@ -5348,8 +5973,8 @@
    "preAttack"
   ],
   "uses": [
-   "modules/wodx-combat/scripts/main.js:830",
-   "modules/wodx-combat/scripts/main.js:831"
+   "modules/wodx-combat/scripts/main.js:875",
+   "modules/wodx-combat/scripts/main.js:876"
   ]
  },
  {
@@ -5358,7 +5983,7 @@
    "setTargets"
   ],
   "uses": [
-   "modules/wodx-npc/scripts/main.mjs:815"
+   "modules/wodx-npc/scripts/main.mjs:822"
   ]
  }
 ]

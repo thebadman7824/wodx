@@ -14,21 +14,24 @@
  * player. Opened from the Creation window, from a character sheet's header, or game.wodx.creation.lifepath(actor).
  */
 import {MODULE_ID, esc} from "./actor-data.mjs";
-import * as R from "./lifepath-rules.mjs";
-import * as D from "./lifepath-drill-rules.mjs";
-import * as S from "./lifepath-short-rules.mjs";
-import {ORIGINS} from "../data/lifepath-drill.mjs";
-import {TOTALS} from "./totals-rules.mjs";
-import {defaultLine} from "../data/creation-totals.mjs";
-import {traitGroups} from "./first-night-build-rules.mjs";
-import {MERITS_FLAWS} from "../../wodx-chronicle/data/trait-effects.mjs";
-import {WORLD_REGIONS, cultureOf} from "../../wodx-chronicle/scripts/world-rules.mjs";
+import * as R from "../../wodx-rules/creation/lifepath-rules.mjs";
+import * as D from "../../wodx-rules/creation/lifepath-drill-rules.mjs";
+import * as S from "../../wodx-rules/creation/lifepath-short-rules.mjs";
+import {ORIGINS} from "../../wodx-rules/creation/data/lifepath-drill.mjs";
+import {TOTALS} from "../../wodx-rules/creation/totals-rules.mjs";
+import {defaultLine} from "../../wodx-rules/creation/data/creation-totals.mjs";
+import {traitGroups} from "../../wodx-rules/creation/first-night-build-rules.mjs";
+import {MERITS_FLAWS} from "../../wodx-rules/chronicle/data/trait-effects.mjs";
+import {daTable} from "../../wodx-rules/chronicle/data/trait-lines.mjs";
+import {WORLD_REGIONS, cultureOf} from "../../wodx-rules/chronicle/world-rules.mjs";
 import {generate, createPeople} from "./people.mjs";
-import {getEngine} from "../../wodx-chronicle/scripts/calendar.mjs";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 
 const {ApplicationV2} = foundry.applications.api;
 const chron = () => game.modules.get("wodx-chronicle")?.api;
+/** #2505: a year from a field; 0 and minus years are kept (before the common era), a blank keeps the old one. */
+const yearIn = (v, old) => { const n = Number(v); return v !== "" && v !== null && v !== undefined && Number.isFinite(n) ? Math.trunc(n) : old; };
 const yearNow = () => { try { return getEngine().timeToDate(game.time?.worldTime ?? 0).year; } catch { return 1197; } };
 const STAGE_LABEL = {birth: "Birth", youth: "Youth", adult: "Adult life", later: "Later life", turning: "The turn", splat: "Among your own", after: "The first teaching", after2: "The first years"};
 const APPROVAL = "wodx-lifepath-people";
@@ -41,8 +44,10 @@ const homeland = () => { try { return chron()?.world?.homeland?.() ?? null; } ca
 function bookOf(actor) {
   let eraId = "";
   try { eraId = chron()?.eras?.activeEra?.()?.profile?.id ?? ""; } catch { /* none */ }
-  const L = TOTALS[defaultLine(actor.type, {variant: actor.system?.settings?.variant ?? "", eraId})] ?? {};
-  return {label: L.short ?? L.label ?? "the book", abilityCap: L.abilityCap ?? 3, backgrounds: L.backgrounds ?? null, flaws: L.flaws ?? 7, table: MERITS_FLAWS};
+  const line = defaultLine(actor.type, {variant: actor.system?.settings?.variant ?? "", eraId});
+  const L = TOTALS[line] ?? {};
+  // B7665: a Dark Ages vampire's Merits and Flaws are V20 Dark Ages' own, at its costs
+  return {label: L.short ?? L.label ?? "the book", abilityCap: L.abilityCap ?? 3, backgrounds: L.backgrounds ?? null, flaws: L.flaws ?? 7, table: line === "vtda20" ? daTable(MERITS_FLAWS) : MERITS_FLAWS};
 }
 const sheetView = actor => {
   const g = traitGroups(actor.system ?? {});
@@ -184,8 +189,8 @@ export class LifepathApp extends ApplicationV2 {
 
   #readSetup(form, rerender = false) {
     const f = form.elements;
-    this.setup = {line: f.line.value, splat: f.splat?.value ?? "", birthYear: Number(f.birthYear.value) || this.setup.birthYear,
-      turnYear: Number(f.turnYear?.value) || this.setup.turnYear, short: (f.length_?.value ?? (this.setup.short ? "short" : "long")) === "short"};
+    this.setup = {line: f.line.value, splat: f.splat?.value ?? "", birthYear: yearIn(f.birthYear.value, this.setup.birthYear),
+      turnYear: yearIn(f.turnYear?.value, this.setup.turnYear), short: (f.length_?.value ?? (this.setup.short ? "short" : "long")) === "short"};
     if ( rerender ) { this.setup.splat = R.guessSplat(this.setup.line, splatText(this.actor)) ?? ""; this.render(); }
   }
 
@@ -205,7 +210,9 @@ export class LifepathApp extends ApplicationV2 {
     const s = this.setup, L = R.LINES[s.line] ?? R.LINES.mortal;
     const rec = lifepathOf(this.actor);
     const lines = Object.entries(R.LINES).map(([k, v]) => `<option value="${k}" ${k === s.line ? "selected" : ""}>${esc(v.label)}</option>`).join("");
-    const splats = R.splatsFor(s.line, s.line === "mortal" ? s.birthYear + 20 : s.turnYear);
+    let futureBranch = false;
+    try { futureBranch = !!game.settings.get("wodx-chronicle", "rule.futureBranch"); } catch (e) { /* no chronicle */ }
+    const splats = R.splatsFor(s.line, s.line === "mortal" ? s.birthYear + 20 : s.turnYear, {futureBranch});
     const open = R.lineOpen(s.line, s.turnYear);
     return `
       <div class="wodx-top"><p class="wodx-prompt">${esc(this.actor.name)}'s life before play, step by step: where in the world, which family, then childhood, the teenage years and adult life as far as the character's age reaches. Each choice offers Backgrounds, Abilities, Merits or Flaws and may name someone from the past. At the end you tick what to keep.</p></div>
@@ -214,8 +221,8 @@ export class LifepathApp extends ApplicationV2 {
           <div class="form-group"><label>Line</label><select name="line" data-fixed>${lines}</select></div>
           <div class="form-group"><label>${esc(L.splatLabel)}</label>${searchBox("select[name=splat]", "Search…", `Search ${L.splatLabel}`)}
             <select name="splat"><option value="">Not chosen yet</option>${splats.map(x => `<option value="${x.key}" ${x.key === s.splat ? "selected" : ""}>${esc(x.label)}${x.house ? " (house reading)" : ""}</option>`).join("")}</select></div>
-          <div class="form-group"><label>Born in</label><input type="number" name="birthYear" min="1100" max="2290" value="${s.birthYear}"><p class="notes">No later than ${s.line === "mortal" ? `the chronicle's year, ${yearNow()}` : "the year of the turn"}.</p></div>
-          ${s.line === "mortal" ? "" : `<div class="form-group"><label>${esc(L.turning ? L.turning[0].toUpperCase() + L.turning.slice(1) : "The turn")} in</label><input type="number" name="turnYear" min="1100" max="2300" value="${s.turnYear}"></div>`}
+          <div class="form-group"><label>Born in</label><input type="number" name="birthYear" min="${R.earliestBirth(s.line, yearNow())}" max="2290" value="${s.birthYear}"><p class="notes">No later than ${s.line === "mortal" ? `the chronicle's year, ${yearNow()}` : "the year of the turn"}.${R.AGES_LIKE_MORTALS.has(s.line) ? ` This line ages like a mortal, so no earlier than ${R.earliestBirth(s.line, yearNow())} (about ${R.MORTAL_LIFESPAN} years before the chronicle's year).` : " A year before the common era is a minus number: -500 is 500 BCE."}${s.birthYear < 0 ? ` That is ${-s.birthYear} BCE.` : ""}</p></div>
+          ${s.line === "mortal" ? "" : `<div class="form-group"><label>${esc(L.turning ? L.turning[0].toUpperCase() + L.turning.slice(1) : "The turn")} in</label><input type="number" name="turnYear" min="${R.earliestBirth(s.line, yearNow())}" max="2300" value="${s.turnYear}"></div>`}
           <div class="form-group" data-fixed><label>How much to answer</label><div>
             <label class="wodx-check"><input type="radio" name="length_" value="short" ${s.short ? "checked" : ""}> Short: where the character comes from; the dice tell the rest as a paragraph</label>
             <label class="wodx-check"><input type="radio" name="length_" value="long" ${s.short ? "" : "checked"}> Long: every step of the life, one by one</label></div></div>
@@ -317,7 +324,7 @@ export class LifepathApp extends ApplicationV2 {
     const others = R.candidates(p).length > 1;
     const body = e
       ? `<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>${e.house ? `<p class="wodx-quiet">A house reading: the books give no clear year for this.</p>` : ""}
-        <div class="wodx-lp-options">${e.options.map((o, i) => `<button type="button" class="wodx-lp-option" data-action="pick" data-index="${i}">
+        <div class="wodx-lp-options">${e.options.map((o, i) => !R.optionShown(o, R.flagsOf(p)) ? "" : `<button type="button" class="wodx-lp-option" data-action="pick" data-index="${i}">
           <strong>${esc(o.label)}</strong>${o.text ? `<br><span>${esc(o.text)}</span>` : ""}
           ${R.parseGives(o.g).length ? `<br><span class="wodx-quiet">${R.parseGives(o.g).map(g => esc(`${R.KINDS[g.kind]}: ${g.name}`)).join(", ")}</span>` : ""}
           ${o.p ? `<br><span class="wodx-quiet">Someone from your past: ${esc(R.parsePerson(o.p).role)}</span>` : ""}</button>`).join("")}</div>`
@@ -365,8 +372,8 @@ export class LifepathApp extends ApplicationV2 {
     if ( form ) this.#readSetup(form);
     const s = this.setup;
     const open = R.lineOpen(s.line, s.turnYear);
-    const turnYear = open.ok ? s.turnYear : open.from;
-    const birthYear = Math.min(s.birthYear, turnYear);
+    const held = R.clampYears(s.line, {birthYear: Math.min(s.birthYear, open.ok ? s.turnYear : open.from), turnYear: open.ok ? s.turnYear : open.from}, yearNow());
+    const turnYear = held.turnYear, birthYear = held.birthYear;
     const age = (s.line === "mortal" ? Math.max(yearNow(), birthYear) : turnYear) - birthYear;
     this.begun = {line: s.line, splat: s.splat, birthYear, turnYear, short: !!s.short};
     this.path = null;

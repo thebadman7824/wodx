@@ -12,8 +12,8 @@
  *   Events    Every applied card becomes one map event, passed on by the hook wodxMapEvent (and again with undone: true
  *             when the Storyteller presses Undo). The active Storyteller's client sends it; nothing here acts on it.
  */
-import * as S from "./state-rules.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as S from "../../wodx-rules/interactables/state-rules.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-interactables";
 const SOCKET = `module.${MOD}`;
@@ -35,7 +35,7 @@ export function registerStateSettings() {
     scope: "client", config: true, type: String, default: "full", choices: S.EFFECTS
   });
   game.settings.register(MOD, "markers", {
-    name: "State markers", hint: "A tile with no picture for its new state (a chest forced, an altar desecrated) shows a small marker with the state's word. Off: only tiles with their own pictures change.",
+    name: "State markers", hint: "A changed object with no picture for its new state (a chest forced open) shows a small label saying so.",
     scope: "world", config: true, type: Boolean, default: true, onChange: () => drawMarkers()
   });
 }

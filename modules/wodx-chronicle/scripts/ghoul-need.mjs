@@ -1,5 +1,5 @@
 /**
- * A ghoul's monthly need, carried out by itself (B5050 to B5054; Ben's rule that what the rules say happens, happens).
+ * A ghoul's monthly need, carried out by itself (B5050 to B5054; The owner's rule that what the rules say happens, happens).
  * Every ghoul, human or animal, player's or Storyteller's: the active Storyteller's client checks once a game day.
  *   - each month unfed takes the month's vitae off the sheet, then Discipline dots, Potence last (B5050)
  *   - a craving roll each month unfed; a botch means it must drink at once (B5051, hook wodxGhoulCraving)
@@ -11,12 +11,12 @@
  * WoDX Clan features' own ghoul card stands aside while this is on.
  */
 import {MODULE_ID, esc, isActiveGM} from "./util.mjs";
-import * as R from "./ghoul-need-rules.mjs";
-import {getEngine} from "./calendar.mjs";
+import * as R from "../../wodx-rules/chronicle/ghoul-need-rules.mjs";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
 import {isQuiet} from "./quiet.mjs";
 import {offerFeed} from "./signatures.mjs";
 import {isSkipping} from "./skip.mjs";
-import {MONTH} from "./terms.mjs";
+import {MONTH} from "../../wodx-rules/core/terms.mjs";
 
 const FLAG = "ghoulNeed";
 const SIG = "sig";
@@ -33,7 +33,7 @@ export function registerGhoulNeedSettings() {
   game.settings.register(MODULE_ID, "ghoulNeedSkips", {scope: "world", config: false, type: Array, default: []});
   game.settings.register(MODULE_ID, "ghoulNeed", {
     name: "Ghouls need vitae each month", scope: "world", config: true, type: Boolean, default: true,
-    hint: "Every ghoul, human or animal, loses a month's vitae when it goes a month without a drink from its domitor, then its Disciplines, Potence last, and rolls against the craving (V20 Dark Ages pp. 400 to 401). An animal ghoul with no vitae left ages back to its true years. Shown on the token."
+    hint: "A ghoul who goes a month without vitae loses it, then its Disciplines, and fights the craving."
   });
 }
 
@@ -195,7 +195,8 @@ export function registerGhoulNeedHooks() {
   // B6380: Light-touch mode held the month's need; it is read once when the mode ends
   Hooks.on("wodxLightTouchEnd", () => { tick({force: true}).catch(e => console.error(`${MODULE_ID} | ghoul need`, e)); });
   Hooks.on("wodxSkipEnd", info => { if ( isActiveGM() ) noteSkip(info).catch(e => console.error(`${MODULE_ID} | ghoul need`, e)); });
-  Hooks.on("wodxGhoulFix", e => { if ( e?.drank && isActiveGM() ) fed(e.actor).catch(err => console.error(`${MODULE_ID} | ghoul need`, err)); });
+  // B6747: the hook is heard only where it was called, and the sheet's "Drank from the domitor" is a player's button too
+  Hooks.on("wodxGhoulFix", e => { if ( e?.drank && e.actor?.isOwner ) fed(e.actor).catch(err => console.error(`${MODULE_ID} | ghoul need`, err)); });
 }
 
 export const ghoulNeedApi = {check, fed, tick, isGhoul, on, rules: R};

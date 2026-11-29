@@ -36,7 +36,8 @@ const entries = readdirSync(mods).flatMap(m => {
 const graph = [...staticGraph(entries)].map(f => f.slice(root.length + 1).replaceAll("\\", "/"));
 
 const HEAVY = ["modules/wodx-chronicle/data/world-history.mjs", "modules/wodx-chronicle/data/future-events.mjs", "modules/wodx-chronicle/data/future-world.mjs",
-  "modules/wodx-storyteller/data/threads-cards.mjs", "modules/wodx-creation/data/people-world.mjs", "modules/wodx-creation/data/people.mjs"];
+  "modules/wodx-storyteller/data/threads-cards.mjs", "modules/wodx-rules/creation/data/people-world.mjs", "modules/wodx-rules/creation/data/people.mjs",
+  "modules/wodx-rothenstein/data/cards.mjs"];
 
 test("no module's start-up imports pull in the large tables", () => {
   assert.ok(graph.includes("modules/wodx-chronicle/scripts/events.mjs"), "the dated events still load at start");
@@ -78,12 +79,12 @@ test("the People tables load on first use, with the feminine family names", asyn
   assert.ok(d.tables.length > 500, "the name tables are read");
   assert.equal(typeof d.person, "function");
   assert.ok(Object.keys(P.feminine()).length > 3, "the feminine forms come with them");
-  const PW = await import(join(root, "modules/wodx-creation/data/people-world.mjs"));
+  const PW = await import(join(root, "modules/wodx-rules/creation/data/people-world.mjs"));
   assert.ok(PW.FAMILY_FIRST.has("chinese"), "people-world still names who puts the family name first");
 });
 
 test("an NPC household takes the feminine form once the names are handed over", async () => {
-  const RS = await import(join(root, "modules/wodx-npc/scripts/resident-rules.mjs"));
+  const RS = await import(join(root, "modules/wodx-rules/npc/resident-rules.mjs"));
   const P = await import(join(root, "modules/wodx-creation/scripts/people.mjs"));
   const fem = (await P.load()).feminine;
   const [origin, forms] = Object.entries(fem).find(([o]) => !["czech", "slovak", "german"].includes(o));

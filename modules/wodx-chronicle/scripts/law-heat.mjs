@@ -10,15 +10,15 @@
  */
 import {MODULE_ID, esc, setting, setSetting, isActiveGM} from "./util.mjs";
 import {currentYear} from "./eras.mjs";
-import * as L from "./law-rules.mjs";
-import * as H from "./law-heat-rules.mjs";
+import * as L from "../../wodx-rules/chronicle/law-rules.mjs";
+import * as H from "../../wodx-rules/chronicle/law-heat-rules.mjs";
 import * as place from "./place.mjs";
 import {isLightTouch, holdLaw} from "./quiet.mjs";
 const traitHas = (a, k) => Number(game.modules.get(MODULE_ID)?.api?.traits?.has?.(a, k)) || 0;
 
 export function registerHeatSettings() {
   game.settings.register(MODULE_ID, "lawHeat", {scope: "world", config: false, type: Object, default: {regions: {}}});
-  game.settings.register(MODULE_ID, "lawHeatOn", {name: "The law looks for criminals", hint: "Crimes that witnesses see raise the law's heat on the culprit in that land. A warrant and then a manhunt follow, and the watch come for the culprit (with WoDX Storyteller on).",
+  game.settings.register(MODULE_ID, "lawHeatOn", {name: "The law looks for criminals", hint: "Crimes seen by witnesses bring a warrant, then a manhunt, and the watch comes for the culprit.",
     scope: "world", config: true, type: Boolean, default: true});
 }
 const on = () => setting("lawHeatOn") !== false;
@@ -47,16 +47,18 @@ export function of(actorId, region = regionOf(globalThis.canvas?.scene)) {
 }
 
 /** Add a deed for a culprit at a scene. Returns the addDeed result. */
-export async function addDeed(actor, deed, {scene = globalThis.canvas?.scene, named = false, witnesses = 1} = {}) {
+export async function addDeed(actor, deed, {scene = globalThis.canvas?.scene, named = false, witnesses = 1, region = null, where = null} = {}) {
   if ( !isActiveGM() || !on() || !actor?.id ) return null;
-  const region = regionOf(scene), law = L.lawOf(region, yearNow());
+  // B6933: a deed told by its region (a rising put down in a town) rather than by the scene it happened in
+  region ||= regionOf(scene);
+  const law = L.lawOf(region, yearNow());
   // B3920: with an Alternate Identity, the name a witness knows is the other self's, so the deed counts as unnamed
   let other = false;
   try { other = named && traitHas(actor, "alternate-identity") > 0; } catch (e) { other = false; }
   if ( other ) named = false;
   const s = state();
   s.regions[region] ??= {};
-  const res = H.addDeed(s.regions[region][actor.id] ?? {}, {deed, law, now: now(), named, witnesses, where: scene?.name ?? "", id: actor.id, name: actor.name, line: actorLine(actor)});
+  const res = H.addDeed(s.regions[region][actor.id] ?? {}, {deed, law, now: now(), named, witnesses, where: where ?? scene?.name ?? "", id: actor.id, name: actor.name, line: actorLine(actor)});
   s.regions[region][actor.id] = res.entry;
   await save(s);
   // B4865: WoDX Storyteller sends the watch at Wanted and a manhunt (reach.mjs); the card's buttons stay
@@ -126,6 +128,32 @@ export async function arrest(actorId, region) {
   Hooks.callAll("wodxArrest", {actor: actorId, name: actor?.name ?? e.name, region, deeds: e.deeds, year: yearNow()});
   return s.regions[region][actorId];
 }
+/**
+ * #2487: the heat card's Make the arrest. With WoDX Storyteller on, the watch come to the culprit on the map and the
+ * culprit's players choose to go with them or resist (their answer makes the arrest). Without it, the arrest is made
+ * at once and the culprit's players are told.
+ */
+export async function makeArrest(actorId, region) {
+  if ( !game.user.isGM ) return "";
+  const reach = game.modules.get("wodx-storyteller")?.active ? game.modules.get("wodx-storyteller")?.api?.reach : null;
+  let sent = null;
+  if ( reach?.lawCome ) { try { sent = await reach.lawCome({actorId, region, mode: "arrest", why: "the Storyteller's word"}); } catch (e) { console.warn("WoDX | law comes", e); } }
+  if ( sent ) return "The watch go to make the arrest.";
+  const done = await arrest(actorId, region);
+  const actor = game.actors.get(actorId);
+  if ( done ) await heatNote(actor, `${actor?.name ?? "Someone"} is arrested and held until the trial. The Storyteller hears the case.`, true);
+  return done ? "Arrested." : "There is no one to arrest.";
+}
+/** #2487: the heat card's Let it go, with a line on the card's own thread so it is seen. */
+export async function letItGo(actorId, region) {
+  const done = await lowerHeat(actorId, region, 0);
+  if ( done ) await heatNote(game.actors.get(actorId), `The law lets ${game.actors.get(actorId)?.name ?? "it"} go, for now.`, false);
+  return "The law lets it go.";
+}
+async function heatNote(actor, text, players) {
+  const owners = players && actor ? game.users.filter(u => !u.isGM && actor.testUserPermission?.(u, "OWNER")).map(u => u.id) : [];
+  return ChatMessage.create({speaker: {alias: "The law"}, whisper: [...owners, ...gmIds()], content: `<div class="wodx-card wodx-law-heat"><p>${esc(text)}</p></div>`});
+}
 /** Let it go, or lower it by a factor (a bribe, an amnesty). */
 export async function lowerHeat(actorId, region, factor = 0) {
   if ( !game.user.isGM ) return null;
@@ -159,12 +187,12 @@ export function registerHeatHooks() {
     addDeed(actor, p?.cause === "crime" ? "theft" : String(p?.cause ?? "theft"), {scene, named: !!p?.named, witnesses: Number(p?.witnesses) || 1}).catch(e => console.error("WoDX | law heat", e));
   });
   Hooks.on("renderChatMessageHTML", (message, el) => {
-    if ( !game.user.isGM ) return;
-    for ( const b of el.querySelectorAll?.("[data-action^='wodx-law-']") ?? [] ) b.addEventListener("click", async () => {
+    // B6741: only the heat card's own two buttons; the trial, sentence, regime and tax cards' law buttons have their own
+    if ( !game.user.isGM || !message.flags?.[MODULE_ID]?.lawHeat ) return;
+    for ( const b of el.querySelectorAll?.("[data-action='wodx-law-arrest'], [data-action='wodx-law-drop']") ?? [] ) b.addEventListener("click", async () => {
       b.disabled = true;
-      if ( b.dataset.action === "wodx-law-arrest" ) await arrest(b.dataset.actor, b.dataset.region);
-      else await lowerHeat(b.dataset.actor, b.dataset.region, 0);
-      ui.notifications?.info?.(b.dataset.action === "wodx-law-arrest" ? "Arrested." : "The law lets it go.");
+      const said = b.dataset.action === "wodx-law-arrest" ? await makeArrest(b.dataset.actor, b.dataset.region) : await letItGo(b.dataset.actor, b.dataset.region);
+      ui.notifications?.info?.(said);
     });
   });
 }

@@ -1,6 +1,6 @@
 import {MODULE_ID, fetchJSON, isActiveGM, rule, setting, setSetting, log, esc} from "./util.mjs";
 import {mergeProfiles, resolveEra, interludeSpans, LINES, eraAbilitiesOf, eraAbilityList, followAbilities} from "./era-resolve.mjs";
-import {getEngine, describeTime} from "./calendar.mjs";
+import {getEngine, describeTime} from "../../wodx-rules/core/calendar.mjs";
 import {writeChronicleRules} from "./journals.mjs";
 import * as approvals from "./approvals.mjs";
 
@@ -62,6 +62,15 @@ export function activeEra() {
     return {profile, interlude: t.profile?.id === profile.id ? t.interlude : false, locked: t.locked && t.profile?.id === profile.id};
   }
   return targetEra();
+}
+
+/**
+ * B6668: one switch of the profile in force (its "rules": firearms, morality, gauntletChart, cyberware), or undefined
+ * when the profile leaves it out. Other modules read it as api.eras.eraSwitch(key) and keep their year check as the
+ * fallback (terms.gunsOnSheet, walksRoads, cyberwareOn).
+ */
+export function eraSwitch(key) {
+  try { return activeEra()?.profile?.rules?.[key]; } catch (e) { return undefined; }
 }
 
 /**

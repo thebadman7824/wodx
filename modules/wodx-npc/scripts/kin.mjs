@@ -7,9 +7,9 @@
  *   When the clock jumps a year or more (a time skip, Pass the years), one approval card reports what the gap did to
  *   every player character's ties and grows every family line; nothing is written until it is approved.
  */
-import * as K from "./kin-rules.mjs";
-import {getEngine} from "../../wodx-chronicle/scripts/calendar.mjs";
-import {YEAR} from "../../wodx-chronicle/scripts/terms.mjs";
+import * as K from "../../wodx-rules/npc/kin-rules.mjs";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
+import {YEAR} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-npc";
 const chron = () => game.modules.get("wodx-chronicle")?.api;
@@ -103,7 +103,8 @@ export async function bring(lineId, memberId) {
   const blood = carriesBlood(founder);
   const [actor] = await Actor.createDocuments([{name, type: "Mortal",
     flags: {[MOD]: {kin: {line: l.id, member: m.id, founder: {id: l.founder.id, name: l.founder.name}, relation: K.relationWord(m), story}},
-      "wodx-creation": {chronology: {bornYear: m.born}}, ...(blood ? {world: {wodx: {kinfolk: true}}} : {})}}]);
+      // B6764: the sheet keeps the member's gender (the line's record of their sex, one in a hundred nonbinary)
+      "wodx-creation": {chronology: {bornYear: m.born}, ...(K.genderFor(m, l.id) ? {sex: K.genderFor(m, l.id)} : {})}, ...(blood ? {world: {wodx: {kinfolk: true}}} : {})}}]);
   m.actorId = actor.id; if ( !m.name ) m.name = name;
   await save(s);
   return actor;

@@ -5,7 +5,7 @@ import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
 import {installMock} from "./foundry-mock.mjs";
 
-/* WoDX Actions, B4980-B4999: the Automation Desk's picks for the other lines (Ben, 14 November 2026) */
+/* WoDX Actions, B4980-B4999: the Automation Desk's picks for the other lines (the owner, 14 November 2026) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const mock = installMock({dataRoot: root});
@@ -16,7 +16,7 @@ game.combat = null;
 game.scenes = {viewed: null, find: () => null};
 
 const S = p => import(join(root, "modules/wodx-actions/scripts", p));
-const C = await S("c20-rules.js");
+const C = await S("../../wodx-rules/actions/c20-rules.js");
 
 /* ---------------- Pure rules ---------------- */
 

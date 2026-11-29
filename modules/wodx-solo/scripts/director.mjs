@@ -18,11 +18,11 @@
  *   setting wodx-solo.director   Boolean            "The director brings the night's trouble" (on)
  *   setting wodx-solo.nightXp    Boolean            "Experience at the end of each night" (on)
  */
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
-import * as D from "./director-rules.mjs";
-import * as WR from "../../wodx-storyteller/scripts/wrapup-rules.mjs";
-import {lineFor} from "../../wodx-storyteller/scripts/prelude-rules.mjs";
-import {ANSWERS} from "./world-rules.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
+import * as D from "../../wodx-rules/solo/director-rules.mjs";
+import * as WR from "../../wodx-rules/storyteller/wrapup-rules.mjs";
+import {lineFor} from "../../wodx-rules/storyteller/prelude-rules.mjs";
+import {ANSWERS} from "../../wodx-rules/solo/world-rules.mjs";
 import {nightTick} from "./world.mjs";
 import {placeOf, tell} from "./panel.mjs";
 
@@ -202,10 +202,10 @@ export async function recap(userId, {force = false, night = null, actorId = null
 export function registerDirectorSettings() {
   for ( const k of ["directed", "brought", "awarded", "recapped"] ) game.settings.register(MOD, k, {scope: "world", config: false, type: Array, default: []});
   game.settings.register(MOD, "director", {name: "The director brings the night's trouble",
-    hint: "Once a night, at dusk, one or two of the character's live threads come to them: flaws that pull trouble, a storyline's beat, oaths and debts, clocks. Pressure after quiet nights, a rest after hard ones, by the trouble dial.",
+    hint: "Each dusk, one or two of the character's open threads (flaws, oaths, debts, storylines) come calling.",
     scope: "world", config: true, type: Boolean, default: true});
   game.settings.register(MOD, "nightXp", {name: "Experience at the end of each night",
-    hint: "In the morning, the lone player's character gets the experience the log shows for the night, from the line's own list in the book: being there, real danger, something learned, a lead closed. At most 5.",
+    hint: "Each morning the character gets the night's experience by the book's list, at most 5.",
     scope: "world", config: true, type: Boolean, default: true});
 }
 
@@ -219,7 +219,7 @@ export function installDirector(helpers) {
     last = t;
     busy = true;
     (async () => {
-      const cal = await import("../../wodx-chronicle/scripts/calendar.mjs");
+      const cal = await import("../../wodx-rules/core/calendar.mjs");
       let lat = 50;
       try { lat = game.settings.get("wodx-chronicle", "latitude") ?? 50; } catch (e) { lat = 50; }
       const now = game.time.worldTime;

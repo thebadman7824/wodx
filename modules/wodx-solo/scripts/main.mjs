@@ -22,14 +22,16 @@
  *   the fallen   a companion carries the player's character when it goes down, and anyone else the panel names
  *                (companions.mjs, B5079)
  *   the world    the oracle, the Leads page and night encounters on the map, step 3 (world.mjs, B5980 to B5985)
+ *   report       Report a problem: a fault met in play saved as a journal entry with the build, the scene and the
+ *                last console errors, for the feature registry (report.mjs, B7160 to B7163)
  *   fate         the Beast played by the game, torpor and the years slept through, death and heirs, step 5
  *                (fate.mjs, B6530 to B6536)
  *
  * It never acts in the Live world. Everything here runs on the active Storyteller's client, except the notice a
  * player gets when the seat is empty.
  */
-import * as R from "./solo-rules.mjs";
-import {NEVER_AUTO} from "../../wodx-chronicle/scripts/approvals-rules.mjs";
+import * as R from "../../wodx-rules/solo/solo-rules.mjs";
+import {NEVER_AUTO} from "../../wodx-rules/chronicle/approvals-rules.mjs";
 import {registerPanelSettings, installPanel, panelApi} from "./panel.mjs";
 import {registerStSettings, installStTools, stApi} from "./st-tools.mjs";
 import {registerArrivalSettings, installArrival, arrivalApi} from "./arrival.mjs";
@@ -38,6 +40,7 @@ import {registerWorldSettings, installWorld, worldApi} from "./world.mjs";
 import {installCard, cardApi} from "./card.mjs";
 import {registerDirectorSettings, installDirector, directorApi} from "./director.mjs";
 import {installFate, fateApi} from "./fate.mjs";
+import {installReport, reportApi} from "./report.mjs";
 
 const MOD = "wodx-solo";
 const CHRON = "wodx-chronicle";
@@ -262,7 +265,7 @@ function watchPlayer() {
 
 Hooks.once("init", () => {
   game.settings.register(MOD, "on", {name: R.NAME,
-    hint: "For one person playing alone, with a hidden browser in the Storyteller's seat. On: NPCs, routines, factions, fights, turns, dawn and dusk and the night's draw all act by themselves, every kind of approval is given on sight, and the seat answers or records whatever still waits for a Storyteller. Off puts back every value this changed. Never turn it on at a shared table.",
+    hint: "Play alone: NPCs, fights, turns and the night all run by themselves, with a hidden browser in the Storyteller's seat. Never turn it on at a shared table.",
     scope: "world", config: true, type: Boolean, default: false, onChange: onSwitch});
   game.settings.register(MOD, "wait", {name: "The seat waits this long (seconds)",
     hint: "How long a card or window may wait for a Storyteller before the seat takes the choice that goes ahead.",
@@ -282,7 +285,7 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
   const api = {
-    rules: R, isOn, isSeat, apply, restore, panel: panelApi, st: stApi, arrival: arrivalApi, carry: carryApi, world: worldApi, card: cardApi, director: directorApi, fate: fateApi,
+    rules: R, isOn, isSeat, apply, restore, panel: panelApi, st: stApi, arrival: arrivalApi, carry: carryApi, world: worldApi, card: cardApi, director: directorApi, fate: fateApi, report: reportApi,
     log: {entries: () => (game.user.isGM ? entries() : []), add: log,
       stalls: (since = 0) => (game.user.isGM ? R.stallReport(entries(), since) : R.stallReport([], since)),
       clear: () => (game.user.isGM ? game.settings.set(MOD, "log", R.blankLog()) : null)}
@@ -304,6 +307,7 @@ Hooks.once("ready", () => {
   installCard({isOn, isSeat, log, get});
   installDirector({isOn, isSeat, log, get});
   installFate({isOn, isSeat, log, get});
+  installReport({isOn, isSeat, log, get});
 
   if ( game.user.isGM ) watchPlayer();
   if ( !isOn() ) return;
@@ -311,6 +315,7 @@ Hooks.once("ready", () => {
     // Other modules register their approval types in their own ready hooks: top up once they have
     setTimeout(() => { apply().catch(e => console.error(`${MOD} | top up`, e)); onQueue(); follow(player()); unpause("the seat sat down").catch(() => {}); }, 3000);
   } else if ( !game.user.isGM && !game.users.activeGM ) {
-    ui.notifications.warn(`${R.NAME}: the Storyteller's seat is empty, so the world stands still. Start the seat and it will carry on.`, {permanent: true});
+    // #2468: say what to do, in the player's terms (Play-Solo starts the world and the seat together)
+    ui.notifications.warn(`${R.NAME}: the Storyteller's seat is not running, so the world stands still. Close this window, start solo play with Play-Solo, and log in again as your player.`, {permanent: true});
   }
 });

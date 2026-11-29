@@ -11,8 +11,8 @@ import {installMock} from "./foundry-mock.mjs";
 import {installActors} from "./actors-mock.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const R = await import(join(root, "modules/wodx-creation/scripts/advance-rules.mjs"));
-const D = await import(join(root, "modules/wodx-creation/data/advance.mjs"));
+const R = await import(join(root, "modules/wodx-rules/creation/advance-rules.mjs"));
+const D = await import(join(root, "modules/wodx-rules/creation/data/advance.mjs"));
 
 const DA = {id: "dark-ages", name: "Dark Ages", system: {mortal: "darkages"}};
 const REN = {id: "renaissance", name: "Renaissance", system: {mortal: "darkages"}};
@@ -117,7 +117,7 @@ test("lines out of their era, lost tribes and line notes", () => {
   assert.ok(!kinds(R.propose({line: "demon", forcedSheet: true}, ctx(1990, 1995, MOD, MOD))).includes("adv.outOfEra"), "the sheet flag already keeps them");
   assert.equal(R.lostTribe("Croatan", 1500, 1600).tribe, "Croatan");
   assert.equal(R.lostTribe("Croatan", 1600, 1700), null, "already gone before the skip");
-  assert.equal(R.lostTribe("Bunyip", 1800, 1950).goneBy, 1900);
+  assert.equal(R.lostTribe("Bunyip", 1800, 1950).goneBy, 1938);
   assert.equal(R.lostTribe("Get of Fenris", 1200, 2000), null);
   assert.equal(D.LOST_TRIBES.find(t => t.tribe === "White Howlers").goneBy, 100, "fell in the 1st century (W20 p. 39)");
   assert.ok(R.propose({line: "wraith"}, ctx(1200, 1840, DA, VIC)).notes.some(n => /Fetter/.test(n)));
@@ -139,7 +139,7 @@ await import(join(root, "modules/wodx-chronicle/scripts/main.mjs"));
 await import(join(root, "modules/wodx-creation/scripts/main.mjs"));
 game.modules.set(M, {});
 const api = () => game.modules.get(M).api;
-const {getEngine} = await import(join(root, "modules/wodx-chronicle/scripts/calendar.mjs"));
+const {getEngine} = await import(join(root, "modules/wodx-rules/core/calendar.mjs"));
 const at = (year, month = 1, day = 1) => getEngine().dateToTime({year, month, day, hour: 21, minute: 0});
 
 test("ready (Pass the Years)", async () => {

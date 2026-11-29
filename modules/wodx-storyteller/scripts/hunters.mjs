@@ -16,12 +16,13 @@
  *   After      hunt-follow.mjs (B5699-B5703): proof taken, raids followed through, the investigator on the map, the morgue.
  * Nothing runs on players' machines, and players never see the hunters' files.
  */
-import * as H from "./hunters-rules.mjs";
-import * as Reach from "./reach-rules.mjs";
+import * as H from "../../wodx-rules/storyteller/hunters-rules.mjs";
+import * as Reach from "../../wodx-rules/storyteller/reach-rules.mjs";
 import * as TownLooks from "./town-looks.mjs";
 import {huntFollowApi} from "./hunt-follow.mjs";
 import {MOD, esc, isActiveGM, setting, chron, npc, log} from "./core.mjs";
-import {faithFor} from "../../wodx-chronicle/scripts/faith-rules.mjs";
+import {faithFor} from "../../wodx-rules/chronicle/faith-rules.mjs";
+import * as Local from "../../wodx-rules/chronicle/chronicle-local-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 
 export const T_HUNTERS = `${MOD}.hunters`;
@@ -35,7 +36,7 @@ const on = () => setting("hunterPressure") !== false;
 const follow = () => game.modules.get(MOD)?.api?.hunters?.follow ?? null;
 
 export function registerHunterSettings() {
-  game.settings.register(MOD, "hunterPressure", {name: "Hunters across the region (house rule)", hint: "Hot hunting grounds, breaches with witnesses, descriptions going round and a failing Veil raise the pressure of the era's hunters on the whole region. They watch, keep files on culprits, follow them to other lands and at the worst move against them. Storyteller cards and the approval queue only.",
+  game.settings.register(MOD, "hunterPressure", {name: "Hunters across the region (house rule)", hint: "Careless feeding and Masquerade breaches raise how hard the era's hunters look, and at the worst they strike.",
     scope: "world", config: true, type: Boolean, default: true});
   game.settings.register(MOD, "hunterState", {scope: "world", config: false, type: Object, default: {}});
 }
@@ -190,7 +191,15 @@ export async function turn({force = false} = {}) {
   running = true;
   try {
     let s = state();
-    const t = now(), due = force ? 1 : H.turnsDue(s.lastTurn, t);
+    const t = now();
+    // B7616: the chronicle in play may open with its hunters already past Quiet
+    try {
+      const pack = chron()?.chronicle?.current?.() ?? null;
+      const st = Local.hunterStart(Local.localOf(pack), chron()?.world?.homeland?.() ?? pack?.manifest?.homeland ?? "");
+      const r = pack && st ? H.applyStart(s, pack.id, st, t) : null;
+      if ( r ) { s = r.state; await save(s); }
+    } catch (e) { console.error(`${MOD} | hunters' start`, e); }
+    const due = force ? 1 : H.turnsDue(s.lastTurn, t);
     if ( !due ) return 0;
     const since = s.lastTurn ?? t - H.TURN_DAYS * H.DAY;
     s = await readDescriptions(s, since, t);

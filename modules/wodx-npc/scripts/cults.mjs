@@ -17,10 +17,13 @@
  *             Preach, Hold a gathering, Ask for a following and, for the Storyteller, Initiate and Ordain.
  * Players act by socket; the Storyteller's client writes. Everything is off until the world setting cultsOn is set.
  */
-import * as C from "./cult-rules.mjs";
-import * as DU from "./duty-rules.mjs";
+import * as C from "../../wodx-rules/npc/cult-rules.mjs";
+import * as DU from "../../wodx-rules/npc/duty-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
+import {onPlayerHook} from "./hook-relay.mjs";
+// B6776: while the world is held (a flashback, a test that moves the clock) nothing here reacts to the clock
+const heldClock = () => { try { return !!game.modules.get("wodx-chronicle")?.api?.isHeld?.(); } catch (e) { return false; } };
 
 export function build(ctx) {
   const {MOD, esc, gmIds, isActiveGM, chron} = ctx;
@@ -35,7 +38,7 @@ export function build(ctx) {
   const actorFromUuid = u => { try { const d = u ? fromUuidSync(u) : null; return worldActor(d?.actor ?? d); } catch (e) { return null; } };
 
   function registerSettings() {
-    game.settings.register(MOD, "cultsOn", {name: "Cults that gather around characters", hint: "Words spoken in character where people can hear, sermons, powers seen and feedings build awe in a place; enough of it and a following gathers (approval queue). Cults grow, lose heart and draw notice each week of world time. Off until the Storyteller turns it on.",
+    game.settings.register(MOD, "cultsOn", {name: "Cults that gather around characters", hint: "Sermons, powers seen and feedings can gather a following in a place, which grows or fades week by week.",
       scope: "world", config: true, type: Boolean, default: false});
     game.settings.register(MOD, "cultWords", {name: "Cults: words in chat count", hint: "In-character chat lines with words of faith, blood, power or doom add awe when NPCs are near enough to hear. Off: only sermons and deeds count.",
       scope: "world", config: true, type: Boolean, default: true});
@@ -187,7 +190,7 @@ export function build(ctx) {
   }
 
   /* B5692 (e1), B5693 (e2): what an NPC's cult does for its founder each week, and the faithful seen on the map */
-  const tagged = sc => { if ( !sc ) return null; const r = [...(sc.regions ?? [])].find(x => x.flags?.[MOD]?.place?.kind); return r?.uuid ?? (sc.flags?.[MOD]?.place?.kind ? sc.uuid : null); };
+  const tagged = sc => { if ( !sc ) return null; const r = C.worshipPlace([...(sc.regions ?? [])].map(x => ({uuid: x.uuid, kind: x.flags?.[MOD]?.place?.kind}))); return r ?? (sc.flags?.[MOD]?.place?.kind ? sc.uuid : null); };
   const inAnyCult = id => list().some(c => !c.ended && (c.founder?.id === id || c.named.some(m => m.id === id)));
   /** Set a Background the cult gives on the founder's sheet; one the Storyteller set higher by hand stands. True when changed. */
   async function syncBackground(a, name, dots, cultId) {
@@ -358,6 +361,8 @@ export function build(ctx) {
     const r = await rollPool(poolOf(a, pool), 6);
     const pts = r.botch ? 0 : Math.max(0, r.net) * 2;
     const res = await addDeed(a, {kind: "sermon", token: tok, place, heard: Math.max(heard, r.net > 0 ? 1 : 0), pts, themes: C.themesOf(text), text: String(text).slice(0, 160)});
+    // B6758: a sermon that moves its hearers is a public deed: standing in the town rises by one
+    if ( r.net > 0 && !r.botch ) { try { await game.modules.get(MOD)?.api?.standing?.deed?.(a, {community: "town", delta: 1, text: `preached at ${place.name}`}); } catch (e) { console.warn(`${MOD} | sermon deed`, e); } }
     const mine = byFounder(a.id).find(c => c.place?.key === place.key);
     if ( r.botch && mine ) await mutate(cur => cur.map(c => (c.id === mine.id ? {...c, exposure: Math.min(C.MAX_EXPOSURE, c.exposure + 2), log: [...c.log, {at: now(), text: "A sermon went wrong in front of outsiders."}]} : c)));
     await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor: a}), whisper: [...gmIds(), ...(userId ? [userId] : [])],
@@ -445,7 +450,8 @@ export function build(ctx) {
 
   function hooks() {
     Hooks.on("createChatMessage", msg => { onChat(msg).catch(e => console.error(`${MOD} | cults words`, e)); });
-    Hooks.on("wodxPowerShown", (actor, info = {}) => {
+    // B6760: a player's power, feeding or social win reaches the Storyteller's client too
+    onPlayerHook("wodxPowerShown", (actor, info = {}) => {
       if ( !isActiveGM() ) return;
       addDeed(actor, {kind: "power", themes: {[C.powerTheme(info.power ?? "", info.group ?? "")]: 2}, text: info.power ?? ""}).catch(e => console.error(`${MOD} | cults`, e));
     });
@@ -454,11 +460,11 @@ export function build(ctx) {
       const n = Number(p.entry?.witnesses?.length ?? p.entry?.seen?.length) || 1;
       addDeed(actorFromUuid(p.by.uuid), {kind: "breach", heard: n, themes: {doom: 1, power: 1}, text: String(p.entry?.event ?? p.entry?.text ?? "")}).catch(e => console.error(`${MOD} | cults`, e));
     });
-    Hooks.on("wodxFed", p => {
+    onPlayerHook("wodxFed", p => {
       if ( !isActiveGM() || !p?.willing || !p?.by?.uuid ) return;
       addDeed(actorFromUuid(p.by.uuid), {kind: "fed", heard: 1, text: `fed on ${p.vessel?.name ?? "someone"}`}).catch(e => console.error(`${MOD} | cults`, e));
     });
-    Hooks.on("wodxSocial", p => {
+    onPlayerHook("wodxSocial", p => {
       if ( !isActiveGM() || p?.result !== "win" || !p?.actor ) return;
       const theme = C.SOCIAL_THEMES[p.act];
       addDeed(p.actor, {kind: "social", heard: 1, themes: theme ? {[theme]: 1} : {}, text: p.act}).catch(e => console.error(`${MOD} | cults`, e));
@@ -466,6 +472,7 @@ export function build(ctx) {
     Hooks.on("wodxSkipEnd", () => { if ( isActiveGM() ) runTurns().catch(e => console.error(`${MOD} | cults`, e)); });
     let wait = null;
     Hooks.on("updateWorldTime", () => {
+      if ( heldClock() ) return;
       if ( !isActiveGM() || !on() ) return;
       clearTimeout(wait);
       wait = setTimeout(() => runTurns().catch(e => console.error(`${MOD} | cults`, e)), 1500);

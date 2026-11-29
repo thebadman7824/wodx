@@ -12,9 +12,9 @@
  *   Monstrous: when the maker's permanent Torment is 7 or more, or the maker chooses it, the high-Torment version is made
  *     (cursed objects, twisted souls; B3715).
  */
-import * as DR from "../../wodx-chronicle/scripts/derangement-rules.mjs";
+import * as DR from "../../wodx-rules/chronicle/derangement-rules.mjs";
 import * as Dm from "../data/wonders-demon.mjs";
-import * as D from "../../wodx-actions/scripts/demon-rules.js";
+import * as D from "../../wodx-rules/actions/demon-rules.js";
 import {registerLine} from "./wonder-registry.mjs";
 import {countSuccesses} from "./wonder-powers.mjs";
 
@@ -147,7 +147,7 @@ export const demonKit = {
     if ( !r || task.opts?.target ) return [];
     const flag = demonKit.flagFor(r, {maker, at, task, successes});
     const name = r.kind === "imbue" ? `Soul vessel: ${task.opts?.soul || "a bound soul"}` : `${task.opts?.evoName || "Enchanted"} object`;
-    return [{name, type: "Item", img: r.kind === "imbue" ? "icons/svg/jar.svg" : "icons/svg/item-bag.svg",
+    return [{name, type: "Item", img: r.kind === "imbue" ? "icons/svg/aura.svg" : "icons/svg/item-bag.svg",
       system: {description: para(flag.does) + para(`${flag.ref}.`), reference: flag.ref}, flags: {"wodx-library": {wonder: flag}}}];
   },
   marks: (r, t = {}) => !!t.opts?.target,

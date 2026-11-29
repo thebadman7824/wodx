@@ -11,9 +11,9 @@
  */
 
 import * as LIM from "./limits.js";
-import * as V from "./voice-rules.js";
+import * as V from "../../wodx-rules/actions/voice-rules.js";
 import * as P from "./profiles.js";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-actions";
 const n = v => { const x = parseInt(v); return Number.isFinite(x) ? x : 0; };
@@ -24,7 +24,7 @@ const owners = actor => game.users.filter(u => !u.isGM && actor?.testUserPermiss
 
 export function registerSettings() {
     game.settings.register(MOD, "voicesOn", {
-        name: "Inner voices", hint: "Let players voice each other's Beast, Shadow, Rage or Impulse. Each player still opts in for their own character; the X-card pauses every voice for the scene.",
+        name: "Inner voices", hint: "Players may speak for each other's Beast, Shadow, Rage or Impulse. Each player opts in, and the X-card pauses it.",
         scope: "world", config: true, type: Boolean, default: false
     });
     game.settings.register(MOD, "voicePause", { scope: "world", config: false, type: String, default: "" });

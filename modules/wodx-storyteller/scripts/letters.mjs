@@ -13,10 +13,10 @@
  * "Letters on the way" (the hand), and can lose one, put it back some days or have it read on the way. An answer to a
  * letter goes back the same long way. Players see a letter for them only when it arrives.
  */
-import * as L from "./letters-rules.mjs";
+import * as L from "../../wodx-rules/storyteller/letters-rules.mjs";
 import {MOD, SOCKET, esc, isActiveGM, setting, isPC, pcs, chron, whereIs} from "./core.mjs";
-import {describeTime} from "../../wodx-chronicle/scripts/calendar.mjs";
-import {mediaYear} from "../../wodx-chronicle/scripts/media-rules.mjs";
+import {describeTime} from "../../wodx-rules/core/calendar.mjs";
+import {mediaYear} from "../../wodx-rules/chronicle/media-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 import * as WMap from "./world-map.mjs";
 import {addTool} from "./hand.mjs";
@@ -62,7 +62,7 @@ export async function planFor(how, {from, to, reach = "near", year = yearNow()} 
 export function registerLetterSettings() {
   game.settings.register(MOD, "letters", {scope: "world", config: false, type: Array, default: []});
   game.settings.register(MOD, "npcAnswers", {scope: "world", config: true, type: Boolean, default: true,
-    name: "NPCs answer letters", hint: "Someone you play writes back on their own when a letter reaches them, from their talk sheet and in the tone they hold toward the sender. The answer comes back the same long way; you can lose it, hold it, have it read or rewrite it on the way."});
+    name: "NPCs answer letters", hint: "NPCs answer letters on their own, in their own voice, and the answer takes as long to come back."});
 }
 const letters = () => L.normLetters(setting("letters"));
 const saveLetters = list => game.settings.set(MOD, "letters", L.prune(list, game.time.worldTime));

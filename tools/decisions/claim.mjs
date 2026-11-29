@@ -23,6 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
+import {installHooks} from "../git-hooks/install.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
@@ -106,6 +107,7 @@ const save = r => { const tmp = `${REG}.tmp`; fs.writeFileSync(tmp, JSON.stringi
 const label = c => `B${c.lo}-B${c.hi}`;
 
 function main() {
+  installHooks(); // B8130: the merge-train push guard
   if ( args.includes("--list") ) {
     for ( const c of load().claims ) console.log(`${label(c).padEnd(12)} ${c.at.slice(0, 16)}  ${c.thread}  ${c.feature}`);
     return;
@@ -148,7 +150,9 @@ function main() {
   }
   if ( !c ) { console.error("Could not claim a block after 6 tries; try again in a minute."); process.exit(1); }
   console.log(`${c.again ? "Already claimed" : "Claimed"}: ${label(c)} for ${c.feature}`);
-  console.log(`Write the decisions in changes/decisions/B${c.lo}.md (block: ${label(c)}); see changes/README.md.`);
+  console.log(`Write the decisions in changes/decisions/B${c.lo}.md; see changes/README.md. Its front matter starts:`);
+  console.log(`---\nblock: ${label(c)}\nthread: ${c.thread}\nfeature: ${c.feature}\nmodules: <modules>\n---`);
+  console.log("CI fails a block with no thread: line, or numbers outside it; a run that reads the registry also fails one claimed by another thread (B7067).");
 }
 
 if ( process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ) main();

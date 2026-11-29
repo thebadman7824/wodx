@@ -1,5 +1,5 @@
 /**
- * Phase 7c gate (routines on the clock and region reactions), in Foundry, in rothenstein-wodx (Ben's testing world,
+ * Phase 7c gate (routines on the clock and region reactions), in Foundry, in rothenstein-wodx (the owner's testing world,
  * 2026-11-08), as Gamemaster Test:
  *   await (await import(`/wodx-gate/gate7c.mjs?${Date.now()}`)).run()
  * Back the world up first: the gate moves the clock, and other WoDX modules act on the clock for every character.
@@ -247,7 +247,7 @@ export async function run() {
   if ( !T ) return save(R, "gate7c-result.json");
 
   // The next Monday after today whose Monday, Tuesday and Wednesday, and the Wednesday after, are not feast days
-  const engine = (await import("/modules/wodx-chronicle/scripts/calendar.mjs")).getEngine();
+  const engine = (await import("/modules/wodx-rules/core/calendar.mjs")).getEngine();
   await RT().loadCalendar();
   const describe = RT().describer();
   const today = engine.timeToDate(startTime);

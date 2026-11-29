@@ -7,9 +7,9 @@ import {dirname, join} from "node:path";
 /* The no-effect audit, merits and flaws (B3780-B3782): more roll effects, tick boxes, cards, the OCR names fixed */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const T = await import(pathToFileURL(join(root, "modules/wodx-chronicle/scripts/trait-rules.mjs")));
-const D = await import(pathToFileURL(join(root, "modules/wodx-chronicle/data/trait-effects.mjs")));
-const M = await import(pathToFileURL(join(root, "modules/wodx-chronicle/data/trait-effects-more.mjs")));
+const T = await import(pathToFileURL(join(root, "modules/wodx-rules/chronicle/trait-rules.mjs")));
+const D = await import(pathToFileURL(join(root, "modules/wodx-rules/chronicle/data/trait-effects.mjs")));
+const M = await import(pathToFileURL(join(root, "modules/wodx-rules/chronicle/data/trait-effects-more.mjs")));
 
 const feat = (name, kind = "merit") => ({id: name, name, kind, value: 0});
 const view = (kind, ...features) => ({kind, features});
@@ -156,4 +156,35 @@ test("part 5: keys exist, rolls change, and only combat and body traits are left
   assert.ok(T.promptsOn(view("kindred", feat("Territorial", "flaw")), "night").some(c => c.key === "territorial"));
   const none = D.MERITS_FLAWS.filter(e => T.describe({entry: e}).includes("no automatic effect yet")).length;
   assert.ok(none <= 22, `${none} merits and flaws with no automatic effect`);
+});
+
+test("B6743: card-only rows with a book number now change the roll when ticked", () => {
+  const cases = [["Friend of the Underground", "merit", "underground", "diff", -1, "kindred"],
+    ["Paradise Lost", "flaw", "faith-lost", "dice", -1, "hunter"], ["Psychic Feedback", "flaw", "numina-strain", "diff", 2, "hunter"]];
+  for ( const [name, kind, tick, field, n, who] of cases ) {
+    const v = view(who, feat(name, kind));
+    assert.ok(T.ticksOf(v).some(t => t.key === tick), name);
+    assert.equal(T.sumEffects(T.effectsFor(v, {channel: "roll", tags: ["stealth", tick]}))[field], n, name);
+    assert.equal(T.sumEffects(T.effectsFor(v, {channel: "roll", tags: ["stealth"]}))[field], 0, name);
+  }
+});
+
+test("B6746: every roll effect is reachable: a tick box, or a tag some roll in the modules makes", async () => {
+  const fs = await import("node:fs");
+  const lits = new Set();
+  // each module's scripts, and each folder of the rules core (modules/wodx-rules/<module>)
+  const dirs = fs.readdirSync(join(root, "modules")).map(m => join(root, "modules", m, "scripts"))
+    .concat(fs.readdirSync(join(root, "modules/wodx-rules"), {withFileTypes: true}).filter(e => e.isDirectory()).map(e => join(root, "modules/wodx-rules", e.name)));
+  for ( const dir of dirs ) {
+    if ( !fs.existsSync(dir) ) continue;
+    for ( const f of fs.readdirSync(dir) ) if ( /\.m?js$/.test(f) && !/trait-effects/.test(f) )
+      for ( const x of fs.readFileSync(join(dir, f), "utf8").matchAll(/["'`]([a-z][a-z0-9-]*)["'`]/g) ) lits.add(x[1]);
+  }
+  const dead = [];
+  for ( const e of D.MERITS_FLAWS ) for ( const x of e.effects ?? [] )
+    if ( x.tags?.length && !x.tick && !x.tags.some(t => lits.has(t)) ) dead.push(`${e.key} ${x.ch}[${x.tags}]`);
+  assert.deepEqual(dead, []);
+  const v = view("mortal", feat("Coldly Logical"));
+  assert.ok(T.ticksOf(v).some(t => t.key === "logic"));
+  assert.equal(T.sumEffects(T.effectsFor(v, {channel: "roll", tags: ["perception", "logic"]})).diff, -1);
 });

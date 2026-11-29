@@ -8,11 +8,11 @@
  *   - Households: when a household is seeded as a vampire's ghouls (WoDX NPC's residents), its beasts come with it.
  */
 import {MODULE_ID, esc, lineOf, isAnimal, animalKindOf, isAnimalGhoul, clanOf, domitorOf, disciplinesOf, disciplineItem} from "./actor-data.mjs";
-import * as AG from "./animal-ghoul-rules.mjs";
-import * as AK from "./animal-keepers-rules.mjs";
+import * as AG from "../../wodx-rules/creation/animal-ghoul-rules.mjs";
+import * as AK from "../../wodx-rules/creation/animal-keepers-rules.mjs";
 import {makeBeast} from "./animal-stock.mjs";
-import {getEngine} from "../../wodx-chronicle/scripts/calendar.mjs";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const REACH = 1.5;
 const storyteller = () => game.modules.get("wodx-storyteller")?.active ? game.modules.get("wodx-storyteller").api : null;
@@ -187,9 +187,12 @@ const crafterNear = (tok, user = game.user) => {
 };
 
 let lastDay = -1;
+// B6776: no litters while the world is held
+const held = () => { try { return !!game.modules.get("wodx-chronicle")?.api?.isHeld?.(); } catch (e) { return false; } };
 export function registerAnimalKeepers() {
   Hooks.on("wodxTaskDone", e => { onTaskDone(e).catch(err => console.error(`${MODULE_ID} | fleshcraft`, err)); });
   Hooks.on("updateWorldTime", () => {
+    if ( held() ) return;
     const day = Math.floor((game.time?.worldTime ?? 0) / DAY);
     if ( day === lastDay ) return;
     lastDay = day;

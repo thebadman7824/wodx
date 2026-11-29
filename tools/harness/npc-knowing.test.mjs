@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {readFileSync} from "node:fs";
-import * as RV from "../../modules/wodx-npc/scripts/rivalry-rules.mjs";
-import * as TK from "../../modules/wodx-npc/scripts/talk-rules.mjs";
-import * as F from "../../modules/wodx-npc/scripts/faces-rules.mjs";
+import * as RV from "../../modules/wodx-rules/npc/rivalry-rules.mjs";
+import * as TK from "../../modules/wodx-rules/npc/talk-rules.mjs";
+import * as F from "../../modules/wodx-rules/npc/faces-rules.mjs";
 
 /* What an NPC can tell of a character, and what a player sees before meeting one (WoDX NPC 0.33.0, B1380-B1382) */
 
@@ -117,9 +117,10 @@ test("fedMemory and noteFed: what a fed-on vessel keeps (B1384)", () => {
 
 test("wiring: Actions sends wodxFed with the vessel; NPC hears it; nameFor in the API and the windows", () => {
   const am = readFileSync(new URL("../../modules/wodx-actions/scripts/main.js", import.meta.url), "utf8");
-  assert.match(am, /Hooks\.callAll\("wodxFed", \{ by: \{ uuid: actor\.uuid/);
+  assert.match(am, /const fed = \{ by: \{ uuid: actor\.uuid[^\n]*\n\s*Hooks\.callAll\("wodxFed", fed\)/);
+  assert.match(am, /relayHook\?\.\("wodxFed", actor, fed\)/);
   const rv = readFileSync(new URL("../../modules/wodx-npc/scripts/rivalry.mjs", import.meta.url), "utf8");
-  assert.match(rv, /Hooks\.on\("wodxFed"/);
+  assert.match(rv, /(Hooks\.on|onPlayerHook)\("wodxFed"/); // B6760
   const main = readFileSync(new URL("../../modules/wodx-npc/scripts/main.mjs", import.meta.url), "utf8");
   assert.match(main, /nameFor: Faces\.nameFor, knowledgeOf:/);
   const so = readFileSync(new URL("../../modules/wodx-actions/scripts/social.js", import.meta.url), "utf8");

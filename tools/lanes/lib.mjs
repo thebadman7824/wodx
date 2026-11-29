@@ -8,6 +8,7 @@
  *   server.pid         pid of a server this tooling started
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import https from "node:https";
@@ -26,17 +27,46 @@ const SKIP = new Set(["LOCK", "LOG", "LOG.old", ".DS_Store", "Thumbs.db"]);
 const LEVELDB = /^(CURRENT|MANIFEST-\d+|\d+\.(log|ldb|sst))$/;
 export const isPackDb = rel => /(^|\/)packs\//.test(rel) && LEVELDB.test(rel.split("/").pop());
 
-export function loadConfig(file = process.env.WODX_LANES ?? path.join(HERE, "lanes.json")) {
+export function loadConfig(file = process.env.WODX_LANES ?? path.join(HERE, "lanes.json"), {world = process.env.WODX_WORLD} = {}) {
   const cfg = JSON.parse(fs.readFileSync(file, "utf8"));
   cfg.ignoreSettings ??= [];
   cfg.lockMaxMinutes ??= 180;
+  // B6880: lanes can live on more than one PC. A lane with "host" belongs to that PC only; on a PC named in "hosts"
+  // its paths replace the main PC's and only its own lanes are seen. Every other machine sees the lanes without a host.
+  const host = (process.env.WODX_HOST ?? os.hostname()).toLowerCase(), mine = cfg.hosts?.[host];
+  cfg.allLaneIds = (cfg.lanes ?? []).map(l => String(l.id));
+  if ( mine ) { Object.assign(cfg, mine); cfg.lanes = (cfg.lanes ?? []).filter(l => l.host === host); }
+  else cfg.lanes = (cfg.lanes ?? []).filter(l => !l.host);
   // Paths may name environment variables as %NAME% (Windows style), read at run time, so the
   // file holds no user names. A variable that isn't set is left as written.
   const expand = v => typeof v === "string" ? v.replace(/%([A-Za-z_][A-Za-z0-9_]*)%/g, (m, n) => (process.env[n] ?? m).replace(/\\/g, "/")) : v;
   for ( const k of ["foundryMain", "knownGood", "backups"] ) cfg[k] = expand(cfg[k]);
   for ( const lane of cfg.lanes ?? [] ) lane.dataPath = expand(lane.dataPath);
+  return selectWorld(cfg, world);
+}
+/**
+ * Chronicle Packs Desk c2/e2: a lane can also run another testbed world from lanes.json "worlds" (the clean world,
+ * wodx-clean: every WoDX module on except the chronicle modules). --world <key> (or WODX_WORLD) picks it; the default
+ * stays rothenstein-wodx. The other world has its own known-good copy (its "knownGood", else the default's folder plus
+ * "-<key>") and its own clean fingerprint (clean-<key>.json), so the two never mix.
+ */
+export function selectWorld(cfg, key) {
+  cfg.worldKey = "";
+  cfg.cleanName = "clean.json";
+  if ( !key || key === "default" || key === cfg.world ) return cfg;
+  const w = cfg.worlds?.[key];
+  if ( !w?.world ) throw new Error(`No world "${key}" in lanes.json (worlds: ${Object.keys(cfg.worlds ?? {}).join(", ") || "none"})`);
+  if ( /live/i.test(w.world) ) throw new Error(`World "${key}" points at a Live world (${w.world}); lanes never run Live.`);
+  cfg.defaultWorld = {world: cfg.world, knownGood: cfg.knownGood};
+  cfg.worldKey = key;
+  cfg.worldSpec = w;
+  cfg.world = w.world;
+  cfg.knownGood = w.knownGood ?? `${cfg.knownGood}-${key}`;
+  cfg.cleanName = `clean-${key}.json`;
   return cfg;
 }
+/** The lane's clean fingerprint file for the world cfg runs (clean.json for the default world). */
+export const cleanPath = (lane, cfg) => path.join(laneDir(lane), cfg?.cleanName ?? "clean.json");
 export function getLane(cfg, id) {
   const lane = cfg.lanes.find(l => String(l.id) === String(id));
   if ( !lane ) throw new Error(`No lane ${id} in lanes.json (lanes: ${cfg.lanes.map(l => l.id).join(", ")})`);
@@ -44,6 +74,14 @@ export function getLane(cfg, id) {
 }
 export const laneDir = lane => path.join(lane.dataPath, "wodx-lane");
 export const laneUrl = lane => lane.url ?? `https://localhost:${lane.port}`;
+/** B6887: a lane with "maxGates" (lane 7 on the slow Laptop) takes only small jobs that name their gates: no touched,
+ *  every-gate or shared-queue runs, and at most maxGates gates. Returns why the lane refuses the job, or null. */
+export function laneRefuses(lane, job) {
+  if ( !lane?.maxGates || job?.kind !== "gates" ) return null;
+  if ( job.touched || job.all || job.queue ) return `lane ${lane.id} takes only named gates (no touched, every-gate or queue runs)`;
+  if ( (job.gates?.length ?? 0) > lane.maxGates ) return `lane ${lane.id} takes at most ${lane.maxGates} gates per job (${job.gates.length} asked)`;
+  return null;
+}
 export function readJson(file, fallback = null) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return fallback; }
 }
@@ -186,6 +224,26 @@ export function worldFingerprint(raw, ignore = []) {
 }
 
 /**
+ * B6971: the world's fingerprint once start-up has stopped saving settings. A GM sign-in keeps writing world settings
+ * for some seconds after the game is ready (WoDX Chronicle's start level 1.5 s after ready, events fired, the
+ * Storyteller's signal board, Token Magic and FXMaster migrations). A fingerprint taken at once caught some of them, so
+ * the next sign-in saw them as drift and no gate ran (jobs 1801 and 1809, 16 Nov). This probes every 2 s and returns
+ * once the settings digest has not changed for quietMs, or after maxMs with the last probe.
+ */
+export async function settledFingerprint(page, ignore = [], {quietMs = 10000, maxMs = 90000, everyMs = 2000} = {}) {
+  const t0 = Date.now();
+  let last = worldFingerprint(await page.evaluate(WORLD_PROBE), ignore), since = Date.now();
+  while ( Date.now() - t0 < maxMs ) {
+    await new Promise(r => setTimeout(r, everyMs));
+    const now = worldFingerprint(await page.evaluate(WORLD_PROBE), ignore);
+    if ( now.settingsDigest !== last.settingsDigest ) { last = now; since = Date.now(); continue; }
+    last = now;
+    if ( Date.now() - since >= quietMs ) break;
+  }
+  return last;
+}
+
+/**
  * World drift between the clean fingerprint and now. "strict" entries stop a gate run: core, system and module
  * versions, the active module list, world settings and the clock. Document changes are warnings (test data a
  * gate forgot to clear), listed so they can be cleaned up.
@@ -284,6 +342,48 @@ export function acquireLock(lane, cfg, info) {
   try { fs.writeFileSync(file, JSON.stringify(lock), {flag: "wx"}); } catch { return null; }
   return lock;
 }
+/**
+ * B7762: one writer at a time for a known-good folder (cfg.knownGood). setup-clean on several lanes of one PC each
+ * write the shared clean copy at the end (on the New PC, 23 November, setup-clean #2346 to #2348 wrote
+ * D:/WoDX/testbed-known-good-clean within 10 s of each other). The lock is a file beside the folder, not in it, so a
+ * mirrored copy of the folder never removes it. It counts while its process lives and is younger than maxMinutes.
+ */
+export const knownGoodLockFile = dir => `${String(dir).replace(/[\\/]+$/, "")}.lock.json`;
+export function knownGoodLockState(dir, {now = Date.now(), alive = pidAlive, maxMinutes = 30} = {}) {
+  const lock = readJson(knownGoodLockFile(dir));
+  if ( !lock ) return {held: false};
+  if ( !alive(lock.pid) ) return {held: false, stale: "its process has ended", lock};
+  if ( (now - Date.parse(lock.since)) / 60000 > maxMinutes ) return {held: false, stale: `older than ${maxMinutes} minutes`, lock};
+  return {held: true, lock};
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+/** Waits (up to waitMinutes) while another process writes the known-good folder. Readers call this before copying. */
+export async function waitKnownGood(dir, {waitMinutes = 30, everyMs = 5000, log = console.log, state = knownGoodLockState, sleep = pause} = {}) {
+  const until = Date.now() + waitMinutes * 60000;
+  let told = false;
+  for ( let st = state(dir); st.held; st = state(dir) ) {
+    if ( Date.now() > until ) throw new Error(`The known-good copy at ${dir} has been written by process ${st.lock.pid} (${st.lock.what ?? "?"}) for over ${waitMinutes} minutes.`);
+    if ( !told ) { log(`Waiting: process ${st.lock.pid} (${st.lock.what ?? "?"}) is writing ${dir}.`); told = true; }
+    await sleep(everyMs);
+  }
+}
+/** Runs fn while holding the known-good folder's write lock, waiting for another writer first. */
+export async function withKnownGoodWrite(dir, what, fn, {waitMinutes = 30, everyMs = 5000, log = console.log, sleep = pause} = {}) {
+  const file = knownGoodLockFile(dir);
+  const until = Date.now() + waitMinutes * 60000;
+  for ( ;; ) {
+    const st = knownGoodLockState(dir);
+    if ( st.stale ) fs.rmSync(file, {force: true});
+    if ( !st.held ) {
+      fs.mkdirSync(path.dirname(file), {recursive: true});
+      try { fs.writeFileSync(file, JSON.stringify({pid: process.pid, since: new Date().toISOString(), what}), {flag: "wx"}); break; } catch { /* another took it first */ }
+    }
+    if ( Date.now() > until ) throw new Error(`Could not take the write lock on ${dir} in ${waitMinutes} minutes.`);
+    await sleep(everyMs);
+  }
+  try { return await fn(); }
+  finally { if ( readJson(file)?.pid === process.pid ) fs.rmSync(file, {force: true}); }
+}
 export function releaseLock(lane) {
   const file = path.join(laneDir(lane), "lock.json");
   const lock = readJson(file);
@@ -309,6 +409,8 @@ export async function pickLane(cfg, {only = null, up = isUp, state = l => lockSt
   for ( const lane of cfg.lanes ) {
     if ( only && !only.includes(String(lane.id)) ) continue;
     if ( lane.disabled ) continue;
+    // B6527: a reserved lane (lane 6, the local agents') is used only when named
+    if ( lane.reserved && !only?.includes(String(lane.id)) ) continue;
     if ( state(lane).held ) continue;
     if ( await up(lane) ) free.push(lane);
   }
@@ -320,4 +422,155 @@ export function printDiffs(title, list) {
   console.log(`${title} (${list.length}):`);
   for ( const d of list.slice(0, 60) ) console.log(`  - ${d.where}: ${d.what}`);
   if ( list.length > 60 ) console.log(`  ... and ${list.length - 60} more (full list in the lane's drift file)`);
+}
+
+/**
+ * B7181 (Finish-Line Desk w3): document flags a gate changed. Gates share the testbed's actors and scenes, and flags a
+ * gate set on them (a haven, a domain, a learned tactic) used to stay for every later gate, so a gate could pass alone
+ * and fail late in a long run. before/after: {uuid: flags} read before and after the gate. Returns, for each document
+ * there both times whose flags differ, the keys to unset and the [scope, key, value] to set again.
+ */
+export function flagPlan(before, after) {
+  const out = [];
+  for ( const [uuid, was] of Object.entries(before ?? {}) ) {
+    const now = after?.[uuid];
+    if ( now === undefined || JSON.stringify(was) === JSON.stringify(now) ) continue;
+    const unset = [], set = [];
+    for ( const scope of new Set([...Object.keys(was ?? {}), ...Object.keys(now ?? {})]) ) {
+      const w = was?.[scope] ?? {}, n = now?.[scope] ?? {};
+      for ( const key of new Set([...Object.keys(w), ...Object.keys(n)]) ) {
+        if ( JSON.stringify(w[key]) === JSON.stringify(n[key]) ) continue;
+        if ( key in n ) unset.push([scope, key]);
+        if ( key in w ) set.push([scope, key, w[key]]);
+      }
+    }
+    if ( unset.length || set.length ) out.push({uuid, unset, set});
+  }
+  return out;
+}
+
+/** Runs in the page: every actor, scene, scene token, journal entry, item and user's flags, by uuid. */
+export const READ_FLAGS = () => {
+  const out = {};
+  for ( const c of ["actors", "scenes", "journal", "items", "users"] ) for ( const d of game[c] ?? [] ) {
+    out[d.uuid] = d._source?.flags ?? {};
+    if ( c === "scenes" ) for ( const t of d.tokens ?? [] ) out[t.uuid] = t._source?.flags ?? {};
+  }
+  return out;
+};
+
+/** Runs in the page: puts flags back by a flagPlan. A key that changed is unset first, so no merged leftovers stay. */
+export const PUT_FLAGS_BACK = async plan => {
+  let n = 0;
+  for ( const {uuid, unset, set} of plan ) {
+    const d = fromUuidSync(uuid);
+    if ( !d ) continue;
+    try {
+      for ( const [scope, key] of unset ) await d.unsetFlag(scope, key);
+      for ( const [scope, key, value] of set ) await d.setFlag(scope, key, value);
+      n++;
+    } catch (e) { /* a scope with no module behind it: leave it, the next reset takes it */ }
+  }
+  return n;
+};
+
+/**
+ * B7192 (Finish-Line Desk w3): sheet data a gate changed. Settings, flags and new world documents were put back after
+ * each gate, but a shared actor's own data was not: a frenzy, wounds, spent blood, an emptied clip, a status effect.
+ * In job 1914 gateadaptive found its tension already "frenzy" before it started, and gatearms found a clip empty.
+ * before/after: READ_SHEETS results. Returns, for each document there both times, what to put back:
+ * {uuid, system (the old system data, when it changed), dropEffects (ids added since), addEffects (sources removed
+ * since), dropItems (embedded items added since), dropKids ({type: ids} placed on a scene since, B7193)}.
+ */
+export function sheetPlan(before, after) {
+  const out = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for ( const [uuid, was] of Object.entries(before ?? {}) ) {
+    const now = after?.[uuid];
+    if ( now === undefined ) continue;
+    const row = {uuid};
+    if ( !same(was.system, now.system) ) row.system = was.system ?? {};
+    const we = was.effects ?? {}, ne = now.effects ?? {};
+    const drop = Object.keys(ne).filter(id => !(id in we)), add = Object.keys(we).filter(id => !(id in ne)).map(id => we[id]);
+    const changed = Object.keys(we).filter(id => id in ne && !same(we[id], ne[id])).map(id => we[id]);
+    if ( drop.length || changed.length ) row.dropEffects = [...drop, ...changed.map(e => e._id)];
+    if ( add.length || changed.length ) row.addEffects = [...add, ...changed];
+    const items = (now.items ?? []).filter(id => !(was.items ?? []).includes(id));
+    if ( items.length ) row.dropItems = items;
+    // B7193: things a gate placed on a scene that was there before it (a chapel region, a token, a wall)
+    const kids = {};
+    for ( const [type, ids] of Object.entries(now.kids ?? {}) ) {
+      const fresh = ids.filter(id => !(was.kids?.[type] ?? []).includes(id));
+      if ( fresh.length ) kids[type] = fresh;
+    }
+    if ( Object.keys(kids).length ) row.dropKids = kids;
+    if ( Object.keys(row).length > 1 ) out.push(row);
+  }
+  return out;
+}
+
+/** Runs in the page: each actor's and item's system data, each actor's effects (whole) and embedded item ids, and each
+ * scene's placed documents by type (B7193), by uuid. */
+export const READ_SHEETS = () => {
+  const out = {}, src = d => foundry.utils.deepClone(d._source ?? {});
+  for ( const a of game.actors ?? [] ) {
+    const s = src(a);
+    out[a.uuid] = {system: s.system ?? {}, effects: Object.fromEntries((s.effects ?? []).map(e => [e._id, e])), items: (s.items ?? []).map(i => i._id)};
+    for ( const i of a.items ?? [] ) out[i.uuid] = {system: src(i).system ?? {}};
+  }
+  for ( const i of game.items ?? [] ) out[i.uuid] = {system: src(i).system ?? {}};
+  for ( const sc of game.scenes ?? [] ) {
+    const kids = {};
+    for ( const [type, coll] of [["Token", "tokens"], ["Region", "regions"], ["Wall", "walls"], ["Tile", "tiles"], ["Drawing", "drawings"],
+      ["AmbientLight", "lights"], ["AmbientSound", "sounds"], ["Note", "notes"]] ) kids[type] = [...(sc[coll] ?? [])].map(d => d.id);
+    out[sc.uuid] = {kids};
+  }
+  return out;
+};
+
+/** Runs in the page: puts sheets back by a sheetPlan. System data is replaced whole, so no merged leftovers stay. */
+export const PUT_SHEETS_BACK = async plan => {
+  let n = 0;
+  for ( const {uuid, system, dropEffects, addEffects, dropItems, dropKids} of plan ) {
+    const d = fromUuidSync(uuid);
+    if ( !d ) continue;
+    try {
+      if ( dropItems?.length ) await d.deleteEmbeddedDocuments("Item", dropItems.filter(id => d.items?.has(id)));
+      for ( const [type, ids] of Object.entries(dropKids ?? {}) ) {
+        const coll = d.getEmbeddedCollection?.(type);
+        const here = ids.filter(id => coll?.has(id));
+        if ( here.length ) await d.deleteEmbeddedDocuments(type, here);
+      }
+      if ( dropEffects?.length ) await d.deleteEmbeddedDocuments("ActiveEffect", dropEffects.filter(id => d.effects?.has(id)));
+      if ( addEffects?.length ) await d.createEmbeddedDocuments("ActiveEffect", addEffects, {keepId: true});
+      if ( system ) await d.update({system}, {diff: false, recursive: false, wodxGateTidy: true});
+      n++;
+    } catch (e) { /* a document the gate's own code still holds: the next reset takes it */ }
+  }
+  return n;
+};
+
+/**
+ * B7230: what run-gate put back in the page itself after a gate (hooks and timers the gate's own code left, functions
+ * it swapped, a property laid over game.user), as the words on the gate's line. "" when nothing was left.
+ */
+export function pageNote(p) {
+  if ( !p ) return "";
+  const bits = [];
+  const hooks = [...new Set(p.hooks ?? [])];
+  if ( p.hooks?.length ) bits.push(`${p.hooks.length} hook(s) the gate left removed (${hooks.join(", ")})`);
+  if ( p.intervals ) bits.push(`${p.intervals} timer(s) the gate left stopped`);
+  if ( p.refs?.length ) bits.push(`${p.refs.join(", ")} put back`);
+  if ( p.user?.length ) bits.push(`game.user ${p.user.join(", ")} taken off`);
+  return bits.join(", ");
+}
+
+/**
+ * B7230: whether a stack trace (Error().stack, from inside run-gate's Hooks.on, Hooks.once or setInterval wrapper)
+ * was called by a gate file. Frames of the wrappers and of Foundry itself are passed over (Hooks.once calls Hooks.on),
+ * so a hook a module registers while a gate calls into it counts as the module's, and is left alone.
+ */
+export function gateCaller(stack) {
+  const frames = String(stack ?? "").split("\n").slice(1);
+  const caller = frames.find(l => /\bat\b/.test(l) && !/wodxGate(On|Once|Interval)|gateCaller|byGate|\/scripts\/foundry|\/foundry\.m?js/.test(l)) ?? "";
+  return caller.includes("/wodx-gate/");
 }

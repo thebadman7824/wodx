@@ -9,13 +9,19 @@
  * Runs on the active Storyteller's client once a week of world time (checked at most once a game hour, never during a
  * skip) and when a time skip ends (up to ten years at once). A band change asks the Gauntlet to drift through the
  * existing drift proposal; a new Pentex concern and a Bane riding someone are only ever proposed.
+ *
+ * B7807: a chronicle in play can tie a place to one of its long clocks (manifest.local.taints). Whenever the saga's
+ * clocks change, the place's level moves by what the clock moved, whatever wyrmCorruption is set to, so the scene's
+ * sickly cast (corruption-looks.mjs) and the Penumbra follow the story. Never in a Live world.
  */
-import * as R from "./corruption-rules.mjs";
+import * as R from "../../wodx-rules/otherworlds/corruption-rules.mjs";
+import * as Local from "../../wodx-rules/chronicle/chronicle-local-rules.mjs";
+import {isLiveWorld} from "../../wodx-rules/chronicle/live-worlds.mjs";
 import {MODULE_ID} from "./ratings.mjs";
 import {T_DRIFT} from "./drift.mjs";
 import {sheetNature} from "./senses.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
-import {describeTime} from "../../wodx-chronicle/scripts/calendar.mjs";
+import {describeTime} from "../../wodx-rules/core/calendar.mjs";
 
 export const T_TURN = `${MODULE_ID}.corruption`;
 export const T_PENTEX = `${MODULE_ID}.pentex`;
@@ -37,7 +43,7 @@ const nameOf = s => s?.navName || s?.name || "A place";
 export function registerCorruptionSettings() {
   game.settings.register(MODULE_ID, "wyrmCorruption", {name: "Wyrm corruption spreads", scope: "world", config: true, type: String, default: "off",
     choices: {off: "Off", suggest: "Suggest (each week waits in the approval queue)", auto: "Auto (applies, with an Undo card)"},
-    hint: "Once a week of game time, places you have marked as tainted grow worse from what feeds them, Banes breed, and blighted places spread to the places linked to them. People who live there take on taint. House rules on the W20 spirit world. Nothing happens until you set up a place in the Wyrm corruption window."});
+    hint: "Tainted places grow worse each week and spread their taint to linked places and the people who live there."});
   game.settings.register(MODULE_ID, "corruptionState", {scope: "world", config: false, type: Object, default: {last: null}});
 }
 
@@ -296,7 +302,43 @@ export function registerCorruptionHandlers() {
   }});
 }
 
+/**
+ * B7807: move each place a chronicle ties to a long clock by what its clock moved. Returns the scenes changed. A call
+ * while one runs waits for that one, which goes round again to read the newest clocks. A Live world is left alone
+ * (its owner turns it on there).
+ */
+let following = null, followAgain = false;
+export function followClocks() {
+  if ( !isActiveGM() || isLiveWorld(game.world) ) return Promise.resolve([]);
+  if ( following ) { followAgain = true; return following; }
+  following = (async () => {
+    const changed = [];
+    do {
+      followAgain = false;
+      const pack = chron()?.chronicle?.current?.() ?? null;
+      const local = Local.localOf(pack);
+      if ( !local.taints.length ) break;
+      const saga = chron()?.pod?.saga;
+      const clocks = saga?.state?.()?.clocks ?? {};
+      const names = Object.fromEntries((saga?.rules?.SAGA_CLOCKS ?? []).map(c => [c.key, c.label]));
+      for ( const x of Local.taintPlans(local, clocks, {scenes: game.scenes.map(sc => ({id: sc.id, name: sc.name}))}) ) {
+        const scene = game.scenes.get(x.scene);
+        const next = R.followClock(scene?.flags?.[MODULE_ID]?.[FLAG] ?? {}, {key: x.clock, target: x.target, now: game.time.worldTime, name: names[x.clock] ?? x.clock});
+        if ( next && await setPlace(scene, next) && !changed.includes(scene.id) ) changed.push(scene.id);
+      }
+    } while ( followAgain );
+    return changed;
+  })().finally(() => { following = null; });
+  return following;
+}
+
 export function setupCorruption() {
+  const follow = () => followClocks().catch(e => console.error(`${MODULE_ID} | corruption clocks`, e));
+  follow();
+  Hooks.once("wodxChronicleReady", follow);
+  Hooks.on("updateSetting", s => { if ( s?.key === "wodx-chronicle.podState" ) follow(); });
+  Hooks.on("wodxChronicleInPlay", follow);
+  Hooks.on("createScene", follow);
   let lastHour = -1;
   Hooks.on("updateWorldTime", () => {
     const hour = Math.floor((game.time.worldTime ?? 0) / 3600);

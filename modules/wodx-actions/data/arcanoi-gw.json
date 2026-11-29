@@ -142,7 +142,7 @@
 "diff": "t:angst",
 "c": "p2",
 "angst": true,
-"e": "Each success lowers the difficulty of the next Purify; the Pardoner gains 1 Angst."
+"e": "Every success takes 1 off the next Purify's difficulty; the Pardoner gains 1 Angst."
 },
 {
 "id": "gw-castigate-purify",
@@ -467,7 +467,7 @@
 "diff": 6,
 "c": "",
 "angst": false,
-"e": "Tell whether Kinesis was used on an object in the last month."
+"e": "Tell whether anyone has used Kinesis on an object within the past month."
 },
 {
 "id": "gw-kinesis-straddle",

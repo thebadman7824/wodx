@@ -5,14 +5,14 @@ import {readFileSync} from "node:fs";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {dirname, join} from "node:path";
 
-/* Soulforged Artifacts and relics through the shared crafting table (B3720-B3723; Ben's Item Crafting Desk) */
+/* Soulforged Artifacts and relics through the shared crafting table (B3720-B3723; The owner's Item Crafting Desk) */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const imp = p => import(pathToFileURL(join(root, p)));
 const src = p => readFileSync(join(root, p), "utf8");
 await imp("modules/wodx-library/scripts/wonder-lines.mjs");
 const Reg = await imp("modules/wodx-library/scripts/wonder-registry.mjs");
-const S = await imp("modules/wodx-actions/scripts/soulforge-rules.js");
-const T = await imp("modules/wodx-storyteller/scripts/tasks-rules.mjs");
+const S = await imp("modules/wodx-rules/actions/soulforge-rules.js");
+const T = await imp("modules/wodx-rules/storyteller/tasks-rules.mjs");
 const K = Reg.kitFor("wraith");
 
 const sheet = (o = {}) => ({system: {advantages: {pathos: {temporary: 6}, corpus: {temporary: 10, max: 10}, willpower: {permanent: 5}},

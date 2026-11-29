@@ -1,0 +1,158 @@
+{
+ "_about": "Deterministic autonomy rules (Ben, 29 Nov 2026; B8190-B8219). Written in the JSON form of YAML so it is read with no YAML library: tools/autonomy reads it with JSON.parse. Each job class lists the checks its proof bundle must carry. A check marked rerun is run again by the verifier, which only ever runs the command written here, never one from a bundle.",
+ "schema": 1,
+ "labels": [
+  "verified",
+  "inferred",
+  "not-checked"
+ ],
+ "clean": {
+  "_about": "Ben decision A (29 Nov 17:16Z, cmsg_01KdbQ42xdsXoiatTz7WdKcLXTgWGXZrGDsMvMt1YKF1oT): strict. A page is clean when its book grade starts with ok, or with re-OCR passed backed by the grader's own output in an intake proof; the page is not on the grade's flagged list; and the book is not a several-titles suspect.",
+  "rule": {
+   "grades": [
+    "ok",
+    "re-OCR passed"
+   ],
+   "noSuspects": true,
+   "flaggedPagesFail": true,
+   "reocrNeedsGraderProof": true
+  }
+ },
+ "cite": {
+  "_about": "Citation gate (B8193): the share of a citing line's keywords that must be on the cited page, one page either side. 0.34 is the page-reference audit's own reading-list bar (tools/audit/ref-audit.mjs). enforce: Ben decision E (29 Nov 17:16Z): a ref that does not agree blocks the merge; only new or changed citations are gated.",
+  "min": 0.34,
+  "enforce": true
+ },
+ "books": {
+  "_about": "B8198: when required is true, merge rule 6 needs a success wodx/books status (posted by tools/autonomy/books-gate.mjs on the Main PC) on every pull request head. Read at the merge base. Turning it on is Ben's call: it is RED. Turned on by Ben, 29 Nov 2026 18:12Z (cmsg_01KdbQ42xdsXoiatTz7WdKcLWRQpXdwoXn3TKPrq9TGLkW). The Main PC posts it for every open claude/ pull request every 15 minutes (the WoDX status file task).",
+  "required": true
+ },
+ "tiers": {
+  "_about": "Fixed rules read by tools/autonomy/tier.mjs (B8192). The highest tier any rule gives wins. GREEN needs an approved plan or standing plan whose scope covers every changed path. registry/autonomy-state.json greenSuspended (the weekly spot audit) turns GREEN into AMBER.",
+  "red": {
+   "actions": [
+    "delete-outside-rule",
+    "live-change",
+    "install",
+    "reboot",
+    "scheduled-task",
+    "lora-off-pc",
+    "security-setting"
+   ],
+   "paths": [
+    "registry/autonomy.yaml",
+    "registry/autonomy-state.json",
+    "registry/plans/**",
+    "registry/standing-plans/**",
+    "tools/books/overlap-allow.json",
+    "tools/books/overlap-terms.json"
+   ]
+  },
+  "amber": {
+   "actions": [
+    "delete-with-rule",
+    "foundry-data",
+    "book-text"
+   ],
+   "paths": [
+    ".github/**",
+    "tools/release/**",
+    "tools/pcq/**",
+    "tools/lanes/**",
+    "tools/autonomy/**",
+    "tools/books/**",
+    "worlds/**",
+    "modules/*/packs/**",
+    "modules/*/data/**",
+    "system/**"
+   ],
+   "deletedFiles": true,
+   "newModule": true,
+   "maxFiles": 15,
+   "maxChangedLines": 400
+  }
+ },
+ "classes": {
+  "repo-change": {
+   "about": "A change to the repository that goes through a pull request.",
+   "checks": [
+    {
+     "name": "merge-rules",
+     "command": "node tools/release/merge-rules.mjs --base origin/main",
+     "rerun": false
+    },
+    {
+     "name": "tests",
+     "rerun": false
+    }
+   ]
+  },
+  "status-build": {
+   "about": "A run of tools/autonomy/status.mjs.",
+   "checks": [
+    {
+     "name": "status",
+     "command": "node tools/autonomy/status.mjs --offline --out {tmp}",
+     "rerun": true
+    }
+   ]
+  },
+  "overlap-run": {
+   "about": "A book-overlap run against the canonical copy on the Main PC.",
+   "checks": [
+    {
+     "name": "overlap-gate",
+     "command": "node tools/books/overlap-gate.mjs --require --text D:/WoDX/book-text",
+     "rerun": false
+    }
+   ]
+  },
+  "book-intake": {
+   "about": "A re-OCR book taken into D:\\WoDX\\book-text.",
+   "checks": [
+    {
+     "name": "verify-manifest",
+     "command": "python -I verify.py D:/WoDX/book-text inventory-main.tsv inventory-sec.tsv inventory-shared.tsv",
+     "rerun": false,
+     "about": "run in D:/WoDX/book-text-work; verify.py needs its three inventories (the earlier command lacked them and fails)"
+    },
+    {
+     "name": "grader-output",
+     "rerun": false
+    }
+   ]
+  },
+  "gates-run": {
+   "about": "A full or touched gate run on a PC lane (tools/pcq).",
+   "checks": [
+    {
+     "name": "gates",
+     "rerun": false
+    }
+   ]
+  },
+  "spot-audit": {
+   "about": "The weekly spot audit (tools/autonomy/spot-audit.mjs); its report is its proof.",
+   "checks": [
+    {
+     "name": "spot-audit",
+     "command": "node tools/autonomy/spot-audit.mjs",
+     "rerun": false
+    }
+   ]
+  },
+  "pc-script-change": {
+   "about": "A change to a script on a PC outside the repository (B8200).",
+   "checks": [
+    {
+     "name": "test",
+     "rerun": false
+    },
+    {
+     "name": "verify-manifest",
+     "rerun": false
+    }
+   ]
+  }
+ }
+}

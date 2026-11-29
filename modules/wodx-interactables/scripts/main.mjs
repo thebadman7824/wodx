@@ -50,9 +50,9 @@
  * container's live in the same flags on its tile, set in the WoDX part of the tile's config window.
  * Plain doors need no setup: a locked door with no grade has a good lock, and the build follows the material.
  */
-import * as R from "./interact-rules.mjs";
-import {countSuccesses, clampDifficulty} from "../../wodx-actions/scripts/core-rules.js";
-import {actionPool} from "../../wodx-actions/scripts/rules.js";
+import * as R from "../../wodx-rules/interactables/interact-rules.mjs";
+import {countSuccesses, clampDifficulty} from "../../wodx-rules/actions/core-rules.js";
+import {actionPool} from "../../wodx-rules/actions/rules.js";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 import {registerStateSettings, setupStates, publish} from "./states.mjs";
 import {setupLiving} from "./living.mjs";
@@ -61,18 +61,21 @@ import {setupHaul} from "./haul.mjs";
 import {setupLoose, contentsKg, looseFor} from "./loose.mjs";
 import {setupAdopt} from "./adopt.mjs";
 import * as Fill from "./fill.mjs";
-import * as FillRules from "./fill-rules.mjs";
+import * as FillRules from "../../wodx-rules/interactables/fill-rules.mjs";
 import * as Stock from "./stock.mjs";
+import {setupHookListeners} from "./hook-listeners.mjs";
 import {setupChase} from "./chase.mjs";
 import {setupFlight} from "./flight.mjs";
 import {setupVehicleSheet, setLights} from "./vehicle-sheet.mjs";
-import * as VS from "./vehicle-sheet-rules.mjs";
+import * as VS from "../../wodx-rules/interactables/vehicle-sheet-rules.mjs";
 import {setupCase, registerCaseSettings, pinClue} from "./case.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
+import * as FAER from "../../wodx-rules/actions/fae-da-rules.js";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
 
 const MOD = "wodx-interactables";
 const SEARCH = "_search";
-const VERSION = "0.54.0";
+const VERSION = "0.57.4";
 const BREACH = `${MOD}.breach`;
 const num = v => Number(v) || 0;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
@@ -93,7 +96,7 @@ const unsetKey = path => {
 
 function registerSettings() {
   game.settings.register(MOD, "chaseAuto", {
-    name: "Chases run by themselves", hint: "A chase rolls a turn every few seconds on its own, and ends by itself: a catch opens a fight through WoDX Combat, and a quarry who gets away is gone. Anyone who flees a fight with foes close behind starts one: an NPC who runs, or a player character who breaks more than eight yards clear of the NPCs beside them. The Storyteller's window can still roll, undo and end it.",
+    name: "Chases run by themselves", hint: "A chase runs by itself and ends in a catch (a fight) or an escape. Fleeing a fight with foes close behind starts one.",
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MOD, "doorClick", {
@@ -105,7 +108,7 @@ function registerSettings() {
     scope: "world", config: true, type: Number, default: 1, range: {min: 0.5, max: 3, step: 0.5}
   });
   game.settings.register(MOD, "makePlain", {
-    name: "Hand over things with no item behind them", hint: "Taking from a container: a line that is only a name (everyday goods, a stock list's own words) becomes a simple item of that name. Off: those lines are left for the Storyteller to describe.",
+    name: "Hand over things with no item behind them", hint: "Something in a container that is only a name becomes a simple item of that name when taken. Off: the Storyteller describes it.",
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MOD, "advanceClock", {
@@ -117,11 +120,11 @@ function registerSettings() {
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MOD, "hazards", {
-    name: "Hazards hurt", hint: "A live hazard tile (fire, broken glass, a live wire) hurts a character who walks into it, and in combat one who starts a turn in it. Off: hazards can still be put out or cleared, but never hurt by themselves.",
+    name: "Hazards hurt", hint: "Fire, broken glass and live wires on the map hurt a character who walks into them.",
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MOD, "traitTriggers", {
-    name: "Flaws go off on the map", hint: "A character with Can't Cross Running Water, Garlic, Crosses, Light-Sensitive or a Phobia who walks into a tile or region named for it gets a card, and a player's move is held where it began when the flaw stops them.",
+    name: "Flaws go off on the map", hint: "A character with a flaw like Can't Cross Running Water or a Phobia is stopped at the place it names.",
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MOD, "noise", {
@@ -302,7 +305,8 @@ export const sunUp = () => SUN_UP;
 function eraNow() {
   try {
     const e = chron()?.eras;
-    return {eraId: e?.activeEra?.()?.profile?.id ?? "", year: num(e?.currentYear?.())};
+    // B6668: the profile's firearms switch rides along, for the rules that ask whether guns are on the sheet
+    return {eraId: e?.activeEra?.()?.profile?.id ?? "", year: num(e?.currentYear?.()), firearms: e?.eraSwitch?.("firearms")};
   } catch (e) { return {eraId: "", year: 0}; }
 }
 
@@ -872,6 +876,8 @@ export async function applyAsk(msg) {
     if ( loudish && !here ) lines.push("Nobody's hearing was checked: the Storyteller is viewing another scene.");
     if ( heard.length ) lines.push(`Heard by ${heard.map(h => `${h.name}${h.likely ? ` (likely: ${h.likely})` : ""}`).join(", ")}.`);
     Hooks.callAll("wodxInteractablesNoise", {scene: scene.id, wall: doc.id, token: tokDoc.uuid, noise: out.noise, heard: heard.map(h => h.uuid)});
+    // B6784: the work itself, on the Storyteller's client (WoDX Paperdoll plays the sprite's move: stooping to a lock, a blow at a door)
+    Hooks.callAll("wodxInteractableWorked", {token: tokDoc.uuid, action: op.id, thing: o.kind ?? null, scene: scene.id, result: out.result ?? null});
     releaseEvents(doc.id, heard.map(h => h.uuid));
     const done = {result: out.result, text: out.text, noise: out.noise, snap, hurt, advanced, personal, worldTime: game.time.worldTime, waiting, lines, given,
       heard: heard.map(h => h.uuid), alarm: !!out.alarm || !!out.patch?.flags?.alarm,
@@ -1238,7 +1244,7 @@ export function trapsOnPath(scene, a, b, {npc = false} = {}) {
 }
 const springing = new Set();
 /** Active GM: a token moved. Any trap on its way goes off, with a card and an Undo. */
-export async function onTokenMoved(tokDoc, changes = {}, {userId = null, held = false} = {}) {
+export async function onTokenMoved(tokDoc, changes = {}, {userId = null, held = false, carried = false} = {}) {
   const scene = tokDoc.parent, actor = tokDoc.actor;
   // Where the move ends: Foundry 14 can call the hook before the document shows the new place, so the change wins
   const pos = {x: num(changes?.x ?? tokDoc.x), y: num(changes?.y ?? tokDoc.y)};
@@ -1248,7 +1254,7 @@ export async function onTokenMoved(tokDoc, changes = {}, {userId = null, held = 
   // WoDX Chronicle 0.22.0: a flaw set off by something on the way (running water, garlic, a cross, what a Phobia names)
   const tr = await traitTriggers(tokDoc, actor, scene, from, to, pos, userId);
   if ( tr?.hold ) return [tr.msg];
-  await carryAboard(tokDoc, scene, from, to, pos);
+  await carryAboard(tokDoc, scene, from, to, pos, {carried});
   // B5176: a player character breaking away from a fight is chased
   try { await game.modules.get(MOD)?.api?.chase?.pcMoved?.(tokDoc, from, to); } catch (e) { console.warn(`${MOD} | chase`, e); }
   // Walking out of a hiding place ends the hiding
@@ -1270,6 +1276,7 @@ export async function onTokenMoved(tokDoc, changes = {}, {userId = null, held = 
       if ( R.holyGround(o) && !inRect(from, r) && segHitsRect(from, to, r) ) cards.push(await holyCard(tokDoc, actor, doc, o, "enters"));
     }
   }
+  try { cards.push(...await echoesOnMove(tokDoc, actor, to)); } catch (e) { console.warn(`${MOD} | echoes`, e); }
   if ( setting("traps") === false ) return cards.filter(Boolean);
   for ( const {doc, o} of trapsOnPath(scene, from, to, {npc: !actor.hasPlayerOwner}) ) {
     if ( springing.has(doc.id) ) continue;
@@ -1456,6 +1463,58 @@ export function holyUnder(tokDoc) {
   }
   return house && R.holyGround(house.o) ? house : null;
 }
+/* ------------------------------------------------------------------ */
+/*  B7871: Echoes that fire from village life (Dark Ages: Fae p. 113) */
+/* ------------------------------------------------------------------ */
+
+const faeFlag = a => a?.getFlag?.("wodx-actions", "daFae");
+const isDaFae = a => !!faeFlag(a)?.origin;
+const echoSeen = new Map();
+/** Active GM: a card telling the Storyteller one of the fae's Echoes may fire, with a button that opens the Echo roll. */
+export async function echoPrompt(actor, kind, {why = "", wielder = null} = {}) {
+  if ( !isActiveGM() || !isDaFae(actor) ) return null;
+  const hits = FAER.echoesFor(faeFlag(actor).echoes, kind);
+  if ( !hits.length ) return null;
+  const key = `${actor.id}:${kind}:${wielder ?? ""}`, now = game.time.worldTime;
+  if ( now - (echoSeen.get(key) ?? -Infinity) < 600 ) return null; // once in ten minutes of the clock for the same thing
+  echoSeen.set(key, now);
+  const T = FAER.VILLAGE_TRIGGERS[kind];
+  const pre = {actor: actor.id, e: hits[0].index, who: wielder ? "mortal" : T.who === "mortal" ? "mortal" : "none", wielder, why: why || T.label};
+  return ChatMessage.create({speaker: {alias: "Echoes"}, whisper: gmIds(), flags: {[MOD]: {echoPrompt: pre}},
+    content: `<div class="wodx-card wit-echo"><h3>${esc(actor.name)}: an Echo stirs</h3><p>${esc(pre.why)}. ${esc(actor.name)}'s Echo: ${esc(hits[0].trigger)}.</p>
+      <button type="button" data-wit-echo>Roll the Echo</button><p class="wodx-quiet">Dark Ages: Fae p. 113</p></div>`});
+}
+/** The kinds a fae meets where a move ends: holy ground under them, and what the people within two squares carry. */
+async function echoesOnMove(tokDoc, actor, at = null) {
+  if ( !isDaFae(actor) ) return [];
+  const out = [], scene = tokDoc.parent;
+  if ( holyUnder(tokDoc) ) out.push(await echoPrompt(actor, "holy", {why: `${actor.name} steps onto holy ground`}));
+  const p = at ?? centerOf(tokDoc, scene), reach = 2 * (scene.grid?.size ?? 100);
+  for ( const o of scene.tokens?.contents ?? [] ) {
+    if ( o.id === tokDoc.id || !o.actor || isDaFae(o.actor) ) continue;
+    const q = centerOf(o, scene);
+    if ( Math.hypot(q.x - p.x, q.y - p.y) > reach ) continue;
+    for ( const it of o.actor.items ?? [] ) {
+      for ( const kind of FAER.goodsKinds(it.name) ) out.push(await echoPrompt(actor, kind, {why: `${o.actor.name} carries ${it.name}`, wielder: o.actor.id}));
+    }
+  }
+  return out.filter(Boolean);
+}
+/** The church bells at their hours ring for every fae on a scene with a house of worship. */
+let lastBellHour = null;
+async function bells() {
+  if ( !isActiveGM() ) return;
+  let h;
+  try { h = getEngine().timeToDate(game.time.worldTime).hour; } catch { return; }
+  const prev = lastBellHour; lastBellHour = h;
+  if ( prev === null || !FAER.bellsBetween(prev, h).length ) return;
+  for ( const scene of game.scenes?.contents ?? [] ) {
+    const church = (scene.regions?.contents ?? []).some(r => R.WORSHIP_PLACES.includes(r.flags?.["wodx-npc"]?.place?.kind));
+    if ( !church ) continue;
+    for ( const td of scene.tokens?.contents ?? [] ) if ( isDaFae(td.actor) ) await echoPrompt(td.actor, "bells", {why: `The church bells ring on ${scene.navName || scene.name}`});
+  }
+}
+
 /** Active GM: a card for a hazard hurting a character, with Undo. why: "enters" or "turn". */
 export async function hazardCard(tokDoc, actor, doc, o, why = "enters") {
   const key = `${doc.id}:${tokDoc.uuid}`;
@@ -1714,7 +1773,11 @@ export async function beastDown(actor) {
         const g = scene.grid?.size ?? 100;
         carrying.set(td.uuid, {x: num(td.x) + g, y: num(td.y)});
         try { await td.update({x: num(td.x) + g, y: num(td.y)}, STRAIGHT(td)); } catch (e) { carrying.delete(td.uuid); }
-        try { await td.toggleStatusEffect?.("prone", {active: true}); } catch (e) { /* no such status */ }
+        // B6785: thrown riders are Knocked down as WoDX Combat knows it (the stand-up roll, the lost action); core prone without it
+        try {
+          if ( game.wodxCombat?.markFollow && td.actor ) await game.wodxCombat.markFollow(td.actor, {name: "Knocked down", condition: "knockdown", lasts: "turn"});
+          else await td.toggleStatusEffect?.("prone", {active: true});
+        } catch (e) { /* no such status */ }
         let line = `${esc(td.name)} is thrown: two dice of bashing.`;
         if ( game.wodxCombat?.soakAndApply ) {
           try { await game.wodxCombat.soakAndApply(td.object ?? td.actor, {mode: "pool", amount: 2, type: "bashing", fireSun: false, soakDiff: 6, soak: true, fortBlood: "auto", soakBonus: 0}); line += " Soak and the result are on the WoDX Combat card."; }
@@ -1781,9 +1844,10 @@ const carrying = new Map();
  * Active GM: a token moved. At the reins: the mount or vehicle and everyone aboard move with it. A passenger who
  * moves on their own gets off. Returns what happened: "carried", "drove", "off" or null.
  */
-export async function carryAboard(tokDoc, scene, from, to, pos = {x: num(tokDoc.x), y: num(tokDoc.y)}) {
-  // Our own move of a passenger (Foundry may snap it to the grid, so where it lands is not checked)
-  if ( carrying.delete(tokDoc.uuid) ) return "carried";
+export async function carryAboard(tokDoc, scene, from, to, pos = {x: num(tokDoc.x), y: num(tokDoc.y)}, {carried = false} = {}) {
+  // Our own move of a passenger (Foundry may snap it to the grid, so where it lands is not checked); B6799: or another
+  // module's, marked {wodxCarried: true} on the update (a vehicle driven by remote carries its passengers)
+  if ( carrying.delete(tokDoc.uuid) || carried ) return "carried";
   const dx = to.x - from.x, dy = to.y - from.y, moved = !!(dx || dy);
   const fixed = p => Number.isFinite(p?.dx) && Number.isFinite(p?.dy);
   let what = null;
@@ -2140,6 +2204,8 @@ Hooks.once("init", () => {
   game.modules.get(MOD).api.loose = setupLoose({mapEvent});
   game.modules.get(MOD).api.adopt = setupAdopt();
   Stock.setupStock();
+  // B6923: the trap, hazard and stock hooks have listeners: a word over the token, the Held mark, the stock card
+  setupHookListeners();
   game.modules.get(MOD).api.stock = {draw: Stock.drawStock, all: Stock.restockAll};
   game.modules.get(MOD).api.chase = setupChase({describeObj, yardsOn, centerOf, noiseAt});
   game.modules.get(MOD).api.rideOf = game.modules.get(MOD).api.chase.rideOf;
@@ -2152,7 +2218,13 @@ Hooks.once("ready", () => {
   ensureStyles();
   refreshSun();
 });
-Hooks.on("updateWorldTime", () => { refreshSun(); });
+Hooks.on("updateWorldTime", () => { refreshSun(); bells().catch(e => console.warn(`${MOD} | bells`, e)); });
+// B7871: the Echo prompt's button opens the fae's Echo roll, set to the Echo and the person who set it off
+Hooks.on("renderChatMessageHTML", (msg, el) => {
+  const pre = msg.flags?.[MOD]?.echoPrompt, root = el?.[0] ?? el;
+  if ( !pre || !game.user.isGM ) return;
+  root?.querySelector?.("[data-wit-echo]")?.addEventListener("click", ev => { ev.preventDefault(); game.wodxActions?.daEchoFor?.(pre); });
+});
 Hooks.on("createChatMessage", msg => { if ( msg.flags?.[MOD]?.ask && isActiveGM() ) applyAsk(msg).catch(e => console.error(`${MOD} |`, e)); });
 Hooks.on("renderChatMessageHTML", (msg, el) => {
   if ( !msg.flags?.[MOD]?.done ) return;
@@ -2161,7 +2233,7 @@ Hooks.on("renderChatMessageHTML", (msg, el) => {
     b.addEventListener("click", ev => { ev.preventDefault(); b.disabled = true; undoCard(msg).catch(e => console.error(`${MOD} |`, e)).finally(() => { b.disabled = false; }); });
   });
 });
-Hooks.on("updateToken", (doc, changes, options, userId) => { if ( !doc?.flags?.["wodx-npc"]?.passerby && ("x" in (changes ?? {}) || "y" in (changes ?? {})) && isActiveGM() ) onTokenMoved(doc, changes, {userId, held: !!options?.wodxHeld}).catch(e => console.error(`${MOD} |`, e)); });
+Hooks.on("updateToken", (doc, changes, options, userId) => { if ( !doc?.flags?.["wodx-npc"]?.passerby && ("x" in (changes ?? {}) || "y" in (changes ?? {})) && isActiveGM() ) onTokenMoved(doc, changes, {userId, held: !!options?.wodxHeld, carried: !!options?.wodxCarried}).catch(e => console.error(`${MOD} |`, e)); });
 Hooks.on("updateCombat", (combat, changes) => { if ( ("turn" in (changes ?? {}) || "round" in (changes ?? {})) && combat?.started && isActiveGM() ) onTurnStart(combat).catch(e => console.error(`${MOD} |`, e)); });
 Hooks.on("canvasReady", () => { lastSeen.clear(); for ( const t of canvas.scene?.tokens?.contents ?? [] ) lastSeen.set(t.uuid, centerOf(t, canvas.scene)); });
 Hooks.on("createToken", doc => lastSeen.set(doc.uuid, centerOf(doc, doc.parent)));

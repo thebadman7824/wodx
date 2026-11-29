@@ -1,12 +1,12 @@
 import {MODULE_ID, esc, isActiveGM, setting, setSetting, log} from "./util.mjs";
-import {getEngine} from "./calendar.mjs";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
 import {searchBox} from "./search.mjs";
 import * as events from "./events.mjs";
-import * as L from "./legends-rules.mjs";
-import {inLegends} from "./events-rules.mjs";
-import * as LS from "./legend-standing-rules.mjs";
+import * as L from "../../wodx-rules/chronicle/legends-rules.mjs";
+import {inLegends} from "../../wodx-rules/chronicle/events-rules.mjs";
+import * as LS from "../../wodx-rules/chronicle/legend-standing-rules.mjs";
 import {propose, registerHandler} from "./approvals.mjs";
-import {officeTitle, polityFor} from "../../wodx-npc/scripts/politics-rules.mjs";
+import {officeTitle, polityFor} from "../../wodx-rules/npc/politics-rules.mjs";
 
 /**
  * WoDX Chronicle 0.40.0: the Legends book (B1700-B1702). A journal of what has really happened in this chronicle,
@@ -31,7 +31,7 @@ export function registerLegendsSettings() {
   game.settings.register(MODULE_ID, "legendDeeds", {scope: "world", config: false, type: Array, default: []});
   // B3160: a world setting so the Storyteller can turn the suggestions off
   game.settings.register(MODULE_ID, "legendStanding", {scope: "world", config: true, type: Boolean, default: true,
-    name: "Legends suggest Renown and Status", hint: "A deed in the Legends book (a seat won or lost, a boon kept or broken, a fight won) puts a change of Renown, Status or standing for the player characters in it in the approval queue."});
+    name: "Legends suggest Renown and Status", hint: "A great deed offers the player characters in it a change of Renown, Status or standing, for the Storyteller to approve."});
 }
 
 /** Active GM: record a deed for the book (B3161). {id, at, text, people: [{id, name}], won, place}. */

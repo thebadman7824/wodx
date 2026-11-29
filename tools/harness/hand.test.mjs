@@ -7,10 +7,10 @@ import {dirname, join} from "node:path";
 /* WoDX Storyteller 0.18.0: the Storyteller's hand (rules at a glance, call for a roll, before play, the wrap-up, the timer). */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const S = p => join(root, "modules/wodx-storyteller/scripts", p);
-const G = await import(S("glance-rules.mjs"));
-const CR = await import(S("callroll-rules.mjs"));
-const PF = await import(S("preflight-rules.mjs"));
-const WR = await import(S("wrapup-rules.mjs"));
+const G = await import(S("../../wodx-rules/storyteller/glance-rules.mjs"));
+const CR = await import(S("../../wodx-rules/storyteller/callroll-rules.mjs"));
+const PF = await import(S("../../wodx-rules/storyteller/preflight-rules.mjs"));
+const WR = await import(S("../../wodx-rules/storyteller/wrapup-rules.mjs"));
 
 test("rules at a glance: shared sections always, line sections only for the lines at the table", () => {
   const ids = s => s.map(x => x.id);
@@ -22,6 +22,9 @@ test("rules at a glance: shared sections always, line sections only for the line
   assert.ok(ids(m).includes("paradox") && ids(m).includes("gauntlet") && ids(m).includes("harrowing") && !ids(m).includes("frenzy"));
   assert.equal(G.sections({lines: ["mortal"], every: true}).length, G.sections({}).length, "every line, or no line known, shows all");
   for ( const s of G.sections({}) ) for ( const l of s.lines ) assert.ok(l.label && !/undefined|\[object/.test(`${l.label} ${l.value}`), `${s.id}: ${l.label}`);
+  // B6895: M20 sets a magick roll's difficulty by the highest Sphere used, not by Arete
+  const px = G.sections({lines: ["mage"]}).find(s => s.id === "paradox");
+  assert.ok(px.lines.some(l => /highest Sphere/.test(l.value)) && !px.lines.some(l => /Arete/.test(l.value)));
 });
 
 test("rules at a glance: the Gauntlet follows the era's chart", () => {

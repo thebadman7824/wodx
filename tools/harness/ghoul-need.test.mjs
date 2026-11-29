@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import * as R from "../../modules/wodx-chronicle/scripts/ghoul-need-rules.mjs";
+import * as R from "../../modules/wodx-rules/chronicle/ghoul-need-rules.mjs";
 
 /* A ghoul going without vitae (B5050 to B5054) */
 
@@ -32,8 +32,8 @@ test("an animal with its vitae gone ages a year a week, dies past its span, dust
   assert.equal(R.ageing({...base, emptySince: null, now: R.WEEK * 50}).age, 6);
 });
 
-import * as NR from "../../modules/wodx-npc/scripts/npc-rules.mjs";
-import * as O from "../../modules/wodx-npc/scripts/order-rules.mjs";
+import * as NR from "../../modules/wodx-rules/npc/npc-rules.mjs";
+import * as O from "../../modules/wodx-rules/npc/order-rules.mjs";
 
 const foe = (more = {}) => ({id: "e1", name: "Foe", visible: true, distance: 1, reach: true, wounds: 0, fearSources: [], attackDice: 4, ...more});
 
@@ -57,4 +57,16 @@ test("a blood-bound animal ghoul holds to its master unless mistreated (B5055)",
   assert.equal(O.drift("unfed", {step: 1, months: 1, animal: true, bound: false}).delta, -1, "not yet bound: drifts as any follower");
   assert.equal(O.drift("unfed", {step: 0, months: 1, animal: true, bound: true}), null, "already under the floor: never raised, never lowered by a month");
   assert.equal(O.drift("unfed", {step: 1, months: 1}).delta, -1, "a person drifts as before");
+});
+
+test("B6747: a player's \"Drank from the domitor\" starts the ghoul's month again, not only the Storyteller's", async () => {
+  const {readFileSync} = await import("node:fs");
+  const f = readFileSync(new URL("../../modules/wodx-chronicle/scripts/ghoul-need.mjs", import.meta.url), "utf8");
+  const sig = readFileSync(new URL("../../modules/wodx-chronicle/scripts/signatures.mjs", import.meta.url), "utf8");
+  // the sheet button is offered to whoever opens the window, and ghoulFed calls the hook on that client only
+  assert.match(sig, /has\("ghoul"\) && on\(\) && !rowWith\(a, "ghoul"\)\?\.revenant \) buttons\.unshift\(\{action: "drank"/);
+  assert.match(sig, /Hooks\.callAll\("wodxGhoulFix", \{actor: a, drank: true/);
+  const line = f.split("\n").find(l => l.includes('Hooks.on("wodxGhoulFix"'));
+  assert.doesNotMatch(line, /isActiveGM\(\)/);
+  assert.match(line, /e\.actor\?\.isOwner/);
 });

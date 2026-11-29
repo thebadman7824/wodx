@@ -24,7 +24,7 @@ Whatever happens in the game world must be seen happening on the map or screen, 
 demon who floods a town brings rain over the scene and water rising through the streets, not a card that says the
 town floods. Say what players see: a map or token change, weather, lighting, an animation, a sound with a picture. Where
 nothing can be shown, write `visible: none, ` and why.
-`merge-stamp.mjs --check` warns when it is missing.
+`merge-stamp.mjs --check` and CI's merge rules block a minor or major note without `effect:` or `visible:`.
 
 `bump` is `patch` (fixes), `minor` (new features) or `major`. Write the note as one paragraph and leave the version
 out: the stamp writes `- 0.21.0 (your note)` at the top of the module's CHANGELOG.md, bumps module.json and the
@@ -41,6 +41,7 @@ Claim the block first: `node tools/decisions/claim.mjs --thread <thread id> --fe
 
     ---
     block: B3070-B3079
+    thread: <thread id that claimed the block>
     feature: Gear by region: local weapons for the land of the scene
     modules: Library, Interactables
     ---
@@ -52,7 +53,23 @@ Claim the block first: `node tools/decisions/claim.mjs --thread <thread id> --fe
 The stamp adds the index row (with "used B3070-B3073" worked out from the sections), puts the sections in number
 order in docs/DECISIONS.md and moves "Next free block" up.
 
+## Rows for the review list: `changes/pending-review/<any-name>.md`
+
+A choice Claude made without waiting (docs/PENDING-REVIEW.md) goes in a fragment, not in the file itself (B8131),
+since every branch appending to the same table end was the commonest merge conflict on the train. Write the rows as
+they would stand in the Waiting for review table, one per line:
+
+    | 2026-11-26 | The question | The choice made | How to reverse it |
+
+The stamp appends them to the end of the Waiting for review table. Name the file after the feature. An older branch
+that edited docs/PENDING-REVIEW.md by hand still merges: the train settles a conflict in that file itself, keeping
+main's file and adding the branch's new rows at the end (B8132).
+
 ## Before merging
+
+The merge rules (docs/WORKFLOW.md, section 6) must hold first: a note here for every module the branch changes, a
+passing `wodx/gates` result from a `gates --touched` PC job, and a review verdict for every changed file
+(`node tools/release/review.mjs`). CI reads the notes from the branch's history, so stamping them away is fine.
 
     git fetch origin main && git merge origin/main
     node tools/release/merge-stamp.mjs --commit

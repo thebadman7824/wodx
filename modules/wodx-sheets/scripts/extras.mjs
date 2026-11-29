@@ -13,8 +13,9 @@
  *  - (0.13.0) a features card: every line feature in force, when it fires and when it last fired.
  * The pure parts are extras-rules.mjs and extras-html.mjs.
  */
-import * as XR from "./extras-rules.mjs";
+import * as XR from "../../wodx-rules/sheets/extras-rules.mjs";
 import * as XH from "./extras-html.mjs";
+import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 import { bodyHtml } from "./body-html.mjs";
 import * as Doll from "./doll-draw.mjs";
 
@@ -60,7 +61,7 @@ export async function loadGoods() {
     GOODS = new Map();
     for ( const x of g.GOODS ?? [] ) for ( const n of [x.was, x.former, x.name] ) if ( n ) GOODS.set(n.toLowerCase(), x);
     GOODS_ERAS = g.ERAS ?? null;
-    try { USES = (await import("../../wodx-library/scripts/use-rules.mjs")).abilitiesOf; } catch (e) { USES = null; }
+    try { USES = (await import("../../wodx-rules/library/use-rules.mjs")).abilitiesOf; } catch (e) { USES = null; }
   } catch (e) { GOODS = new Map(); }
 }
 /** What the lists say of an item: its eras (or years), its goods entry and its value. */
@@ -258,9 +259,22 @@ function healthLabel(actor) {
   const k = actor.system?.health?.damage?.woundlevel;
   return k ? game.i18n.localize(k) : "";
 }
+/** #2508: each condition with what it does (WoDX's own, then Foundry's other statuses on the actor). */
 function conditionNames(actor) {
-  try { return (chron()?.conditions?.conditionsOf?.(actor) ?? []).map(c => c?.label ?? c?.name ?? String(c)); }
-  catch (e) { return []; }
+  const out = [];
+  try { for ( const c of chron()?.conditions?.conditionsOf?.(actor) ?? [] ) out.push({name: c?.label ?? c?.name ?? String(c), summary: c?.summary ?? "", source: c?.source ?? ""}); }
+  catch (e) { /* no Chronicle */ }
+  try {
+    for ( const id of actor?.statuses ?? [] ) {
+      if ( String(id).startsWith("wodx-") ) continue;
+      const fx = (CONFIG.statusEffects ?? []).find(e => e.id === id);
+      if ( !fx ) continue;
+      const name = game.i18n.localize(fx.name ?? fx.label ?? id);
+      if ( out.some(o => o.name === name) ) continue;
+      out.push({name, summary: fx.description ? game.i18n.localize(fx.description) : (fx.hint ?? ""), source: ""});
+    }
+  } catch (e) { /* no statuses */ }
+  return out;
 }
 function tieList(actor) {
   const own = actor.getFlag(MOD, "ties") ?? [];
@@ -608,7 +622,18 @@ export function listen(sheet, root) {
       case "leave": {
         const tok = actor.getActiveTokens?.()?.[0];
         if ( !tok ) return ui.notifications.warn("Put the character's token on the map first.");
+        // Desk pick inv3 (26 Nov): Drop puts it on the pile at the character's feet, shown with a simple icon, where
+        // anyone can pick it up again; a container with things in it still goes down as a box
+        const loose = game.modules.get("wodx-interactables")?.active ? game.modules.get("wodx-interactables").api?.loose : null;
+        if ( loose?.setDown && !XR.isContainer?.(it) && loose.setDownChoices?.(actor)?.some(c => c.id === it.id) ) return loose.setDown(tok.document, [it.id]);
         return viaGM({ op: "leave", from: actor.id, item: it.id, scene: tok.scene.id, x: tok.center.x, y: tok.center.y }, doLeave);
+      }
+      case "pick-up": {
+        const tok = actor.getActiveTokens?.()?.[0];
+        if ( !tok ) return ui.notifications.warn("Put the character's token on the map first.");
+        const loose = game.modules.get("wodx-interactables")?.active ? game.modules.get("wodx-interactables").api?.loose : null;
+        if ( !loose?.openPickUp ) return ui.notifications.warn("Picking things up needs WoDX Interactables on.");
+        return loose.openPickUp(tok.document);
       }
       case "add-coins": return addCoins(actor);
     }
@@ -736,7 +761,7 @@ async function addCoins(actor) {
     window: { title: "Add coins" },
     content: `<label>Coin <select name="denom" data-fixed>${coins.map(c => `<option>${XH.esc(c)}</option>`).join("")}</select></label>
       <label>How many <input type="number" name="n" min="1" value="10"></label>
-      <label>Carried in <select name="box">${["<option value=''>Loose</option>", ...boxes.map(b => `<option value="${b.id}">${XH.esc(b.name)}</option>`)].join("")}</select></label>`,
+      <label>Carried in ${searchBox("select[name=box]", "Search containers…", "Search containers")}<select name="box">${["<option value=''>Loose</option>", ...boxes.map(b => `<option value="${b.id}">${XH.esc(b.name)}</option>`)].join("")}</select></label>`,
     ok: { label: "Add", callback: (ev, b) => ({ denom: b.form.elements.denom.value, n: Math.max(1, Number(b.form.elements.n.value) || 1), box: b.form.elements.box.value || null }) }, rejectClose: false
   });
   if ( !r ) return;
@@ -758,12 +783,21 @@ export async function afterDrop(target, made, data) {
 
 export function setup() {
   game.settings.register(MOD, "coinPlace", {
-    name: "Coin of which land", hint: "The coins the sheet offers by year: the German lands, England, the United States, or the chronicle's money, which follows WoDX Storyteller's money for every region of the world (on a scene abroad, that land's).",
+    name: "Coin of which land", hint: "Which coins the sheet offers: those of a land, or the chronicle's own money.",
     scope: "world", config: true, type: String, default: "german", choices: {...Object.fromEntries(Object.entries(XR.CURRENCIES).map(([k, v]) => [k, v.label])), [XR.CHRONICLE_COINS]: "The chronicle's money (every region, from WoDX Storyteller)"}
   });
   installHistory();
   installChanges();
   Hooks.once("ready", installSocket);
+  // B7838: a Ledger change (an entry come due, kept or paid) redraws the open sheets of the people it names, so the Due badge shows
+  Hooks.on("updateSetting", setting => {
+    if ( setting?.key !== "wodx-storyteller.ledger" ) return;
+    let entries = [];
+    try { entries = game.settings.get("wodx-storyteller", "ledger")?.entries ?? []; } catch (e) { return; }
+    const ids = new Set(entries.flatMap(e => [e?.from?.id, e?.to?.id]).filter(Boolean));
+    const apps = [...Object.values(ui.windows ?? {}), ...(foundry.applications?.instances?.values?.() ?? [])];
+    for ( const app of new Set(apps) ) if ( app?.rendered && app.actor && ids.has(app.actor.id) ) app.render(false);
+  });
   // Header buttons on every WoDX sheet
   Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
     if ( !sheet.constructor?.name?.startsWith?.("Wodx") ) return;

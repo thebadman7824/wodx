@@ -9,7 +9,7 @@ import {dirname, join} from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PW = await import(pathToFileURL(join(root, "modules/wodx-actions/scripts/power-effects.js")));
-const E = await import(pathToFileURL(join(root, "modules/wodx-actions/scripts/effects-rules.js")));
+const E = await import(pathToFileURL(join(root, "modules/wodx-rules/actions/effects-rules.js")));
 const PK = await import(pathToFileURL(join(root, "modules/wodx-actions/scripts/power-keywords.js")));
 const src = p => readFileSync(join(root, p), "utf8");
 
@@ -21,12 +21,13 @@ test("a power's keywords come from the data set, then the line list by name", ()
   assert.equal(PW.powerKeywords("gift", "not-in-the-library", "Nothing by this name", "w20"), null);
 });
 
-test("the successes are the strength; passive powers and failed rolls do nothing", () => {
+test("the successes are the strength; failed rolls do nothing, a passive power turns on", () => {
   const {results} = PW.powerOutcomes({keywords: ["ward"], passive: false}, 3, {label: "Shield", hasTarget: false});
   assert.equal(results.length, 1);
   assert.equal(results[0].who, "self");
   assert.match(results[0].out.label, /^Shield: /);
-  assert.deepEqual(PW.powerOutcomes({keywords: ["ward"], passive: true}, 3).results, []);
+  // B6853: a passive power picked from the menu turns on, with no roll, one success
+  assert.deepEqual(PW.powerOutcomes({keywords: ["ward"], passive: true}, 0).results.map(r => r.key), ["ward"]);
   assert.deepEqual(PW.powerOutcomes({keywords: ["ward"]}, 0).results, []);
 });
 
@@ -46,7 +47,7 @@ test("the card's own routing keeps mind keywords and player characters in the qu
 });
 
 test("Disciplines and Gifts call the power plan, behind a world setting", () => {
-  assert.match(src("modules/wodx-actions/scripts/kindred.js"), /EF\.powerPlan\(actor, \{ set: (p\.book === "V20" \? "v20" : )?"disc"/);
+  assert.match(src("modules/wodx-actions/scripts/kindred.js"), /EF\.powerPlan\(actor, \{ set: (\/\^V20\/\.test\(p\.book \?\? ""\) \? "v20" : )?"disc"/);
   assert.match(src("modules/wodx-actions/scripts/garou.js"), /EF\.powerPlan\(actor, \{ set: "gift"/);
   assert.match(src("modules/wodx-actions/scripts/effects.js"), /export function powerPlan/);
   assert.match(src("modules/wodx-actions/scripts/main.js"), /"powerEffects"/);

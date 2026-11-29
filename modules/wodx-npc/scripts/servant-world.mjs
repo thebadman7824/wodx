@@ -9,11 +9,11 @@
  *   Experience  x6  a player character's bound servant becomes their ally in WoDX Creation: the master's XP pays, at the servant's own costs
  * Kuei-jin (k2) keep Retainers through orders and blood cults through the cult system; nothing more is needed here.
  */
-import * as W from "./servant-world-rules.mjs";
-import * as SR from "./servant-rules.mjs";
+import * as W from "../../wodx-rules/npc/servant-world-rules.mjs";
+import * as SR from "../../wodx-rules/npc/servant-rules.mjs";
 import * as SV from "./servants.mjs";
-import * as DU from "./duty-rules.mjs";
-import * as LR from "./lines-rules.mjs";
+import * as DU from "../../wodx-rules/npc/duty-rules.mjs";
+import * as LR from "../../wodx-rules/npc/lines-rules.mjs";
 
 const MOD = "wodx-npc";
 const num = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
@@ -30,7 +30,7 @@ const card = (title, html, flags = {}) => ChatMessage.create({speaker: {alias: "
   content: `<div class="vta-card wodx-x wnpc"><div class="vta-body"><p><b>${esc(title)}</b></p>${html}</div></div>`});
 
 export function registerSettings() {
-  game.settings.register(MOD, "npcKeepers", {name: "NPC masters keep servants", hint: "Once a month of world time, NPC vampires, mages, Garou, demons, wraiths, mummies, Kuei-jin and changelings keep servants the way their line does in that era, from the unbound mortals near them. The Storyteller gets a card and can undo it.",
+  game.settings.register(MOD, "npcKeepers", {name: "NPC masters keep servants", hint: "Each month, supernatural NPCs take servants from the mortals near them, as their kind does in that era.",
     scope: "world", config: true, type: Boolean, default: true});
   game.settings.register(MOD, "keeperTurn", {scope: "world", config: false, type: Number, default: 0});
 }

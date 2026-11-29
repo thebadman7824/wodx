@@ -1,11 +1,12 @@
+import "../../modules/wodx-rothenstein/scripts/register.mjs"; // the story engines read the chronicle in play
 import "./win-paths.mjs";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {readFileSync} from "node:fs";
-import * as LP from "../../modules/wodx-creation/scripts/lifepath-rules.mjs";
-import * as T from "../../modules/wodx-creation/scripts/lifepath-threads-rules.mjs";
-import * as FP from "../../modules/wodx-creation/scripts/first-night-prelude-rules.mjs";
-import * as P from "../../modules/wodx-chronicle/scripts/pod-rules.mjs";
+import * as LP from "../../modules/wodx-rules/creation/lifepath-rules.mjs";
+import * as T from "../../modules/wodx-rules/creation/lifepath-threads-rules.mjs";
+import * as FP from "../../modules/wodx-rules/creation/first-night-prelude-rules.mjs";
+import * as P from "../../modules/wodx-rules/chronicle/pod-rules.mjs";
 
 /* Creation 0.14.0 + Chronicle 0.44.0: lifepath threads as story chains (desk cr2) and a guest in a prelude (desk bf1) */
 
@@ -127,7 +128,8 @@ test("threads fall due one at a time: two weeks in, then a month apart", () => {
 test("the Chronicle wiring: approval type, Undo-free reject, the window and the api", () => {
   const src = readFileSync(new URL("../../modules/wodx-chronicle/scripts/pod.mjs", import.meta.url), "utf8");
   assert.match(src, /registerHandler\(T_LP, \{label: [^}]*approve: e => startThread\(e\.data\?\.actor, e\.data\?\.thread\), reject: e => dismissThread/s);
-  assert.match(src, /dealChains\(\)\.then\(\(\) => lifepathTick\(\)\)/);
+  // B6740: the tick deals chains, then puts lifepath threads, in one turn on the story-chain state
+  assert.match(src, /await dealDue\(\); const asks = await lifepathTickNow\(\)/);
   assert.match(src, /Threads from the past/);
   assert.match(src, /lifepathTick, startThread, threads: threadsOf/);
   assert.match(src, /lifepathThreads\?\.\(a\)/);

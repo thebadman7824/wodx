@@ -995,7 +995,7 @@
     "src": "chronicle",
     "title": "The first Camarilla Conclave",
     "line": "Vampire",
-    "text": "The sect holds its first Conclave and names its first Justicars.",
+    "text": "The sect holds its first Conclave. Its first justicars are elected later, in 1504 (Archons and Templars).",
     "ref": "V20 Lore of the Clans pdf 251",
     "tier": "stated",
     "verdict": "ok"
@@ -1181,7 +1181,11 @@
     "text": "The whole tribe dies to stop a great servant of the Wyrm. No living Croatan remains.",
     "ref": "W20 p. 40",
     "tier": "stated",
-    "verdict": "ok"
+    "verdict": "ok",
+    "ruling": {
+     "action": "edit",
+     "note": "Daily check 2026-11-14: the book check (Past Lives pdf 66 to 70, Werewolf: The Wild West pdf 60, Croatan Song pdf 30) puts the Croatan's end in 1589. The lost colony card stays at 1590, the year the relief ship found Roanoke empty."
+    }
    },
    {
     "id": "ev-third-great-maelstrom",
@@ -1851,7 +1855,7 @@
     "verdict": "ok",
     "ruling": {
      "action": "edit",
-     "note": "The Technocracy's birth: Book of Shadows (2nd) says the Order of Reason became the Technocratic Union in the mid-1800s; M20 p. 27 says the Order of Reason lasted until 1897. Read as a change begun in the mid-1800s and finished in 1897; the card also moves from 1800 to 1850."
+     "note": "The Technocracy's birth: Book of Shadows (2nd) dates the Order of Reason's change into the Technocratic Union to the mid-1800s; M20 p. 27 says the Order of Reason lasted until 1897. Read as a change begun in the mid-1800s and finished in 1897; the card also moves from 1800 to 1850."
     }
    },
    {
@@ -2237,10 +2241,14 @@
     "src": "chronicle",
     "title": "The War of Tears ends",
     "line": "Werewolf",
-    "text": "The Bunyip are hunted out as Europeans settle Australia. No living Bunyip remains.",
+    "text": "The Bunyip are hunted out as Europeans settle Australia. The tribe is broken; a few hold out in the far country.",
     "ref": "W20 pp. 40-41",
     "tier": "stated",
-    "verdict": "ok"
+    "verdict": "ok",
+    "ruling": {
+     "action": "edit",
+     "note": "Daily check 2026-11-16 (House Events Desk): the War of Tears breaks the tribe in 1899, and the last stand of the Bunyip in 1937 (Past Lives pdf 70) ends it."
+    }
    },
    {
     "id": "en-rl-shinsegawa-0",
@@ -2749,7 +2757,7 @@
     "entry": "labn-anarch-free-states",
     "title": "Anarch Free States (California)",
     "line": "Vampire",
-    "text": "By the end of February 1945 the Free States ran from the Mexican border north to San Jose, and from the Pacific to within 50 miles of Nevada.",
+    "text": "By the end of February 1945 the Free States stretched north from the Mexican border as far as San Jose, and from the Pacific to within 50 miles of Nevada.",
     "ref": "Los Angeles by Night p. 27 (pdf 28)",
     "tier": "stated",
     "also": [],
@@ -3455,7 +3463,7 @@
     "entry": "cbn2-lodin",
     "title": "Lodin",
     "line": "Vampire",
-    "text": "In 1986, in return for Annabelle's support against the anarch leader Maldavis, Lodin had to let Annabelle make two childer and to attend the primogen in Elysium on the first Monday of every month.",
+    "text": "In 1986, in return for Annabelle's support against the anarch leader Maldavis, Lodin had to let Annabelle make two childer and to sit with the primogen in Elysium on each month's first Monday.",
     "ref": "Chicago by Night p. 24 (pdf 25)",
     "tier": "stated",
     "also": [],

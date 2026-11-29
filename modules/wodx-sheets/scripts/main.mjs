@@ -18,19 +18,20 @@ import MummyActorSheet, { MummyActorSheetV2 } from "../../../systems/worldofdark
 import { onV2 } from "../../../systems/worldofdarkness/module/actor/template/lines-v2.js";
 import * as BG from "./beginner.mjs";
 import * as SK from "./skins.mjs";
+import * as ST from "../../wodx-rules/sheets/standing-rules.mjs";
 import { isDA as isFaeDA } from "../../wodx-actions/scripts/fae-da.js";
 import { isDA as isMageDA } from "../../wodx-actions/scripts/mage-da.js";
-import * as FR from "../../wodx-actions/scripts/fae-da-rules.js";
-import * as MR from "../../wodx-actions/scripts/mage-da-rules.js";
-import * as HR from "../../wodx-actions/scripts/hunter-rules.js";
+import * as FR from "../../wodx-rules/actions/fae-da-rules.js";
+import * as MR from "../../wodx-rules/actions/mage-da-rules.js";
+import * as HR from "../../wodx-rules/actions/hunter-rules.js";
 import { lineNow } from "../../wodx-actions/scripts/hunter.js";
 import { isKotE } from "../../wodx-actions/scripts/kote.js";
 import { isOrpheus } from "../../wodx-actions/scripts/orpheus.js";
-import * as RR from "../../wodx-actions/scripts/reckoning-rules.js";
-import * as KR from "../../wodx-actions/scripts/kote-rules.js";
-import * as UR from "../../wodx-actions/scripts/mummy-rules.js";
-import * as CR from "../../wodx-actions/scripts/c20-rules.js";
-import * as SR from "./sheet-rules.mjs";
+import * as RR from "../../wodx-rules/actions/reckoning-rules.js";
+import * as KR from "../../wodx-rules/actions/kote-rules.js";
+import * as UR from "../../wodx-rules/actions/mummy-rules.js";
+import * as CR from "../../wodx-rules/actions/c20-rules.js";
+import * as SR from "../../wodx-rules/sheets/sheet-rules.mjs";
 import * as X from "./extras.mjs";
 import * as AN from "./anachronism.mjs";
 import * as SROLL from "./sheet-rolls.mjs";
@@ -161,7 +162,7 @@ function block(key, a) {
     case "apocalypticForm": return { kind: "list", title: "Apocalyptic Form", lines: itemsOf(a, i => i.type === "Trait" && isType(/types\.apocalypticform$/)(i)).map(i => ({ text: i.name, bold: i.system?.ishightorment ? "High Torment:" : "" })), empty: "None yet.", roll: "demonForm", rollLabel: "Take the form" };
     case "hekau": return { kind: "items", title: "Hekau", roll: "mummyCast", rows: fixedRows(a, ["amulets", "alchemy", "celestial", "effigy", "necromancy", "nomenclature"].map(k => [UR.HEKAU[k].label, new RegExp(k.replace(/s$/, ""), "i")]), i => i.type === "Power" && isType(/types\.hekau$/)(i)), empty: "" };
     case "horrors": return { kind: "items", title: "Horrors", roll: "orphHorror", rows: itemRows(itemsOf(a, i => i.type === "Power" && isType(/types\.horror$/)(i))), empty: "None yet." };
-    case "stains": return { kind: "items", title: "Stains", rows: itemRows(itemsOf(a, i => i.type === "Power" && isType(/types\.stain$/)(i))), empty: "None." };
+    case "stains": return { kind: "items", title: "Stains", roll: "orphStain", rows: itemRows(itemsOf(a, i => i.type === "Power" && isType(/types\.stain$/)(i))), empty: "None." };
     case "defaultAbilities": return { kind: "list", title: "Default Abilities", lines: SR.ORPHEUS_DEFAULTS.map(([t, p]) => ({ text: `${t} (${p})` })), empty: "" };
     case "rites": return { kind: "items", title: "Rites", rows: itemRows(itemsOf(a, i => i.type === "Power" && isType(/types\.(rite|ritual)$/)(i)), false), empty: "None." };
     case "combat": {
@@ -251,7 +252,7 @@ const BUTTONS = {
   demonEvoke: ["fa-fire-alt", "Evoke"], demonForm: ["fa-feather-alt", "Apocalyptic form"], demonReap: ["fa-hand-holding", "Reap Faith"],
   mummyCast: ["fa-ankh", "Hekau"], mummySekhem: ["fa-sun", "Sekhem"], mummyBalance: ["fa-balance-scale", "Balance"],
   kotFeed: ["fa-tint", "Feed on Chi"], kotSpend: ["fa-yin-yang", "Spend Chi"], kotDharma: ["fa-dharmachakra", "Dharma roll"],
-  orphHorror: ["fa-skull", "A Horror"], orphVitality: ["fa-heartbeat", "Vitality"], orphSpite: ["fa-bolt", "Spite"]
+  orphHorror: ["fa-skull", "A Horror"], orphVitality: ["fa-heartbeat", "Vitality"], orphSpite: ["fa-bolt", "Spite"], orphStain: ["fa-biohazard", "A Stain"]
 };
 
 function header(def, a) {
@@ -330,6 +331,8 @@ function wodxSheet(Base, type) {
       const el = html.find ? html : $(html);
       // The extras (strip, Possessions, Ties, notes, search) come on every WoDX sheet, in either layout
       try { await X.decorate(this, el); } catch (e) { console.error("WoDX Sheets | extras", e); }
+      // B7754 (Desk item 2026-11-23-im2): the Road and the domain at a glance on the Bio tab, each opening its window
+      try { await standingStrip(this.actor, el); } catch (e) { console.error("WoDX Sheets | Road and domain", e); }
       if (!id) return html;
       const core = el.find(".tab.core");
       if (core.length) core.html(await foundry.applications.handlebars.renderTemplate(`modules/${MOD}/templates/core.hbs`, data));
@@ -373,6 +376,28 @@ function wodxSheet(Base, type) {
       return r;
     }
   };
+}
+
+/** B7754 (Desk item 2026-11-23-im2): WoDX Actions' Road and domain records as a short read-only strip at the top of the Bio tab. */
+async function standingStrip(actor, el) {
+  const act = game.modules.get("wodx-actions")?.active ? game.modules.get("wodx-actions").api : null;
+  const bio = el.find(".tab.bio");
+  if ( !act || !bio.length ) return;
+  let road = null, domain = null, oaths = [];
+  try { road = act.roadFaithInfo?.(actor) ?? null; } catch (e) { road = null; }
+  try { domain = act.domain?.state?.(actor) ?? null; } catch (e) { domain = null; }
+  try { oaths = act.domain?.oaths?.() ?? []; } catch (e) { oaths = []; }
+  const L = ST.standingLines({ road, domain, oaths, name: actor.name });
+  if ( !L.road.length && !L.domain.length ) return;
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const part = (lines, key, label) => lines.length ? `<p class="wodx-standing-line"><a class="wodx-standing-open" data-open="${key}" title="Open the ${label} window"><b>${label}:</b></a> ${lines.map(esc).join("; ")}.</p>` : "";
+  const html = `<div class="clearareaBox area-box wodx-standing">${part(L.road, "road", "The Road")}${part(L.domain, "domain", "Domain and fealty")}</div>`;
+  bio.prepend(html);
+  bio.find(".wodx-standing-open").on("click", ev => {
+    ev.preventDefault();
+    const k = ev.currentTarget.dataset.open;
+    try { if ( k === "road" ) act.roadFaith?.(actor); else act.domainDA?.(actor); } catch (e) { console.warn("WoDX Sheets | open", e); }
+  });
 }
 
 function listeners(sheet, root) {
@@ -482,10 +507,14 @@ function genderField(app, html) {
   div.className = "bioInformationArea floating-label-group wodx-gender-field";
   const input = document.createElement("input");
   input.type = "text"; input.className = "sheet-infoValues"; input.value = gen.of(actor); input.autocomplete = "off"; input.maxLength = 40;
-  input.placeholder = "Optional"; input.setAttribute("aria-label", "Gender (optional)"); input.readOnly = !can;
+  input.setAttribute("aria-label", "Gender (optional)"); input.readOnly = !can;
   input.dataset.tooltip = actor.hasPlayerOwner ? "Optional. It describes the character and changes nothing in play." : "Optional. For a character the Storyteller runs, female or male follows the era's laws and customs.";
   const label = document.createElement("span"); label.className = "floating-label"; label.textContent = "Gender";
   div.append(input, label);
+  // B8041 (#2495): the word sits in the empty box as a hint, and moves up as a label once something is typed
+  const lift = () => div.classList.toggle("wodx-has-value", !!input.value.trim());
+  lift();
+  input.addEventListener("input", lift);
   input.addEventListener("change", ev => { ev.stopPropagation(); gen.set(actor, input.value).catch(e => console.warn("WoDX Sheets | gender", e)); });
   nameBox.after(div);
 }
@@ -640,7 +669,7 @@ Hooks.once("init", async () => {
   });
   game.settings.register(MOD, "sheetLook", {
     name: "Sheet look",
-    hint: "WoDX gives each line's sheets their own fonts, paper and section rules, in light and dark mode. The system's look brings back the fonts and banners that come with the World of Darkness system.",
+    hint: "Gives each line's sheets their own fonts and paper. The system's look brings back the World of Darkness system's own.",
     scope: "world", config: true, type: String, default: "wodx",
     choices: { wodx: "WoDX line skins", system: "The system's own look" },
     onChange: skinOn
@@ -656,6 +685,6 @@ Hooks.once("init", async () => {
   const page2 = await tpl.getTemplate(`modules/${MOD}/templates/page2.hbs`);
   Handlebars.registerPartial("wodxBlock", block);
   Handlebars.registerPartial("wodxPage2", page2);
-  game.modules.get(MOD).api = { version: "0.23.2", extras: X, rules: SR, sheetFor, viewFor, skins: { loaded: SK.loaded, linesOf: SK.linesOf, load: SK.load, report: SK.report }, sheetRollMods: SROLL.modsFor,
+  game.modules.get(MOD).api = { version: "0.26.3", extras: X, rules: SR, sheetFor, viewFor, skins: { loaded: SK.loaded, linesOf: SK.linesOf, load: SK.load, report: SK.report }, sheetRollMods: SROLL.modsFor,
     anachronism: { check: AN.check, scan: AN.scan, report: AN.report, keep: AN.keep, scanMaps: AN.scanMaps, mapThings: AN.mapThings, keepThing: AN.keepThing, showThing: AN.showThing, everything: AN.everything, bringForward: AN.bringForward, undoForward: AN.undoForward } };
 });

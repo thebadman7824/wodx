@@ -8,9 +8,9 @@ import {readFileSync} from "node:fs";
 /* B3793: merits and flaws that change the body in a fight (WoDX Chronicle's table, WoDX Combat's track) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const T = await import(pathToFileURL(join(root, "modules/wodx-chronicle/scripts/trait-rules.mjs")));
-const D = await import(pathToFileURL(join(root, "modules/wodx-chronicle/data/trait-effects.mjs")));
-const R = await import(pathToFileURL(join(root, "modules/wodx-combat/scripts/rules.js")));
+const T = await import(pathToFileURL(join(root, "modules/wodx-rules/chronicle/trait-rules.mjs")));
+const D = await import(pathToFileURL(join(root, "modules/wodx-rules/chronicle/data/trait-effects.mjs")));
+const R = await import(pathToFileURL(join(root, "modules/wodx-rules/combat/rules.js")));
 const feat = (name, kind = "merit") => ({id: name, name, kind, value: 0});
 const PEN = {bruised: 0, hurt: -1, injured: -1, wounded: -2, mauled: -2, crippled: -5, incapacitated: -99};
 const at = key => ({key, penalty: PEN[key]});
@@ -40,7 +40,7 @@ test("Combat reads the body traits for the track, the penalty and silver", () =>
   assert.match(src, /toughness\(target\)\?\.silver/);
 });
 
-test("only Extreme Kink is left without an effect, on purpose", () => {
+test("no merit or flaw is left without an effect or a card (Extreme Kink has its card, B6779a)", () => {
   const none = D.MERITS_FLAWS.filter(e => T.describe({entry: e}).includes("no automatic effect yet")).map(e => e.key);
-  assert.deepEqual(none, ["extreme-kink"]);
+  assert.deepEqual(none, []);
 });

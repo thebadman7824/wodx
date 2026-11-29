@@ -1,0 +1,141 @@
+{
+ "module": "wodx-storyteller",
+ "seeded": false,
+ "rows": [
+  {
+   "id": "storyteller.ledger-due",
+   "name": "The Ledger: a dated debt, oath or boon comes due as the clock passes it",
+   "module": "wodx-storyteller",
+   "core": true,
+   "files": [
+    "modules/wodx-storyteller/scripts/ledger.mjs",
+    "modules/wodx-rules/npc/ties-rules.mjs",
+    "modules/wodx-sheets/scripts/extras-html.mjs",
+    "modules/wodx-sheets/scripts/extras.mjs"
+   ],
+   "steps": {
+    "built": {
+     "pr": 1414,
+     "decisions": "B125, B7838"
+    },
+    "wired": {
+     "reader": "modules/wodx-storyteller/scripts/ledger.mjs:registerLedgerHooks"
+    },
+    "shown": {
+     "what": "a whispered 'Comes due' card for the Storyteller, once, a tracker line, and a Due badge on the tie on both characters' Relationships tabs (B7838)"
+    },
+    "gated": {
+     "gate": "tools/gate/gateledgerdue.mjs",
+     "step": "1. a debt come due shows Due on both Relationships tabs"
+    }
+   },
+   "open": [
+    "gateledger step 4 (inheritance) fails on cloud lane 9 alone with a fixed 800 ms wait (17 November 2026); it passes on the PC lanes"
+   ],
+   "deferred": [],
+   "faults": [],
+   "prs": [
+    1414
+   ]
+  },
+  {
+   "id": "storyteller.market-news",
+   "name": "Market news: dated events and trade move the markets, applied from a card",
+   "module": "wodx-storyteller",
+   "core": true,
+   "files": [
+    "modules/wodx-storyteller/scripts/market-news.mjs",
+    "modules/wodx-rules/storyteller/market-news-rules.mjs"
+   ],
+   "steps": {
+    "built": {
+     "pr": 1414,
+     "decisions": "B5934, B6897, B7261"
+    },
+    "wired": {
+     "reader": "modules/wodx-storyteller/scripts/market-news.mjs:setupMarketNews"
+    },
+    "shown": {
+     "what": "a whispered Markets card with Apply and Undo; applied, the market's prices and supply change and the passers-by on crowd scenes thin out"
+    },
+    "gated": {
+     "gate": "tools/gate/gatedatedplay.mjs",
+     "step": "4"
+    }
+   },
+   "open": [],
+   "deferred": [],
+   "faults": [],
+   "prs": [
+    1414
+   ]
+  },
+  {
+   "id": "storyteller.event-looks",
+   "name": "Great events and war at home in the sky over the towns",
+   "module": "wodx-storyteller",
+   "core": true,
+   "files": [
+    "modules/wodx-storyteller/scripts/town-looks.mjs",
+    "modules/wodx-rules/storyteller/town-look-rules.mjs"
+   ],
+   "steps": {
+    "built": {
+     "pr": 1414,
+     "decisions": "B4628, B7262, B7263"
+    },
+    "wired": {
+     "reader": "modules/wodx-storyteller/scripts/town-looks.mjs:showEvent"
+    },
+    "shown": {
+     "what": "an ash-grey pall for the Black Death, storms for the Great Maelstroms and the Avatar Storm, smoke from burning villages for a war in Moravia; gone again when the event is taken back"
+    },
+    "gated": {
+     "gate": "tools/gate/gatedatedplay.mjs",
+     "step": "5"
+    }
+   },
+   "open": [
+    "town looks other than this event sky (fires, floods, sieges, hunters) are not rows yet"
+   ],
+   "deferred": [],
+   "faults": [],
+   "prs": [
+    1414
+   ]
+  },
+  {
+   "id": "storyteller.inquisitor-cell",
+   "name": "An inquisitor cell to live in: the daily round and chapter, rector and officers, the chapter-house, the Flock, confession, retreats",
+   "module": "wodx-storyteller",
+   "core": false,
+   "files": [
+    "modules/wodx-storyteller/scripts/cell.mjs",
+    "modules/wodx-rules/storyteller/cell-rules.mjs"
+   ],
+   "steps": {
+    "built": {
+     "pr": null,
+     "decisions": "B7891-B7898"
+    },
+    "wired": {
+     "reader": "modules/wodx-storyteller/scripts/cell.mjs:reckon"
+    },
+    "shown": {
+     "what": "the cell window, the week's reckoning card, and the chapter-house and Flock lines in prayer and on waking"
+    },
+    "gated": {
+     "gate": "tools/gate/gateinqcell.mjs",
+     "step": "3. Holy Ground 2 at the chapter-house: on the sheet, and two Willpower on waking"
+    }
+   },
+   "open": [
+    "book: Dark Ages: Inquisitor Companion pp. 71-80, 95-98, 116 and Dark Ages: Inquisitor pp. 155-156 (B7891-B7898). The Rule's four days in seven, the monthly rent and the hidden sin sending a member to the Council are WoDX readings (docs/PENDING-REVIEW.md)",
+    "The Rule binds only from 1223; the Rothenstein household at St. Aegidius is a precursor (B7898). Torture and prisoners are a count only"
+   ],
+   "deferred": [],
+   "faults": [],
+   "prs": []
+  }
+ ]
+}

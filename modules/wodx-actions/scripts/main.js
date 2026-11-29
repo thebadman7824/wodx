@@ -24,78 +24,93 @@
 import * as ACTS from "./acts.js";
 import * as BIND from "./binds.js";
 import { spendTime } from "./spend-time.js";
-import * as R from "./rules.js";
+import * as R from "../../wodx-rules/actions/rules.js";
 import * as P from "./profiles.js";
 import * as PM from "./profile-menus.js";
 import * as F from "./flavor.js";
 import { searchBox } from "../../wodx-chronicle/scripts/search.mjs";
 import * as GX from "./garou.js";
-import * as KR from "./kindred-rules.js";
+import * as DEED from "../../wodx-rules/actions/garou-deeds-rules.js";
+import * as KR from "../../wodx-rules/actions/kindred-rules.js";
+import * as RFR from "../../wodx-rules/actions/road-faith-rules.js";
+import * as RFX from "./road-faith.js";
 import * as KX from "./kindred.js";
-import * as WRR from "./witness-rules.js";
-import * as SR from "./sunlight-rules.js";
+import * as WRR from "../../wodx-rules/actions/witness-rules.js";
+import * as SR from "../../wodx-rules/actions/sunlight-rules.js";
 import * as SX from "./sunlight.js";
-import * as WR from "./wraith-rules.js";
+import * as WR from "../../wodx-rules/actions/wraith-rules.js";
 import * as WX from "./wraith.js";
-import * as HR from "./hunter-rules.js";
+import * as HR from "../../wodx-rules/actions/hunter-rules.js";
 import * as HX from "./hunter.js";
-import * as KRR from "./reckoning-rules.js";
+import * as CUR from "../../wodx-rules/actions/inq-curses-rules.js";
+import * as KRR from "../../wodx-rules/actions/reckoning-rules.js";
 import * as RX from "./reckoning.js";
-import * as VR from "./voice-rules.js";
+import * as VR from "../../wodx-rules/actions/voice-rules.js";
 import * as VX from "./voice.js";
-import * as TR from "./theme-rules.js";
+import * as TR from "../../wodx-rules/actions/theme-rules.js";
 import * as MXD from "./mage-da.js";
 import * as FXD from "./fae-da.js";
+import * as FDR from "../../wodx-rules/actions/fae-da-rules.js";
 import * as TRS from "./treasures.js";
 import * as CXD from "./c20.js";
 import * as DXD from "./demon.js";
-import * as DR from "./demon-rules.js";
+import * as DR from "../../wodx-rules/actions/demon-rules.js";
 import * as KXD from "./kote.js";
 import * as FOM from "./fomor.js";
 import * as FP from "./fomor-powers.js";
 import * as CHM from "./charms.js";
 import * as SCH from "./spirit-charms.js";
-import * as KER from "./kote-rules.js";
+import * as GHD from "./ghost-da.js";
+import * as DMD from "./domain-da.js";
+import * as INF from "./infernal.js";
+import * as INFR from "../../wodx-rules/actions/infernal-rules.js";
+import * as THX from "./thrall.js";
+import * as THR from "../../wodx-rules/actions/thrall-rules.js";
+import * as DMR from "../../wodx-rules/actions/domain-da-rules.js";
+import * as GHR from "../../wodx-rules/actions/ghost-da-rules.js";
+import * as KER from "../../wodx-rules/actions/kote-rules.js";
 import * as UXD from "./mummy.js";
-import * as UR from "./mummy-rules.js";
+import * as UR from "../../wodx-rules/actions/mummy-rules.js";
 import * as OXD from "./orpheus.js";
-import * as ORR from "./orpheus-rules.js";
+import * as ORR from "../../wodx-rules/actions/orpheus-rules.js";
 import * as ZXD from "./m20.js";
 import * as QX from "./quiet.js";
-import * as QR from "./quiet-rules.js";
+import * as QR from "../../wodx-rules/actions/quiet-rules.js";
 import * as SFX from "./soulforge.js";
 import * as BLX from "./banal-life.js";
 import * as EFX from "./effects.js";
 import * as SUM from "./summons.js";
 import * as TURN from "./turns.js";
 import * as LIM from "./limits.js";
+import * as RTY from "../../wodx-rules/actions/retry-rules.js";
 import * as AFC from "./after-costs.js";
-import * as ACR from "./after-cost-rules.js";
-import * as NPW from "./npc-power-rules.js";
+import * as MWN from "./mage-wonders.js";
+import * as ACR from "../../wodx-rules/actions/after-cost-rules.js";
+import * as NPW from "../../wodx-rules/actions/npc-power-rules.js";
 import * as PK from "./power-keywords.js";
 import * as BR from "./book-rituals.js";
 import * as POWMOD from "./power-mods.js";
-import * as ZR from "./m20-rules.js";
-import * as CNR from "./consensus-rules.js";
-import * as CK from "./checks-rules.js";
-import * as SOR from "./social-rules.js";
-import * as TRR from "./trade-rules.js";
+import * as ZR from "../../wodx-rules/actions/m20-rules.js";
+import * as CNR from "../../wodx-rules/actions/consensus-rules.js";
+import * as CK from "../../wodx-rules/actions/checks-rules.js";
+import * as SOR from "../../wodx-rules/actions/social-rules.js";
+import * as TRR from "../../wodx-rules/actions/trade-rules.js";
 import * as SOD from "./social.js";
 import * as TH from "./trait-hooks.js";
 import * as DSL from "./daysleep.js";
 import * as DH from "./deeper-hooks.js";
-import * as DPR from "./deeper-rules.js";
-import * as KF from "./feeding-rules.js";
-import * as HN from "./hunt-night-rules.js";
+import * as DPR from "../../wodx-rules/actions/deeper-rules.js";
+import * as KF from "../../wodx-rules/actions/feeding-rules.js";
+import * as HN from "../../wodx-rules/actions/hunt-night-rules.js";
 import { calendarFor } from "../../wodx-npc/scripts/hunt-calendar.mjs";
-import * as OD from "./odds-rules.js";
+import * as OD from "../../wodx-rules/actions/odds-rules.js";
 import * as AIM from "./aim.js";
 import * as DMK from "./debts-marks.js";
 import * as SVA from "./servant-actions.js";
-import * as DR_DEBTS from "./debts-rules.js";
-import * as DR_BEAST from "./beast-marks-rules.js";
-import * as NAT from "./nature-rules.js";
-import {DAY, TURN_SECONDS} from "../../wodx-chronicle/scripts/terms.mjs";
+import * as DR_DEBTS from "../../wodx-rules/actions/debts-rules.js";
+import * as DR_BEAST from "../../wodx-rules/actions/beast-marks-rules.js";
+import * as NAT from "../../wodx-rules/actions/nature-rules.js";
+import {DAY, TURN_SECONDS} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-actions";
 const SOCKET = `module.${MOD}`;
@@ -103,6 +118,28 @@ const GEN = () => game.release?.generation ?? 11;
 const num = v => { const n = parseInt(v); return Number.isFinite(n) ? n : 0; };
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const chronicle = () => game.modules?.get?.("wodx-chronicle")?.api ?? null;
+/* B7121: the failures remembered for trying again, kept on the actor for the scene (retry-rules.js) */
+function retrySceneNo() { try { return chronicle()?.terms?.sceneNo?.() ?? canvas?.scene?.id ?? null; } catch (e) { return canvas?.scene?.id ?? null; } }
+function retryKeyOf(fd, target) { return RTY.retryKey({ preset: fd?.preset ?? "", attr: fd?.attr ?? "", ability: fd?.ability ?? "", targetId: target?.id ?? "" }); }
+function retriesRemembered(actor, fd, target) {
+    if (!actor || !setting("retryMemory") || !RTY.counts(fd?.mode)) return 0;
+    return RTY.retriesNow(actor.getFlag?.(MOD, "retry") ?? null, retryKeyOf(fd, target), retrySceneNo());
+}
+async function rememberTry(actor, fd, target, r) {
+    if (!actor?.isOwner || !setting("retryMemory") || !RTY.counts(fd?.mode)) return;
+    const failed = !!r?.botch || !(r?.successes > 0);
+    const store = actor.getFlag?.(MOD, "retry") ?? null, key = retryKeyOf(fd, target), scene = retrySceneNo();
+    if (!failed && !RTY.retriesNow(store, key, scene)) return;
+    try { await actor.setFlag(MOD, "retry", RTY.afterRoll(store, key, scene, { failed })); } catch (e) { console.warn("WoDX Actions | trying again", e); }
+}
+/** B7121: the Storyteller's Clear: forget every failed try remembered on these characters (all with none given). */
+async function clearRetries(actors = null) {
+    if (!game.user.isGM) return 0;
+    const list = actors ? [actors].flat().filter(Boolean) : [...(game.actors ?? [])].filter(a => a.getFlag?.(MOD, "retry"));
+    let k = 0;
+    for (const a of list) { if (a.getFlag?.(MOD, "retry")) { await a.unsetFlag(MOD, "retry"); k++; } }
+    return k;
+}
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ================================================================== */
@@ -112,23 +149,25 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 function registerSettings() {
     game.settings.register(MOD, "powerEffects", {
         name: "Powers on the effects card",
-        hint: "A Discipline or Gift roll with successes puts the power's effect keywords on the effects card, which applies the plain ones with Undo and queues the rest. Needs the effect keywords to be on.",
+        hint: "A successful Discipline or Gift roll applies the power's effects, with Undo.",
         scope: "world", config: true, type: Boolean, default: true
     });
     TH.registerTraitSetting();
     const s = (key, name, hint, type, def) =>
         game.settings.register(MOD, key, { name, hint, scope: "world", config: true, type, default: def });
     game.settings.register(MOD, "flavorText", { name: "Flavor text on action cards",
-        hint: "Add one short line of description under the result of each action card, picked to fit what was attempted and how it went. Edit the lines in scripts/flavor.js.",
+        hint: "Adds one short line describing what happened to each action card.",
         scope: "world", config: true, type: String, default: "all", choices: { all: "Shown to everyone", gm: "Whispered to the GM", off: "Off" } });
-    game.settings.register(MOD, "consensusEra", { name: "Consensus by era", hint: "Before 1450 there is no coincidental or vulgar split; from 1450 to 1699 magick is casual or vain, with Fortune Dice (Sorcerers Crusade); from 1700 Mage 20th. The years are a house rule.",
+    game.settings.register(MOD, "consensusEra", { name: "Consensus by era", hint: "How magick works changes with the year, in three ages: before 1450, to 1699, and after (house rule).",
         scope: "world", config: true, type: Boolean, default: true });
-    game.settings.register(MOD, "realityZones", { name: "Reality Zones (Mage 20th)", hint: "Zone: a place's accepted styles decide what is coincidental. One world: one Consensus everywhere. Free: the Storyteller rules each time.",
+    game.settings.register(MOD, "realityZones", { name: "Reality Zones", hint: "Zone: what counts as coincidental magick depends on the place. One world: the same everywhere. Free: the Storyteller decides each time.",
         scope: "world", config: true, type: String, default: "world", choices: { zone: "The place decides", world: "One Consensus everywhere", free: "The Storyteller rules each time" } });
     s("spendResources", "Deduct Willpower and blood", "Update the character sheet when Willpower or blood is spent or gained.", Boolean, true);
     s("applyChanges", "Apply results to sheets", "Apply health, Road, Virtue, frenzy and blood results automatically. Off: results are reported only.", Boolean, true);
     s("showDice", "Show the dice in chat", "List each die face in result cards.", Boolean, true);
     s("untrained", "Untrained ability rules", "Talents default to the Attribute, Skills at +1 difficulty, Knowledges cannot be attempted (V20 standard).", Boolean, true);
+    // B7121: trying again after a failure (V20 Dark Ages pdf 324)
+    s("retryMemory", "Trying again gets harder", "A failed simple roll tried again on the same task and target in the same scene is +1 difficulty a try, and at 10 it cannot be tried (V20 Dark Ages pdf 324). Extended and resisted rolls are left out. A new scene or a success starts it again.", Boolean, true);
     s("createMacros", "Create hotbar macros", "Create the WoDX Actions macros in the Macro directory if missing.", Boolean, true);
     s("profileMenu", "Menu follows the actor type",
         "The Actions menu shows the buttons for the actor's profile (Kindred, ghoul, mortal, Garou, mage, changeling, wraith...). Off: always the Kindred menu.", Boolean, true);
@@ -144,7 +183,7 @@ function registerSettings() {
     game.settings.register(MOD, "menuRecent", { scope: "client", config: false, type: Object, default: {} });
     // 3.43.0: the odds before a roll, on this computer
     game.settings.register(MOD, "showOdds", { name: "Show the odds before a roll", scope: "client", config: true, type: Boolean, default: true,
-        hint: "Roll windows show the chance of one success, of three or more and of a botch for the pool as set, with every modifier and where it comes from." });
+        hint: "Roll windows show the odds of success and of a botch, and what changes the pool." });
 }
 const setting = k => game.settings.get(MOD, k);
 
@@ -215,7 +254,7 @@ function virtues(actor) {
     let conscienceLabel = lab(v.conscience, "Conscience");
     let controlLabel = lab(v.selfcontrol, "Self-Control");
     let isConviction = (v.conscience?.label || "").includes("conviction"), isInstinct = (v.selfcontrol?.label || "").includes("instinct");
-    // A recognized Dark Ages Road decides its own Virtues (VtDA20 pp. 110–145)
+    // A recognized Dark Ages Road (VtDA20 pp. 110–145) or V20 Path (V20 pp. 316-340, B6724) decides its own Virtues
     const found = KX.DATA.roads ? KX.roadOf(actor) : null;
     if (found) {
         const rv = KR.roadVirtues(found);
@@ -236,13 +275,18 @@ function road(actor) {
     if (name === "Humanity") name = "Road of Humanity";
     const found = KX.DATA.roads ? KX.roadOf(actor) : null;
     if (found) name = found.path?.name ?? found.road.name;
-    return { value: num(p.permanent ?? p.value), name, found };
+    const value = num(p.permanent ?? p.value);
+    // B7646: an Excommunicate's aura penalties are doubled (V20 Dark Ages p. 112)
+    const status = RFR.faithOf(actor?.flags?.[MOD]?.roadFaith).status;
+    return { value, name, found, status, aura: RFR.auraFor(R.auraModifier(value), status) };
 }
 function willpower(actor) {
     const w = actor?.system?.advantages?.willpower ?? {};
     return { temp: num(w.temporary), perm: num(w.permanent) };
 }
 function blood(actor) {
+    // B7676: a ghost of V20 Dark Ages spends Passion (the sheet's Pathos) as blood for its Disciplines (p. 403)
+    if (GHR.isDAGhost(actor)) { const p = actor.system?.advantages?.pathos ?? {}; const max = num(p.max) || 10; return { value: num(p.temporary), max, perTurn: max, passion: true }; }
     const b = actor?.system?.advantages?.bloodpool ?? {};
     const g = generationOf(actor);
     const table = R.generation(g);
@@ -259,6 +303,8 @@ function woundPenalty(actor) {
     return num(actor?.system?.health?.damage?.woundpenalty);
 }
 function isVampire(actor) { return P.detectProfile(actor) === "kindred"; }
+/** B7840: a revenant family's weakness as WoDX Creation reads it ({sun, silver, frenzy...}), or null. */
+function revenantMark(actor) { try { return game.modules.get("wodx-creation")?.api?.revenant?.mark?.(actor) ?? null; } catch (e) { return null; } }
 /** Legacy soak-profile name used by the v1 rules: vampire | ghoul | mortal | supernatural. */
 function profile(actor) {
     const k = P.detectProfile(actor);
@@ -316,6 +362,7 @@ async function onSocket(p) {
     if (!actor) return;
     if (p.action === "update") await actor.update(p.data);
     else if (p.action === "damage") await applyDamage(actor, p.type, p.levels);
+    else if (p.action === "status" && ["dead", "unconscious"].includes(p.id)) await statusEffect(actor, p.id, !!p.active);
     else if (p.action === "kx") await kx().onSocket(p);
     else if (p.action === "oath") { const r = await fromUuid(p.regnant); await oathStep(actor, r?.actor ?? r, p.points, { firstDouble: !!p.firstDouble }); }
 }
@@ -326,10 +373,13 @@ async function spendWillpower(actor, n = 1) {
     if (setting("spendResources")) await updateActor(actor, { "system.advantages.willpower.temporary": w.temp - n });
     return true;
 }
-async function changeBlood(actor, delta) {
+const clanText = a => String(a?.system?.clan === "custom" ? a?.system?.custom?.clan ?? "" : a?.system?.clan ?? "");
+async function changeBlood(actor, delta, { sorcery = false } = {}) {
     const b = blood(actor);
     const v = Math.max(0, Math.min(b.max, b.value + delta));
-    if (setting("spendResources")) await updateActor(actor, { "system.advantages.bloodpool.temporary": v });
+    // B7670: Echidna takes one more at the scene's end from a Witch who used or took in blood, unless it fed sorcery (V20 Dark Ages p. 450)
+    if (delta && !sorcery && KR.isEchidna(clanText(actor)) && actor.isOwner) await setFlag(actor, "echidnaDue", true);
+    if (setting("spendResources")) await updateActor(actor, { [b.passion ? "system.advantages.pathos.temporary" : "system.advantages.bloodpool.temporary"]: v });
     return { before: b.value, after: v, wasted: (b.value + delta) - v };
 }
 
@@ -380,6 +430,8 @@ async function setDamage(actor, damage) { return updateActor(actor, healthUpdate
 
 async function rollPool(dice, difficulty, opts = {}) {
     const diff = R.clampDifficulty(difficulty);
+    // B7120: rolled at 10; each point past it needs one more success (M20 pdf 504). opts.over when a caller held it at 10
+    opts = { ...opts, over: opts.over ?? R.overTen(difficulty) };
     dice = Math.max(0, dice - LIM.takeDull());
     let faces = [], roll = null;
     if (dice > 0) {
@@ -403,7 +455,7 @@ async function rollPool(dice, difficulty, opts = {}) {
             fortune = { first, name: TH.fortuneName(fa), left: lk.left };
         }
     }
-    return { ...res, roll, faces, dice, difficulty: diff, fortune };
+    return { ...res, roll, faces, dice, difficulty: diff, wanted: diff + (res.over || 0), fortune };
 }
 function diceHtml(r, specialty = false) {
     if (!setting("showDice") || !r?.faces?.length) return "";
@@ -416,7 +468,8 @@ function resultLine(r, { degreeText = true } = {}) {
 }
 function rollBlock(title, r, parts = [], specialty = false) {
     const again = r?.fortune ? `<div class="vta-note wodx-fortune">${esc(r.fortune.name)}: the first roll failed${setting("showDice") && r.fortune.first?.length ? ` (${r.fortune.first.join(", ")})` : ""} and is rolled again (${r.fortune.left} left this story).</div>` : "";
-    return `<div class="vta-sec"><b>${title}</b>: ${r.dice} dice, diff ${r.difficulty}${parts.length ? `<div class="vta-parts">${parts.join(" · ")}</div>` : ""}${again}${diceHtml(r, specialty)}${resultLine(r)}</div>`;
+    const over = r?.over ? `<div class="vta-note wodx-over">${esc(R.overTenText(r.over, r.wanted))}${r.rolled > 0 && !r.successes ? `: ${r.rolled} rolled, not enough` : ""}</div>` : "";
+    return `<div class="vta-sec"><b>${title}</b>: ${r.dice} dice, diff ${r.difficulty}${over}${parts.length ? `<div class="vta-parts">${parts.join(" · ")}</div>` : ""}${again}${diceHtml(r, specialty)}${resultLine(r)}</div>`;
 }
 /**
  * 3.67.0 (B3444): read the face of someone speaking to the character. Perception + Empathy against their Manipulation +
@@ -463,7 +516,7 @@ async function post(actor, title, body, rolls = [], data = null) {
     if (actor && AUTO_HIDE.has(actor.id)) { md.whisper = game.users.filter(u => u.isGM).map(u => u.id); md.blind = true; }
     if (rolls.filter(Boolean).length) { md.sound = CONFIG.sounds.dice; if (GEN() < 12) md.type = CONST.CHAT_MESSAGE_TYPES.ROLL; }
     // Cards with prompt buttons (sin, witnesses, Rötschreck after sunlight) need the module's flag to be bound
-    if (!data && /data-(kx|sx|wx|vx)=/.test(content)) data = { kind: "buttons" };
+    if (!data && /data-(kx|sx|wx|vx|hx)=/.test(content)) data = { kind: "buttons" };
     if (data) md.flags = { [MOD]: data };
     const msg = await ChatMessage.create(md);
     // Changes written just after the card (most builders post, then update the sheet) join it a moment later
@@ -596,7 +649,7 @@ function npcPowers(actor) {
     line(() => KXD.isKotE(actor), () => qx().powersFor(actor));
     line(() => OXD.isOrpheus(actor), () => ox().powersFor(actor));
     line(() => true, () => hx().powersFor(actor));
-    const bySlug = n => { for (const set of Object.keys(PK.LINE_KEYWORDS)) { const k = PK.keywordsOf(set, PK.slugOf(n)); if (k?.keywords?.length) return k; } return null; };
+    const bySlug = n => { for (const set of Object.keys(PK.LINE_KEYWORDS).filter(s => s !== "fetish")) { const k = PK.keywordsOf(set, PK.slugOf(n)); if (k?.keywords?.length) return k; } return null; };
     return from.map(p => {
         const kw = (p.keywords?.length ? { keywords: p.keywords } : null) || (p.id && PK.keywordsOf(p.set, p.id)) || bySlug(p.name) || { keywords: [] };
         const t = NPW.tagsOf(kw.keywords ?? []);
@@ -796,7 +849,7 @@ export async function action({ actor: a, preset = "" } = {}) {
       <div class="form-group"><label><input type="checkbox" name="wp"/> Spend Willpower (+1 success) [${willpower(actor).temp}]</label></div>
       <div class="form-group"><label><input type="checkbox" name="ignoreWounds"/> Spend Willpower to ignore wound penalties (${woundPenalty(actor)})</label></div>
       ${TH.ticksHtml(actor, esc)}${DH.ticksHtml(actor, esc)}${TH.luckyHtml(actor, esc)}
-      <div class="form-group"><label><input type="checkbox" name="aura"/> Apply Road aura (${rd.name} ${rd.value}: ${R.auraModifier(rd.value) >= 0 ? "+" : ""}${R.auraModifier(rd.value)})</label></div>
+      ${bearingBox(rd)}${GX.totemTicksHtml(actor, esc)}
       ${isVampire(actor) ? `<div class="form-group"><label><input type="checkbox" name="daytime" ${day ? "checked" : ""}/> Acting during the day (pool capped at Road)</label></div>` : ""}
       <div class="form-group"><label><input type="checkbox" name="auto"/> Take an automatic success if pool ≥ difficulty</label></div>
       <div class="form-group"><label>Description</label><input type="text" name="desc" value=""/></div>
@@ -826,7 +879,8 @@ export async function action({ actor: a, preset = "" } = {}) {
             if (p.diff) f.diff.value = p.diff;
             f.mode.value = p.mode || "simple";
             if (p.target) f.goal.value = p.target;
-            f.aura.checked = !!p.aura;
+            // B7080: a Path's bearing goes by what the Path names, not by the Humanity presets
+            f.aura.checked = !!p.aura && !pathBearingFor(actor, rd);
             root.querySelector(".vta-preset-note").textContent = p.note || "";
             sync();
         });
@@ -924,7 +978,10 @@ export async function quickCheck({ actor: a, check = "notice", extraDiff: preDif
     const target = targetActor();
     const day = !!flag(actor, "daytime") && !flag(actor, "daytime")?.uncapped;
     const first = CK.byKey(check) ?? CK.CHECKS[0];
-    const groups = CK.GROUPS.map(([g, label]) => `<optgroup label="${esc(label)}">${opts(CK.CHECKS.filter(c => c.group === g).map(c => [c.key, c.label]), first.key)}</optgroup>`).join("");
+    // #2504: a player sees the checks that fit the chronicle's year (no computer in 1197); the Storyteller sees all
+    const yr = yearNow(), hasAb = k => num(actor.system?.abilities?.[k]?.value ?? actor.system?.abilities?.[k]);
+    const shown = c => game.user?.isGM || c.key === first.key || CK.fitsYear(c, yr, hasAb);
+    const groups = CK.GROUPS.map(([g, label]) => `<optgroup label="${esc(label)}">${opts(CK.CHECKS.filter(c => c.group === g && shown(c)).map(c => [c.key, c.label]), first.key)}</optgroup>`).join("");
     const content = `<form>
       <div class="form-group"><label>Check</label>${searchBox("select[name=check]", "Search checks…", "Search checks")}<select name="check">${groups}</select></div>
       <p class="vta-note vta-check-pool"></p>
@@ -1006,13 +1063,30 @@ function opponentPool(target, spec, fd, actor = null) {
     return { dice: attr(target, spec.attr) + (ab?.value ?? 0), diff: spec.diff, label: `${cap(spec.attr)} + ${ab?.name ?? cap(spec.ability)}`, specialty: false };
 }
 
+/** The roll window's bearing box: the Road aura, or a V20 Path's bearing and what it covers (B7080). */
+function bearingBox(rd) {
+    const b = KX.DATA.paths && rd?.found ? KR.pathBearing(KX.DATA.paths, rd.found, rd.value) : null;
+    const sign = v => `${v >= 0 ? "+" : ""}${v}`;
+    if (b) return `<div class="form-group"><label><input type="checkbox" name="aura"/> ${esc(b.name)} bearing applies (${esc(b.path)} ${rd.value}: ${sign(b.step)} difficulty on ${esc(b.covers)}${b.byItself ? "; counted by itself when the roll is one of those" : "; tick it when this roll is one"})</label></div>`;
+    return `<div class="form-group"><label><input type="checkbox" name="aura"/> Apply Road aura (${esc(rd.name)} ${rd.value}: ${sign(rd.aura)}${rd.status === "excommunicate" ? ", doubled for an Excommunicate" : ""})</label></div>`;
+}
+
+/** B7080: the bearing of the V20 Path the roller walks, for one roll of the general window (null: no Path). */
+function pathBearingFor(actor, rd, fd = {}, pool = {}) {
+    if (!KX.DATA.paths || !rd?.found) return null;
+    const tags = [...TH.tagsFor(fd.attr, pool.abilityKey, fd.preset), ...(fd.attr === "special:willpower" ? ["willpower"] : [])];
+    const wounded = !pool.special && !fd.ignoreWounds && woundPenalty(actor) > 0;
+    return KR.pathBearing(KX.DATA.paths, rd.found, rd.value, { tags, wounded, ticked: !!fd.aura });
+}
+
 /** The pool and difficulty a roll window's choices give, with every modifier and where it came from (3.43.0: also the odds
  *  shown before the roll). pool: readPool()'s answer. */
 function buildPool(actor, target, fd, pool = readPool(actor, fd.attr, fd.ability), { teamDice = 0, overflow = 0 } = {}) {
     const rd = road(actor);
     // Merits and flaws: tags from the pool and preset, plus any the player ticked (voice, risky, first meeting, a sense)
     const ticked = TH.ticksFor(actor).filter(t => fd[`tag-${t.key}`]).map(t => t.key);
-    let tm = TH.traitMods(actor, [...TH.tagsFor(fd.attr, pool.abilityKey, fd.preset), ...ticked], { target });
+    // B7841: a Willpower roll carries the willpower tag, so effects on Willpower rolls (the D'Habi weakness) count
+    let tm = TH.traitMods(actor, [...TH.tagsFor(fd.attr, pool.abilityKey, fd.preset), ...(fd.attr === "special:willpower" ? ["willpower"] : []), ...ticked], { target });
     // How the character moves (WoDX Combat 3.12.0): prone helps Stealth, flying helps sight, water spoils footing
     try {
         const kinds = [pool.abilityKey === "stealth" ? "stealth" : null, fd.attr === "perception" ? "perception" : null,
@@ -1035,6 +1109,26 @@ function buildPool(actor, target, fd, pool = readPool(actor, fd.attr, fd.ability
         const cm = LIM.conditionMods(actor, { sight: ACR.needsSight(fd) });
         if (cm.diff || cm.parts.length) tm = { ...tm, diff: (tm.diff ?? 0) + cm.diff, parts: [...(tm.parts ?? []), ...cm.parts] };
     } catch (e) { console.warn("WoDX Actions | conditions", e); }
+    // B7870: Humble Fae (an Echo of one, Dark Ages: Fae p. 112): the fae's Willpower rolls +3 for the scene
+    if (fd.attr === "special:willpower" && Number(actor.getFlag?.("wodx-actions", "daFae")?.echoHumble?.scene) === LIM.sceneNo())
+        tm = { ...tm, diff: (tm.diff ?? 0) + 3, parts: [...(tm.parts ?? []), "Humble Fae (an Echo) +3 (Dark Ages: Fae p. 112)"] };
+    // B7884: an inquisitor's Curses on their own rolls (Dark Ages: Inquisitor pp. 204-213)
+    try {
+        const held = actor.getFlag?.(MOD, "inquisitor")?.curses;
+        if (held?.length) {
+            const cm = CUR.curseMods(held, [...TH.tagsFor(fd.attr, pool.abilityKey, fd.preset), ...(fd.attr === "special:willpower" ? ["willpower"] : [])]);
+            if (cm.dice || cm.diff) tm = { ...tm, dice: (tm.dice ?? 0) + cm.dice, diff: (tm.diff ?? 0) + cm.diff, parts: [...(tm.parts ?? []), ...cm.parts] };
+        }
+    } catch (e) { console.warn("WoDX Actions | Curses", e); }
+    // B7080: a Path walker's bearing (V20 p. 310) counts on the rolls the Path names, or when the player ticks the box;
+    // Humanity and the Roads keep the plain aura box
+    const pb = pathBearingFor(actor, rd, fd, pool);
+    if (pb?.applies && pb.step) tm = { ...tm, diff: (tm.diff ?? 0) + pb.step, parts: [...(tm.parts ?? []), pb.part] };
+    // B7083: the pack totem's gifts to a packmate (W20 pp. 372-377): Attribute dots as dice, roll effects, a held Pack Trait
+    try {
+        const tt = GX.totemMods(actor, fd, pool, TH.tagsFor(fd.attr, pool.abilityKey, fd.preset));
+        if (tt && (tt.dice || tt.diff)) tm = { ...tm, dice: (tm.dice ?? 0) + tt.dice, diff: (tm.diff ?? 0) + tt.diff, parts: [...(tm.parts ?? []), ...tt.parts] };
+    } catch (e) { console.warn("WoDX Actions | totem", e); }
     const built = R.actionPool({
         traitDice: tm.dice, traitDiff: tm.diff, traitParts: tm.parts,
         attribute: pool.attribute, attributeLabel: pool.attributeLabel,
@@ -1042,9 +1136,14 @@ function buildPool(actor, target, fd, pool = readPool(actor, fd.attr, fd.ability
         abilityType: setting("untrained") ? pool.abilityType : "talent", abilityKey: pool.abilityKey,
         bonusDice: fd.bonus, extraDiff: fd.extraDiff, baseDifficulty: fd.diff,
         woundPenalty: pool.special ? 0 : woundPenalty(actor), ignoreWounds: fd.ignoreWounds,
-        multiIndex: num(fd.multi), retries: fd.retries, aura: fd.aura ? R.auraModifier(rd.value) : 0,
+        multiIndex: num(fd.multi), retries: Math.max(num(fd.retries), retriesRemembered(actor, fd, target)), retryLabel: num(fd.retries) >= retriesRemembered(actor, fd, target) ? "" : RTY.tryLabel(retriesRemembered(actor, fd, target)),
+        aura: fd.aura && !pb ? rd.aura : 0,
         daytimeCap: fd.daytime ? rd.value : null, teamworkDice: teamDice, teamworkOverflow: overflow
     });
+    // B6924: a no-botch effect (a Boggan's Crafts, C20 p. 89) goes with the pool to the roll
+    if (tm.noBotch) built.noBotch = true;
+    // B6925: a pool halved for each night a Tzimisce rested without native soil (V20 p. 71), after every other die
+    if (tm.halve && built.dice > 0) { const was = built.dice; built.dice = R.halvePool(built.dice, tm.halve); built.parts = [...(built.parts ?? []), `pool halved, ${was} to ${built.dice} dice`]; }
     // B6002: the Blessing or Curse this roll would use, spent once the dice are thrown
     return tm.once?.length ? { ...built, once: tm.once } : built;
 }
@@ -1097,7 +1196,7 @@ async function resolveAction(actor, target, fd) {
     if (fd.auto && built.autoSuccessAllowed && fd.mode === "simple") {
         return post(actor, title, `<div class="vta-sec"><b>${label}</b> (${built.dice} dice vs ${built.difficulty}): automatic success (V20 Dark Ages p. 323).</div>${preset.note ? `<div class="vta-note">${preset.note}</div>` : ""}`);
     }
-    let r = await rollPool(built.dice, built.difficulty, { specialty: fd.specialty, willpower: fd.wp });
+    let r = await rollPool(built.dice, built.difficulty, { specialty: fd.specialty, willpower: fd.wp, canBotch: !built.noBotch });
     const rolls = [...helperRolls, r.roll];
     try { await DH.afterRoll(actor, fd, pool); } catch (e) { console.warn("WoDX Actions | research", e); }
     try { await TH.spendOnce(actor, built); } catch (e) { console.warn("WoDX Actions | blessing spent", e); }
@@ -1107,17 +1206,19 @@ async function resolveAction(actor, target, fd) {
         const lk = await TH.useLucky(actor);
         if (lk) {
             body += rollBlock(`${label || "Pool"} (first roll)`, r, [], fd.specialty) + `<div class="vta-note">${TH.fortuneName(actor)}: rolled again (${lk.left} left this story).</div>`;
-            r = await rollPool(built.dice, built.difficulty, { specialty: fd.specialty, willpower: fd.wp });
+            r = await rollPool(built.dice, built.difficulty, { specialty: fd.specialty, willpower: fd.wp, canBotch: !built.noBotch });
             rolls.push(r.roll);
         }
     }
     body = helperHtml + body + rollBlock(label || "Pool", r, built.parts.concat(fd.specialty ? ["specialty"] : [], fd.wp ? ["Willpower"] : []), fd.specialty);
+    // B7121: a failure is remembered for the next try at this task in this scene; a success clears it
+    await rememberTry(actor, fd, target, r);
 
     // Resisted
     if (fd.mode === "resisted") {
         let op = opponentPool(target, preset.opp, fd, actor);
         // Spotting someone prone, under water or in the earth is harder (WoDX Combat 3.12.0, house rule)
-        if (pool.abilityKey === "stealth") { try { const sp = game.wodxCombat?.movement?.spotMod?.(actor) ?? 0; if (sp) op = { ...op, diff: Math.min(10, op.diff + sp) }; } catch (e) { /* off */ } }
+        if (pool.abilityKey === "stealth") { try { const sp = game.wodxCombat?.movement?.spotMod?.(actor) ?? 0; if (sp) op = { ...op, diff: op.diff + sp }; } catch (e) { /* off */ } }
         const o = await rollPool(op.dice, op.diff);
         rolls.push(o.roll);
         body += rollBlock(`${target ? esc(target.name) : "Opponent"} (${esc(op.label)})`, o);
@@ -1153,6 +1254,16 @@ async function resolveAction(actor, target, fd) {
             await chronicle()?.applyTimed?.(actor, { name: "Sneaking", condition: "sneaking", duration: { kind: "scene" }, key: "wodx-actions-sneak", source: "V20 Dark Ages p. 169" });
             body += `<div class="vta-note">${esc(actor.name)} is out of sight and moving quietly: marked Sneaking for the scene.</div>`;
         } catch (e) { console.warn("WoDX | sneaking", e); }
+    }
+    // B7633: a lie told or a theft that worked: the Roads that count it ask (the card names the level; it never rolls by itself)
+    // B7925: a thrall's lies and thefts count on the thrall's hierarchy
+    if (isVampire(actor) || THX.isThrall(actor)) {
+        const ev = KR.rollSinEvent({ preset: fd.preset ?? "", attr: fd.attr, ability: pool.abilityKey, successes: r.successes, botch: r.botch });
+        if (ev) { try { const sp = await kx().sinPrompt(actor, ev, ev === "lie" ? "A lie told to get the better of someone" : "Something taken that was not theirs"); if (sp?.html) body += sp.html; } catch (e) { console.warn("WoDX | sin from a roll", e); } }
+    } else if (hx().isInquisitor(actor)) {
+        // B7888: an inquisitor's lie or theft is a sin against God (Dark Ages: Inquisitor p. 159)
+        const ev = KR.rollSinEvent({ preset: fd.preset ?? "", attr: fd.attr, ability: pool.abilityKey, successes: r.successes, botch: r.botch });
+        if (ev) { try { const sp = await hx().pietyPrompt(actor, ev, ev === "lie" ? "A lie told to get the better of someone" : "Something taken that was not theirs"); if (sp?.html) body += sp.html; } catch (e) { console.warn("WoDX | sin against God from a roll", e); } }
     }
     if (preset.note) body += `<div class="vta-note">${preset.note}</div>`;
 
@@ -1251,6 +1362,9 @@ export async function frenzy({ actor: a, provocation = "physical", difficulty = 
     return dialog(`${v.selfcontrol.isInstinct ? "Instinct" : "Frenzy"} check`, content, "Roll", async fd => {
         await setFlag(actor, "beastWillpower", fd.wpAuto ? true : null);
         if (golconda) return post(actor, `${actor.name} resists frenzy`, `<div class="vta-big good">Golconda: the Beast is mastered: no frenzy.</div>`);
+        // B7673: a ghoul frenzies only with five or more points of vitae, and resists at two lower (V20 Dark Ages p. 400)
+        const gf = P.detectProfile(actor) === "ghoul" ? HR.ghoulFrenzy(b.value) : null;
+        if (gf && !gf.can) return post(actor, `${actor.name}: no frenzy`, `<div class="vta-big good">${esc(actor.name)} holds ${b.value} point${b.value === 1 ? "" : "s"} of vitae, fewer than ${HR.GHOUL_DA.frenzyAt}: there is not enough of the Beast in the blood to frenzy.</div><div class="wodx-quiet">${HR.GHOUL_DA.page}</div>`);
         const p = R.FRENZY_PROVOCATIONS[fd.prov];
         let diff = p?.diff ?? fd.diff;
         if (fd.prov === "atrocity") diff = 9 - v.conscience.value;
@@ -1258,9 +1372,13 @@ export async function frenzy({ actor: a, provocation = "physical", difficulty = 
         const tm = TH.traitMods(actor, ["frenzy"]);
         // B3132: open fire in a mood region makes the Beast harder to hold
         const fire = DH.fireStep(actor);
-        diff = R.clampDifficulty(diff + fd.mod + tm.diff + fire);
+        diff = diff + fd.mod + tm.diff + fire;  // B7120: past 10 counts (rollPool)
+        // B7673: the domitor's clan in a ghoul with five points (Brujah: two harder, V20 Dark Ages p. 400)
+        const mark = gf ? n(actor.flags?.["wodx-creation"]?.clanMark?.frenzy) : 0;
+        if (gf) diff = Math.max(2, diff + gf.diff + mark);
+        const gParts = gf ? [`Ghoul ${gf.diff} diff (VtDA20 p. 400)`, ...(mark ? [`Domitor's clan +${mark}`] : [])] : [];
         try { await TH.spendOnce(actor, tm); } catch (e) { /* nothing spent */ }
-        return beastRoll(actor, { kind: v.selfcontrol.isInstinct ? "instinct" : "frenzy", diff, prov: p?.label ?? "Frenzy", wp: fd.wp, lucky: !!fd.lucky, total: 0, traitDice: tm.dice, traitParts: fire ? [...(tm.parts ?? []), `Open fire here +${fire} diff`] : tm.parts });
+        return beastRoll(actor, { kind: v.selfcontrol.isInstinct ? "instinct" : "frenzy", diff, prov: p?.label ?? "Frenzy", wp: fd.wp, lucky: !!fd.lucky, total: 0, traitDice: tm.dice, traitParts: [...(tm.parts ?? []), ...(fire ? [`Open fire here +${fire} diff`] : []), ...gParts] });
     });
 }
 
@@ -1286,7 +1404,7 @@ export async function rotschreck({ actor: a, provocation = "torch" } = {}) {
         if (actor.system?.conditions?.isfrenzy && flag(actor, "frenzyType") !== "fear")
             return post(actor, `${actor.name} faces the flame`, `<div class="vta-big">Already in frenzy: immune to Rötschreck (V20 Dark Ages p. 357).</div>`);
         const p = R.ROTSCHRECK_PROVOCATIONS[fd.prov];
-        const diff = R.clampDifficulty((fd.prov === "custom" ? fd.diff : p.diff) + fd.mod + DH.fireStep(actor));  // B3132
+        const diff = (Number(fd.prov === "custom" ? fd.diff : p.diff) || 6) + fd.mod + DH.fireStep(actor);  // B3132; B7120: past 10 counts
         return beastRoll(actor, { kind: "fear", diff, prov: p.label, wp: fd.wp, lucky: !!fd.lucky, total: 0 });
     });
 }
@@ -1302,7 +1420,7 @@ export async function rotschreckAuto({ actor: a, provocation = "torch", why = ""
     let dawn = 0;
     try { const at = game.modules.get("wodx-atmosphere"); dawn = at?.active ? Number(at.api?.dread?.rotschreck?.()) || 0 : 0; } catch (e) { dawn = 0; }
     const p = R.ROTSCHRECK_PROVOCATIONS[provocation] ?? R.ROTSCHRECK_PROVOCATIONS.torch;
-    const diff = R.clampDifficulty(p.diff + dawn + DH.fireStep(actor));
+    const diff = p.diff + dawn + DH.fireStep(actor);  // B7120: past 10 counts (rollPool)
     return beastRoll(actor, { kind: "fear", diff, prov: why || p.label, wp: false, total: 0 });
 }
 
@@ -1339,6 +1457,23 @@ async function beastRoll(actor, d, msg = null) {
             if (state.outcome === "botch") { await gainDerangement(actor, fear ? "fear" : "frenzy", fear ? "from a Rötschreck botch" : "from a frenzy botch"); await markBotch(actor, fear, d.diff); }
         }
     }
+    // B7670: a Witch of Echidna also rolls Self-Control at the same difficulty; failing either, or any check with Instinct,
+    // puts on Echidna's Visage (V20 Dark Ages p. 450)
+    if (!fear && !msg && !d.total && KR.isEchidna(clanText(actor))) {
+        let scFail = false;
+        if (!v.selfcontrol.isInstinct) {
+            const sc = await rollPool(Math.max(0, num(v.selfcontrol.value)), d.diff);
+            scFail = !(sc.successes > 0 && !sc.botch);
+            body += rollBlock("Self-Control (Echidna)", sc, [`difficulty ${d.diff}`]);
+            r.extra = sc.roll;
+        }
+        if (KR.echidnaVisage({ instinct: v.selfcontrol.isInstinct, frenzied: enter, selfControlFailed: scFail })) {
+            body += `<div class="vta-big bad">Echidna's Visage: Appearance 0 for the rest of the scene.</div>`;
+            if (chronicle()?.applyTimed && actor.isOwner) await chronicle().applyTimed(actor, { name: "Echidna's Visage", img: "icons/svg/terror.svg",
+                description: "Appearance 0 for the scene (V20 Dark Ages p. 450)", duration: { kind: "scene" }, source: "V20 Dark Ages p. 450", key: "echidna-visage",
+                changes: [{ key: "system.attributes.appearance.value", mode: 5, value: "0" }] });
+        }
+    }
     if (enter) {
         body += `<div class="vta-note">In frenzy: ignore wound penalties; +2 difficulty to Dominate the frenzied vampire, –2 for them to resist it; immune to Rötschreck. A Willpower point controls one action for a turn. Usually lasts a scene.${!fear && d.kind !== "instinct" ? " Frenzying without risking a Road dot can bring a Moment of Truth." : ""}</div>`;
         if (setting("applyChanges")) { await updateActor(actor, { "system.conditions.isfrenzy": true }); await setFlag(actor, "frenzyType", fear ? "fear" : "rage"); await condition(actor, fear ? "rotschreck" : "frenzy", true); }
@@ -1348,12 +1483,16 @@ async function beastRoll(actor, d, msg = null) {
         await kx().logEvent(actor, `${fear ? "Rötschreck" : ridden ? "Rides the wave of frenzy" : "Frenzy"}: ${d.prov}.`, "frenzy");
         // Some Roads count frenzy itself, or failing to ride it, as a sin (Kings, Bones, Sin, Metamorphosis…)
         if (!fear) {
-            const sp = await kx().sinPrompt(actor, d.kind === "instinct" && !ridden ? "notRidden" : ridden ? "none" : "frenzy", ridden ? "" : "The Beast was given the reins");
+            const ev = d.kind === "instinct" && !ridden ? "notRidden" : ridden ? "none" : "frenzy";
+            const sp = await kx().sinPrompt(actor, ev, ridden ? "" : "The Beast was given the reins");
             if (sp?.html) body += sp.html;
+            // B7645: a frenzy that risks no Road dot opens a Moment of Truth (V20 Dark Ages p. 115)
+            const sinLv = rd.found ? KR.sinForEvent(rd.found, ev) : null;
+            if (isVampire(actor) && rd.value > 0 && !(sinLv !== null && sinLv <= rd.value)) body += await rf().openTruth(actor, "frenzy", d.prov ? String(d.prov).slice(0, 80) : "");
         }
     }
     if (msg) await markUsed(msg);
-    return post(actor, `${actor.name}: ${fear ? "Rötschreck" : d.kind === "instinct" ? "Instinct" : "Frenzy"} check`, body, [r.roll], data);
+    return post(actor, `${actor.name}: ${fear ? "Rötschreck" : d.kind === "instinct" ? "Instinct" : "Frenzy"} check`, body, [r.roll, r.extra].filter(Boolean), data);
 }
 
 /**
@@ -1392,7 +1531,7 @@ export async function autoBeast({ actor: a, kind = "frenzy", provocation = null,
         const p = R.ROTSCHRECK_PROVOCATIONS[provocation] ?? R.ROTSCHRECK_PROVOCATIONS.torch;
         let dawn = 0;
         try { const at = game.modules.get("wodx-atmosphere"); dawn = at?.active ? Number(at.api?.dread?.rotschreck?.()) || 0 : 0; } catch (e) { dawn = 0; }
-        diff = R.clampDifficulty(n0(p?.diff ?? 6) + dawn + DH.fireStep(actor));
+        diff = n0(p?.diff ?? 6) + dawn + DH.fireStep(actor);  // B7120: past 10 counts (rollPool)
         prov = p?.label ?? "Fire";
     } else {
         const p = R.FRENZY_PROVOCATIONS[provocation] ?? R.FRENZY_PROVOCATIONS.physical;
@@ -1400,7 +1539,7 @@ export async function autoBeast({ actor: a, kind = "frenzy", provocation = null,
         if (provocation === "atrocity") d0 = 9 - v.conscience.value;
         const tm = TH.traitMods(actor, ["frenzy"]);
         const fire = DH.fireStep(actor);
-        diff = R.clampDifficulty(d0 + tm.diff + fire);
+        diff = d0 + tm.diff + fire;  // B7120: past 10 counts (rollPool)
         traitDice = tm.dice; traitParts = fire ? [...(tm.parts ?? []), `Open fire here +${fire} diff`] : tm.parts;
         prov = p?.label ?? "Frenzy";
     }
@@ -1577,7 +1716,7 @@ export async function sin({ actor: a, level = null, desc = "" } = {}) {
         ? `<select name="level" data-fixed>${opts(hier.map((x, i) => [10 - i, `${10 - i}: ${x}${10 - i > rd.value ? " (beyond the rating: no roll)" : ""}`]), lv)}</select>`
         : `<input type="number" name="level" value="${lv}" min="1" max="10"/>`;
     const content = `<form>
-      <p>${esc(actor.name)}: ${esc(rd.name)} ${rd.value}, ${v.conscience.label} ${v.conscience.value}${rd.found ? ` <span class="wodx-quiet">(VtDA20 p. ${rd.found.path?.p ?? rd.found.road.hp ?? rd.found.road.p})</span>` : ""}</p>
+      <p>${esc(actor.name)}: ${esc(rd.name)} ${rd.value}, ${v.conscience.label} ${v.conscience.value}${rd.found ? ` <span class="wodx-quiet">(${rd.found.road.book ?? "VtDA20"} p. ${rd.found.path?.p ?? rd.found.road.hp ?? rd.found.road.p})</span>` : ""}</p>
       <div class="form-group"><label>Sin (the Road's hierarchy${hier ? ", WoDX summaries" : ""})</label>${levelField}</div>
       <div class="form-group"><label>The sin</label><input type="text" name="desc" value="${esc(desc)}"/></div>
       <div class="form-group"><label>On failure, lose</label><select name="lose">${opts([["road", "A Road dot"], ["conscience", `A ${v.conscience.label} dot`], ["selfcontrol", `A ${v.selfcontrol.label} dot`], ["courage", "A Courage dot"]], "road")}</select></div>
@@ -1588,6 +1727,9 @@ export async function sin({ actor: a, level = null, desc = "" } = {}) {
     return dialog("Sin against the Road", content, "Roll", async fd => {
         fd.level = num(fd.level);
         const chk = R.sinCheck(rd.value, fd.level);
+        // B7646: an Excommunicate rolls Conscience or Conviction at +2 (V20 Dark Ages p. 112)
+        const exc = RFR.conscienceDiff(rd.status);
+        if (exc && chk.roll) { chk.rawDifficulty += exc; chk.difficulty = Math.min(10, chk.rawDifficulty); }
         const title = `${actor.name}: ${fd.desc ? esc(fd.desc) : `level ${fd.level} sin`}`;
         if (!fd.automatic && !chk.roll) return post(actor, title, `<div class="vta-note">${chk.reason}</div>`);
         let body = "", rolls = [], fail = true;
@@ -1598,20 +1740,21 @@ export async function sin({ actor: a, level = null, desc = "" } = {}) {
             const pen = POWMOD.penaltyOf(actor); // B6370: a night's penalty reaches the sin's roll too
             const r = await rollPool(Math.max(0, vp.dice + pen.dice), chk.difficulty, { willpower: fd.wp, fortune: fd.lucky ? actor : (LIM.takeFortune(), null) });
             rolls.push(r.roll);
-            body += rollBlock(v.conscience.label, r, [`base 6 + ${rd.value - fd.level} (Road ${rd.value} – sin ${fd.level})`].concat(chk.rawDifficulty > 10 ? ["capped at 10"] : [], pen.parts));
+            body += rollBlock(v.conscience.label, r, [`base 6 + ${rd.value - fd.level} (Road ${rd.value} – sin ${fd.level})`].concat(exc ? ["+2 Excommunicate"] : [], chk.rawDifficulty > 10 ? ["capped at 10"] : [], pen.parts));
             fail = r.successes === 0;
             if (r.botch) { body += `<div class="vta-note">Botch: a Derangement tied to the sin, drawn from those a sin leaves and written into the box.</div>`; await gainDerangement(actor, "sin", fd.desc ? `from the sin: ${String(fd.desc).slice(0, 60)}` : "from a sin botch"); }
         }
         if (!fail) {
             body += `<div class="vta-big good">The sin is rationalized; the Road holds.</div>`;
-            if (chk.momentOfTruth) body += `<div class="vta-note">A major sin resisted can spark a Moment of Truth (half-cost Road increase this story).</div>`;
+            // B7645: a major sin resisted opens a Moment of Truth (V20 Dark Ages p. 115)
+            if (chk.momentOfTruth && !fd.automatic) body += await rf().openTruth(actor, "sin", fd.desc ? String(fd.desc).slice(0, 80) : `a level ${fd.level} sin`);
         } else {
             const path = fd.lose === "road" ? "system.advantages.path.permanent" : `system.advantages.virtues.${fd.lose}.permanent`;
             const cur = fd.lose === "road" ? rd.value : v[fd.lose].value;
             const label = fd.lose === "road" ? rd.name : v[fd.lose].label;
             if (setting("applyChanges")) await updateActor(actor, { [path]: Math.max(0, cur - 1) });
             body += `<div class="vta-big bad">${esc(label)} falls from ${cur} to ${Math.max(0, cur - 1)}.</div>`;
-            if (fd.lose === "road") body += `<div class="vta-note">New aura modifier: ${R.auraModifier(Math.max(0, cur - 1))}. Penance after losing a dot can lead to a Moment of Truth.</div>`;
+            if (fd.lose === "road") body += `<div class="vta-note">New aura modifier: ${R.auraModifier(Math.max(0, cur - 1))}. Penance after losing a dot can lead to a Moment of Truth: the Storyteller opens it from the Road window.</div>`;
             if (fd.lose === "road" && cur - 1 <= 0) body += `<div class="vta-warn">Road 0: the Beast has won: the character is lost (Wassail).</div>`;
         }
         await kx().logEvent(actor, `Sin (level ${fd.level}${fd.desc ? `: ${fd.desc}` : ""}): ${fail ? `loses a dot of ${fd.lose === "road" ? rd.name : v[fd.lose]?.label ?? fd.lose}` : "rationalized"}.`, "sin");
@@ -1624,12 +1767,21 @@ export async function sin({ actor: a, level = null, desc = "" } = {}) {
 /* ================================================================== */
 
 /** The vessel's blood: drink, drugs or disease (V20 pp. 295, 301-302). */
+/** B8042 (#2507): the vessel as the target shows it, read-only, with the same form names as the open fields. */
+function fixedFields({ vType, vState, vtags }) {
+    // what is in the blood stays hidden from the player: a disease is found by the Medicine roll, a drug by its effect
+    return `<div class="form-group"><label>Vessel</label><span class="wodx-fixed">${esc(R.VESSELS[vType]?.label ?? vType)}</span><input type="hidden" name="vessel" value="${esc(vType)}"/></div>
+      <input type="hidden" name="cold" value="0"/>
+      <input type="hidden" name="vstate" value="${esc(R.VESSEL_STATES[vState] ? vState : "clean")}"/>
+      ${vState === "drunk" ? `<input type="hidden" name="drinks" value="4"/>` : ""}
+      ${vtags.length ? `<div class="form-group"><label>Who they are</label><span class="wodx-fixed">${esc(vtags.join(", "))}</span><input type="hidden" name="vtags" value="${esc(vtags.join(", "))}"/></div>` : ""}`;
+}
 function stateFields(sel = "clean") {
     return `<div class="form-group"><label>In the vessel's blood</label><select name="vstate" data-fixed>${opts(Object.entries(R.VESSEL_STATES).map(([k, x]) => [k, x.label]), sel)}</select></div>
       <div class="form-group"><label>Drinks, if drunk</label><input type="number" name="drinks" value="4" min="0" max="20"/></div>`;
 }
 
-export async function hunt({ actor: a } = {}) {
+export async function hunt({ actor: a, hours: hoursIn = 3 } = {}) {
     const actor = needActor(a);
     if (!actor) return;
     const b = blood(actor), v = virtues(actor);
@@ -1648,6 +1800,10 @@ export async function hunt({ actor: a } = {}) {
     const palDiff = rule?.palate ? KF.palateHuntDifficulty((flag(actor, "palate") ?? {}).breadth ?? "broad") : 0;
     // 3.45.0: the hour, the era, the crowd and the weather (WoDX NPC passers-by and WoDX Atmosphere), as a suggestion
     const night = await huntNight(scene, area, year);
+    // B7752 (Desk item 2026-11-23-mc2): a famine, a siege or outlaws on the holder's own domain change the hunt there
+    let dom = { domainShift: 0, lines: [] };
+    try { if (actor.getFlag?.(MOD, "domainDA")) { const ds = dmx().stateOf(actor); dom = DMR.huntFromDomain({ aspects: ds.aspects, effective: ds.effective, events: ds.events }); } } catch (e) { console.warn("WoDX | hunt: domain", e); }
+    const domainDots = Math.max(0, background(actor, "Domain") + dom.domainShift);
     const content = `<form>
       <p>${esc(actor.name)}: blood ${b.value}/${b.max}; hungry below ${7 - v.selfcontrol.value} (7 – ${v.selfcontrol.label})</p>
       <div class="form-group"><label>Usual hunt</label><select name="style" data-fixed>${opts([["", "— none —"], ...styles.map(([k, x]) => [k, x.label])], styleKey)}</select></div>
@@ -1658,16 +1814,18 @@ export async function hunt({ actor: a } = {}) {
       ${here?.extra ? `<div class="form-group"><label>Heat here (${esc(here.band.name)})</label><input type="number" name="heat" value="${here.extra}" min="0"/></div>` : ""}
       ${poolSelectors(actor, "", { attr: style?.attr ?? "wits", ability: (style ? abId(style.ability) : "") || (findAbility(actor, "streetwise")?.id ?? findAbility(actor, "subterfuge")?.id ?? "") })}
       <div class="form-group"><label>Fame / Domain / Herd</label>
-        <input type="number" name="fame" value="${background(actor, "Fame")}" style="width:3.5em"/> <input type="number" name="domain" value="${background(actor, "Domain")}" style="width:3.5em"/> <input type="number" name="herd" value="${background(actor, "Herd")}" style="width:3.5em"/></div>
+        <input type="number" name="fame" value="${background(actor, "Fame")}" style="width:3.5em"/> <input type="number" name="domain" value="${domainDots}" style="width:3.5em"/> <input type="number" name="herd" value="${background(actor, "Herd")}" style="width:3.5em"/></div>
+      ${dom.lines.length ? `<ul class="vta-note wodx-hunt-domain">${dom.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
       <div class="form-group"><label>Inhumanity / other difficulty</label><input type="number" name="inhuman" value="0"/></div>
       ${night.n ? `<div class="form-group"><label>The night (house rule)</label><input type="number" name="nightDiff" value="${night.n}" min="0"/></div><p class="vta-note">${esc(HN.nudgeText(night))}. Set it to 0 if it doesn't fit.</p>` : ""}
       ${night.cal?.changes?.length ? `<div class="form-group"><label>Feasts, fasts and curfews</label><input type="number" name="faithDiff" value="${night.cal.n}" min="-2" max="2"/></div><ul class="vta-note wodx-hunt-calendar">${night.cal.changes.map(c => `<li>${esc(`${c.n > 0 ? "+" : c.n < 0 ? "−" : "±"}${Math.abs(c.n)} ${c.why}`)}</li>`).join("")}</ul><p class="vta-note">The calendar of each faith kept here. Change the number to overrule it.</p>` : ""}
       ${palDiff ? `<div class="form-group"><label>Palate (+${palDiff}, house rule; Herd is taken to fit)</label><input type="number" name="palateDiff" value="${palDiff}" min="0"/></div>` : ""}
-      <div class="form-group"><label>Hours available</label><input type="number" name="hours" value="3" min="1"/></div>
+      <div class="form-group"><label>Hours available</label><input type="number" name="hours" value="${Math.max(1, Math.round(num(hoursIn) || 3))}" min="1"/></div>
       <div class="form-group"><label>Prey</label><select name="vessel" data-fixed>${opts(Object.entries(R.VESSELS).map(([k, x]) => [k, `${x.label} (${x.pool})`]), style?.prey ?? "human")}</select></div>
       <div class="form-group"><label>Blood to take (0 = until sated)</label><input type="number" name="take" value="2" min="0"/></div>
       ${stateFields(here?.outbreak ? "disease" : style?.state ?? "clean")}
       ${feedingFields(actor, rule, { hunting: true })}
+      ${leaveField(actor)}
       <div class="form-group"><label><input type="checkbox" name="dieWorth"/> Storyteller option: prey yields one die's worth of blood</label></div>
       <div class="form-group"><label><input type="checkbox" name="specialty"/> Specialty applies</label></div>
     </form>`;
@@ -1729,7 +1887,7 @@ function huntOdds(root, actor, faithWhy = "") {
 /** The night's nudge for a hunt here: {n, reasons}. Nothing when the clock can't be read. */
 async function huntNight(scene, area, year) {
     try {
-        const cal = await import("../../wodx-chronicle/scripts/calendar.mjs");
+        const cal = await import("../../wodx-rules/core/calendar.mjs");
         const lat = (() => { try { return game.settings.get("wodx-chronicle", "latitude"); } catch (e) { return 50; } })();
         const t = cal.describeTime(game.time.worldTime, lat);
         const crowd = scene?.getFlag?.("wodx-npc", "crowd") ?? {};
@@ -1741,6 +1899,18 @@ async function huntNight(scene, area, year) {
         const faithCal = calendarFor(scene, { area, crowd: nd.n, outdoors: !indoor });
         return { ...nd, cal: faithCal };
     } catch (e) { return { n: 0, reasons: [], cal: { n: 0, changes: [], text: "" } }; }
+}
+
+/**
+ * B8045 (#2477): the hours a hunt used. In solo play the clock moves by them (the seat moves it); at a table the
+ * Storyteller keeps the clock, so the card only says how long it took.
+ */
+function huntTime(hours) {
+    const h = Math.max(1, num(hours) || 1);
+    const solo = game.modules.get("wodx-solo");
+    let moved = false;
+    try { if (solo?.active && solo.api?.isOn?.() && solo.api.panel?.spend) { solo.api.panel.spend(h * 3600, "Hunting"); moved = true; } } catch (e) { console.warn("WoDX | hunt time", e); }
+    return `<div class="vta-note">The hunt took ${h} hour${h === 1 ? "" : "s"}${moved ? ". The seat moves the clock on by that much, and says so in a note." : "."}</div>`;
 }
 
 /** The hunt's pool and difficulty from the window's choices, and each change by name (for the odds and the card). */
@@ -1764,8 +1934,9 @@ async function resolveHunt(actor, fd) {
     const { hp, built, parts } = huntBuilt(actor, fd);
     const rolls = [];
     let body = `<div class="vta-sub">Difficulty ${hp.difficulty}: ${esc(parts.join(", "))}</div>`;
-    let caught = false, botched = false;
+    let caught = false, botched = false, used = 0;
     for (let h = 1; h <= Math.max(1, fd.hours); h++) {
+        used = h;
         const r = await rollPool(built.dice, built.difficulty, { specialty: fd.specialty });
         rolls.push(r.roll);
         body += rollBlock(`Hour ${h}`, r, h === 1 ? built.parts : [], fd.specialty);
@@ -1773,7 +1944,8 @@ async function resolveHunt(actor, fd) {
         if (r.successes > 0) { caught = true; break; }
     }
     // WoDX Storyteller adds heat to the place (a hunt, or more for a botch); the hook is all it hears
-    Hooks.callAll("wodxHunted", { actorId: actor.id, sceneId: fd.sceneId ?? null, caught, botch: botched });
+    Hooks.callAll("wodxHunted", { actorId: actor.id, sceneId: fd.sceneId ?? null, caught, botch: botched, hours: used });
+    body += huntTime(used);
     if (!caught) return post(actor, `${actor.name} hunts`, body + `<div class="vta-big">No prey this night${fd.hours > 1 ? " (time spent)" : ""}.</div>`, rolls);
     body += `<div class="vta-big good">Prey caught: ${R.VESSELS[fd.vessel].label}.</div>`;
     let take = fd.take;
@@ -1781,6 +1953,7 @@ async function resolveHunt(actor, fd) {
     const st = KF.HUNT_STYLES[fd.style];
     const fed = await feedResolve(actor, { vesselType: fd.vessel, take, vesselActor: null, rolls, state: fd.vstate, drinks: fd.drinks, cold: st?.cold ?? 0,
         rule: fd.rule ?? null, fits: fd.fits === undefined ? true : !!fd.fits, willing: !!fd.willing, fought: !!fd.fought, offering: fd.offering === undefined ? true : !!fd.offering });
+    fed.html += await leaveSin(actor, fd, fed, "the prey");
     return post(actor, `${actor.name} hunts`, body + fed.html, rolls);
 }
 
@@ -1840,6 +2013,17 @@ function feedingFields(actor, rule, { tags = [], fits = null, willing = false, f
     if (rule.offering) h += `<div class="form-group"><label><input type="checkbox" name="offering" checked/> The vessel is offered to the gods first (thirty seconds)</label></div>`;
     return h;
 }
+/** B7633: a Road that counts drinking without leave as a sin (the Path of Christ, level 6, V20 Dark Ages p. 120) asks in the feeding windows. */
+function leaveField(actor) {
+    if (!isVampire(actor) || KR.sinForEvent(KX.roadOf(actor), "feedUnwilling") === null) return "";
+    return `<div class="form-group"><label><input type="checkbox" name="leave"/> The vessel gave leave to drink (or is no innocent)</label></div>`;
+}
+/** The sin prompt for drinking from a person without leave, as html for the feeding card ("" when there is none). */
+async function leaveSin(actor, fd, fed, who) {
+    if (!(num(fed?.drunk) > 0) || fd.leave || fd.vessel !== "human" || !leaveField(actor)) return "";
+    try { const sp = await kx().sinPrompt(actor, "feedUnwilling", `Drinks from ${who} without leave`); return sp?.html ?? ""; }
+    catch (e) { console.warn("WoDX | sin from feeding", e); return ""; }
+}
 /** Save a changed palate on the vampire. */
 async function savePalate(actor, rule, fd) {
     if (!rule?.palate || fd.palateText === undefined) return;
@@ -1861,46 +2045,78 @@ export async function feed({ actor: a, vessel: t, willing = false } = {}) {
     const vtags = vessel ? vesselTagsOf(vessel, tokDoc) : [];
     const pal = flag(actor, "palate") ?? {};
     const fits = rule?.palate ? (vessel && isVampire(vessel) ? true : KF.matchTags(pal.tags, vtags)) : null;
+    // B8042 (#2507): with a target, what the vessel is comes from the target; a player sees it but cannot change it
+    const fixed = !!vessel && !game.user?.isGM;
+    const vState = vessel?.flags?.[MOD]?.vesselState ?? "clean";
     const content = `<form>
       <p>${esc(actor.name)} feeds${vessel ? ` from <b>${esc(vessel.name)}</b> (blood ${vb.value}${vb.living && !vb.system ? `/${vb.full}` : ""})` : " (no target selected)"}</p>
-      <div class="form-group"><label>Vessel</label><select name="vessel" data-fixed>${opts(Object.entries(R.VESSELS).map(([k, x]) => [k, `${x.label} (${x.pool})`]), vType)}</select></div>
+      ${fixed ? fixedFields({ vType, vState, vtags }) : `<div class="form-group"><label>Vessel</label><select name="vessel" data-fixed>${opts(Object.entries(R.VESSELS).map(([k, x]) => [k, `${x.label} (${x.pool})`]), vType)}</select></div>`}
       <div class="form-group"><label>Blood points to drink (0 = until sated)</label><input type="number" name="take" value="2" min="0"/></div>
-      <div class="form-group"><label>Minutes the blood has been outside a living body</label><input type="number" name="cold" value="0" min="0"/></div>
-      ${stateFields(vessel?.flags?.[MOD]?.vesselState ?? "clean")}
-      ${vessel ? `<div class="form-group"><label>Vessel's tags (who they are)</label><input type="text" name="vtags" value="${esc(vtags.join(", "))}" placeholder="merchant, woman, catholic"/></div>` : ""}
+      ${fixed ? "" : `<div class="form-group"><label>Minutes the blood has been outside a living body</label><input type="number" name="cold" value="0" min="0"/></div>
+      ${stateFields(vState)}
+      ${vessel ? `<div class="form-group"><label>Vessel's tags (who they are)</label><input type="text" name="vtags" value="${esc(vtags.join(", "))}" placeholder="merchant, woman, catholic"/></div>` : ""}`}
       ${feedingFields(actor, rule, { tags: vtags, fits, willing, fought: vessel ? foughtRecently(vessel, actor) : false })}
+      ${leaveField(actor)}
     </form>`;
-    return dialog("WoDX Feed", content, "Feed", async fd => {
+    // Action priority: no feeding while busy with something that blocks it, and none from a vessel someone else is feeding from
+    if (LIM.refuseBusy(actor, "feed", vessel)) return;
+    return LIM.whileBusy(actor, "feeding", vessel, () => dialog("WoDX Feed", content, "Feed", async fd => {
         const rolls = [];
         await savePalate(actor, rule, fd);
-        if (vessel && fd.vtags !== undefined) {
+        if (vessel && fd.vtags !== undefined && !fixed) {
             const nt = KF.parseTags(fd.vtags), auto = vesselTagsOf(null, tokDoc);
             const own = nt.filter(x => !auto.includes(x) && !["animal", "kindred", "vampire"].includes(x) || KF.parseTags(flag(vessel, "vesselTags") ?? []).includes(x));
             if (own.join() !== KF.parseTags(flag(vessel, "vesselTags") ?? []).join()) await setFlag(vessel, "vesselTags", own.length ? own : null);
         }
-        const fed = await feedResolve(actor, { vesselType: fd.vessel, take: fd.take, vesselActor: vessel, cold: fd.cold, rolls, state: fd.vstate, drinks: fd.drinks,
+        const fed = await feedResolve(actor, { vesselType: fd.vessel, take: fd.take, vesselActor: vessel, cold: num(fd.cold), rolls, state: fd.vstate, drinks: num(fd.drinks),
             rule, fits: rule?.palate ? !!fd.fits : true, willing: !!fd.willing, fought: !!fd.fought, offering: fd.offering === undefined ? true : !!fd.offering,
             flesh: num(fd.flesh), tags: vessel ? KF.parseTags(fd.vtags) : [] });
+        fed.html += await leaveSin(actor, fd, fed, vessel?.name ?? "a vessel");
         return post(actor, `${actor.name} feeds${vessel ? ` on ${esc(vessel.name)}` : ""}`, fed.html, rolls, fed.undo ? { kind: "feed", actor: actor.uuid, undo: fed.undo } : null);
-    });
+    }));
+}
+
+/**
+ * B8046 (#2478): Give my blood, from the vampire's own menu, to the targeted mortal, ghoul or animal next to them.
+ * The token menu's droplet opens only for the drinker's owner, so a player could not reach it for an NPC. This sends
+ * the same request through WoDX Creation: the Storyteller approves it (solo play approves it by itself).
+ */
+export async function giveBlood({ actor: a, target: t } = {}) {
+    const actor = needActor(a);
+    if (!actor) return null;
+    if (!isVampire(actor)) { ui.notifications.warn(`${actor.name} has no vitae to give.`); return null; }
+    const animals = game.modules.get("wodx-creation")?.api?.animals;
+    if (!animals?.feed) { ui.notifications.warn("Giving blood needs WoDX Creation."); return null; }
+    const mine = actor.getActiveTokens?.()[0] ?? null;
+    const tok = t?.document ? t : t?.object ?? [...(game.user.targets ?? [])][0] ?? null;
+    if (!mine || !tok?.actor) { ui.notifications.warn("Target the one who drinks (T over their token), next to your character."); return null; }
+    if (!animals.canDrink?.(tok.actor)) { ui.notifications.warn(`${tok.name} cannot drink your blood that way.`); return null; }
+    const grid = canvas?.grid?.size || 100;
+    if (Math.hypot(mine.center.x - tok.center.x, mine.center.y - tok.center.y) > 1.5 * grid) { ui.notifications.warn(`${tok.name} must be next to ${actor.name}.`); return null; }
+    return animals.feed(tok, mine);
 }
 
 /** Shared feeding: hunger check, amount, the clan's rule, vessel harm, blood pool, Blood Oath. */
 async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rolls, state = "clean", drinks = 0, rule = null, fits = true, willing = true, fought = false, offering = true, flesh = 0, tags = [] }) {
     let html = "";
+    // B6663: the feeder's registered conditions (Drained, Ravenous...) count on the feeder's own rolls here, as buildPool
+    // counts them (B6157); no feeding roll here uses sight, so a sight-only condition does not
+    let cm = { diff: 0, parts: [] };
+    try { cm = LIM.conditionMods(actor, { sight: false }); } catch (e) { console.warn("WoDX Actions | conditions", e); }
+    const ownRoll = (dice, diff, o) => rollPool(dice, diff + cm.diff, o);  // B7120: past 10 counts
     // What is in the vessel's blood (V20 pp. 295, 301-302): a blood-borne disease may be spotted before drinking
     const taint = R.VESSEL_STATES[state] && state !== "clean" ? state : null;
     if (taint === "disease" && isVampire(actor)) {
         const med = findAbility(actor, "medicine");
-        const spot = await rollPool(attr(actor, "intelligence") + num(med?.value), 7);
+        const spot = await ownRoll(attr(actor, "intelligence") + num(med?.value), 7);
         rolls.push(spot.roll);
-        html += rollBlock("Spotting the sickness: Intelligence + Medicine (7)", spot);
+        html += rollBlock("Spotting the sickness: Intelligence + Medicine (7)", spot, cm.parts);
         let out = R.diseaseOutcome(spot);
         if (out.spotted) return { html: html + `<div class="vta-res good">${esc(actor.name)} tastes the sickness in time and does not drink. ${esc(R.VESSEL_STATES.disease.note)}</div>`, drunk: 0 };
         if (out.carrier === null) {
-            const res = await rollPool(attr(actor, "stamina"), 6);
+            const res = await ownRoll(attr(actor, "stamina"), 6);
             rolls.push(res.roll);
-            html += rollBlock("Resisting it: Stamina (6)", res);
+            html += rollBlock("Resisting it: Stamina (6)", res, cm.parts);
             out = R.diseaseOutcome(spot, res);
         }
         if (out.carrier) {
@@ -1931,17 +2147,17 @@ async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rol
             const ok = await spendWillpower(actor, 1);
             html += `<div class="vta-note">${esc(rule.label)}: feeding on the unwilling ${ok ? "costs a Willpower point" : "would cost a Willpower point (none left)"} (${esc(rule.page)}).</div>`;
         } else {
-            const r = await rollPool(willpower(actor).perm, 6);
+            const r = await ownRoll(willpower(actor).perm, 6);
             rolls.push(r.roll);
-            html += rollBlock(`${rule.label}: feeding on the unwilling, Willpower (6)`, r);
-            if (!r.successes) { nightPenalty = true; html += `<div class="vta-warn">-2 dice on every roll for the rest of the night (${esc(rule.page)}).</div>`; }
+            html += rollBlock(`${rule.label}: feeding on the unwilling, Willpower (6)`, r, cm.parts);
+            if (!r.successes) { nightPenalty = true; html += `<div class="vta-warn">-2 dice on every roll until the night ends (${esc(rule.page)}).</div>`; }
         }
     }
     if (rule?.mustFight === "wpRoll" && !fought && !vampireVessel) {
-        const r = await rollPool(willpower(actor).perm, 6);
+        const r = await ownRoll(willpower(actor).perm, 6);
         rolls.push(r.roll);
-        html += rollBlock(`${rule.label}: feeding on someone not beaten in a fight, Willpower (6)`, r);
-        if (!r.successes) { nightPenalty = true; html += `<div class="vta-warn">-2 dice on every roll for the rest of the night (${esc(rule.page)}).</div>`; }
+        html += rollBlock(`${rule.label}: feeding on someone not beaten in a fight, Willpower (6)`, r, cm.parts);
+        if (!r.successes) { nightPenalty = true; html += `<div class="vta-warn">-2 dice on every roll until the night ends (${esc(rule.page)}).</div>`; }
     }
     if (nightPenalty && setting("applyChanges") && actor.isOwner) {
         // B6370: the penalty is read by every roll (power-mods penalty: Any roll, Common checks, social, frenzy, powers, attacks, the sheet)
@@ -1951,9 +2167,9 @@ async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rol
     let gorge = false;
     if (isVampire(actor) && R.isHungry(b.value, v.selfcontrol.value) && !flag(actor, "golconda")) {
         const vp = R.virtuePool(v.selfcontrol.value, { road: road(actor).value || 10, blood: b.value, bloodLimited: true });
-        const r = await rollPool(vp.dice, 6);
+        const r = await ownRoll(vp.dice, 6);
         rolls.push(r.roll);
-        html += rollBlock(`Hunger: ${v.selfcontrol.label} (blood ${b.value} &lt; ${7 - v.selfcontrol.value})`, r, vp.caps.length ? [`capped by ${vp.caps.join(", ")}`] : []);
+        html += rollBlock(`Hunger: ${v.selfcontrol.label} (blood ${b.value} &lt; ${7 - v.selfcontrol.value})`, r, [...(vp.caps.length ? [`capped by ${vp.caps.join(", ")}`] : []), ...cm.parts]);
         if (v.selfcontrol.isInstinct) {
             if (r.successes === 0) gorge = true;
             html += `<div class="vta-res">${gorge ? "The Beast cannot be steered: the vampire gorges." : "The vampire rides the hunger and stops when they choose."}</div>`;
@@ -2012,6 +2228,12 @@ async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rol
     const faeVessel = vesselType === "fae" || (vesselActor && P.detectProfile(vesselActor) === "fae");
     const high = faeVessel && isVampire(actor) ? R.faeBloodHigh(drunk) : null;
     if (high) html += `<div class="vta-warn">${esc(high.note)}</div>`;
+    // B7110: a Dark Ages fae's blood carries its Court's gift and price (Dark Ages: Fae p. 181); the firstborn's twice over
+    const daFaeV = vesselActor?.getFlag?.(MOD, "daFae");
+    if (drunk > 0 && isVampire(actor) && daFaeV?.origin && daFaeV.system !== "c20") {
+        const fb = FDR.faeBlood(daFaeV.origin, daFaeV.court);
+        html += `<div class="vta-note${fb.none ? "" : " bad"}">${fb.none ? esc(fb.text) : `Fae blood (${esc(FDR.COURTS[daFaeV.court]?.label ?? "Solstice")}): ${esc(fb.text)}`} <span class="wodx-quiet">(Dark Ages: Fae p. 181)</span></div>`;
+    }
     if (drunk > 0 && flag(actor, "carrier") && ["human", "child"].includes(vesselType)) html += `<div class="vta-warn">${esc(actor.name)} carries a blood-borne disease: this vessel may now have it (V20 p. 295).</div>`;
     // The vessel
     const living = vb.living && !vampireVessel;
@@ -2041,7 +2263,8 @@ async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rol
         let state = null;
         if (!pbAnimal && (["human", "child"].includes(vesselType) || (vesselActor && profile(vesselActor) === "mortal"))) {
             const risk = R.vesselRisk(vesselActor ? attr(vesselActor, "stamina") : 2, drunk);
-            if (risk) {
+            // B8043 (#2493): a vessel drained dry dies, so no roll asks whether it stays conscious
+            if (risk && vRemaining > 0) {
                 const r = await rollPool(risk.dice, risk.difficulty);
                 rolls.push(r.roll);
                 html += rollBlock(`Vessel: Stamina – ${drunk - 2}`, r);
@@ -2059,7 +2282,7 @@ async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rol
         if (vRemaining <= 0) {
             html += `<div class="vta-warn">The vessel is drained dry and dies.</div>`;
             await kx().logEvent(actor, `Drains ${vesselActor?.name ?? "a vessel"} to death.`, "kill");
-            const sp = await kx().sinPrompt(actor, actor.system?.conditions?.isfrenzy ? "killFrenzy" : "kill", `${vesselActor?.name ?? "The vessel"} is drained to death`);
+            const sp = await kx().sinPrompt(actor, actor.system?.conditions?.isfrenzy ? "killFrenzy" : "killFeed", `${vesselActor?.name ?? "The vessel"} is drained to death`);
             if (sp?.html) html += sp.html;
             else if (!sp) html += `<div class="vta-note">The Road doesn't count this killing as a sin, or names no level: the Storyteller decides.</div>`;
         } else if (!vesselActor) html += `<div class="vta-note">The vessel is left ${esc(out.text)}.</div>`;
@@ -2109,9 +2332,9 @@ async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rol
             if (flag(actor, "addicted")) html += `<div class="vta-warn">${esc(actor.name)} is addicted to Kindred blood: Self-Control or Instinct (6) to pass up the next chance (${esc(rule.page)}).</div>`;
             else {
                 const d = KF.addictionDifficulty(drunk);
-                const r = await rollPool(v.selfcontrol.value, d);
+                const r = await ownRoll(v.selfcontrol.value, d);
                 rolls.push(r.roll);
-                html += rollBlock(`${rule.label}: ${v.selfcontrol.label} (${d}) against addiction`, r);
+                html += rollBlock(`${rule.label}: ${v.selfcontrol.label} (${d}) against addiction`, r, cm.parts);
                 if (!r.successes) {
                     html += `<div class="vta-warn">${esc(actor.name)} is addicted to Kindred blood.</div>`;
                     if (setting("applyChanges")) await setFlag(actor, "addicted", { since: game.time?.worldTime ?? 0 });
@@ -2123,8 +2346,15 @@ async function feedResolve(actor, { vesselType, take, vesselActor, cold = 0, rol
     }
     const hasUndo = !!(undo && setting("applyChanges") && (harm || undo.statuses.length || drunk > 0));
     if (hasUndo) html += `<button type="button" class="vta-btn" data-action="feedUndo">Undo the harm to ${esc(vesselActor.name)}</button>`;
+    // B7633: when the vampire last drank, so dawn can tell a night gone hungry (the starve sin)
+    if (drunk > 0 && actor.isOwner) { try { await setFlag(actor, "lastFed", game.time?.worldTime ?? 0); } catch (e) { console.warn("WoDX | lastFed", e); } }
     // 3.47.0: who was fed on, for WoDX NPC's memory of it (the vessel knows something happened)
-    if (drunk > 0 && vesselActor) Hooks.callAll("wodxFed", { by: { uuid: actor.uuid, name: actor.name }, vessel: { uuid: vesselActor.uuid, name: vesselActor.name }, drunk, willing: !!willing, fought: !!fought });
+    if (drunk > 0 && vesselActor) {
+        const fed = { by: { uuid: actor.uuid, name: actor.name }, vessel: { uuid: vesselActor.uuid, name: vesselActor.name }, drunk, willing: !!willing, fought: !!fought };
+        Hooks.callAll("wodxFed", fed);
+        // B6787: and again on the active Storyteller's computer when a player fed, where the listeners act (WoDX Combat's relay)
+        try { game.wodxCombat?.relayHook?.("wodxFed", actor, fed); } catch (e) { /* Combat off */ }
+    }
     return { html, drunk, undo: hasUndo ? undo : null };
 }
 
@@ -2174,11 +2404,12 @@ export async function spendBlood({ actor: a } = {}) {
     if (!actor) return;
     if (LIM.refuseIdle(actor)) return; // B6156
     const b = blood(actor), dmg = healthTrack(actor).damage, rd = road(actor);
+    const slowLvl = TH.healCostPerLevel(actor); // B7066
     const quick = flag(actor, "quickening") ?? {};
     const content = `<form>
       <p>${esc(actor.name)}: blood ${b.value}/${b.max}, ${b.perTurn} per turn (Generation ${generationOf(actor)}). Health: ${healthText(actor, dmg)}</p>
       <fieldset><legend>Healing</legend>
-        <div class="form-group"><label>Lethal / bashing levels to heal (1 blood each)</label><input type="number" name="healL" value="${Math.min(dmg.lethal, b.value)}" style="width:4em"/> <input type="number" name="healB" value="${Math.min(dmg.bashing, Math.max(0, b.value - dmg.lethal))}" style="width:4em"/></div>
+        <div class="form-group"><label>Lethal / bashing levels to heal (${slowLvl > 1 ? "2 blood each: Slow Healing" : "1 blood each"})</label><input type="number" name="healL" value="${Math.min(dmg.lethal, Math.floor(b.value / slowLvl))}" style="width:4em"/> <input type="number" name="healB" value="${Math.min(dmg.bashing, Math.max(0, Math.floor(b.value / slowLvl) - dmg.lethal))}" style="width:4em"/></div>
         <div class="form-group"><label><input type="checkbox" name="acting"/> Heal while doing something else (Stamina + Survival, diff 8)</label></div>
         <div class="form-group"><label>Aggravated levels (5 blood + a day's rest each)</label><input type="number" name="healA" value="0" min="0"/></div>
       </fieldset>
@@ -2206,7 +2437,9 @@ async function resolveSpend(actor, fd) {
     const imitate = fd.imitate ? R.imitateLifeCost(rd.value) : 0;
     // Thin Blood (V20 p. 483 printed): every cost doubled; blood given away is not a cost
     const mult = TH.bloodCostMult(actor);
-    const total = (lethal + bashing + agg * 5 + qTotal + imitate + Math.max(0, fd.disc)) * mult + Math.max(0, fd.give);
+    // B7066: Slow Healing (V20 p. 483): two blood a level of bashing or lethal
+    const slow = TH.healCostPerLevel(actor);
+    const total = ((lethal + bashing) * slow + agg * 5 + qTotal + imitate + Math.max(0, fd.disc)) * mult + Math.max(0, fd.give);
     if (total > b.value) { ui.notifications.warn(`${actor.name} has only ${b.value} blood (needs ${total}).`); return null; }
     if (!total) return null;
 
@@ -2224,16 +2457,21 @@ async function resolveSpend(actor, fd) {
             if (r.botch) { spent += 1; await applyDamage(actor, "lethal", 1); }
         }
     }
-    spent += healL + healB;
+    spent += (healL + healB) * slow;
     if (healL + healB && healOK) {
         const after = { ...dmg, lethal: dmg.lethal - healL, bashing: dmg.bashing - healB };
         if (setting("applyChanges")) await setDamage(actor, after);
-        html += `<div class="vta-sec"><b>Heals</b> ${healL} lethal and ${healB} bashing (${healL + healB} blood). Now ${healthText(actor, after)}.</div>`;
+        html += `<div class="vta-sec"><b>Heals</b> ${healL} lethal and ${healB} bashing (${(healL + healB) * slow} blood${slow > 1 ? ", two a level for Slow Healing, V20 p. 483" : ""}). Now ${healthText(actor, after)}.</div>`;
     }
     if (healA) {
         spent += healA * 5;
         const pend = flag(actor, "aggHealing") ?? 0;
         await setFlag(actor, "aggHealing", pend + healA);
+        // B7066: with Slow Healing one committed level heals every five days, not all after a day's rest
+        if (slow > 1) {
+            if (!flag(actor, "aggDue")) await setFlag(actor, "aggDue", num(game.time.worldTime) + TH.SLOW_AGG_SECONDS);
+            html += `<div class="vta-sec"><b>Aggravated:</b> ${healA * 5} blood committed; with Slow Healing one level heals every five days, at each New Night once the five days are past (V20 p. 483).</div>`;
+        } else
         html += `<div class="vta-sec"><b>Aggravated:</b> ${healA * 5} blood committed; ${healA} level${healA === 1 ? "" : "s"} heal after a full day's rest. They will be removed at the next New Night.</div>`;
         // V20: each level past the first in the same day also costs a Willpower point (V20 pdf 293 / p. 285)
         const extraWp = healA > 1 && !FXD.isDA(null) ? healA - 1 : 0;
@@ -2420,7 +2658,7 @@ export async function daytime({ actor: a } = {}) {
         if (fd.wp && !(await spendWillpower(actor, 1))) fd.wp = false;
         // Deep Sleeper (V20 p. 485 printed): waking is 2 harder; Light Sleeper wakes at once
         const sm = TH.sleepMods(actor);
-        const r = sm.light ? null : await rollPool(rd.value, Math.min(10, 8 + sm.diff), { willpower: fd.wp });
+        const r = sm.light ? null : await rollPool(rd.value, 8 + sm.diff, { willpower: fd.wp });
         if (r) { rolls.push(r.roll); html += rollBlock(rd.name, r, sm.diff ? ["Deep Sleeper +2 diff"] : []); }
         const res = r ? R.awakeningResult(r) : { awake: true, turns: Infinity, text: "Light Sleeper: wide awake at once, and the Road does not cap the dice today." };
         html += `<div class="vta-big ${res.awake ? "good" : "bad"}">${res.text}</div>`;
@@ -2457,6 +2695,11 @@ export async function torpor({ actor: a } = {}) {
             await dm().wake(actor, t?.since);
             return post(actor, `${actor.name} rises from torpor`, `<div class="vta-note">${esc(actor.name)} rises Crippled and should heal or hunt at once.</div>`);
         }
+        // B7666: a vampire mummified on the stake rises only once fed back to Injured (V20 Dark Ages p. 354)
+        if (t?.withered) {
+            const d = healthTrack(actor).damage, filled = d.bashing + d.lethal + d.aggravated;
+            if (!KR.witheredMayRise(filled)) return post(actor, `${actor.name} cannot rise`, `<div class="vta-big bad">Mummified: ${filled} health levels marked. Blood must heal the body back to Injured (3 or fewer) first (V20 Dark Ages p. 354).</div>`);
+        }
         const minDays = t.voluntary ? Math.ceil(t.days / 2) : t.days;
         let html = "";
         if (elapsed < minDays) html += `<div class="vta-warn">Only ${elapsed} of ${minDays} days have passed (game time). Rolling anyway at the Storyteller's word.</div>`;
@@ -2469,12 +2712,14 @@ export async function torpor({ actor: a } = {}) {
             await kx().logEvent(actor, "Rises from torpor.", "torpor");
             await dm().wake(actor, t?.since);
             html += `<div class="vta-big good">${esc(actor.name)} rises: Crippled; heal or hunt immediately.</div>`;
-        } else html += `<div class="vta-big bad">${esc(actor.name)} sleeps on. Wait a night, spend another blood point, and try again.</div>`;
+        } else html += `<div class="vta-big bad">${esc(actor.name)} does not wake. Try again next night with one more blood point.</div>`;
         return post(actor, `${actor.name} tries to rise from torpor`, html, [r.roll]);
     });
 }
 
 async function statusEffect(actor, id, active) {
+    // B8044 (#2484): a vessel the player does not own is marked by the Storyteller's computer, as damage is
+    if (actor && !actor.isOwner) { requestGM({ action: "status", uuid: actor.uuid, id, active: !!active }); return; }
     try {
         if (typeof actor.toggleStatusEffect === "function") return await actor.toggleStatusEffect(id, { active });
         const effect = CONFIG.statusEffects.find(e => e.id === id);
@@ -2549,6 +2794,11 @@ export async function endScene({ actors, fromChronicle = false, map = false } = 
         if (Object.keys(upd).length) await actor.update(upd);
         if (q) await actor.unsetFlag(MOD, "quickening");
         if (flag(actor, "daytime")) { await actor.unsetFlag(MOD, "daytime"); bits.push("daytime activity ends"); }
+        if (flag(actor, "echidnaDue")) {
+            const b = blood(actor);
+            if (b.value > 0) { await updateActor(actor, { "system.advantages.bloodpool.temporary": b.value - 1 }); bits.push(`Echidna takes the due: blood ${b.value} → ${b.value - 1}`); }
+            await actor.unsetFlag(MOD, "echidnaDue");
+        }
         if (bits.length) lines.push(`<li><b>${esc(actor.name)}</b>: ${bits.join(", ")}</li>`);
     }
     // A new map is a new scene too, but the Nature card waits for the Storyteller's own End scene (no card per map)
@@ -2604,7 +2854,25 @@ export async function newNight({ actors } = {}) {
         const upd = {}, bits = [];
         const vamp = isVampire(actor);
         const inTorpor = !!flag(actor, "torpor");
-        if (vamp && setting("nightlyBlood") && !inTorpor) {
+        // B7666: a staked vampire withers: a blood a night, then a health level a day, then torpor (V20 Dark Ages p. 354)
+        const staked = vamp && !inTorpor && !!chronicle()?.conditions?.hasCondition?.(actor, "staked");
+        if (staked) {
+            const b = blood(actor), d = healthTrack(actor).damage, filled = d.bashing + d.lethal + d.aggravated;
+            const st = KR.stakedNight({ blood: b.value, filled });
+            if (st.spend) { upd["system.advantages.bloodpool.temporary"] = Math.max(0, b.value - 1); bits.push(`staked: blood ${b.value} → ${b.value - 1}`); }
+            else {
+                Object.assign(upd, healthUpdate(actor, { ...d, lethal: d.lethal + 1 }));
+                bits.push("staked with no blood: the body dries and withers one health level");
+                if (st.torpor) {
+                    const rd = road(actor);
+                    await setFlag(actor, "torpor", { since: game.time.worldTime, days: R.torporLength(rd.value).days, voluntary: false, until: KR.torporUntil(game.time.worldTime, rd.value, { voluntary: false }), withered: true });
+                    await statusEffect(actor, "unconscious", true); await condition(actor, "torpor", true);
+                    await kx().logEvent(actor, "Withers on the stake and mummifies into torpor.", "torpor");
+                    bits.push("<b>mummified: torpor; rises only when fed back to Injured</b>");
+                }
+            }
+        }
+        if (vamp && setting("nightlyBlood") && !inTorpor && !staked) {
             const gol = flag(actor, "golconda");
             const b = blood(actor);
             const weekly = gol && (flag(actor, "golcondaNights") ?? 0) % 7 !== 6;
@@ -2614,6 +2882,11 @@ export async function newNight({ actors } = {}) {
                 if (b.value - 1 <= 0) bits.push("<b>no blood: ravenous, frenzy likely</b>");
             }
             if (gol) await actor.setFlag(MOD, "golcondaNights", (flag(actor, "golcondaNights") ?? 0) + 1);
+        }
+        // B7843: a revenant makes back one blood point a day from its own vitae (V20 p. 500), up to its pool
+        if (!vamp && !inTorpor && revenantMark(actor)) {
+            const b = blood(actor), max = num(actor.system?.advantages?.bloodpool?.max) || 10;
+            if (b.value < max) { upd["system.advantages.bloodpool.temporary"] = b.value + 1; bits.push(`the family's vitae: blood ${b.value} → ${b.value + 1} (V20 p. 500)`); }
         }
         // Nagaraja (V20 printed p. 407): a night without flesh costs one more die off every Physical pool
         if (vamp && feedingRule(actor)?.flesh) {
@@ -2629,7 +2902,19 @@ export async function newNight({ actors } = {}) {
             if (to > w.temp) { upd["system.advantages.willpower.temporary"] = to; bits.push(`Willpower ${w.temp} → ${to}`); }
         }
         const agg = flag(actor, "aggHealing");
-        if (agg) {
+        if (agg && TH.healCostPerLevel(actor) > 1) {
+            // B7066: Slow Healing: one committed level each five days (V20 p. 483)
+            const due = num(flag(actor, "aggDue")), now = num(game.time.worldTime);
+            const d = healthTrack(actor).damage;
+            if (!d.aggravated) { await actor.unsetFlag(MOD, "aggHealing"); await actor.unsetFlag(MOD, "aggDue"); }
+            else if (now < due) bits.push(`Slow Healing: the next aggravated level heals in ${Math.ceil((due - now) / DAY)} day${Math.ceil((due - now) / DAY) === 1 ? "" : "s"}`);
+            else {
+                Object.assign(upd, healthUpdate(actor, { ...d, aggravated: d.aggravated - 1 }));
+                bits.push("1 aggravated level heals (Slow Healing)");
+                if (agg > 1 && d.aggravated > 1) { await setFlag(actor, "aggHealing", agg - 1); await setFlag(actor, "aggDue", now + TH.SLOW_AGG_SECONDS); }
+                else { await actor.unsetFlag(MOD, "aggHealing"); await actor.unsetFlag(MOD, "aggDue"); }
+            }
+        } else if (agg) {
             const d = healthTrack(actor).damage;
             const healed = Math.min(agg, d.aggravated);
             Object.assign(upd, healthUpdate(actor, { ...d, aggravated: d.aggravated - healed }));
@@ -2640,7 +2925,7 @@ export async function newNight({ actors } = {}) {
         if (Object.keys(upd).length) await actor.update(upd);
         if (vamp) {
             const rd = road(actor).value;
-            bits.push(rd >= 7 ? "rises just before sunset" : rd <= 4 ? "rises up to an hour after sunset" : "rises at sunset");
+            bits.push(rd >= 7 || TH.riseRating(actor, rd) >= 7 ? "rises just before sunset" : rd <= 4 ? "rises up to an hour after sunset" : "rises at sunset");
         }
         if (inTorpor) bits.push("in torpor");
         if (bits.length) lines.push(`<li><b>${esc(actor.name)}</b>: ${bits.join(", ")}</li>`);
@@ -2730,16 +3015,30 @@ async function resolveHazard(actor, fd) {
         type = p === "mortal" || p === "ghoul" ? "lethal" : "aggravated";
         html += `<div class="vta-sub">${sun ? R.SUNLIGHT_INTENSITY[fd.light].label : R.FIRE_HEAT[fd.heat].label}: ${perTurn} level${perTurn === 1 ? "" : "s"} per turn, automatically successful unless soaked; soak difficulty ${diff}.</div>`;
         const canSoak = p === "vampire" || p === "ghoul" ? fort > 0 : false;
-        if (sun && !isVampire(actor)) { html += `<div class="vta-note">Sunlight does not harm the living.</div>`; return post(actor, `${actor.name}: sunlight`, html); }
-        for (let t = 1; t <= Math.max(1, fd.turns); t++) {
-            let soaked = 0;
-            if (canSoak) {
-                const s = await rollPool(fort, diff, { canBotch: false });
+        // B7842: the Khavi burn as Cainites do, but bashing, soaked with Stamina and Fortitude (V20 Dark Ages p. 454)
+        const khavi = sun && !isVampire(actor) && revenantMark(actor)?.sun === "bashing";
+        if (sun && !isVampire(actor) && !khavi) { html += `<div class="vta-note">Sunlight does not harm the living.</div>`; return post(actor, `${actor.name}: sunlight`, html); }
+        if (khavi) {
+            type = "bashing";
+            const pool = attr(actor, "stamina") + fort;
+            html += `<div class="vta-note">A Khavi: the sun burns as it does a Cainite, but the damage is bashing, soaked with Stamina ${attr(actor, "stamina")} + Fortitude ${fort} (V20 Dark Ages p. 454).</div>`;
+            for (let t = 1; t <= Math.max(1, fd.turns); t++) {
+                const s = await rollPool(pool, diff, { canBotch: false });
                 rolls.push(s.roll);
-                soaked = s.successes;
-                html += rollBlock(`Turn ${t}: Fortitude soak`, s);
-            } else html += `<div class="vta-sec">Turn ${t}: ${p === "vampire" ? "no Fortitude: cannot soak" : "mortals cannot soak fire"}</div>`;
-            levels += Math.max(0, perTurn - soaked);
+                html += rollBlock(`Turn ${t}: Stamina + Fortitude soak`, s);
+                levels += Math.max(0, perTurn - s.successes);
+            }
+        } else {
+            for (let t = 1; t <= Math.max(1, fd.turns); t++) {
+                let soaked = 0;
+                if (canSoak) {
+                    const s = await rollPool(fort, diff, { canBotch: false });
+                    rolls.push(s.roll);
+                    soaked = s.successes;
+                    html += rollBlock(`Turn ${t}: Fortitude soak`, s);
+                } else html += `<div class="vta-sec">Turn ${t}: ${p === "vampire" ? "no Fortitude: cannot soak" : "mortals cannot soak fire"}</div>`;
+                levels += Math.max(0, perTurn - soaked);
+            }
         }
         if (fd.fortBlood) html += `<div class="vta-note">The Fortitude blood auto-soak does not work against fire or sunlight.</div>`;
         if (!sun) html += `<div class="vta-note">Burns: at Mauled, Appearance –1 until healed to Bruised; at Crippled or worse, –2.</div>`;
@@ -2832,6 +3131,10 @@ export async function seduction({ actor: a, target: t, onDone = null, shift = 0 
     const actor = needActor(a);
     if (!actor) return;
     const target = targetActor(t);
+    // B6580: a seduction is of someone. With no one targeted there is nothing for it to change, so ask for a target;
+    // from the menu, the result lands on that person the same way Charm in "With this person" does.
+    if (!target) { ui.notifications.warn("Target the person to seduce first."); return null; }
+    if (!onDone) onDone = res => sox().charmDone(actor, t?.actor ? t : ([...(game.user.targets ?? [])][0] ?? target), res);
     // B3212: never with anyone under 18, in any era (WoDX Chronicle's age floor)
     if (target) {
         const age = game.modules.get("wodx-chronicle")?.api?.age?.romance?.(actor, target) ?? { ok: false, why: "The age check is not available (a WoDX Chronicle with the age floor is needed)." };
@@ -2839,13 +3142,16 @@ export async function seduction({ actor: a, target: t, onDone = null, shift = 0 
     }
     const g = k => target ? attr(target, k) : 2;
     const content = `<form>
-      <p>${esc(actor.name)} seduces ${target ? `<b>${esc(target.name)}</b>` : "a mortal (no target: Attributes 2)"}.</p>
+      <p>${esc(actor.name)} seduces <b>${esc(target.name)}</b>.</p>
       <div class="form-group"><label>Target's Wits / Intelligence / Perception</label>
         <input type="number" name="wits" value="${g("wits")}" style="width:3.5em"/> <input type="number" name="int" value="${g("intelligence")}" style="width:3.5em"/> <input type="number" name="per" value="${g("perception")}" style="width:3.5em"/></div>
       <div class="form-group"><label><input type="checkbox" name="aura" checked/> Apply Road aura</label></div>
     </form>`;
     return dialog("Seduction", content, "Seduce", async fd => {
-        const aura = fd.aura ? R.auraModifier(road(actor).value) : 0;
+        // B7080: a Path walker's bearing counts here only when the Path's bearing is seduction (the Cathari, V20 p. 323)
+        const rdS = road(actor);
+        const pbS = KX.DATA.paths && rdS.found ? KR.pathBearing(KX.DATA.paths, rdS.found, rdS.value, { tags: ["seduce", "social"] }) : null;
+        const aura = pbS ? (fd.aura && pbS.auto ? pbS.step : 0) : fd.aura ? rdS.aura : 0;
         const wpen = woundPenalty(actor);
         const steps = [
             ["Approach", "appearance", "subterfuge", fd.wits + 3, "The subject shows disinterest.", "The subject grows disgusted or angry."],
@@ -2856,7 +3162,7 @@ export async function seduction({ actor: a, target: t, onDone = null, shift = 0 
         const rolls = [];
         for (const [name, at, ab, diff, fail, botch] of steps) {
             const dice = Math.max(0, attr(actor, at) + (findAbility(actor, ab)?.value ?? 0) + carry + wpen);
-            const r = await rollPool(dice, R.clampDifficulty(diff + aura + (Number(shift) || 0)));
+            const r = await rollPool(dice, diff + aura + (Number(shift) || 0));  // B7120: past 10 counts
             rolls.push(r.roll);
             html += rollBlock(`${name}: ${cap(at)} + ${cap(ab)}`, r, [`difficulty ${diff}${aura ? ` ${aura > 0 ? "+" : ""}${aura} aura` : ""}${shift ? ` ${shift > 0 ? "+" : ""}${shift} how they regard ${actor.name}` : ""}`, carry ? `+${carry} carried` : ""].filter(Boolean));
             if (!r.successes) {
@@ -2879,10 +3185,10 @@ export async function seduction({ actor: a, target: t, onDone = null, shift = 0 
 /* ================================================================== */
 
 const MENU = [
-    ["action", "fa-dice-d10", "Any roll / dramatic system"], ["quickCheck", "fa-search", "Common checks"], ["hunt", "fa-paw", "Hunt"], ["feed", "fa-tint", "Feed on target"],
+    ["action", "fa-dice-d10", "Make a roll"], ["quickCheck", "fa-search", "Common checks"], ["hunt", "fa-paw", "Hunt"], ["feed", "fa-tint", "Feed on target"],
     ["spendBlood", "fa-heartbeat", "Spend blood"], ["frenzy", "fa-fire-alt", "Frenzy"], ["rotschreck", "fa-running", "Rötschreck"],
-    ["endFrenzy", "fa-hand-paper", "End frenzy"], ["sin", "fa-balance-scale", "Sin / degeneration"], ["seduction", "fa-heart", "Seduction"],
-    ["bloodOath", "fa-link", "Blood Oath"], ["daytime", "fa-sun", "Awaken by day"], ["hazard", "fa-burn", "Sun / fire / fall"],
+    ["endFrenzy", "fa-hand-paper", "End frenzy"], ["sin", "fa-balance-scale", "A sin against the Road"], ["seduction", "fa-heart", "Seduction"],
+    ["bloodOath", "fa-link", "Blood Oath"], ["daytime", "fa-sun", "Awaken by day"], ["hazard", "fa-burn", "Hurt by sun, fire or a fall"],
     ["torpor", "fa-bed", "Torpor"], ["diablerie", "fa-skull", "Diablerie"], ["endScene", "fa-flag-checkered", "End scene"],
     ["newNight", "fa-moon", "New night (GM)"], ["useDiscipline", "fa-hand-sparkles", "Use a Discipline"], ["castRitual", "fa-book-dead", "Cast a ritual"], ["setRoad", "fa-road", "Road"],
     ["downtime", "fa-hourglass-half", "Downtime"], ["healing", "fa-band-aid", "Healing"], ["boons", "fa-handshake", "Prestation (GM)"],
@@ -2896,7 +3202,7 @@ let PMX = null;
 function pm() {
     return PMX ??= PM.build({
         post, rollPool, rollBlock, resultLine, diceHtml, API, action, updateActor, willpower, attr, findAbility, setting,
-        spendWillpower, dialog, notify: m => ui.notifications.warn(m), isDA: a => MXD.isDA(a), isDAFae: a => FXD.isDA(a), isKotE: a => KXD.isKotE(a), isOrpheus: a => OXD.isOrpheus(a),
+        spendWillpower, dialog, notify: m => ui.notifications.warn(m), isDA: a => MXD.isDA(a), isDAFae: a => FXD.isDA(a), isDAGhost: a => GHR.isDAGhost(a), isKotE: a => KXD.isKotE(a), isOrpheus: a => OXD.isOrpheus(a),
         // The menu's search also finds every common check and dramatic system, so nothing is a page away
         searchExtras: () => [
             ...CK.CHECKS.map(c => ({ spec: `check:${c.key}`, label: c.label, desc: `${c.note} (${c.ref})`, icon: "fa-search" })),
@@ -2908,7 +3214,7 @@ function pm() {
 let MXE = null;
 /** Dark Ages mages (3.7.0, Phase 6f). */
 function mx() {
-    return MXE ??= MXD.build({ post, rollPool, rollBlock, dialog, setFlag, attr, background, findAbility, willpower, spendWillpower, notify: m => ui.notifications.warn(m) });
+    return MXE ??= MXD.build({ post, rollPool, rollBlock, dialog, setFlag, attr, background, findAbility, willpower, spendWillpower, setDamage, applyDamage, notify: m => ui.notifications.warn(m) });
 }
 
 let FXE = null;
@@ -2999,6 +3305,30 @@ let FME = null;
 let CHME = null;
 function chmx() {
     return CHME ??= CHM.build({ post, rollPool, rollBlock, dialog, profile: a => P.detectProfile(a), notify: m => ui.notifications.warn(m) });
+}
+
+/** B7676: the ghosts of V20 Dark Ages. */
+let GHE = null;
+function ghx() {
+    return GHE ??= GHD.build({ post, rollPool, rollBlock, dialog, attr, findAbility, notify: m => ui.notifications.warn(m) });
+}
+
+/** B7679-B7684: domains, domain events and fealty (V20 Dark Ages Companion chapter 7). */
+let DOME = null;
+function dmx() {
+    return DOME ??= DMD.build({ dialog, notify: m => ui.notifications.warn(m), logEvent: (a, t, k) => kx().logEvent(a, t, k), sinPrompt: (a, e, w) => kx().sinPrompt(a, e, w),
+        proposeTruth: (a, ev, note) => rf().proposeTruth(a, ev, note) });
+}
+
+/** B7696: demonic pacts, infernal investments and the Supplicium (Dark Ages Companion 2002 ch. 7). */
+/** B7920-B7926: the infernal thrall of Dark Ages: Devil's Due. */
+let THXE = null;
+function thx() {
+    return THXE ??= THX.build({ dialog, post, rollPool, rollBlock, setFlag, attr, findAbility, background, spendWillpower, applyDamage, notify: m => ui.notifications.warn(m) });
+}
+let INFE = null;
+function ix() {
+    return INFE ??= INF.build({ dialog, post, rollPool, rollBlock, attr, findAbility, notify: m => ui.notifications.warn(m), logEvent: (a, t, k) => kx().logEvent(a, t, k) });
 }
 
 /** B5162: fomor powers (Numbing). */
@@ -3094,18 +3424,32 @@ function svx() {
     return SVAE ??= SVA.build({ post, dialog, rollPool, rollBlock, setFlag, dm, dx, kx, kindOf: a => P.detectProfile(a), notify: m => ui.notifications.warn(m) });
 }
 
+let RFE = null;
+/** B7644: the Road as a faith: rank, Mentor, Moments of Truth, standing and the change of Road. */
+function rf() {
+    return RFE ??= RFX.build({ post, rollPool, rollBlock, dialog, setFlag, updateActor, road, virtues, willpower, spendWillpower,
+        logEvent: (a, t, k) => kx().logEvent(a, t, k), roadOf: a => KX.roadOf(a), roads: () => KX.DATA.roads, notify: m => ui.notifications.warn(m) });
+}
+
 let KXE = null;
 /** The Kindred additions and automatic prompts (3.2.0). */
 function kx() {
     return KXE ??= KX.build({ post, rollPool, rollBlock, dialog, updateActor, setFlag, attr, findAbility, abilityList, setting, spendWillpower,
         changeBlood, blood, background, isVampire, healthTrack, setDamage, healthText, statusEffect, condition, requestGM, R,
-        api: () => API, notify: m => ui.notifications.warn(m) });
+        api: () => API, notify: m => ui.notifications.warn(m), thrallSin: (a, e, w) => thx().sinPrompt(a, e, w) });
 }
 
 /** The launcher: the buttons follow the actor's profile (Kindred, ghoul, mortal, Garou, mage, changeling, wraith...). */
 export async function menu({ actor: a } = {}) {
     const actor = a?.actor ?? a ?? resolveActor();
     if (!actor) return ui.notifications.warn("WoDX Actions: select a token or assign a character first.");
+    // B8038 (#2501): a player's character still being made opens the wizard, not the menu
+    try {
+        if (!game.user.isGM && actor.isOwner && game.modules.get("wodx-creation")?.api?.unfinished?.(actor)) {
+            ui.notifications.info("Finish your character first: on the wizard's last page, press This character is ready.");
+            return game.modules.get("wodx-creation").api.wizard(actor);
+        }
+    } catch (e) { /* no Creation */ }
     const legacy = !setting("profileMenu");
     const kind = P.detectProfile(actor);
     let recentAll = {};
@@ -3148,6 +3492,13 @@ export async function menu({ actor: a } = {}) {
                 root.addEventListener("keydown", ev => {
                     const b = ev.target?.closest?.("button[data-k]");
                     if (b && ev.altKey && (ev.key === "p" || ev.key === "P")) { ev.preventDefault(); pin(b); }
+                });
+                // #2504: the actions that do not fit this character, shown on request
+                const unfitTog = root.querySelector("button.vta-unfit-toggle");
+                unfitTog?.addEventListener("click", () => {
+                    const open = unfitTog.getAttribute("aria-expanded") !== "true";
+                    root.querySelectorAll("button.vta-unfit").forEach(b => { b.hidden = !open; });
+                    unfitTog.setAttribute("aria-expanded", String(open));
                 });
                 // 3.62.0 (B2817): in Beginner view the groups fold behind Every action; the search still finds them all
                 const tog = root.querySelector("button.vta-all-toggle");
@@ -3297,6 +3648,25 @@ function bindCard(msg, el) {
         const r = await dm().onChatButton(b);
         if (r && (msg.isOwner || game.user.isGM)) await msg.update({ [`flags.${MOD}.usedKx`]: [...used, key] });
     }));
+    el.querySelectorAll?.("button.vta-btn[data-ix]").forEach(b => b.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const used = msg.getFlag(MOD, "usedKx") || [];
+        const key = `ix|${b.dataset.ix}|${b.dataset.actor}|${b.dataset.arg ?? ""}`;
+        // The two Supplicium buttons answer one question: either one closes the card
+        const pair = ["prevails", "atones", "finalLost", "finalWon"].includes(b.dataset.ix) ? used.some(u => u.startsWith(`ix|`) && u.endsWith(`|${b.dataset.actor}|`) && !u.startsWith("ix|burn")) : false;
+        if (used.includes(key) || pair) return ui.notifications.info("Already done.");
+        const r = await ix().onChatButton(b);
+        if (r && (msg.isOwner || game.user.isGM)) await msg.update({ [`flags.${MOD}.usedKx`]: [...used, key] });
+    }));
+    // B7883: the hunter cards: a sin's Piety roll, the Curse the Storyteller gives
+    el.querySelectorAll?.("button.vta-btn[data-hx]").forEach(b => b.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const used = msg.getFlag(MOD, "usedKx") || [];
+        const key = `hx|${b.dataset.hx}|${b.dataset.actor}|${b.dataset.hx === "curse" ? "" : b.dataset.arg ?? ""}`;
+        if (used.includes(key)) return ui.notifications.info("Already done.");
+        const r = await hx().onChatButton(b);
+        if (r && (msg.isOwner || game.user.isGM)) await msg.update({ [`flags.${MOD}.usedKx`]: [...used, key] });
+    }));
     el.querySelectorAll?.("button.vta-btn[data-vx]").forEach(b => b.addEventListener("click", async ev => {
         ev.preventDefault();
         await vx().onChatButton(b);
@@ -3309,7 +3679,16 @@ function bindCard(msg, el) {
         if (b.hasAttribute("data-gm") && !game.user.isGM) { b.remove(); return; }
         b.addEventListener("click", ev => { ev.preventDefault(); fx().onButton(msg, b.dataset.fx).catch(e => console.error("WoDX |", e)); });
     });
-    el.querySelectorAll?.("button.vta-btn:not([data-garou]):not([data-kx]):not([data-sx]):not([data-wx]):not([data-vx]):not([data-mx]):not([data-fx]):not([data-dm])").forEach(b => b.addEventListener("click", ev => { ev.preventDefault(); onButton(msg, b.dataset.action); }));
+    // B7920: a thrall's sin prompt, once a card
+    el.querySelectorAll?.("button.vta-btn[data-thx]").forEach(b => b.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const used = msg.getFlag(MOD, "usedKx") || [];
+        const key = `thx|${b.dataset.thx}|${b.dataset.actor}|${b.dataset.level ?? ""}`;
+        if (used.includes(key)) return ui.notifications.info("Already done.");
+        const r = await thx().onButton(b);
+        if (r && (msg.isOwner || game.user.isGM)) await msg.update({ [`flags.${MOD}.usedKx`]: [...used, key] });
+    }));
+    el.querySelectorAll?.("button.vta-btn:not([data-garou]):not([data-kx]):not([data-sx]):not([data-wx]):not([data-vx]):not([data-mx]):not([data-fx]):not([data-dm]):not([data-hx]):not([data-thx])").forEach(b => b.addEventListener("click", ev => { ev.preventDefault(); onButton(msg, b.dataset.action); }));
 }
 
 /* ================================================================== */
@@ -3338,25 +3717,30 @@ async function createMacros() {
 async function gainDerangement(actor, cause, why) {
     try { return await game.modules.get("wodx-chronicle")?.api?.derangements?.gain?.(actor, cause, why); } catch (e) { console.warn("WoDX Actions | derangement", e); return null; }
 }
-const API = { menu, action, quickCheck, readFace, faceRules: DPR, feedUndo: msg => feedUndo(msg, msg?.flags?.[MOD] ?? {}), feedingRule, feedingRules: KF, checks: CK, withPerson: o => sox().withPerson(o), social: (actor, token, key, fd) => sox().social(actor, token, key, fd), lift: (actor, token, key, fd) => sox().lift(actor, token, key, fd), trade: (actor, token, key, fd) => sox().trade(actor, token, key, fd), tradeLists: { wares: (npc, shop = null) => sox().tradeX().wares(npc, shop), offers: (actor, shop = null) => sox().tradeX().offers(actor, shop) }, tradeRules: TRR, socialRules: SOR, hunt, feed, spendBlood, frenzy, rotschreck, rotschreckAuto, endFrenzy, sin, daytime, torpor, hazard, autoBeast, autoTorporRise,
+const API = { menu, action, clearRetries, retryRules: RTY, giveBlood, isVampire,
+    // B7121: the Storyteller's Clear for trying again, from the Scene row of every menu
+    clearTries: async () => { const k = await clearRetries(null); ui.notifications.info(k ? `Failed tries forgotten for ${k} character${k === 1 ? "" : "s"}: the next attempt is a fresh one.` : "No failed tries are remembered."); return k; }, quickCheck, readFace, faceRules: DPR, feedUndo: msg => feedUndo(msg, msg?.flags?.[MOD] ?? {}), feedingRule, feedingRules: KF, checks: CK, withPerson: o => sox().withPerson(o), social: (actor, token, key, fd) => sox().social(actor, token, key, fd), lift: (actor, token, key, fd) => sox().lift(actor, token, key, fd), trade: (actor, token, key, fd) => sox().trade(actor, token, key, fd), tradeLists: { wares: (npc, shop = null) => sox().tradeX().wares(npc, shop), offers: (actor, shop = null) => sox().tradeX().offers(actor, shop) }, tradeRules: TRR, socialRules: SOR, hunt, feed, spendBlood, frenzy, rotschreck, rotschreckAuto, endFrenzy, sin, daytime, torpor, hazard, autoBeast, autoTorporRise,
     bloodOath, diablerie, seduction, newNight, endScene, applyDamage, rules: R, presets: PRESETS,
-    powerMods: { of: POWMOD.powerMods, spend: POWMOD.consumeOnce, rules: POWMOD }, getKind: P.detectProfile, setKind: P.setProfile, pickKind: P.pickProfile, profiles: P, version: "3.109.0", npcPowers, autoPower, fortune: { left: TH.luckyLeft, use: TH.useLucky, name: TH.fortuneName, html: TH.luckyHtml }, cannotAct: LIM.cannotAct, refuseIdle: LIM.refuseIdle, noActionIds: ACR.NO_ACTION_IDS, conditionMods: LIM.conditionMods, limits: { state: LIM.stateOf, gate: LIM.gate, decorate: LIM.decorate, lostTo: LIM.lostTo, clear: LIM.clear, sceneNo: LIM.sceneNo, newScene: LIM.newScene, isDrained: LIM.isDrained, rules: LIM.rules, afterCosts: { pay: AFC.pay, filed: AFC.filed, rules: AFC.rules, socialDiff: AFC.socialDiff } }, summons: SUM.api(), turns: {attach: TURN.attach, onTurn: TURN.onTurn, onBlow: TURN.onBlow, onHealed: TURN.onHealed, noBloodCap: TURN.noBloodCap}, turnRules: TURN.rules, effects: { absDest: ACTS.absDest, powerPlan: EFX.powerPlan, planOf: EFX.planOf, pickPoint: EFX.pickPoint, world: EFX.W, keywordsOf: PK.keywordsOf, keywordCounts: PK.keywordCounts, powersWith: PK.powersWith, lineSets: () => Object.keys(PK.LINE_KEYWORDS), bookRituals: BR.BOOK_RITUALS, bookRitual: BR.bookRitual, storyteller: EFX.storytellerEffect, rituals: EFX.ritualsOf, saveRitual: EFX.saveRitual, forgetRitual: EFX.forgetRitual, stItems: EFX.stItems, daPlan: EFX.daPlan, pathPlan: EFX.pathPlan, numinaPlan: EFX.numinaPlan, isOn: EFX.isOn, apply: EFX.applyItem, bindingCard: EFX.bindingCard, undo: EFX.undo, plan: EFX.plan, placeArea: EFX.placeArea, placeItem: EFX.placeItem, expireAreas: EFX.expireAreas, expireMade: EFX.expireMade, resistItem: EFX.resistItem, resolveResist: EFX.resolveResist, summonResult: EFX.summonResult, applyCounter: EFX.applyCounter, rotes: EFX.rotesOf, saveRote: EFX.saveRote, forgetRote: EFX.forgetRote, rules: EFX.E },
+    powerMods: { of: POWMOD.powerMods, defend: POWMOD.defendMods, spend: POWMOD.consumeOnce, rules: POWMOD }, getKind: P.detectProfile, setKind: P.setProfile, pickKind: P.pickProfile, profiles: P, version: "3.133.2", npcPowers, autoPower, fortune: { left: TH.luckyLeft, use: TH.useLucky, name: TH.fortuneName, html: TH.luckyHtml }, cannotAct: LIM.cannotAct, refuseIdle: LIM.refuseIdle, noActionIds: ACR.NO_ACTION_IDS, conditionMods: LIM.conditionMods, limits: { state: LIM.stateOf, gate: LIM.gate, decorate: LIM.decorate, lostTo: LIM.lostTo, clear: LIM.clear, sceneNo: LIM.sceneNo, newScene: LIM.newScene, isDrained: LIM.isDrained, rules: LIM.rules, afterCosts: { pay: AFC.pay, filed: AFC.filed, rules: AFC.rules, socialDiff: AFC.socialDiff } }, summons: SUM.api(), turns: {attach: TURN.attach, onTurn: TURN.onTurn, onBlow: TURN.onBlow, onHealed: TURN.onHealed, noBloodCap: TURN.noBloodCap}, turnRules: TURN.rules, effects: { absDest: ACTS.absDest, powerPlan: EFX.powerPlan, planOf: EFX.planOf, pickPoint: EFX.pickPoint, world: EFX.W, keywordsOf: PK.keywordsOf, keywordCounts: PK.keywordCounts, powersWith: PK.powersWith, lineSets: () => Object.keys(PK.LINE_KEYWORDS).filter(k => k !== "fetish"), bookRituals: BR.BOOK_RITUALS, bookRitual: BR.bookRitual, storyteller: EFX.storytellerEffect, rituals: EFX.ritualsOf, saveRitual: EFX.saveRitual, forgetRitual: EFX.forgetRitual, stItems: EFX.stItems, daPlan: EFX.daPlan, pathPlan: EFX.pathPlan, numinaPlan: EFX.numinaPlan, isOn: EFX.isOn, apply: EFX.applyItem, bindingCard: EFX.bindingCard, undo: EFX.undo, plan: EFX.plan, placeArea: EFX.placeArea, placeItem: EFX.placeItem, expireAreas: EFX.expireAreas, expireMade: EFX.expireMade, resistItem: EFX.resistItem, resolveResist: EFX.resolveResist, summonResult: EFX.summonResult, applyCounter: EFX.applyCounter, rotes: EFX.rotesOf, saveRote: EFX.saveRote, forgetRote: EFX.forgetRote, rules: EFX.E },
     uses: (o = {}) => { const a = o.actor ?? resolveActor(); if (a) LEDGER.delete(a.id); return pm().uses(a, o.resource ?? "willpower"); }, cantrip: (o = {}) => { const a = o.actor ?? resolveActor(); return a && FXD.isDA(a) ? fx().cast(a) : cx().cantrip(a); },
     cast: (o = {}) => { const a = o.actor ?? resolveActor(); return a && MXD.isDA(a) ? mx().cast(a) : a?.type === "Mage" || a?.system?.advantages?.arete ? zx().cast(a) : pm().cast(a); },
     m20Cast: withActor((a, o) => zx().cast(a, o)), m20CastRote: (actor, item) => { const a = resolveActor(actor); return a ? zx().castRote(a, item) : false; }, m20Backlash: withActor(a => zx().backlash(a)), m20Counter: withActor((a, o) => zx().counter(a, o)), m20Info: a => zx().info(resolveActor(a)), m20Shed: () => zx().shedAll(), m20Rules: ZR, m20Purify: withActor(a => zx().purify(a)), m20Draw: withActor(a => zx().drawDialog(a)), m20Place: () => zx().placeDialog(), m20Quiet: withActor(a => qtx().panel(a)), quiet: { state: a => qtx().state(resolveActor(a)), act: (a, fd) => qtx().act(resolveActor(a), fd), rules: QR, onRefreshToken: QX.onRefreshToken }, consensus: { age: () => zx().age(), suggest: (o = {}) => zx().suggest(o.actor ?? resolveActor(), o.scene), rules: CNR },
     // Dark Ages mages (3.7.0)
     daCast: withActor(a => mx().cast(a)), daMage: withActor(a => mx().sheet(a)), daQuintessence: withActor(a => mx().quintessence(a)),
     daCountermagic: withActor(a => mx().counter(a)), daGuide: withActor(a => mx().guide(a)), daCertamen: withActor(a => mx().certamen(a)),
-    daMageInfo: a => mx().info(resolveActor(a)), daFade: () => mx().fadeAll(), daBacklashButton: (msg, what) => mx().onButton(msg, what),
+    daMageInfo: a => mx().info(resolveActor(a)), daHousehold: withActor(a => mx().household(a)), daHouse: () => mx().house, daHouseholdWeek: () => mx().householdWeek(), daFade: () => mx().fadeAll(), daBacklashButton: (msg, what) => mx().onButton(msg, what),
     // Dark Ages fae (3.8.0)
     treasureUse: withActor(a => trx().use(a)), treasureGive: withActor(a => trx().give(a)), treasureOath: withActor(a => trx().keepOath(a)), treasuresOf: a => TRS.treasuresOf(resolveActor(a)), treasureDaily: () => trx().daily(),
     daFae: withActor(a => fx().sheet(a)), daCantrip: withActor(a => fx().cast(a)), daUnleash: withActor(a => fx().unleash(a)),
-    daCounter: withActor(a => fx().counter(a)), daEcho: withActor(a => fx().echo(a)), daMists: withActor(a => fx().mists(a)),
+    daCounter: withActor(a => fx().counter(a)), daEcho: withActor(a => fx().echo(a)), daEchoFor: (o = {}) => { const a = typeof o.actor === "string" ? (game.actors.get(o.actor) ?? fromUuidSync(o.actor)) : resolveActor(o.actor); return a ? fx().echo(a, o) : null; }, daMists: withActor(a => fx().mists(a)),
     daMien: withActor(a => fx().mien(a)), daOath: withActor(a => fx().keepOath(a)), daRest: withActor(a => fx().rest(a)),
     daColdIron: withActor(a => fx().coldIron(a)), daFaeInfo: a => fx().info(resolveActor(a)), daFaeDaily: () => fx().daily(),
     daFaeButton: (msg, what) => fx().onButton(msg, what), faeRules: FXD,
     /** Dark Ages fae soak for WoDX Combat: in the mien Stamina soaks lethal (DA:Fae p. 104); cold iron is soakable (p. 88). */
-    faeSoak: a => (a && FXD.isDA(a)) ? { lethal: !!fx().info(a).mien, coldIron: true } : null,
+    // B7110: soaksLethal is the rule (Dark Ages: Fae p. 104): in the mien, or a firstborn always
+    // B7938: the Greater Features of a Dark Ages fae's mien for WoDX Combat: soak dice and natural weapons (DA:Fae pp. 106-107)
+    faeBody: a => { if (!a || !FXD.isDA(a)) return null; const i = fx().info(a); return FDR.featureBody(i.greater, { mien: i.mien }); },
+    faeSoak: a => { if (!a || !FXD.isDA(a)) return null; const i = fx().info(a); return { lethal: FDR.soaksLethal({ mien: i.mien, origin: i.origin }), coldIron: true }; },
     // Changelings of the later eras (3.9.0)
     c20Cantrip: withActor(a => cx().cantrip(a)), c20Unleash: withActor(a => cx().unleash(a)), c20Invoke: withActor(a => cx().invoke(a)),
     c20Trigger: withActor(a => cx().trigger(a)), c20Epiphany: withActor(a => cx().epiphany(a)), c20Bedlam: withActor(a => cx().bedlam(a)),
@@ -3374,7 +3758,7 @@ const API = { menu, action, quickCheck, readFace, faceRules: DPR, feedUndo: msg 
     mummyCast: withActor(a => ux().cast(a)), mummySekhem: withActor(a => ux().regain(a)), mummyBalance: withActor(a => ux().balance(a)), mummyOffense: withActor(a => ux().offense(a)),
     mummyResurrect: withActor(a => ux().resurrect(a)), mummyVeil: withActor(a => ux().veil(a)), mummySetup: withActor(a => ux().setup(a)), mummyInfo: a => ux().info(resolveActor(a)),
     mummyDaily: () => ux().daily(), mummyRules: UR, isMummy: a => UXD.isMummy(resolveActor(a)),
-    orphHorror: withActor(a => ox().horror(a)), orphVitality: withActor(a => ox().vitality(a)), orphHarm: withActor(a => ox().harm(a)), orphSpite: withActor(a => ox().spite(a)),
+    orphHorror: withActor(a => ox().horror(a)), orphStain: withActor(a => ox().stain(a)), orphSpectre: withActor(a => ox().spectre(a)), orphVitality: withActor(a => ox().vitality(a)), orphHarm: withActor(a => ox().harm(a)), orphSpite: withActor(a => ox().spite(a)),
     orphProject: withActor(a => ox().project(a)), orphSetup: withActor(a => ox().setup(a)), orphInfo: a => ox().info(resolveActor(a)), orphRules: ORR, isOrpheus: a => OXD.isOrpheus(resolveActor(a)),
     shift: withActor(a => GX.isShifter(a) ? gx().shift(a) : pm().shift(a)), regen: (o = {}) => pm().regen(o.actor ?? resolveActor()),
     // Werewolf and Fera (Phase 6b)
@@ -3383,14 +3767,15 @@ const API = { menu, action, quickCheck, readFace, faceRules: DPR, feedUndo: msg 
     useGift: withActor(a => gx().useGift(a)), learnGift: withActor(a => gx().learnGift(a)), performRite: withActor(a => gx().performRite(a)),
     summonSpirit: withActor(a => gx().summonSpirit(a)), useFetish: withActor(a => gx().useFetish(a)), accomplishment: withActor(a => gx().accomplishment(a)),
     battleScar: withActor(a => gx().battleScar(a)), curse: withActor(a => gx().curse(a)), kinfolk: withActor(a => gx().kinfolk(a)),
-    chiminage: withActor(a => gx().chiminage(a)),
+    chiminage: withActor(a => gx().chiminage(a)), packTotem: withActor(a => gx().packTotem(a)),
     awardRenown: () => gx().awardRenown(), delirium: (o = {}) => gx().deliriumCheck(o), moonRise: (o = {}) => gx().moonRise(o),
     applyRenown: (actors, deltas, reason) => gx().applyRenown(actors, deltas, reason), garouInfo: a => GX.info(a),
+    suggestDeed: (actor, deed, o = {}) => gx().suggestDeed(resolveActor(actor), deed, o), renownDeeds: DEED,
     garouRules: GX, gifts: () => GX.gifts(), giftItem: g => GX.giftItem(g),
     // Test code: fetched only when a gate asks for it, so players never download it
     makeTestPack: (...args) => import("./garou-testpack.js").then(m => m.makeTestPack(...args)),
     // Kindred additions and automatic prompts (3.2.0)
-    useDiscipline: withActor(a => kx().useDiscipline(a)), castRitual: withActor(a => kx().castRitual(a)), setRoad: withActor(a => kx().setRoad(a)), downtime: withActor(a => kx().downtime(a)),
+    useDiscipline: withActor(a => kx().useDiscipline(a)), castRitual: withActor(a => kx().castRitual(a)), malkRite: withActor(a => kx().malkRite(a)), glyconCheck: withActor(a => kx().glyconCheck(a)), setRoad: withActor(a => kx().setRoad(a)), roadFaith: withActor(a => rf().window(a)), roadFaithAct: (a, fd) => rf().act(resolveActor(a), fd), roadFaithInfo: a => rf().info(resolveActor(a)), roadFaithRules: RFR, downtime: withActor(a => kx().downtime(a)),
     bloodHunt: (o = {}) => dm().bloodHunt(o.actor ? resolveActor(o.actor) : resolveActor()), callHunt: (a, o) => dm().callHunt(resolveActor(a), o), endHunt: (id, how) => dm().endHunt(id, how),
     oaths: withActor(a => dm().oaths(a)), diablerieMarks: withActor(a => dm().marks(a)), beastTurn: c => dm().onTurn(c ?? game.combat), wakeCard: (a, since) => dm().wake(resolveActor(a), since),
     debtsRules: DR_DEBTS, beastRules: DR_BEAST, debtsMarks: () => dm(),
@@ -3399,7 +3784,7 @@ const API = { menu, action, quickCheck, readFace, faceRules: DPR, feedUndo: msg 
     recordBreach: o => kx().recordBreach(o), masqEntries: () => kx().masqEntries(), witnessStep: (o = {}) => kx().witnessStep(o.actor === null ? null : resolveActor(o.actor), o.tokens ?? [], o), autoHunts: () => dm().autoHunts(), liftHunt: id => dm().endHunt(id, "lifted"), setWitnessState: (a, st, note) => kx().setWitnessState(a, st, note), witnessesOf: (t, o) => kx().witnessesOf(t, o),
     crowdNear: a => crowdNear(resolveActor(a)), crowdRules,
     observersOf: (t, o) => kx().observersOf(t, o), revealed: (a, o) => kx().revealed(resolveActor(a), o), placeOf: t => kx().placeOf(t), witnessRules: WRR,
-    history: (a, text, kind) => kx().logEvent(a, text, kind), roadOf: a => KX.roadOf(a), healPlan: (a, seconds) => kx().healPlan(a, seconds),
+    history: (a, text, kind) => kx().logEvent(a, text, kind), roadOf: a => KX.roadOf(a), sinPrompt: (a, event, what) => kx().sinPrompt(resolveActor(a), event, what), hungryAtDawn: list => kx().hungryAtDawn((list ?? []).map(resolveActor)), healPlan: (a, seconds) => kx().healPlan(a, seconds),
     healAll: seconds => kx().healAll(seconds), clock: () => kx().onClock(), daySleep: () => kx().daySleep(), enterTorpor: (a, o) => kx().enterTorpor(a, o),
     sunlit: t => kx().sunlit(t), setSceneLight: (scene, light) => (scene ?? canvas.scene)?.setFlag(MOD, "light", light),
     kindredRules: KR, disciplines: () => KX.DATA.disc, roads: () => KX.DATA.roads,
@@ -3412,7 +3797,7 @@ const API = { menu, action, quickCheck, readFace, faceRules: DPR, feedUndo: msg 
     nature: withActor(a => nature({ actor: a })),
     derangement: withActor(a => game.modules.get("wodx-chronicle")?.api?.derangements?.hold?.(a)),
     shadow: withActor(a => wx().shadow(a)), shadowWhisper: withActor(a => wx().whisper(a)), shadowguide: withActor(a => wx().shadowguide(a)),
-    harrowing: withActor((a, o) => wx().harrowing(a, o)), hysteria: () => wx().hysteria(), maelstrom: () => wx().maelstrom(), newWraithScene: () => wx().newScene(), newSession: () => wx().newSession(),
+    harrowing: withActor((a, o) => wx().harrowing(a, o)), hysteria: () => wx().hysteria(), maelstrom: () => wx().maelstrom(), haunt: () => wx().haunt(), autoStorm: () => wx().autoStorm(), hauntHere: () => wx().hauntHere(), hauntNight: () => wx().hauntNight(), hauntEnter: () => wx().hauntEnter(), crucible: (a, how) => wx().crucible(resolveActor(a), how), newWraithScene: () => wx().newScene(), newSession: () => wx().newSession(),
     corpusDamage: (a, type, k) => wx().corpusDamage(resolveActor(a), type, k), soulforge: withActor(a => sfx().forge(a)), soulforgeRules: () => sfx().rules, wraithInfo: a => WX.info(a), wraithRules: WR, arcanoi: () => WX.library(), arcanoiLibraries: () => ({ w20: WX.DATA.w20, gw: WX.DATA.gw }),
     // Hunters, True Faith and Numina (3.4.0)
     hunterSheet: withActor(byLine(a => rx().sheet(a), a => hx().inquisitorSheet(a), hh2Note)),
@@ -3423,8 +3808,8 @@ const API = { menu, action, quickCheck, readFace, faceRules: DPR, feedUndo: msg 
     // The inner voice (3.5.0)
     innerVoice: withActor(a => vx().panel(a)), voices: () => vx().mine(), voiceRules: VR, voicePressure: a => vx().pressureOf(resolveActor(a)),
     voiceLive: a => vx().live(resolveActor(a)), voiceButton: b => vx().onChatButton(b), voiceSceneEnd: () => vx().onEndScene(), proposeVoice: (a, prop, note) => vx().propose(resolveActor(a), prop, note), imbue: withActor(a => rx().imbue(a)), reckoningRules: KRR,
-    sinGod: withActor(a => hx().sin(a)), prayer: withActor(a => hx().prayer(a)), relic: withActor(a => hx().relic(a)), bankConviction: withActor(a => hx().cashIn(a)),
-    trueFaith: withActor(a => hx().trueFaith(a)), numina: withActor(a => hx().numina(a)), hedgeMagic: withActor(a => hx().hedgeMagic(a)), fomorPower: withActor(a => fmx().power(a)), spiritCharm: withActor(a => chmx().power(a)), acts: { coverUp, markMeet: sc => ACTS.markMeet(sc ?? canvas?.scene), pathBack: d => ACTS.pathBack(d), markSpan: ACTS.markSpan, ailing: ACTS.AILING }, charms: { use: (a, key, o) => chmx().use(resolveActor(a), key, o), of: a => CHM.charmsOf(resolveActor(a)), traits: a => CHM.traits(resolveActor(a)), isSpirit: a => CHM.isSpirit(a), rules: SCH }, fomor: { numbing: withActor(a => fmx().numbing(a)), use: (a, key) => fmx().use(resolveActor(a), key), settle: a => FOM.settle(resolveActor(a)), powersOf: a => FOM.fomorPowersOf(resolveActor(a)), pools: a => FOM.pools(resolveActor(a)), soakOf: a => FOM.soakOf(a), immune: a => FOM.immune(a), taintHidden: a => FOM.taintHidden(a), condition: FOM.NUMBING, rules: FP }, ghoulBlood: withActor(a => hx().ghoulBlood(a)), hunterLine: () => HX.lineNow(), hunterRules: HR };
+    sinGod: withActor(a => hx().sin(a)), curseRoll: (a, o) => hx().curseRoll(resolveActor(a), o), takeCurse: (a, id) => hx().takeCurse(resolveActor(a), id), pietyPrompt: (a, ev, what, o) => hx().pietyPrompt(resolveActor(a), ev, what, o), curses: CUR, inquisitorOf: a => (hx().isInquisitor(resolveActor(a)) ? hx().inq(resolveActor(a)) : null), spendConviction: (a, k = 1) => hx().spendConv(resolveActor(a), k), retreat: (a, o) => hx().retreat(resolveActor(a), o), endRetreat: a => hx().endRetreat(resolveActor(a)), wakeOnHolyGround: (a, o) => hx().wake(resolveActor(a), o), homestead: (a, o) => hx().homestead(resolveActor(a), o), prayer: withActor(a => hx().prayer(a)), relic: withActor(a => hx().relic(a)), bankConviction: withActor(a => hx().cashIn(a)),
+    trueFaith: withActor(a => hx().trueFaith(a)), holyArtifact: withActor(a => hx().holyArtifact(a)), makeArtifact: (a, o) => hx().makeArtifact(a ? resolveActor(a) : null, o), faithOf: a => hx().faithOf(resolveActor(a)), numina: withActor(a => hx().numina(a)), hedgeMagic: withActor(a => hx().hedgeMagic(a)), fomorPower: withActor(a => fmx().power(a)), spiritCharm: withActor(a => chmx().power(a)), exorcise: withActor(a => chmx().exorcise(a)), sampleDemon: () => chmx().sampleDemon(), domainDA: withActor(a => dmx().window(a)), infernal: withActor(a => ix().window(a)), thrall: withActor(a => thx().open(a)), thralls: { open: a => thx().open(resolveActor(a)), setup: a => thx().setup(resolveActor(a)), state: a => thx().flag(resolveActor(a)), sin: (a, level, what) => thx().sinAt(resolveActor(a), level, what), sinPrompt: (a, e, w) => thx().sinPrompt(resolveActor(a), e, w), pact: (a, fd) => thx().sealPact(resolveActor(a), fd), fail: (a, id, o) => thx().failPact(resolveActor(a), id, o), grant: (a, fd) => thx().grant(resolveActor(a), fd), research: (a, fd) => thx().researchWeek(resolveActor(a), fd), perform: (a, id, o) => thx().performRite(resolveActor(a), id, o), absolve: (a, p, o) => thx().absolution(resolveActor(a), resolveActor(p), o), dawn: () => thx().dawn(), rules: THR }, infernalFlame: withActor(a => ix().flame(a)), infernalPacts: { window: a => ix().window(resolveActor(a)), record: (a, fd) => ix().record(resolveActor(a), fd), pact: (a, o) => ix().makePact(resolveActor(a), o), spend: (a, id, b) => ix().spend(resolveActor(a), id, b), state: a => ix().stateOf(resolveActor(a)), prevails: a => ix().prevails(resolveActor(a)), final: (a, won) => ix().finalOutcome(resolveActor(a), won), flame: a => ix().flame(resolveActor(a)), rules: INFR }, maturation: withActor(a => creationApi()?.maturation?.open?.(a) ?? ui.notifications.warn("Maturation needs WoDX Creation.")), domainEvent: withActor(a => dmx().domainEvent(a)), fealty: (o = {}) => dmx().fealty(o?.actor ? resolveActor(o.actor) : resolveActor()), domain: { window: a => dmx().window(resolveActor(a)), save: (a, fd) => dmx().saveWindow(resolveActor(a), fd), state: a => dmx().stateOf(resolveActor(a)), event: (a, o) => dmx().domainEvent(resolveActor(a), o), end: (a, id) => dmx().endEvent(resolveActor(a), id), tick: t => dmx().tick(t), season: (t, o) => dmx().seasonTurn(t, o), swear: o => dmx().swear(o), endOath: (id, how) => dmx().endOath(id, how), oaths: () => dmx().oaths(), rules: DMR }, ghostManifest: withActor(a => ghx().manifest(a)), ghostSight: withActor(a => ghx().sight(a)), sampleGhost: () => ghx().sampleGhost(canvas?.tokens?.controlled?.[0]?.actor ?? null), sampleSwarm: () => game.modules.get("wodx-combat")?.api?.swarm?.make?.() ?? ui.notifications.warn("Swarms need WoDX Combat."), spiderOn: () => game.modules.get("wodx-combat")?.api?.swarm?.spider?.() ?? ui.notifications.warn("Spiders need WoDX Combat."), ghosts: { manifest: a => ghx().manifest(resolveActor(a)), look: (a, k) => ghx().look(resolveActor(a), k), make: a => ghx().makeGhost(a ? resolveActor(a) : null), blood: a => blood(resolveActor(a)), spend: (a, k) => changeBlood(resolveActor(a), -Math.abs(Number(k) || 1)), rules: GHR }, acts: { coverUp, markMeet: sc => ACTS.markMeet(sc ?? canvas?.scene), pathBack: d => ACTS.pathBack(d), markSpan: ACTS.markSpan, ailing: ACTS.AILING }, charms: { use: (a, key, o) => chmx().use(resolveActor(a), key, o), of: a => CHM.charmsOf(resolveActor(a)), traits: a => CHM.traits(resolveActor(a)), isSpirit: a => CHM.isSpirit(a), rules: SCH, exorcise: (a, o) => chmx().exorcise(resolveActor(a), o), sampleDemon: () => chmx().sampleDemon() }, fomor: { numbing: withActor(a => fmx().numbing(a)), use: (a, key) => fmx().use(resolveActor(a), key), settle: a => FOM.settle(resolveActor(a)), powersOf: a => FOM.fomorPowersOf(resolveActor(a)), pools: a => FOM.pools(resolveActor(a)), soakOf: a => FOM.soakOf(a), immune: a => FOM.immune(a), taintHidden: a => FOM.taintHidden(a), condition: FOM.NUMBING, rules: FP }, ghoulBlood: withActor(a => hx().ghoulBlood(a)), hunterLine: () => HX.lineNow(), hunterRules: HR };
 
 Hooks.once("init", () => {
     registerSettings();
@@ -3476,15 +3861,26 @@ Hooks.once("init", () => {
 });
 
 // B6025: a character who woke behind the age rolls its old Abilities at +1 difficulty until caught up (the card said so; now rolls do)
-Hooks.once("ready", () => {
+// B7935: the chronicle's api is set after an await in its own ready, so these wait for it (they never registered before)
+Hooks.once("ready", () => { const go = () => {
     try { game.modules.get("wodx-chronicle")?.api?.traits?.addSource?.((actor, ctx = {}) => ((ctx.channel ?? "roll") === "roll" ? DR_BEAST.behindEffects(actor?.getFlag?.(MOD, "longSleep"), ctx.tags ?? []) : [])); }
     catch (e) { console.warn("WoDX Actions | behind the age", e); }
+    // B7909: a Dark Ages mage's degree tells with the fellowship (Dark Ages: Mage p. 37)
+    try { game.modules.get("wodx-chronicle")?.api?.traits?.addSource?.((actor, ctx = {}) => mx().house.degreeEffects(actor, ctx)); } catch (e) { console.warn("WoDX Actions | degree on rolls", e); }
+    // B7938: a Dark Ages fae's Greater Features on rolls while the mien shows (Dark Ages: Fae pp. 106-107)
+    try { game.modules.get("wodx-chronicle")?.api?.traits?.addSource?.((actor, ctx = {}) => ((ctx.channel ?? "roll") === "roll" && FXD.isDA(actor) ? (() => { const i = fx().info(actor); return FDR.featureRollEffects(i.greater, { tags: ctx.tags ?? [], mien: i.mien }); })() : [])); } catch (e) { console.warn("WoDX Actions | fae Features", e); }
+    // B7926: a thrall's Aura of Sin on a Social roll (Dark Ages: Devil's Due p. 97)
+    try { game.modules.get("wodx-chronicle")?.api?.traits?.addSource?.((actor, ctx = {}) => thx().auraEffects(actor, ctx)); } catch (e) { console.warn("WoDX Actions | aura of sin", e); }
+}; if (game.modules.get("wodx-chronicle")?.api?.traits) go(); else Hooks.once("wodxChronicleReady", go);
 });
 Hooks.once("ready", async () => {
+    // B8047 (#2481): once the Roads data is in, a sheet given a Road before shows its name instead of Humanity
+    setTimeout(() => { if (game.user.isGM && game.users.activeGM?.id === game.user.id) KX.syncRoadNames().catch(e => console.warn("WoDX | road names", e)); }, 8000);
     // WoDX Chronicle's API may come after this module's ready: Foundry does not wait for async ready hooks
     const withChronicle = () => {
         chronicle()?.timed?.registerReverter?.("wodx-actions.quickening", revertQuickening);
         chronicle()?.timed?.registerReverter?.("wodx-actions.demonForm", (a, d) => DXD.revertForm(a, d));
+        chronicle()?.timed?.registerReverter?.("wodx-actions.stainEnd", (a, d) => ox().stainEnd(a, d)); // B7832
         // The inner voice's proposals (6d): approved in the queue, answered from a card
         (chronicle()?.registerApprovalHandler ?? game.modules.get("wodx-chronicle")?.api?.registerApprovalHandler)?.("wodx-voice", { label: "Inner voice", approve: entry => vx().onApproved(entry) });
         // Mage keyword results that wait for a yes (3.22.0)
@@ -3493,13 +3889,17 @@ Hooks.once("ready", async () => {
         SUM.connect(chronicle() ?? game.modules.get("wodx-chronicle")?.api);
         // B4920-B4923: the one scene count, power use limits and Drained
         try { LIM.setup();
-        FOM.setup(); CHM.setup(); TRS.setup(); AFC.setup(); } catch (e) { console.error("WoDX | limits", e); }
+        FOM.setup(); CHM.setup(); TRS.setup(); AFC.setup(); MWN.setup(); } catch (e) { console.error("WoDX | limits", e); }
         // B5783: when a fight ends, an NPC demon with Alter Memory makes the mortals who saw it forget
         Hooks.on("deleteCombat", c => { if (game.user.isGM && game.users.activeGM?.id === game.user.id) coverUp(c).catch(e => console.warn("WoDX | cover up", e)); });
         // Lifted and planted items, and being caught at it (3.21.0)
         try { sox().registerHandlers(); } catch (e) { console.error("WoDX | social", e); }
         // B5112-B5119: the Parted Mists, oaths broken by an attack, pacts, True Names
         try { svx().registerHandlers(); } catch (e) { console.error("WoDX | servants", e); }
+        // B7750 (Desk item 2026-11-23-mc3): Moments of Truth from the Road books' own prompts, through the approval queue
+        try { rf().registerHandlers(); } catch (e) { console.error("WoDX | road", e); }
+        try { dmx().registerHandlers(); } catch (e) { console.error("WoDX | domain", e); }
+        try { gx().registerHandlers(); } catch (e) { console.error("WoDX | renown", e); } // B7880
     };
     if (chronicle()) withChronicle(); else Hooks.once("wodxChronicleReady", withChronicle);
     // B5115: attacking someone an oath binds you to; B5119: a Puppeteer's rides
@@ -3527,7 +3927,7 @@ Hooks.once("ready", async () => {
 });
 
 /**
- * Golconda (Ben's Golconda Desk, B5090-B5092): while it is held, Traits may reach 10 whatever the Generation; it ends
+ * Golconda (the owner's Golconda Desk, B5090-B5092): while it is held, Traits may reach 10 whatever the Generation; it ends
  * by itself when the Road falls below 7 or Conscience below 4 (V20 Dark Ages p. 359), with a card and a word over the
  * token, and the Generation's limits come back.
  */
@@ -3594,7 +3994,7 @@ function garouHooks() {
 }
 
 /**
- * B4895: once per world, dawn and dusk and the sun's burns move from buttons to happening by themselves (Ben,
+ * B4895: once per world, dawn and dusk and the sun's burns move from buttons to happening by themselves (the owner,
  * 14 November 2026). A world that chose "Off" keeps it; the Storyteller can set the buttons back in the settings.
  */
 async function autoDayOnce() {
@@ -3618,6 +4018,8 @@ function kindredHooks() {
         kx().onClock().catch(e => console.error("WoDX |", e)).finally(() => { busy = false; if (again) { again = false; tick(); } });
     };
     Hooks.on("updateWorldTime", tick);
+    // B7682: a domain event's season ends with the world clock
+    Hooks.on("updateWorldTime", wt => { if (!game.user.isGM || chronicle()?.isSkipping?.()) return; dmx().tick(wt).catch(e => console.error("WoDX | domain", e)); });
     Hooks.on("updateWorldTime", (wt, dt) => {
         if (!game.user.isGM || chronicle()?.isSkipping?.()) return;
         sx().onClock(Number(dt) || 0).catch(e => console.error("WoDX |", e));
@@ -3626,7 +4028,7 @@ function kindredHooks() {
     // One run at a time; a move of the clock during a run gets one more run after it, so the newest time is never dropped.
     // Each routine runs on its own, so one that fails does not stop the rest.
     let fadeBusy = false, fadeAgain = false;
-    const clockRoutines = [() => mx().fadeAll(), () => fx().daily(), () => trx().daily(), () => dx().daily(), () => ux().daily(), () => zx().shedAll(),
+    const clockRoutines = [() => mx().fadeAll(), () => mx().householdWeek(), () => thx().dawn(), () => fx().daily(), () => trx().daily(), () => dx().daily(), () => ux().daily(), () => zx().shedAll(),
         () => wx().restAll(), () => ox().restAll(), () => cx().healChimerical(), () => svx().enchantDaily()];
     async function fadeRun() {
         fadeBusy = true;
@@ -3672,6 +4074,8 @@ function kindredHooks() {
     // and a Kindred's marks can be seen again (3.67.0)
     Hooks.on("wodxEndScene", (o = {}) => { const s = sceneEnded(o); if (game.user.isGM && s?.getFlag?.(MOD, "marksSeen")) s.unsetFlag(MOD, "marksSeen").catch(() => {}); });
     Hooks.on("wodxDamageApplied", (actor, info) => kx().onDamage(actor, { ...info, source: "combat" }).catch(e => console.error("WoDX |", e)));
+    // B7899: a player's mortal killed: the Crucible card, or nothing where the chronicle says souls are eaten
+    Hooks.on("wodxDamageApplied", (actor, info) => { if (info?.condition === "dead") wx().onDeath(actor, info).catch(e => console.error("WoDX | Crucible", e)); });
     // A blow from a vampire marks the target as fought, for the bloodlines whose blood must be taken by force (3.41.0)
     Hooks.on("wodxDamageApplied", async (actor, info) => {
         try {

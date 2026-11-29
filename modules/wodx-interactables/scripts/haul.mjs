@@ -15,10 +15,10 @@
  *               haulHome {x, y, w, h} (where a picture-less thing first stood).
  *   Who acts    Every change is made on the active Storyteller's client; a player's choice goes there by the socket.
  */
-import * as H from "./haul-rules.mjs";
+import * as H from "../../wodx-rules/interactables/haul-rules.mjs";
 import {contentsKg, gearKg, openSetDown, setDownChoices} from "./loose.mjs";
-import {countSuccesses, clampDifficulty} from "../../wodx-actions/scripts/core-rules.js";
-import {actionPool} from "../../wodx-actions/scripts/rules.js";
+import {countSuccesses, clampDifficulty} from "../../wodx-rules/actions/core-rules.js";
+import {actionPool} from "../../wodx-rules/actions/rules.js";
 
 const MOD = "wodx-interactables";
 const SOCKET = `module.${MOD}`;
@@ -820,10 +820,19 @@ async function onSocket(msg) {
 /*  Setup                                                              */
 /* ------------------------------------------------------------------ */
 
+/** B6789: the bodies laid on this furniture tile (their restsOn flag names it). */
+export function restingOn(tile) {
+  return tokensOf(tile?.parent).filter(t => t.flags?.[MOD]?.restsOn === tile.id);
+}
+/** B6789: the bodies laid on a furniture tile are put back on its middle after it moves. */
+export async function bodiesFollow(tile) {
+  const mid = {x: SX(tile) + num(tile.width) / 2, y: SY(tile) + num(tile.height) / 2};
+  for ( const t of restingOn(tile) ) await place(t, topLeft(t, mid));
+}
 export function setupHaul(d = {}) {
   deps = d;
   game.settings.register(MOD, "haul", {
-    name: "Carrying the fallen and moving large things", hint: "Anyone next to a fallen character can carry or drag them, and anyone can push, pull or haul furniture, carts and stores on the map, by the lifting chart (VtDA20 p. 335). Carried and dragged bodies move with the carrier on the map; a bleeding body leaves a trail; furniture in a doorway blocks it.",
+    name: "Carrying the fallen and moving large things", hint: "Characters can carry or drag the fallen and push or haul furniture and carts, as far as their Strength allows.",
     scope: "world", config: true, type: Boolean, default: true
   });
   const on = () => setting("haul") !== false;
@@ -838,6 +847,11 @@ export function setupHaul(d = {}) {
   Hooks.on("createActiveEffect", e => { if ( e.parent?.documentName === "Actor" ) watch(e.parent); });
   Hooks.on("deleteActiveEffect", e => { if ( e.parent?.documentName === "Actor" ) watch(e.parent); });
   Hooks.on("updateActor", (actor, ch) => { if ( foundry.utils.hasProperty(ch, "system.health") || foundry.utils.hasProperty(ch, "flags.wodx-npc.where") ) watch(actor); });
+  // B6789: a body laid on a bed, a table or a bier goes where the furniture is moved, and is set down when it goes
+  Hooks.on("updateTile", (tile, ch) => { if ( isActiveGM() && ("x" in (ch ?? {}) || "y" in (ch ?? {})) ) bodiesFollow(tile).catch(e => console.error(`${MOD} | haul`, e)); });
+  Hooks.on("deleteTile", tile => {
+    if ( isActiveGM() ) for ( const t of restingOn(tile) ) t.update(unset(`flags.${MOD}.restsOn`), {...MOVE}).catch(() => null);
+  });
   Hooks.on("deleteTile", tile => {
     if ( !isActiveGM() ) return;
     const bar = tile.flags?.[MOD]?.barricade;

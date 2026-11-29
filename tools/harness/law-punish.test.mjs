@@ -10,8 +10,8 @@ import {dirname, join} from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const imp = p => import(pathToFileURL(join(root, p)));
 const src = p => readFileSync(join(root, p), "utf8");
-const P = await imp("modules/wodx-chronicle/scripts/law-punish-rules.mjs");
-const L = await imp("modules/wodx-chronicle/scripts/law-rules.mjs");
+const P = await imp("modules/wodx-rules/chronicle/law-punish-rules.mjs");
+const L = await imp("modules/wodx-rules/chronicle/law-rules.mjs");
 
 test("sentences: the land allows them, the deeds weigh them", () => {
   assert.equal(P.tierOf([{deed: "fight"}]).tier, "light");
@@ -64,4 +64,14 @@ test("ghouls: the domitor's feeding is offered from the monthly need, once (B616
   assert.match(g, /if \( months >= 1 && !stateOf\(a\)\.dust \) await offerFeed\(a, months\);/);
   assert.match(s, /if \( ghoulNeedOn\(\) \) \{\n    if \( needIsGhoul\(a\) \) return;/, "the Clan features tick stands aside for a ghoul the need reads");
   assert.match(s, /if \( !on\(\) \|\| !isActiveGM\(\) \|\| \(!settle && isQuiet\(\)\) \) return;/);
+});
+
+test("B6669: medieval Moravia has a time sentence in the gaol, until prison takes over in 1780", () => {
+  const mid = [{deed: "theft"}, {deed: "fire"}];
+  const at = y => P.sentencesFor(L.lawOf("moravia", y), mid).list;
+  assert.ok(at(1300).includes("gaol"), "the lord's gaol in the Dark Medieval (Mage: The Dark Ages pdf p. 219)");
+  assert.ok(!at(1300).includes("prison"));
+  assert.ok(at(1790).includes("prison") && !at(1790).includes("gaol"));
+  assert.equal(P.markFor("gaol", {year: 1300, region: "moravia", weight: 4}).kind, "time");
+  assert.match(src("modules/wodx-rules/chronicle/law-rules.mjs"), /B6669: a medieval time sentence\. Mage: The Dark Ages \(pdf p\. 219\)/);
 });

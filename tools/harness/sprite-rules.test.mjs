@@ -4,7 +4,7 @@ import {existsSync, readFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const SR = await import(join(root, "modules/wodx-paperdoll/scripts/sprite-rules.mjs"));
+const SR = await import(join(root, "modules/wodx-rules/paperdoll/sprite-rules.mjs"));
 
 test("a token faces the way it moves and keeps its facing near a diagonal", () => {
   assert.equal(SR.facingOf(10, 1), "right");
@@ -35,6 +35,12 @@ test("a placement far away is not a walk", () => {
   assert.equal(st.moving, false);
   assert.equal(st.facing, "left");
   assert.equal(st.x, 900);
+});
+
+test("a long step while Foundry is still walking the token is a walk (B6147)", () => {
+  const st = SR.step(SR.start({x: 0, y: 0}, "left"), {x: 400, y: 0}, 100, 5, 140, true);
+  assert.equal(st.moving, true);
+  assert.equal(st.facing, "right");
 });
 
 test("every sheet is in the module, at the size the rules cut frames from", () => {
@@ -211,6 +217,8 @@ test("defences, work at a lock, jumping and crawling (B2615, B2616)", () => {
   assert.equal(SR.defenceFor("nobody", "parry"), null);
   assert.equal(SR.workFor("townsman-1888", "pick"), "pick");
   assert.equal(SR.workFor("townsman-1888", "listen"), "search");
+  assert.equal(SR.workFor("townsman-1888", "examine"), "search", "B6141: a close look is a search");
+  assert.ok(!SR.isOwnMove(SR.workFor("townsman-1888", "strike")) && SR.workFor("townsman-1888", "strike"), "B6141: striking a thing is a blow");
   assert.ok(!SR.isOwnMove(SR.workFor("townsman-1888", "smash")), "force is a blow");
   assert.equal(SR.workFor("townsman-1888", "open"), null);
   assert.equal(SR.gaitFor("townsman-1888", {action: "jump"}), "jump");
@@ -317,4 +325,17 @@ test("a sleeper's blanket takes the colour of the bed (B5667)", () => {
   assert.equal(want.pose, "sleep"); assert.equal(want.blanket, "#336699");
   assert.equal(SR.poseFor("rest", {has: ["stool"], bed: by.bed}).blanket, null);
   assert.equal(SR.COVER, "sleepcover");
+});
+
+test("a sheet drawn finer keeps its grid of frames at k times the size, and only 2 to 4 are taken (ink figures, 28 Nov 2026)", () => {
+  assert.deepEqual(SR.rectOf({row: 2, col: 3}), {x: 3 * SR.FRAME_W, y: 2 * SR.FRAME_H, width: SR.FRAME_W, height: SR.FRAME_H});
+  assert.deepEqual(SR.rectOf({row: 2, col: 3}, 3), {x: 864, y: 672, width: 288, height: 336});
+  SR.learn("worlds/t/wodx-sprites", {sprites: {fine1: {name: "Fine", scale: 3}, plain1: {name: "Plain"}, odd1: {name: "Odd", scale: 9}, half1: {name: "Half", scale: 1.5}}});
+  assert.equal(SR.scaleOf(SR.ownName("fine1")), 3);
+  assert.equal(SR.scaleOf(SR.ownName("plain1")), 1);
+  assert.equal(SR.scaleOf(SR.ownName("odd1")), 1, "out of range falls back to the plain size");
+  assert.equal(SR.scaleOf(SR.ownName("half1")), 1);
+  assert.equal(SR.scaleOf("townsman-1888"), 1, "the test figures stay at the plain size");
+  SR.learn("x", null);
+  assert.equal(SR.scaleOf(SR.ownName("fine1")), 1, "a new manifest forgets the old scales");
 });

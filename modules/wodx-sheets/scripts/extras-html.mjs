@@ -2,15 +2,22 @@
  * WoDX Sheets 0.7.0: the markup of the sheet extras, built from the views in extras-rules.mjs. Pure strings, so the
  * sample page and the tests draw exactly what the sheet draws.
  */
-import { CONCEAL, TIE_ROLES } from "./extras-rules.mjs";
+import { CONCEAL, TIE_ROLES } from "../../wodx-rules/sheets/extras-rules.mjs";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const searchBox = (target, placeholder) => `<input type="search" class="wodx-search" data-search="${esc(target)}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" autocomplete="off" spellcheck="false">`;
 
+/** #2508: a condition on the strip says what it does: on hover, on focus and to a screen reader. */
+export function condHtml(c) {
+  const name = typeof c === "string" ? c : String(c?.name ?? "");
+  const what = typeof c === "string" ? "" : [c?.summary, c?.source].filter(Boolean).join(" ");
+  if ( !what ) return `<span class="wodx-cond">${esc(name)}</span>`;
+  return `<span class="wodx-cond" tabindex="0" data-tooltip="${esc(what)}" aria-label="${esc(`${name}: ${what}`)}">${esc(name)} <i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>`;
+}
 /** The strip across the top of every tab. */
 export function stripHtml(view) {
   const cells = view.cells.map(c => `<div class="wodx-strip-cell${c.warn ? " warn" : ""}" data-key="${esc(c.key)}"><span class="wodx-strip-label">${esc(c.label)}</span><span class="wodx-strip-val">${esc(c.text)}</span></div>`).join("");
-  const conds = view.conditions.length ? `<div class="wodx-strip-conds">${view.conditions.map(c => `<span class="wodx-cond">${esc(c)}</span>`).join("")}</div>` : "";
+  const conds = view.conditions.length ? `<div class="wodx-strip-conds">${view.conditions.map(condHtml).join("")}</div>` : "";
   return `<div class="wodx-strip" role="status" aria-label="In play">${cells}${conds}</div>`;
 }
 
@@ -26,7 +33,7 @@ function rowHtml(r, editable) {
       ${r.depth ? `<a class="wodx-act" data-act="take-out" title="Take it out"><i class="fa-solid fa-arrow-up-from-bracket"></i></a>` : ""}
       ${r.usable ? `<a class="wodx-act" data-act="use" title="Use it"><i class="fa-solid fa-hand-sparkles"></i></a>` : ""}
       <a class="wodx-act" data-act="give" title="Give to someone"><i class="fa-solid fa-hand-holding"></i></a>
-      <a class="wodx-act" data-act="leave" title="Leave it here, on the map"><i class="fa-solid fa-location-dot"></i></a>
+      <a class="wodx-act" data-act="leave" title="Drop it here, on the map"><i class="fa-solid fa-arrow-down"></i></a>
       <a class="wodx-act" data-act="container" title="${r.isContainer ? "Container settings" : "Make it a container"}"><i class="fa-solid fa-box-open"></i></a>
       <a class="wodx-act" data-act="edit" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
       <a class="wodx-act" data-act="delete" title="Delete"><i class="fa-solid fa-trash-can"></i></a>
@@ -71,7 +78,7 @@ export function possessionsHtml(view, { money, editable = true, gearNotes = "" }
         <option value="">Everything</option><option value="weapons">Weapons</option><option value="armor">Armor</option><option value="fetishes">Fetishes and talens</option>
         <option value="money">Money</option><option value="goods">Goods and gear</option><option value="containers">Containers</option><option value="off-era">Out of era</option>
       </select>
-      ${editable ? `<a class="wodx-act wodx-btn" data-act="new-item"><i class="fa-solid fa-square-plus"></i> Add</a>` : ""}</div>
+      ${editable ? `<a class="wodx-act wodx-btn" data-act="pick-up" title="Pick up what lies within reach"><i class="fa-solid fa-hand-back-fist"></i> Pick up</a> <a class="wodx-act wodx-btn" data-act="new-item"><i class="fa-solid fa-square-plus"></i> Add</a>` : ""}</div>
     ${warn}
     <div class="wodx-poss-list" data-search-item-parent>${groups || `<div class="wodx-quiet">Nothing carried.</div>`}</div>
     <div class="sheet-headline sheet-banner splatFont"><span class="sheet-banner-text">Other gear</span></div>
@@ -132,7 +139,7 @@ export function relationsHtml(rows = [], { editable = true, gm = false, roles = 
     const ring = couples && editable && ["lover", "troth", "friend", "ally", "contact", "patron", "other"].includes(r.kind) && String(r.uuid ?? "").startsWith("Actor.")
       ? ` <a class="wodx-act" data-act="tie-propose" title="Propose marriage"><i class="fa-solid fa-ring"></i></a>` : "";
     return `<div class="wodx-tie" data-search-item data-uuid="${esc(r.hand ?? r.uuid ?? "")}" data-open-uuid="${esc(r.uuid ?? "")}">
-    <span class="wodx-tie-role">${role}</span>${name}${marks}${meta ? ` <span class="wodx-quiet">${esc(meta)}</span>` : ""} ${tools}${couple}${ring}${r.rule ? `<div class="wodx-quiet wodx-tie-rule">${esc(r.rule)}</div>` : ""}</div>`;
+    <span class="wodx-tie-role">${role}</span>${name}${marks}${r.due ? ` <span class="wodx-tie-due" title="Come due: settle it in the Ledger">Due</span>` : ""}${meta ? ` <span class="wodx-quiet">${esc(meta)}</span>` : ""} ${tools}${couple}${ring}${r.rule ? `<div class="wodx-quiet wodx-tie-rule">${esc(r.rule)}</div>` : ""}</div>`;
   };
   const list = groups.size ? [...groups].map(([g, rs]) => `<div class="wodx-tie-group"><div class="wodx-tie-head">${esc(g)}</div>${rs.map(row).join("")}</div>`).join("")
     : `<div class="wodx-quiet">No relationships yet. Drag a character, a scene or a journal entry here.</div>`;

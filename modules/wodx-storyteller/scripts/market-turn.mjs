@@ -13,8 +13,8 @@
  * B3110: then every venture characters have put money into pays its share or takes its loss (ventures.mjs).
  * B3430: last, sickness moves on in the towns and spreads along the links and with the caravans that left (contagion.mjs).
  */
-import * as R from "./market-turn-rules.mjs";
-import * as MK from "./market-rules.mjs";
+import * as R from "../../wodx-rules/storyteller/market-turn-rules.mjs";
+import * as MK from "../../wodx-rules/storyteller/market-rules.mjs";
 import * as Markets from "./markets.mjs";
 import * as Own from "./owners.mjs";
 import * as Rumours from "./rumours.mjs";
@@ -23,7 +23,7 @@ import * as Caravans from "./caravans.mjs";
 import * as Ventures from "./ventures.mjs";
 import * as Contagion from "./contagion.mjs";
 import {MOD, esc, chron, isActiveGM, isPC, gmIds, setting} from "./core.mjs";
-import {describeTime} from "../../wodx-chronicle/scripts/calendar.mjs";
+import {describeTime} from "../../wodx-rules/core/calendar.mjs";
 
 export const TYPE = `${MOD}.market`;
 let KINDS = {};
@@ -39,7 +39,7 @@ const saveTurn = patch => game.settings.set(MOD, "marketTurnState", {...turnStat
 
 export function registerMarketTurnSettings() {
   game.settings.register(MOD, "marketTurn", {name: "Markets move each week", scope: "world", config: true, type: String, default: "auto",
-    hint: "Once a week of game time every market makes, uses and trades goods, and its prices follow supply and the season. Auto: small changes apply with an Undo card; a market going short or empty where a player character is waits in the approval queue. Suggest: every change waits in the queue. Off: markets change only by hand. Nothing happens until you set up a market.",
+    hint: "Each week every market makes, uses and trades goods, and its prices follow supply and the season.",
     choices: {auto: "Auto", suggest: "Suggest", off: "Off"}});
   game.settings.register(MOD, "marketTurnState", {scope: "world", config: false, type: Object, default: {last: null, told: []}});
 }

@@ -3,7 +3,7 @@
  * by era. Currency, food, drink, drugs, tools, clothes, papers, light, fuel, faith, occult curios, medicine, keys,
  * containers, materials and the rest, from the prologue ages through 1197 to the World of Future Darkness.
  *
- * Top-level categories only (Ben, 2026-11-10): the 21 WoDX began with and 10 adapted from Cataclysm: DDA's item
+ * Top-level categories only (the owner, 2026-11-10): the 21 WoDX began with and 10 adapted from Cataclysm: DDA's item
  * categories, approved on the Item Review Desk. Gear by era adds four more for the book-stat items (GEAR_CATEGORIES).
  *
  * Every good carries backend tags (good.tags): category, era (the Chronicle eras it belongs to, worked out from the
@@ -17,7 +17,8 @@
  * changes, "4>1600:2>1850:1" (tier 4, from 1600 tier 2, from 1850 tier 1). source defaults by category.
  */
 
-import {WAYS, WAY_ROWS, LOCAL_COIN, REDATED, REDATED_WAYS, inUseAt, firstYearAt} from "./goods-ways.mjs";
+import {WAYS, WAY_ROWS, LOCAL_COIN, REDATED, REDATED_WAYS, inUseAt, firstYearAt} from "../../wodx-rules/library/data/goods-ways.mjs";
+import {TAG_WAYS, tagsOf} from "./goods-tags.mjs";
 export {WAYS, LOCAL_COIN, inUseAt, firstYearAt};
 
 /** Chronicle's eras in the order goods pass through them. The Wild West runs beside the Victorian era. */
@@ -26,7 +27,7 @@ export const ERAS = ["mythic-age", "bronze-kings", "iron-dawn", "greece-republic
 
 /**
  * The years of each era, as Chronicle's data/eras.json gives them (a test keeps the two in step). The seven prologue
- * eras (split from Living Gods and Classical, Ben 2026-11-12) carry their years there too.
+ * eras (split from Living Gods and Classical, the owner 2026-11-12) carry their years there too.
  */
 export const ERA_YEARS = {
   "mythic-age": [-10000, -3101], "bronze-kings": [-3100, -1178], "iron-dawn": [-1177, -801],
@@ -331,7 +332,7 @@ export const PLACE_WEIGHTS = {
 const END = 2099;
 /* [name, category, first year, last year, conceal, value, source?] */
 /**
- * One good per thing, never a pile (Ben, 2026-11-11): a coin, a candle or a cartridge is one item, and the stack
+ * One good per thing, never a pile (the owner, 2026-11-11): a coin, a candle or a cartridge is one item, and the stack
  * gives the amount. STACK_SIZES: name -> [plural, fewest, most] that a find usually holds. A good named by its
  * measure ("a sack of grain", "a bottle of gin") stacks one to three of that measure unless listed here.
  */
@@ -468,7 +469,7 @@ export function measurePlural(name) {
 
 /**
  * The line for n of a good: "a bronze coin", "7 bronze coins", "claret", "claret (3)". Nothing starts in a container
- * (Ben, 2026-11-12): a good once written "a bottle of claret" is just claret, and a bottle is a good of its own.
+ * (the owner, 2026-11-12): a good once written "a bottle of claret" is just claret, and a bottle is a good of its own.
  */
 export function stackLine(g, n = 1) {
   if ( g?.container ) return n > 1 ? `${g.name} (${n})` : g.name;
@@ -716,6 +717,29 @@ export const ROWS = [
   ["a coarse wool tunic", "cloth", -500, 1450, "T", 1],
   ["a pair of woollen hose", "cloth", 1100, 1600, "J", 1],
   ["a hood with a long tail", "cloth", 1300, 1450, "J", 1],
+  // Gaps: the clothes of 1197 Central Europe the list lacked (the owner's Tags desk note, 2026-11-26)
+  ["a pair of linen braies", "cloth", 800, 1500, "J", 1],
+  ["a linen coif", "cloth", 1150, 1500, "P", 0],
+  ["a pair of wool leg wraps", "cloth", -500, 1500, "J", 0],
+  ["a dyed wool tunic", "cloth", 800, 1450, "T", 2],
+  ["a laced bliaut", "cloth", 1120, 1230, "T", 4],
+  ["a long mantle with a cord", "cloth", 800, 1350, "T", 3],
+  ["a bronze ring brooch", "cloth", 1100, 1500, "P", 1],
+  ["a wool shoulder hood", "cloth", 600, 1450, "J", 1],
+  ["a brimmed felt hat", "cloth", 1000, 1650, "J", 1],
+  ["a broad straw hat", "cloth", 1000, 1950, "J", 0],
+  ["a pointed Jewish hat", "cloth", 1100, 1500, "J", 1],
+  ["a pair of ankle boots", "cloth", 900, 1500, "T", 1],
+  ["a pair of tall riding boots", "cloth", 1000, 1650, "T", 3],
+  ["a fur-lined over-tunic", "cloth", 1150, 1450, "T", 4],
+  ["a sheepskin coat", "cloth", 800, 1950, "T", 1],
+  ["a linen veil", "cloth", 800, 1500, "P", 0],
+  ["a silk headband", "cloth", 1100, 1400, "P", 3],
+  ["a pair of temple rings", "cloth", 900, 1250, "P", 1],
+  ["a tablet-woven belt", "cloth", 800, 1500, "P", 2],
+  ["a pair of hose garters", "cloth", 1100, 1600, "P", 0],
+  ["a linen alb", "cloth", 400, END, "T", 1],
+  ["a hemp work smock", "cloth", 1000, 1800, "T", 0],
   ["a pair of leather shoes", "cloth", -3000, 2004, "T", 1],
   ["a sheepskin", "cloth", -3000, 1901, "T", 1],
   ["a leather jerkin", "cloth", 1450, 1650, "T", 1],
@@ -1322,7 +1346,7 @@ export const ROWS = [
   ["a cheap drone with one rotor missing", "tech", 2015, END, "T", 1, "future"],
   ["a pocket holo-projector", "tech", 2050, END, "J", 2, "future"],
   ["a personal assistant pin that still talks", "tech", 2025, END, "J", 2, "future"],
-  // ADDED FROM THE NEW ITEMS DESK (Ben approved 2026-11-11)
+  // ADDED FROM THE NEW ITEMS DESK (the owner approved 2026-11-11)
   ["a yule wreath", "house", 1197, END, "T", 0, "cdda"],
   ["a pair of pom poms", "toys", 1935, END, "P", 0, "cdda"],
   ["a tic-tac-toe set", "toys", 1197, END, "J", 0, "cdda"],
@@ -2501,7 +2525,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, 
  * backend tagging, gathered in good.tags.
  */
 /**
- * Goods renamed 2026-11-11 (Ben: names say plainly what a thing is; origin and hidden features come out on a closer
+ * Goods renamed 2026-11-11 (the owner: names say plainly what a thing is; origin and hidden features come out on a closer
  * look). new name: old name. The id stays the old one, so marks, stock lists and items made before still find them.
  */
 export const RENAMED = {
@@ -2600,9 +2624,9 @@ export const RENAMED = {
 export const OLD_NAMES = Object.fromEntries(Object.entries(RENAMED).map(([n, o]) => [o, n]));
 
 /**
- * Containers stay out of a good's name (Ben, 2026-11-11): "claret", not "a bottle of claret". A row may still be
+ * Containers stay out of a good's name (the owner, 2026-11-11): "claret", not "a bottle of claret". A row may still be
  * written "a bottle of claret": the name becomes "claret", good.container "a bottle" (what it is usually kept in,
- * never added to a line or an item: Ben, 2026-11-12), and good.former keeps the written form, which the tables
+ * never added to a line or an item: The owner, 2026-11-12), and good.former keeps the written form, which the tables
  * above (stack sizes, overrides, descriptions) and older items use.
  * A row whose measure is the thing itself (a pack of playing cards, a can of pepper spray, a sack of coarse cloth)
  * is left as written. Reverse by emptying CONTAINER_WORDS.
@@ -2631,7 +2655,7 @@ export const GOODS = ALL_ROWS.map(([name, kind, from, to, conceal, value, src]) 
   const split = splitContainer(name);
   const g = {id: slug(RENAMED[name] ?? name), name: split?.name ?? name, was: RENAMED[name] ?? null, former: split ? name : null,
     container: split?.container ?? null, kind, from, to, eras, conceal, small: conceal === "P" || conceal === "J",
-    source: src ?? KIND_SOURCE[kind] ?? "hist", steps, ways: WHERE[name] ?? WAYS[name] ?? REDATED_WAYS[name] ?? null, localCoin: name === LOCAL_COIN};
+    source: src ?? KIND_SOURCE[kind] ?? "hist", steps, ways: WHERE[name] ?? WAYS[name] ?? TAG_WAYS[name] ?? REDATED_WAYS[name] ?? null, localCoin: name === LOCAL_COIN};
   g.values = Object.fromEntries(eras.map(e => [e, valueAt(g, Math.max(ERA_YEARS[e][0], from))]));
   g.value = eras.length ? g.values[eras[0]] : valueAt(g, from);
   const [use, kindStacks] = BEHAVIOUR_OVERRIDES[name] ?? KIND_BEHAVIOUR[kind] ?? ["kept", false];
@@ -2641,6 +2665,10 @@ export const GOODS = ALL_ROWS.map(([name, kind, from, to, conceal, value, src]) 
   g.stack = stacks ? {plural, min: listed?.[1] ?? 1, max: listed?.[2] ?? (plural ? 3 : 1)} : null;
   const uses = USES_OVERRIDES[name] ?? KIND_BEHAVIOUR[kind]?.[3] ?? [];
   Object.assign(g, {use, stacks, uses, sheet: KIND_BEHAVIOUR[kind]?.[2] ?? "Item"});
-  g.tags = {category: kind, ways: g.ways, era: eras, value: g.values, use, stacks, stack: g.stack, uses, conceal, container: g.container};
+  // The tagging pass (goods-tags.mjs): who owns one, what it is for, what it is made of
+  const who = tagsOf(name);
+  g.station = who?.station ?? null; g.style = who?.style ?? null; g.material = who?.material ?? null; g.trade = who?.trade ?? null;
+  g.tags = {category: kind, ways: g.ways, era: eras, value: g.values, use, stacks, stack: g.stack, uses, conceal, container: g.container,
+    station: g.station, style: g.style, material: g.material, trade: g.trade};
   return g;
 });

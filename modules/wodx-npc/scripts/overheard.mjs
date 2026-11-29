@@ -14,14 +14,14 @@
  *
  * Voices are shelved (B2750): text only, no sound.
  */
-import * as OR from "./overheard-rules.mjs";
-import * as G from "./talk-grammar.mjs";
-import * as TK from "./talk-rules.mjs";
-import * as AR from "./alert-rules.mjs";
-import {isAnimal} from "./animal-rules.mjs";
+import * as OR from "../../wodx-rules/npc/overheard-rules.mjs";
+import * as G from "../../wodx-rules/npc/talk-grammar.mjs";
+import * as TK from "../../wodx-rules/npc/talk-rules.mjs";
+import * as AR from "../../wodx-rules/npc/alert-rules.mjs";
+import {isAnimal} from "../../wodx-rules/npc/animal-rules.mjs";
 import {SIDE_FACTS} from "../data/grammar/groups.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 export function build(ctx) {
   const {MOD, esc, isActiveGM, chron, savedProfile, talk, nameFor, sidesOf} = ctx;
@@ -32,13 +32,13 @@ export function build(ctx) {
 
   function registerSettings() {
     game.settings.register(MOD, "overheard", {name: "NPCs talk among themselves (overheard)",
-      hint: "Two NPCs standing together now and then say a line each: a rumour, talk of the times, a price at the market, the watch, a faction, a feast, the weather, work, in words of the place and the year. A character in earshot gets it as a whisper. Off for a scene in the Overheard talk window.",
+      hint: "NPCs standing together now and then talk, and a character close enough overhears.",
       scope: "world", config: true, type: Boolean, default: false});
     game.settings.register(MOD, "overheardEarshot", {name: "Overheard talk: earshot, in squares", hint: "How far from either speaker a character can stand and still hear them.",
       scope: "world", config: true, type: Number, default: OR.DEFAULTS.earshot, range: {min: 1, max: 12, step: 1}});
     game.settings.register(MOD, "overheardChance", {name: "Overheard talk: chance a pair talks", hint: "Each time WoDX looks (a character moves, or every half minute), from 0 (never) to 1 (whenever they may).",
       scope: "world", config: true, type: Number, default: OR.DEFAULTS.chance, range: {min: 0, max: 1, step: 0.05}});
-    game.settings.register(MOD, "overheardGap", {name: "Overheard talk: minutes before a pair talks again", hint: "Real minutes. A scene has at most one exchange each 45 seconds whatever this says.",
+    game.settings.register(MOD, "overheardGap", {name: "Overheard talk: minutes between a pair's talks", hint: "Real minutes. Each scene has no more than one overheard exchange every 45 seconds.",
       scope: "world", config: true, type: Number, default: 5, range: {min: 1, max: 60, step: 1}});
   }
 
@@ -198,7 +198,8 @@ export function build(ctx) {
       buttons: [{action: "save", label: "Save", default: true, callback: (ev, b) => ({action: "save", on: !!b.form.elements.on?.checked})},
         {action: "talk", label: "Make two talk now", callback: (ev, b) => ({action: "talk", on: !!b.form.elements.on?.checked})},
         {action: "clear", label: "Clear the record", callback: () => ({action: "clear"})}, {action: "cancel", label: "Cancel"}]});
-    if ( !res || res.action === "cancel" ) return null;
+    // Cancel (and the close button) answers with the button's name, not an object: leave the scene as it was (B7839, #2618)
+    if ( !res || typeof res !== "object" || res.action === "cancel" ) return null;
     if ( res.action === "clear" ) return scene.update({[`flags.${MOD}.overheard`]: {off: !!cur.off, log: []}});
     await scene.update({[`flags.${MOD}.overheard`]: {off: !res.on, log: cur.log ?? []}});
     if ( res.action === "talk" ) {

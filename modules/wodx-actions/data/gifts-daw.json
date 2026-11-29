@@ -53,7 +53,7 @@
 "r": "manipulation+stealth",
 "d": 7,
 "t": "scene",
-"e": "Each success adds one to the difficulty of Perception rolls to notice them.",
+"e": "Perception rolls to notice them are 1 harder per success.",
 "id": "blur-of-the-milky-eye"
 },
 {
@@ -377,7 +377,7 @@
 "p": 121,
 "c": "w1",
 "t": "scene",
-"e": "No wound penalties for the rest of the scene.",
+"e": "Wound penalties are ignored until the scene ends.",
 "id": "resist-pain"
 },
 {
@@ -2062,7 +2062,7 @@
 "r": "charisma+enigmas",
 "d": "gauntlet",
 "t": "var",
-"e": "Gaia answers a plea to cleanse the land as she sees fit.",
+"e": "Gaia answers a plea to cleanse the land, in Gaia's own way.",
 "id": "gaias-vengeance"
 },
 {
@@ -2207,6 +2207,44 @@
 "t": "var",
 "e": "Swallows a being or object whole; the target dodges with Dexterity + Dodge.",
 "id": "maw-of-the-whale"
+},
+{
+"n": "Survivor",
+"l": 5,
+"g": [
+"bone-gnawers"
+],
+"p": 131,
+"c": "g1",
+"r": "stamina+survival",
+"d": 7,
+"t": "days",
+"e": "A day per success with no need to eat, drink or sleep and three more dots of Stamina (past 10 if need be); natural poison and disease do nothing, supernatural ones half.",
+"id": "survivor",
+"spec": [
+{
+"kw": "boost",
+"kind": "timed",
+"name": "Survivor",
+"lasts": {
+"days": 1
+},
+"who": "self",
+"on": "soak",
+"dice": 3
+},
+{
+"kw": "ward",
+"kind": "timed",
+"name": "Survivor",
+"lasts": {
+"days": 1
+},
+"who": "self",
+"dice": 3,
+"against": "poison"
+}
+]
 },
 {
 "n": "Nightmare Possession",

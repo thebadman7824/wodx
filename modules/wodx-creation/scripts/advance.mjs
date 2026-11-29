@@ -5,11 +5,11 @@
  */
 import {MODULE_ID, lineOf, chronology, generationOf} from "./actor-data.mjs";
 import {setChronology} from "./lineage.mjs";
-import {propose, PATH_LABEL} from "./advance-rules.mjs";
-import {SWITCHES, DRIFT} from "../data/advance.mjs";
-import {getEngine} from "../../wodx-chronicle/scripts/calendar.mjs";
+import {propose, PATH_LABEL} from "../../wodx-rules/creation/advance-rules.mjs";
+import {SWITCHES, DRIFT} from "../../wodx-rules/creation/data/advance.mjs";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
 import {writeLogPage} from "./xp.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 const esc = s => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
 
 const ACT = "wodx-actions";
@@ -167,6 +167,12 @@ export async function applyAdvance(actor, change, plan, choice = null) {
       const road = n(actor.system?.advantages?.path?.permanent);
       if ( lost ) await actor.update({"system.advantages.path.permanent": Math.max(0, road - lost)});
       return {note: `${lost} of ${d.rolls} failed`};
+    }
+    case "adv.maturation": {
+      // B7685: years spent as the Storyteller picked; the points wait for the Maturation window
+      const M = await import("./maturation.mjs");
+      const rec = await M.mature(actor, {years: d.years, activity: pick, age: awakeBefore(actor, plan.from) + n(d.years), label: `${plan.fromYear}–${plan.toYear}`, thirst: !!d.thirst});
+      return rec ? {note: `${rec.banked} points, ${pick}`} : null;
     }
     case "adv.xp":
       await actor.createEmbeddedDocuments("Item", [{name: `The years ${plan.fromYear}–${plan.toYear}`, type: "Experience",

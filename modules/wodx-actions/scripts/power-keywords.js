@@ -10,7 +10,7 @@
  * summary and, for the elder powers, the page check of 11 November 2026 (keyword-roster-book-check-A).
  */
 import { PATH_EFFECTS } from "./path-effects.js";
-import { KEYWORDS } from "./effects-rules.js";
+import { KEYWORDS } from "../../wodx-rules/actions/effects-rules.js";
 import { LINE_KEYWORDS } from "./power-keywords-lines.js";
 
 export const POWER_KEYWORDS = {
@@ -51,13 +51,14 @@ export const POWER_KEYWORDS = {
     "valeren-healer-unburden-the-bestial-soul": [["mend"]], "valeren-warrior-sense-death": [["sense"]], "valeren-warrior-morphean-blow": [["boost","hold"]],
     "valeren-warrior-burning-touch": [["harm"]], "valeren-warrior-armor-of-caines-fury": [["ward","light"]], "valeren-warrior-ending-the-watch": [["harm"]],
     "valeren-watcher-sense-cycle": [["know"]], "valeren-watcher-peaceful-touch": [["fortune"]], "valeren-watcher-pariahs-caress": [["sway"]],
-    "valeren-watcher-peacemaker": [["place","fear"]], "valeren-watcher-souls-breath": [["free"]], "vicissitude-malleable-visage": [["shape"]],
+    "valeren-watcher-peacemaker": [["place","fear"]], "valeren-watcher-souls-breath": [["charge","harm"]], "vicissitude-malleable-visage": [["shape"]],
     "vicissitude-transmogrify-the-mortal-clay": [["shape"]], "vicissitude-rend-the-osseous-frame": [["harm","shape"]], "vicissitude-awaken-the-zulo-shape": [["shape","boost"]],
     "vicissitude-the-body-impolitic": [["summon"]], "abyss-mysticism-pierce-the-veil": [["know"]], "abyss-mysticism-eyes-of-the-abyss": [["sight"]],
     "abyss-mysticism-subsume-the-darkness": [["shape","ward"]], "abyss-mysticism-calling-the-hungry-shade": [["summon"]], "abyss-mysticism-the-third-eye-of-abyssal-sight": [["sight","sense"]],
     "abyss-mysticism-reflections-of-hollow-revelation": [["know"]], "abyss-mysticism-whispers-in-the-dark": [["speak"]], "celerity-1": [["hasten","boost"],1],
     "celerity-2": [["hasten","boost"],1], "celerity-3": [["hasten","boost"],1], "celerity-4": [["hasten","boost"],1],
-    "celerity-5": [["hasten","boost"],1], "fortitude-1": [["ward","boost"],1], "fortitude-2": [["ward","boost"],1],
+    "celerity-5": [["hasten","boost"],1], "flight-1": [["move"],1], "flight-2": [["move"],1], "flight-3": [["move"],1], "flight-4": [["move"],1], "flight-5": [["move"],1],
+    "fortitude-1": [["ward","boost"],1], "fortitude-2": [["ward","boost"],1],
     "fortitude-3": [["ward","boost"],1], "fortitude-4": [["ward","boost"],1], "fortitude-5": [["ward","boost"],1],
     "potence-1": [["boost"],1], "potence-2": [["boost"],1], "potence-3": [["boost"],1],
     "potence-4": [["boost"],1], "potence-5": [["boost"],1], "abombwe-incarnate-darkness": [["shape","rise"]],
@@ -97,11 +98,30 @@ export const POWER_KEYWORDS = {
     "temporis-kiss-of-lachesis": [["time","harm"]], "temporis-cheat-the-fates": [["fortune"]], "temporis-clios-kiss": [["time"]],
     "valeren-healer-fathers-judgment": [["bind"]], "valeren-healer-blissful-gaze": [["mend"]], "valeren-healer-rayzeels-song": [["fear"]],
     "valeren-healer-heavens-gate": [["mend"]], "valeren-warrior-samiels-vengeance": [["boost","harm"]], "valeren-warrior-dream-combat": [["sideways","harm"]],
-    "valeren-warrior-fiery-agony": [["harm"]], "valeren-warrior-song-of-the-blooded": [["free"]], "valeren-watcher-safe-passage": [["ward","fortune"],1],
+    "valeren-warrior-fiery-agony": [["harm"]], "valeren-warrior-song-of-the-blooded": [["boost"]], "valeren-watcher-safe-passage": [["ward","fortune"],1],
     "valeren-watcher-aversion": [["sway","fortune"]], "valeren-watcher-purification": [["banish"]], "valeren-watcher-soul-exchange": [["possess"]],
     "vicissitude-chiropteran-marauder": [["shape","rise"]], "vicissitude-blood-of-the-earth": [["ward"],1], "vicissitude-sublimation-of": [["harm"]],
     "vicissitude-the-last-dracul": [["shape","boost"]], "abyss-mysticism-into-the-chasm": [["sideways","summon"]], "abyss-mysticism-evocation-of-the-oubliette": [["harm"]],
-    "abyss-mysticism-cry-that-slays-the-light": [["free"]]
+    "abyss-mysticism-cry-that-slays-the-light": [["light"]],
+    // B7699: the elder powers of the Dark Ages Companion (2002) ch. 4, pp. 78-104
+    "animalism-sense-the-savage-way": [["sense"]], "animalism-twist-the-feral-will": [["sway"]], "animalism-taunt-the-caged-beast": [["fear"]],
+    "auspex-spirit-bond": [["bind","sense"]], "auspex-stealing-the-minds-eye": [["sense","possess"]], "auspex-pluck-the-secret": [["know"]],
+    "auspex-the-oracles-sight": [["know"]], "celerity-mercurys-arrow": [["harm","boost"]], "celerity-sanguinary-wind": [["boost"]],
+    "celerity-resist-earths-grasp": [["move"]], "chimerstry-army-of-apparitions": [["illusion"]], "chimerstry-mirrors-visage": [["illusion"]],
+    "chimerstry-fantasy-world": [["illusion","bind"]], "daimoinon-unleash-hells-fury": [["harm"]], "dementation-lunas-embrace": [["bind"]],
+    "dementation-delayed-delirium": [["bind"]], "dominate-autonomic-mastery": [["hold"]], "dominate-command-the-legion": [["sway"]],
+    "dominate-empowering-the-puppet-king": [["sway"]], "fortitude-armor-of-vitality": [["ward","work"]], "fortitude-bestow-vigor": [["boost","ward"]],
+    "fortitude-eternal-vigilance": [["ward"]], "mortis-animate-host": [["summon"]], "mortis-sense-deaths-imminence": [["sense","know"]],
+    "mortis-plague-wind": [["harm"]], "obfuscate-diastasis": [["illusion","veil"]], "obfuscate-veil-the-legions": [["veil"]],
+    "obfuscate-trusted-confessor": [["illusion","sway"]], "obtenebration-darksome-embrace": [["hold","fear"]], "obtenebration-death-shroud": [["summon"]],
+    "obtenebration-night-shades-servants": [["summon"]], "potence-the-fist-of-caine": [["harm"]], "potence-the-forgers-hammer": [["make"]],
+    "potence-touch-of-pain": [["harm","work"]], "presence-renew-the-earthly-pleasures": [["hold","boost"]], "presence-unholy-penance": [["hold","know"]],
+    "presence-bloodlust": [["boost","fear"]], "protean-mastery-of-the-earth": [["move","veil"]], "protean-the-mantle-of-bestial-majesty": [["shape","boost"]],
+    "protean-purify-the-body": [["mend"]], "quietus-hematus-quicken-the-mortals-blood": [["charge"]], "quietus-hematus-hinder-the-cainite-vitae": [["hold"]],
+    "serpentis-ophidian-infestation": [["harm"]], "serpentis-sets-curse": [["shape"]], "serpentis-apeps-semblance": [["shape","boost"]],
+    "vicissitude-corrupt-construction": [["make","summon"]], "vicissitude-liquefy-the-mortal-coil": [["harm"]], "vicissitude-sculpture-of-the-mind": [["shape","harm"]],
+    "abombwe-predators-mastery": [["sway"]], "ogham-inscribe-the-forgotten-names": [["summon"]], "valeren-healer-warding-the-beast": [["mend"]],
+    "valeren-warrior-loving-agony": [["harm","fear"]], "valeren-warrior-shadow-of-taint": [["banish"]]
   },
   gift: {
     "artisans-command": [["work"]], "aura-of-confidence": [["veil"]], "beast-speech": [["speak"]],
@@ -113,7 +133,7 @@ export const POWER_KEYWORDS = {
     "hunters-harmony": [["speak"]], "inspiration": [["boost"]], "lambent-flame": [["light","fortune"]],
     "ley-lines": [["sense"]], "mans-skin": [["shape","illusion"]], "master-of-fire": [["ward"]],
     "mothers-touch": [["mend"]], "persuasion": [["boost"]], "preys-cry": [["illusion"]],
-    "razor-claws": [["harm","boost"]], "resist-pain": [["boost"]], "resist-toxin": [["ward"]],
+    "razor-claws": [["harm","boost"]], "resist-pain": [["boost"]], "resist-toxin": [["ward"]], "survivor": [["boost","ward"]],
     "scent-of-running-water": [["veil"],1], "scent-of-the-honeycomb": [["sense"]], "scent-of-the-true-form": [["sense"]],
     "seizing-the-edge": [["fortune"]], "sense-wyrm": [["sense"]], "shed": [["boost"]],
     "smell-of-man": [["sway"]], "snow-running": [["move","veil"]], "speed-of-thought": [["hasten"]],
@@ -163,7 +183,7 @@ export const POWER_KEYWORDS = {
     "obedience": [["sway"]], "paws-of-the-newborn-cub": [["banish"]], "reach-the-umbra": [["sideways"],1],
     "shadow-pack": [["summon"]], "share-the-wolfs-skin": [["shape"]], "song-of-the-great-beast": [["summon"]],
     "strength-of-will": [["charge"]], "the-living-wood": [["summon","work"]], "thieving-talons-of-the-magpie": [["banish"]],
-    "totem-gift": [["free"]], "wyld-warp": [["summon"]]
+    "totem-gift": [["summon"]], "wyld-warp": [["summon"]]
   },
   wraith: {
     "argos-weather-eye": [["sense"],1], "argos-enshroud": [["veil","boost"]], "argos-phantom-wings": [["rise"]],
@@ -269,11 +289,13 @@ export function keywordsOf(set, id) {
   const line = LINE_KEYWORDS[set];
   if ( line ) {
     const l = line[id] ?? line[slugOf(id)];
-    return l ? {keywords: l.k.filter(k => KEYWORDS[k]), passive: l.p === 1, name: l.n} : null;
+    // B6737: a keyword may carry its flavour ("fear:calm"), as powerOutcomes reads it
+    return l ? {keywords: l.k.filter(k => KEYWORDS[String(k).split(":")[0]]), passive: l.p === 1, name: l.n} : null;
   }
   const e = POWER_KEYWORDS[set]?.[id];
   if ( e ) return {keywords: e[0].filter(k => KEYWORDS[k]), passive: e[1] === 1};
-  if ( set === "disc" && PATH_EFFECTS[id] ) return {keywords: [PATH_EFFECTS[id].kw].filter(k => KEYWORDS[k]), passive: false};
+  // B6738: a path power's spec may be a chain of results (Summon Wisp's light and trance)
+  if ( set === "disc" && PATH_EFFECTS[id] ) return {keywords: [PATH_EFFECTS[id]].flat().map(x => x.kw).filter(k => KEYWORDS[k]), passive: false};
   return null;
 }
 

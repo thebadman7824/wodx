@@ -3,9 +3,11 @@
  * player's character as a mark, closes in on the map and demands money. The player answers on the card: pay, talk or
  * fight, and the criminal acts on the answer. prowl-rules.mjs has the rules.
  */
-import * as PW from "./prowl-rules.mjs";
-import * as MR from "./mortal-rules.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as PW from "../../wodx-rules/npc/prowl-rules.mjs";
+import * as MR from "../../wodx-rules/npc/mortal-rules.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
+// B6776: while the world is held (a flashback, a test that moves the clock) nothing here reacts to the clock
+const heldClock = () => { try { return !!game.modules.get("wodx-chronicle")?.api?.isHeld?.(); } catch (e) { return false; } };
 
 export function build({MOD, esc, gmIds, isActiveGM, C, chron, routines, profileFor, yardsBetween}) {
   const SOCKET = `module.${MOD}`;
@@ -122,6 +124,7 @@ export function build({MOD, esc, gmIds, isActiveGM, C, chron, routines, profileF
   function hooks() {
     let wait = null;
     Hooks.on("updateWorldTime", () => {
+      if ( heldClock() ) return;
       if ( !isActiveGM() || !on() ) return;
       clearTimeout(wait);
       wait = setTimeout(() => routines.idle().then(() => check()).catch(e => console.error(`${MOD} | prowl`, e)), 900);

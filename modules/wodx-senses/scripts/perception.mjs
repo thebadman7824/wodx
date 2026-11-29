@@ -2,11 +2,11 @@
  * WoDX Senses 0.4.0: the screen in frenzy and Rötschreck, the character's state on screen, scent trails for a wolf's nose, and hidden tokens that
  * show only to whoever found them. The rules are in perception-rules.mjs; main.mjs passes its helpers in build().
  */
-import * as P from "./perception-rules.mjs";
-import * as Q from "./quiet-rules.mjs";
+import * as P from "../../wodx-rules/senses/perception-rules.mjs";
+import * as Q from "../../wodx-rules/senses/quiet-rules.mjs";
 import {quietOn} from "./quiet.mjs";
 import {resource, detectProfile} from "../../wodx-actions/scripts/profiles.js";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-senses";
 const setting = k => { try { return game.settings.get(MOD, k); } catch (e) { return null; } };
@@ -25,11 +25,11 @@ export function registerPerceptionSettings() {
     scope: "client", config: true, type: Boolean, default: true, onChange: () => drawTrails()
   });
   game.settings.register(MOD, "unseenAuto", {
-    name: "Noticing rolls itself", hint: "With the unseen on: when a player's character comes within sight of a hidden character, after either moves five squares, and at each turn of a fight, the noticing roll is made on its own. The token's HUD button still rolls it by hand.",
+    name: "Noticing rolls itself", hint: "Rolls on its own to notice a hidden character when a player's character comes within sight.",
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MOD, "unseen", {
-    name: "The unseen show only to those who find them", hint: "A character hidden by Obfuscate, sneaking or the Invisible status, with no player of its own, shows only to the players whose characters found it. The roll is made on its own as they come near (Noticing rolls itself), or from the token's HUD (Who sees through it?).",
+    name: "The unseen show only to those who find them", hint: "A hidden NPC shows only to the players whose characters noticed it.",
     scope: "world", config: true, type: Boolean, default: true, onChange: () => refreshVisibility()
   });
 }
@@ -60,7 +60,9 @@ export function stateOf(a) {
     blood: r("blood").value, selfcontrol: n(a.system?.advantages?.virtues?.selfcontrol?.permanent),
     woundPenalty: n(dmg.woundpenalty), incapacitated: /incap/i.test(String(dmg.woundlevel ?? "")),
     rage: rage.value, ragePerm: rage.perm || rage.max, angst: r("angst").value, paradox: r("paradox").value, banality: r("banality").value,
-    willpower: wp.value, willpowerPerm: wp.perm || n(a.system?.advantages?.willpower?.permanent)};
+    willpower: wp.value, willpowerPerm: wp.perm || n(a.system?.advantages?.willpower?.permanent),
+    // B8039: also while a solo arrival's sheet is not yet marked ready (WoDX Creation's unfinished)
+    building: !!foundry.applications.instances?.get?.(`wodx-wizard-${a.id}`)?.rendered || (() => { try { return !!game.modules.get("wodx-creation")?.api?.unfinished?.(a); } catch (e) { return false; } })()};
 }
 
 export function refreshScreen() {
@@ -189,7 +191,7 @@ export function refreshVisibility() {
 export async function whoSees(token, {quiet = false, only = null} = {}) {
   if ( !game.user.isGM || !token?.actor ) return null;
   let RR = null;
-  try { RR = await import("../../wodx-npc/scripts/routine-rules.mjs"); } catch (e) { RR = null; }
+  try { RR = await import("../../wodx-rules/npc/routine-rules.mjs"); } catch (e) { RR = null; }
   if ( !RR?.notice ) { ui.notifications.warn("WoDX Senses needs WoDX NPC's noticing rules for this."); return null; }
   const scene = token.document.parent;
   const t = token.actor;
@@ -298,6 +300,9 @@ export function setupPerception(helpers) {
   Hooks.once("ready", () => { try { installVisibility(); refreshScreen(); } catch (e) { console.warn(`${MOD} | perception`, e); } });
   for ( const h of ["updateActor", "updateItem", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "controlToken", "canvasReady"] )
     Hooks.on(h, () => { refreshScreen(); if ( h === "controlToken" || h === "canvasReady" ) drawTrails(); });
+  // B6710: the hunger line waits while the character wizard is open, and shows once it closes
+  for ( const h of ["renderApplicationV2", "closeApplicationV2"] )
+    Hooks.on(h, app => { if ( String(app?.id ?? "").startsWith("wodx-wizard-") ) refreshScreen(); });
   Hooks.on("updateToken", (doc, changes) => {
     if ( "x" in (changes ?? {}) || "y" in (changes ?? {}) ) setTimeout(() => autoNotice(doc).catch(e => console.warn(`${MOD} | noticing`, e)), 300);
     record(doc, changes);

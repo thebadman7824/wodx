@@ -10,9 +10,9 @@ import {dirname, join} from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const src = p => readFileSync(join(root, p), "utf8");
-const MV = await import(pathToFileURL(join(root, "modules/wodx-combat/scripts/movement-rules.js")));
-const CK = await import(pathToFileURL(join(root, "modules/wodx-actions/scripts/checks-rules.js")));
-const AR = await import(pathToFileURL(join(root, "modules/wodx-actions/scripts/rules.js")));
+const MV = await import(pathToFileURL(join(root, "modules/wodx-rules/combat/movement-rules.js")));
+const CK = await import(pathToFileURL(join(root, "modules/wodx-rules/actions/checks-rules.js")));
+const AR = await import(pathToFileURL(join(root, "modules/wodx-rules/actions/rules.js")));
 
 test("Rise and wing and bat forms give flight; leaps, wall walks and the Coward's Flight do not", () => {
   assert.equal(MV.abilities([{name: "Risen", key: "wodx-effect-rise"}]).fly, true);
@@ -155,7 +155,7 @@ test("each stance changes rolls, not only speed", () => {
     assert.ok(Object.keys(s.own).length || Object.keys(s.vs).length || s.cannot, `${k} changes something`);
     assert.ok(s.note, `${k} says why`);
   }
-  // Ben's example: prone helps Stealth, and makes the prone one harder to notice
+  // The owner's example: prone helps Stealth, and makes the prone one harder to notice
   assert.equal(MV.rollStance("prone", ["stealth"]).diff, -2);
   assert.equal(MV.spotStance("prone"), 1);
   assert.equal(MV.rollStance("flying", ["perception"]).diff, -1);

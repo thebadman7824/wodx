@@ -118,7 +118,7 @@
 			"specialitylevel": "Number of dots for Speciality",
 			"specialitylevelhint": "What is the normal number of dots needed to be able to set a speciality, default 4.",
 			"attributesettings": "Settings for attributes",
-			"attributesettingshint": "Controls which attributes appear on sheets. 20th edition uses Appearance and Perception. 5th edition replaces them with Composure and Resolve. This setting does not calculate Willpower — that is handled by the separate Willpower setting. Default is 20th edition. Restart Foundry VTT after changing this.",
+			"attributesettingshint": "Controls which attributes appear on sheets. 20th edition uses Appearance and Perception. 5th edition replaces them with Composure and Resolve. This setting does not calculate Willpower: the separate Willpower setting does that. Default is 20th edition. Restart Foundry VTT after changing this.",
 			"observersactorpermission": "Observers full view permission",
 			"observersactorpermissionhint": "This settings able it to limit how much an observer can see of a sheet, either they can see the full sheet or they can only see the Bio tab.",
 			"limitedactorpermission": "Limited users has full view permission",
@@ -2025,7 +2025,7 @@
 			"rollinginitiative": "Rolling initiative",
 			"rollingsoak": "Rolling soak",
 			"rollingremainactive": "Roll to remain active",
-			"rollingremainactivetext": "Each success heals one health level of any kind of damage. No matter how much damage is healed, the character enters a berserk frenzy. A werewolf gains a Battle Scar whenever they successfully remain active.",
+			"rollingremainactivetext": "Every success mends one health level, whatever the damage type. However much is mended, the character falls into a berserk frenzy. A werewolf gains a Battle Scar whenever they successfully remain active.",
 			"addedautosucc": "The roll add {0} automatic successes",
 			"usingwillpower": "Using Willpower",
 			"nowillpower": "{name} has no temporary Willpower left!",
@@ -2119,7 +2119,7 @@
 				"selectshape": "Shape to turn into"
 			},
 			"shapeform": {
-				"failed": "Shape change failed — form not activated."
+				"failed": "Shape change failed: the form is not active."
 			},
 			"migrationwizard": {
 				"title": "Migration Information",

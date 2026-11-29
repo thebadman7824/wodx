@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {generationRow, childeGeneration, findClan, clanDisciplines, ghoulDisciplineCap, ghoulBloodMax, ghoulCanLearn,
-  bondStage, xpCost, traitMax} from "../scripts/rules.mjs";
+  bondStage, xpCost, traitMax} from "../../wodx-rules/creation/rules.mjs";
 
 test("generation chart (V20DA p. 340)", () => {
   assert.deepEqual(generationRow(12), {generation: 12, maxTrait: 5, bloodMax: 11, perTurn: 1});
@@ -17,7 +17,7 @@ test("a childe is one Generation further from Caine", () => {
   assert.equal(childeGeneration(undefined), null);
 });
 
-test("clan names as Rothenstein and upstream write them", () => {
+test("clan names as the first chronicle's sheets and upstream write them", () => {
   assert.equal(findClan("Old Clan Tzimisce").id, "tzimisce");
   assert.equal(findClan("wod.bio.vampire.gangrel").id, "gangrel");
   assert.equal(findClan("Salubri (Healer)").id, "salubri-healer");

@@ -8,7 +8,7 @@ import {dirname, join} from "node:path";
 /* The town generator's households by region (settle.py, B3290 to B3293) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const W = await import(join(root, "modules/wodx-chronicle/scripts/world-rules.mjs"));
+const W = await import(join(root, "modules/wodx-rules/chronicle/world-rules.mjs"));
 const py = (() => { for ( const p of ["python3", "python"] ) { try { execFileSync(p, ["--version"]); return p; } catch (e) { /* next */ } } return null; })();
 const run = code => JSON.parse(execFileSync(py, ["-c", code], {cwd: join(root, "tools/mapgen"), encoding: "utf8"}));
 
@@ -79,7 +79,7 @@ print(json.dumps(miss))`);
 });
 
 test("settle: the Settlements window says whose trades a record follows", async () => {
-  const SR = await import(join(root, "modules/wodx-npc/scripts/settlement-rules.mjs"));
+  const SR = await import(join(root, "modules/wodx-rules/npc/settlement-rules.mjs"));
   const base = {format: SR.FORMAT, version: 1, id: "x", year: 1965, households: [{id: "x.a", people: ["mayor"]}]};
   const fr = SR.readRecord({...base, region: "france", tradeAge: "postwar"}).data;
   assert.equal(fr.tradeAge, "postwar");
@@ -88,7 +88,7 @@ test("settle: the Settlements window says whose trades a record follows", async 
   assert.match(SR.regionWords(SR.readRecord(base).data), /Moravia and the Bohemian crown lands/);
 });
 
-/* Ben's picks on the Town Households desk (B3295 to B3299) */
+/* The owner's picks on the Town Households desk (B3295 to B3299) */
 test("settle: every region has its own turning years, with a colonial age where a foreign power ruled", { skip: !py }, () => {
   const got = run(`import json, settle, regiontrades as RT
 print(json.dumps({"keys": sorted(RT.YEARS), "y1980": {r: settle.trade_age(1980, r) for r in RT.YEARS}, "at": {r: [settle.trade_age(y, r) for y in (1700, 1800, 1900, 1925, 1970, 1995, 2040)] for r in RT.YEARS}}))`);

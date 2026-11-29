@@ -8,7 +8,7 @@
  * wait in the approval queue, the Storyteller's keywords stay the Storyteller's call (route in effects-rules.js).
  * Passive powers, and powers with an effects spec of their own (path magic, Numina), are left out.
  */
-import { KEYWORDS, stOutcomes } from "./effects-rules.js";
+import { KEYWORDS, stOutcomes } from "../../wodx-rules/actions/effects-rules.js";
 import { keywordsOf, slugOf } from "./power-keywords.js";
 
 /** Keywords that only make sense on someone else: with no target they are dropped, never turned on the user. */
@@ -30,8 +30,11 @@ export function powerKeywords(set, id, name = "", line = null) {
  * its Harm is left out.
  */
 export function powerOutcomes(kw, successes, {label = "", source = "", hasTarget = false, noRoll = false} = {}) {
-  const s = Number(successes) || 0;
-  if ( !kw || kw.passive || s < 1 ) return {results: [], skipped: []};
+  // B6853: a passive power picked from the menu is turned on for its time with no roll, one success (Heightened Senses,
+  // Majesty, Survivor: the books have them always ready, so using one is the moment it starts counting)
+  if ( kw?.passive ) noRoll = true;
+  const s = kw?.passive ? Math.max(1, Number(successes) || 0) : Number(successes) || 0;
+  if ( !kw || s < 1 ) return {results: [], skipped: []};
   const results = [], skipped = [];
   for ( const raw of kw.keywords ?? [] ) {
     // B5787: "boost:sap", "fortune:curse", "fear:calm": a keyword with its flavour, for a chain of keywords

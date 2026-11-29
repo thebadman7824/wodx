@@ -16,6 +16,7 @@
  *  10. clean up: scene, actors, messages, settings, approvals, the clock
  * Result: Data/wodx-gate/gateautomation-result.json.
  */
+import {handsOnStart} from "./kit.mjs";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const STEPS = 10;
 const CH = "wodx-chronicle";
@@ -30,7 +31,10 @@ async function save(R) {
 const atLeast = (id, v) => { const m = game.modules.get(id); return !!m?.active && !foundry.utils.isNewerVersion(v, m.version); };
 const get = (m, k) => { try { return game.settings.get(m, k); } catch (e) { return undefined; } };
 
-export async function run() {
+// B6994 (#1824): the gate starts from Hands on, since new worlds start at Balanced (tools/gate/kit.mjs)
+export async function run() { const back = await handsOnStart(); try { return await body(); } finally { await back(); } }
+
+async function body() {
   const R = {started: new Date().toISOString(), world: game.world.id, steps: [], errors: [], notes: []};
   const ok = (name, pass, detail = {}) => R.steps.push({name, pass: !!pass, ...detail});
   if ( game.world.id !== "rothenstein-wodx" ) { ok("0. world", false, {error: "Run this gate in rothenstein-wodx only"}); return save(R); }
@@ -72,7 +76,7 @@ export async function run() {
     await sleep(300);
     const a2 = get(CH, "autoApprove") ?? {};
     // B3521: a player's own request, ticket or roster addition always waits, even Hands off
-    const {NEVER_AUTO} = await import("/modules/wodx-chronicle/scripts/approvals-rules.mjs");
+    const {NEVER_AUTO} = await import("/modules/wodx-rules/chronicle/approvals-rules.mjs");
     const kinds = C.approvals.types().filter(t => !NEVER_AUTO.includes(t.type));
     ok("4. Hands off", get("wodx-combat", "turnConductor") === "everyone" && get("wodx-targeting", "mode") === "everyone"
       && kinds.every(t => a2[t.type] === true) && NEVER_AUTO.every(t => a2[t] !== true),
@@ -131,7 +135,10 @@ export async function run() {
     await combat.startCombat();
     await sleep(500);
     await combat.combatants.find(c => c.tokenId === tf.id)?.update({defeated: true});
-    for ( let i = 0; i < 4 && game.combats.get(combat.id); i++ ) { await game.combats.get(combat.id)?.nextTurn(); await sleep(600); }
+    // #2675: the next turn waits for the fight-end check of the last one, or it can land on a fight being deleted
+    const FEnd = game.modules.get("wodx-combat").api?.fightEnd;
+    const settle = async () => { await sleep(100); await FEnd?.idle?.(); await sleep(FEnd?.idle ? 150 : 600); };
+    for ( let i = 0; i < 4 && game.combats.get(combat.id); i++ ) { await game.combats.get(combat.id)?.nextTurn(); await settle(); }
     const ended = !game.combats.get(combat.id);
     ok("8. fight ends", ended, {left: !!game.combats.get(combat.id), watch: game.combats.get(combat.id)?.getFlag("wodx-combat", "endWatch") ?? null});
     if ( game.combats.get(combat.id) ) await game.combats.get(combat.id).delete();

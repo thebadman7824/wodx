@@ -14,8 +14,8 @@
  * Pure rules: sunlight-rules.js. Built by main.js with its helpers (ctx).
  */
 
-import * as S from "./sunlight-rules.js";
-import * as KRG from "./kindred-rules.js";
+import * as S from "../../wodx-rules/actions/sunlight-rules.js";
+import * as KRG from "../../wodx-rules/actions/kindred-rules.js";
 import * as P from "./profiles.js";
 import { searchBox } from "../../wodx-chronicle/scripts/search.mjs";
 import { floatLocal } from "./daysleep.js";
@@ -63,12 +63,12 @@ export function build(ctx) {
     /** The sun now: {altitude, azimuth, phase, dateLabel, timeLabel, toDawn (s)}. */
     async function sunNow(time = game.time.worldTime, scene = globalThis.canvas?.scene ?? null) {
         try {
-            const cal = await import("../../wodx-chronicle/scripts/calendar.mjs");
-            const cm = await import("../../wodx-chronicle/scripts/calendar-math.mjs");
+            const cal = await import("../../wodx-rules/core/calendar.mjs");
+            const cm = await import("../../wodx-rules/core/calendar-math.mjs");
             let lat = game.settings.get("wodx-chronicle", "latitude");
             // 3.50.0: a scene far from home keeps its own latitude and hour (WoDX Chronicle 0.39.0, B1969)
             try {
-                const PR = await import("../../wodx-chronicle/scripts/place-rules.mjs");
+                const PR = await import("../../wodx-rules/chronicle/place-rules.mjs");
                 const pt = PR.placeTime(scene?.flags?.["wodx-chronicle"]?.place ?? {}, time, lat);
                 lat = pt.latitude; time = pt.time;
             } catch (e) { /* older Chronicle */ }
@@ -181,7 +181,7 @@ export function build(ctx) {
             await showBurn(actor, true, r?.rot ? `Rots: ${r.rot}` : "Endures the sun");
             return r;
         }
-        // B5096: Golconda's grace, one step weaker on the ladder (Ben's pick, a house rule)
+        // B5096: Golconda's grace, one step weaker on the ladder (the owner's pick, a house rule)
         let graced = false;
         if (actor?.getFlag?.(MOD, "golconda") && (() => { try { return setting("golcondaRules") !== false; } catch (e) { return true; } })()) {
             const weaker = KRG.golcondaSun(light);
@@ -335,18 +335,30 @@ export function build(ctx) {
         const regionOpts = [];
         for (const sc of scenes) for (const r of sc.regions ?? []) regionOpts.push([`${sc.id}|${r.id}`, `${sc.name}: ${r.name}`]);
         const here = tok ? [...(tok.document?.regions ?? [])][0] : null;
-        const content = `<form><p><b>${esc(actor.name)}</b>: ${sun.phase === "night" ? `night; dawn in ${sun.toDawn !== null ? Math.round(sun.toDawn / 60) : "?"} minutes` : `${sun.phase}: the sun ${Math.round(sun.altitude)}° up`}.${ex ? ` Now: ${ex.exposed ? `<b>in sunlight</b> (${esc(ex.why)})` : esc(ex.why)}.` : ""}</p>
-          <div class="form-group"><label><input type="checkbox" name="cover" ${actor.getFlag(MOD, "sunCover") ? "checked" : ""}/> Heavily clothed: cloak, hood, gloves (light counts as "covered", soak 5)</label></div>
-          <div class="form-group"><label><input type="checkbox" name="buried" ${actor.getFlag(MOD, "buried") ? "checked" : ""}/> Buried in the earth (safe from the sun)</label></div>
-          <div class="form-group"><label><input type="checkbox" name="vigil" ${actor.getFlag(MOD, "dawnVigil") ? "checked" : ""}/> At dawn, try to stay awake (the Road at difficulty 8 is rolled by itself; V20 pp. 262-263)</label></div>
-          <fieldset><legend>Haven (${esc(h.where)})</legend>
-            <div class="form-group"><label>Haven</label>${scenes.length > 4 ? searchBox("select[name=haven]", "Search scenes…", "Search scenes") : ""}<select name="haven">
-              <option value="keep">Keep as it is</option>
-              ${tok ? `<option value="here">Where the token stands now${here ? ` (${esc(here.name)})` : ""}</option>` : ""}
+        // B8054 (#2502): the haven is a place the player sees and picks (the room, house or map they stand in); the rule
+        // for being covered is one plain line, and the window says how each stands now. The full lists are the Storyteller's.
+        const gm = !!game.user.isGM;
+        const hereName = here?.name ?? tok?.document?.parent?.name ?? "";
+        const dawnText = sun.phase === "night" ? `It is night; dawn comes in ${sun.toDawn !== null ? Math.round(sun.toDawn / 60) : "?"} minutes.` : `It is ${sun.phase}: the sun is ${Math.round(sun.altitude)}° up.`;
+        const nowText = ex ? (ex.exposed ? `<b>${esc(actor.name)} is in sunlight now</b> (${esc(ex.why)}).` : `${esc(actor.name)} is out of the sun now (${esc(ex.why)}).`) : "";
+        const havenNow = h.set ? `The haven is <b>${esc(h.where)}</b>; ${esc(actor.name)} is ${h.inside ? "<b>in it now</b>" : "<b>not in it now</b>"}.` : `<b>No haven is set.</b> At dawn, ${esc(actor.name)} sleeps wherever they are.`;
+        const content = `<form><p>${dawnText} ${nowText}</p>
+          <fieldset><legend>Haven</legend>
+            <p>${havenNow}</p>
+            <div class="form-group"><label>Set the haven</label><select name="haven" data-fixed>
+              <option value="keep">Keep it as it is</option>
+              ${tok ? `<option value="here"${!h.set ? " selected" : ""}>Here, where ${esc(actor.name)} stands${hereName ? `: ${esc(hereName)}` : ""}</option>` : ""}
               <option value="clear">No haven</option>
-              ${scenes.map(sc => `<option value="scene|${sc.id}" ${cur.sceneId === sc.id && !cur.regionId ? "selected" : ""}>The whole scene: ${esc(sc.name)}</option>`).join("")}
+              ${gm ? scenes.map(sc => `<option value="scene|${sc.id}">The whole map: ${esc(sc.name)}</option>`).join("") : ""}
             </select></div>
-            ${regionOpts.length ? `<div class="form-group"><label>Or a region</label>${regionOpts.length > 5 ? searchBox("select[name=region]", "Search regions…", "Search regions") : ""}<select name="region"><option value="">— none —</option>${regionOpts.map(([v, l]) => `<option value="${v}" ${`${cur.sceneId}|${cur.regionId}` === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>` : ""}
+            <p class="wodx-quiet">A haven is the room or house marked on the map${here ? "" : " (this map has no marked room here, so the whole map counts)"}. At dawn the window says whether ${esc(actor.name)} is inside it.</p>
+            ${gm && regionOpts.length ? `<div class="form-group"><label>Or a marked room (Storyteller)</label>${regionOpts.length > 5 ? searchBox("select[name=region]", "Search regions…", "Search regions") : ""}<select name="region"><option value="">None</option>${regionOpts.map(([v, l]) => `<option value="${v}" ${`${cur.sceneId}|${cur.regionId}` === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>` : ""}
+          </fieldset>
+          <fieldset><legend>Against the sun</legend>
+            <div class="form-group"><label><input type="checkbox" name="cover" ${actor.getFlag(MOD, "sunCover") ? "checked" : ""}/> Covered: cloak, hood and gloves over all the skin</label></div>
+            <p class="wodx-quiet">Covered means no bare skin: any sunlight then counts as covered light, soaked at difficulty 5. Uncovered, it counts as the light that falls there (direct sun soaks at 10). Only Fortitude soaks sunlight; without it, none is soaked.</p>
+            <div class="form-group"><label><input type="checkbox" name="buried" ${actor.getFlag(MOD, "buried") ? "checked" : ""}/> Buried in the earth: the sun cannot reach them</label></div>
+            <div class="form-group"><label><input type="checkbox" name="vigil" ${actor.getFlag(MOD, "dawnVigil") ? "checked" : ""}/> Try to stay awake at dawn (the Road is rolled at difficulty 8; V20DA p. 336)</label></div>
           </fieldset></form>`;
         return dialog(`Sun and haven: ${actor.name}`, content, "Save", async fd => {
             await ctx.setFlag(actor, "sunCover", fd.cover ? true : null);
@@ -364,7 +376,7 @@ export function build(ctx) {
             }
             if (haven || fd.haven === "clear") await ctx.setFlag(actor, "haven", haven);
             const h2 = havenStatus(actor);
-            return post(actor, `${actor.name}: sun and haven`, `<div class="vta-note">${fd.cover ? "Heavily clothed." : "Not covered."}${fd.buried ? " Buried in the earth." : ""}${fd.vigil ? " Tries to stay awake at dawn." : ""} Haven: ${esc(h2.where)}.</div>`);
+            return post(actor, `${actor.name}: sun and haven`, `<div class="vta-note">Haven: ${esc(h2.where)}${h2.set ? (h2.inside ? ", and in it now" : ", not in it now") : ""}. ${fd.cover ? "Covered: sunlight soaks at difficulty 5." : "Not covered: sunlight soaks as the light there (direct sun at 10)."}${fd.buried ? " Buried in the earth." : ""}${fd.vigil ? " Tries to stay awake at dawn." : ""}</div>`);
         }, { width: 520 });
     }
 
@@ -415,11 +427,11 @@ export function build(ctx) {
 
 /** Settings this part adds (registered by main.js). */
 export function registerSettings(register) {
-    game.settings.register(MOD, "sunDamage", { name: "Sunlight damage", hint: "When a Cainite stands in sunlight (a Sunlight region, a region named sunlit, or the open on a scene marked outdoors, outside walls' shadows): roll and apply it each turn of a fight, on stepping into the sun and while the clock runs; or post a card with a button; or nothing.",
+    game.settings.register(MOD, "sunDamage", { name: "Sunlight damage", hint: "A vampire standing in sunlight takes its damage each turn (or a card offers it, or nothing happens).",
         scope: "world", config: true, type: String, default: "apply", choices: { apply: "Roll and apply it", prompt: "A card with a button", off: "Off" } });
     register("dawnWarnings", "Warn before dawn", "Whispered cards 30 and 10 minutes before sunrise, saying whether each Cainite is in their haven.", Boolean, true);
     register("wallHeight", "Height of walls (feet)", "For the shadows walls cast by day; a scene can set its own in Sky and sun.", Number, 10);
-    game.settings.register(MOD, "sky", { name: "Sky", hint: "The weather caps sunlight: cloudy days are \"cloudy\" (soak 9), heavy cloud, rain or fog \"faint\" (soak 3). Also set from Sky and sun.",
+    game.settings.register(MOD, "sky", { name: "Sky", hint: "Bad weather weakens sunlight: cloud makes it milder, and heavy cloud, rain or fog milder still. Sky and sun sets it too.",
         scope: "world", config: true, type: String, default: "clear", choices: Object.fromEntries(Object.entries(S.SKIES).map(([k, v]) => [k, v.label])) });
     game.settings.register(MOD, "dawnWarned", { scope: "world", config: false, type: Object, default: {} });
 }

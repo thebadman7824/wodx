@@ -14,11 +14,11 @@
  * The active Storyteller's client keeps the scene's echoes (flags.wodx-senses.echoes) and strain marks
  * (flags.wodx-senses.strain) from map events, wounds, crossings and vulgar magick (hook wodxMagickWorked).
  */
-import * as O from "./otherworld-sight-rules.mjs";
+import * as O from "../../wodx-rules/senses/otherworld-sight-rules.mjs";
 import {detectProfile} from "../../wodx-actions/scripts/profiles.js";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-senses", SOCKET = `module.${MOD}`;
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -37,7 +37,7 @@ let castPlan = null;
 
 export function registerOtherSight() {
   game.settings.register(MOD, "otherAuto", {
-    name: "My character's own eyes", hint: "A wraith sees the living scene from the Shadowlands and a changeling (or an enchanted mortal) sees the chimerical world without pressing My sight. Off: only the sights I choose.",
+    name: "My character's own eyes", hint: "A wraith sees the living world and a changeling the chimerical one without pressing My sight. Off: only the sights I choose.",
     scope: "client", config: true, type: Boolean, default: true, onChange: () => Hooks.callAll("sightRefresh")
   });
 }
@@ -68,7 +68,7 @@ export function sightNow(a, chosen) {
 
 /** A mage's sight costs the casting roll. Returns true when it holds. */
 export async function rollFor(a, sight) {
-  if ( !castPlan ) { try { castPlan = (await import("../../wodx-actions/scripts/mage-da-rules.js")).castPlan; } catch (e) { castPlan = null; } }
+  if ( !castPlan ) { try { castPlan = (await import("../../wodx-rules/actions/mage-da-rules.js")).castPlan; } catch (e) { castPlan = null; } }
   const plan = O.mageRoll(traitsOf(a), sight, {castPlan});
   if ( !plan || plan.dice <= 0 ) { ui.notifications.warn(`${a.name} has no dice for ${O.OTHER[sight].label}.`); return false; }
   const ok = await foundry.applications.api.DialogV2.confirm({window: {title: O.OTHER[sight].label},
@@ -243,7 +243,8 @@ export function drawOther(layer, sight, a) {
     const links = [];
     for ( const r of scene.regions ?? [] ) for ( const b of r.behaviors ?? [] ) {
       if ( b.type !== "teleportToken" || b.disabled ) continue;
-      let to = null; try { const dest = fromUuidSync(b.system?.destination); to = dest?.parent?.name ?? dest?.name ?? null; } catch (e) { to = null; }
+      // B6791: Foundry 14's Teleport Token keeps a set of destinations (WoDX's ways write system.destinations)
+      let to = null; try { const d = b.system?.destinations, uuid = d ? [...d][0] : b.system?.destination; const dest = uuid ? fromUuidSync(uuid) : null; to = dest?.parent?.navName || dest?.parent?.name || dest?.name || null; } catch (e) { to = null; }
       const s = r.shapes?.[0]; if ( !to || !s ) continue;
       links.push({x: num(s.x) + num(s.width) / 2 || num(s.points?.[0]), y: num(s.y) + num(s.height) / 2 || num(s.points?.[1]), to});
     }

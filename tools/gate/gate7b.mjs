@@ -39,20 +39,27 @@ const lastCard = (tokUuid, after) => game.messages.contents.filter(m => m.getFla
 const zero = {bashing: 0, lethal: 0, aggravated: 0};
 const dmgOf = a => { const ct = C().corpusTrack(a), d = ct?.damage ?? a.system?.health?.damage ?? {}; return {bashing: num(d.bashing), lethal: num(d.lethal), aggravated: num(d.aggravated)}; };
 
+/** B7312: what makes an actor obvious to WoDX NPC (its own rule, wodx-npc main.mjs obvious()), for a failure's detail. */
+const OBVIOUS_EFFECT = /crinos|hispo|glabro|shape of the beast|horrid form|vicissitude|tenebrous form|wings|bestial|monstrous/i;
+const showsWhat = a => ["spirit", "wraith"].includes(C().getKind?.(a)) || [...(a?.effects ?? [])].some(e => OBVIOUS_EFFECT.test(e.name ?? "")) || !!a?.getFlag?.(MOD, "obvious");
+
 /** Rothenstein's NPCs, one per template (sheets with no player owner), and a player's character. */
-function cast() {
+export function cast() {
   const R = npc().rules;
   const npcs = game.actors.filter(a => !a.hasPlayerOwner && ["PC", "Mortal", "Vampire", "Werewolf", "Wraith", "Hunter", "Creature", "Changing Breed"].includes(a.type));
   const byTemplate = new Map();
   for ( const a of npcs ) { const t = R.templateFor(infoOf(a)); if ( !byTemplate.has(t) ) byTemplate.set(t, a); }
-  const hero = game.actors.find(a => a.hasPlayerOwner && a.type !== "Group");
+  // B7656: the hero is a PC a mortal can look at without fleeing. A wraith or spirit PC (or one showing an obvious
+  // power) made a guard-template runner flee instead of walking round the wall, so that step tested the wrong thing
+  const pcs = game.actors.filter(a => a.hasPlayerOwner && a.type !== "Group");
+  const hero = pcs.find(a => !showsWhat(a)) ?? pcs[0];
   const fighter = ["neonate", "ghoul", "guard", "garou", "hunter", "elder"].map(t => byTemplate.get(t)).find(Boolean) ?? [...byTemplate.values()][0];
   const runner = ["guard", "ghoul", "neonate", "hunter", "civilian"].map(t => byTemplate.get(t)).find(a => a && a !== fighter) ?? fighter;
   const kindred = byTemplate.get("neonate") ?? byTemplate.get("elder") ?? null;
   return {byTemplate, hero, fighter, runner, kindred};
 }
 
-async function arena(roles) {
+export async function arena(roles) {
   // B6050: a fresh arena every run. A kept one carried its tokens' wounds, frenzy and moves from run to run (and into
   // the lane snapshots), so the plan steps passed on one lane and failed on another
   for ( const old of game.scenes.filter(s => s.getFlag(MOD, "gateArena")) ) {
@@ -111,18 +118,54 @@ async function turnTo(combat, tok) {
   await combat.update({turn: idx});
   await sleep(1600);
 }
+/**
+ * B7312, B7321: what the runner read when it chose, and what limits its move, for a failure's detail. The hero (Ada, a Wraith)
+ * frightens the guard in passing runs too, and the guard flees round the wall; in a failing run it "has nowhere to run".
+ */
+function whyRun(T) {
+  try {
+    const hero = T.hero.actor, p = npc().profileFor(T.runner.actor);
+    const plan = npc().planTurn(T.runner, game.combat), st = plan.fight?.state;
+    return {fears: p.fears ?? [], fleeAt: p.fleeAt, heroObvious: showsWhat(hero), heroKind: C().getKind?.(hero) ?? null,
+      heroEffects: [...(hero.effects ?? [])].map(e => e.name).slice(0, 12), heroNpcFlags: Object.keys(hero.flags?.[MOD] ?? {}),
+      heroLinked: !!T.hero.document.actorLink, enemies: (st?.enemies ?? []).map(e => ({name: e.name, obvious: e.obvious, fear: e.fearSources ?? [], sup: e.supernatural})),
+      wounds: st?.self?.wounds ?? null, options: plan.options.slice(0, 4).map(o => `${o.label} (${o.score}): ${o.why}`),
+      // passing runs flee too (cast and steps in the lane result files, 18 Nov); a failing one has nowhere to run, so what
+      // limits the runner's move: its movement as WoDX Combat reads it, its conditions, and where it and the tokens near it stand
+      move: C().movementFor?.(T.runner.actor) ?? null, conditions: [...(T.runner.actor?.statuses ?? [])],
+      cell: npc().cellOf(T.runner), near: canvas.tokens.placeables.filter(t => t !== T.runner && Math.hypot(t.x - T.runner.x, t.y - T.runner.y) <= 3 * canvas.grid.size).map(t => `${t.name}@${npc().cellOf(t).i},${npc().cellOf(t).j}`).slice(0, 10)};
+  } catch (e) { return {error: e.message}; }
+}
+/** B7312: whose turn it is, for a failure's detail. */
+const turnOf = combat => combat?.combatant ? {round: combat.round, turn: combat.turn, on: combat.combatant.name, token: combat.combatant.tokenId} : null;
 /** Make it this token's turn with WoDX NPC held off, then have it act in the mode given. Returns its card. */
 async function actNow(sc, combat, tok, mode) {
   await sc.setFlag(MOD, "mode", "off");
   await turnTo(combat, tok);
   await sc.setFlag(MOD, "mode", mode);
+  actNow.was = {...turnOf(combat), want: tok.id === combat.combatant?.tokenId};
   const msg = await npc().takeTurn(combat, {force: true});
   await sleep(1200);
   return msg ? game.messages.get(msg.id) : null;
 }
 
+/**
+ * B7651: gate7b moves the turns itself (turnTo) and makes the NPCs act with takeTurn. The turn conductor, when another
+ * gate's run leaves it on, ends turns by itself as well: it skips a combatant that cannot act, so the lost-action step
+ * found the next NPC's turn instead of the fighter's (job 2241). The conductor is off while this gate runs and put back after.
+ */
+const conductorNow = () => { try { return game.settings.get("wodx-combat", "turnConductor"); } catch (e) { return undefined; } };
+let conductorWas;
 export async function run() {
+  conductorWas = conductorNow();
+  if ( conductorWas !== undefined && conductorWas !== "off" ) await game.settings.set("wodx-combat", "turnConductor", "off");
+  try { return await body(); }
+  finally { if ( conductorWas !== undefined && conductorWas !== "off" ) await game.settings.set("wodx-combat", "turnConductor", conductorWas); }
+}
+
+async function body() {
   const {R, ok, step} = harness();
+  R.conductorAtStart = conductorWas ?? null;
   const startScene = canvas.scene;
   const roles = cast();
   R.cast = {hero: roles.hero?.name, fighter: roles.fighter?.name, runner: roles.runner?.name, kindred: roles.kindred?.name ?? null,
@@ -208,12 +251,21 @@ export async function run() {
     ok("the unseen: with the hero hidden, it searches", top.action === "search", {top: `${top.label}: ${top.why}`});
   });
   await step("the way round the wall: never through it", async () => {
+    // B7981: nightly job 2448 found the runner at row 5 column 5, beside the hero and on the hero's side of the wall,
+    // so the way was two squares and never went round. Record where it stood, and put it back at its start (column 14,
+    // position only) so the step tests the way round the wall and not whatever moved it in the steps before
+    R.runnerBefore = {cell: npc().cellOf(T.runner), turn: turnOf(combat), mode: sc.getFlag(MOD, "mode") ?? null,
+      moved: T.runner.document.getFlag("wodx-combat", "moved") ?? null};
+    if ( T.runner.document.x !== 1400 || T.runner.document.y !== 500 ) {
+      await T.runner.document.update({x: 1400, y: 500}, {animate: false, wodxMove: false});
+      await sleep(600);
+    }
     const a = npc().cellOf(T.runner), b = npc().cellOf(T.hero);
     const direct = npc().wallBetween({i: 5, j: 10}, {i: 5, j: 11}, T.runner);
     const way = npc().approach(T.runner, T.hero);
     const steps = (way.path ?? []).slice(1).map((c, k) => npc().wallBetween(way.path[k], c, T.runner));
     ok("the way round the wall: never through it", direct && !!way.path && steps.every(x => !x) && way.path.some(c => c.i >= 10),
-      {from: a, to: b, blockedStraight: direct, squares: way.path?.length ?? 0, cost: way.cost, through: way.path?.filter(c => c.j === 10 || c.j === 11)});
+      {from: a, to: b, blockedStraight: direct, squares: way.path?.length ?? 0, cost: way.cost, through: way.path?.filter(c => c.j === 10 || c.j === 11), before: R.runnerBefore});
   });
   await step("a large NPC (2x2) finds a way it fits through", async () => {
     await T.runner.document.update({width: 2, height: 2}, {animate: false});
@@ -255,6 +307,7 @@ export async function run() {
     T = Object.fromEntries(Object.entries(T).map(([k, t]) => [k, canvas.tokens.get(t.id)]));
   });
   await step("Auto: the NPC moves round the wall on its turn; Undo puts it back", async () => {
+    const t0 = Date.now();
     const start = {x: T.runner.document.x, y: T.runner.document.y};
     const msg = await actNow(sc, combat, T.runner, "auto");
     let done = msg?.getFlag(MOD, "plan")?.done;
@@ -273,7 +326,8 @@ export async function run() {
     await sleep(800);
     const back = T.runner.document.x === start.x && T.runner.document.y === start.y;
     ok("Auto: the NPC moves round the wall on its turn; Undo puts it back", !!done && moved && clean && back && msg.getFlag(MOD, "plan").done.undone,
-      {did: done?.text ?? msg?.getFlag(MOD, "plan")?.options?.[0]?.label ?? null, moved, squares: path.length, clean, back});
+      {did: done?.text ?? msg?.getFlag(MOD, "plan")?.options?.[0]?.label ?? null, moved, squares: path.length, clean, back, turn: actNow.was, why: whyRun(T),
+        cards: game.messages.contents.filter(m => m.getFlag(MOD, "plan")?.token === T.runner.document.uuid && m.timestamp >= t0).length});
   });
   await step("Auto: the fighter attacks; Undo takes the damage back", async () => {
     const before = dmgOf(T.hero.actor);
@@ -302,6 +356,23 @@ export async function run() {
     const cards = game.messages.contents.filter(m => m.timestamp >= t0 && m.getFlag(MOD, "plan"));
     ok("a player's character is never moved; Off means off", pc === null && off === null && !cards.some(m => [T.hero.document.uuid, T.fighter.document.uuid].includes(m.getFlag(MOD, "plan").token)),
       {cardsSince: cards.length});
+  });
+  // B6945: a failed stand-up spends the NPC's action this turn, so WoDX NPC says it cannot act and plans nothing
+  await step("a lost action: the fighter that failed to stand does not act", async () => {
+    const t0 = Date.now();
+    await sc.setFlag(MOD, "mode", "off");
+    await turnTo(combat, T.fighter);
+    await T.fighter.actor.setFlag("wodx-combat", "lostAction", {combat: combat.id, round: combat.round});
+    await sc.setFlag(MOD, "mode", "auto");
+    const was = {...turnOf(combat), want: T.fighter.id === combat.combatant?.tokenId, lost: T.fighter.actor.getFlag("wodx-combat", "lostAction") ?? null, conductor: conductorNow() ?? null};
+    const msg = await npc().takeTurn(combat, {force: true});
+    await sleep(800);
+    await T.fighter.actor.unsetFlag("wodx-combat", "lostAction");
+    const card = msg ? game.messages.get(msg.id) : null;
+    const plans = game.messages.contents.filter(m => m.timestamp >= t0 && m.getFlag(MOD, "plan")?.token === T.fighter.document.uuid);
+    ok("a lost action: the fighter that failed to stand does not act", /cannot act \(failed to stand up\)/.test(card?.content ?? "") && !plans.length,
+      {card: card?.content?.replace(/<[^>]+>/g, " ").trim().slice(0, 160) ?? null, plans: plans.length, turn: was,
+        cardToken: card?.getFlag(MOD, "plan")?.token ?? null, fighter: T.fighter.document.uuid});
   });
   await sc?.unsetFlag(MOD, "mode");
   if ( startScene && startScene.id !== canvas.scene?.id ) await startScene.view();

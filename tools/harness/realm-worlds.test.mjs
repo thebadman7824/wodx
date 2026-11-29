@@ -1,8 +1,8 @@
 /* WoDX Otherworlds 0.21.0 (B2556 to B2559): the coarse map of each realm past the near worlds. Pure rules. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as RW from "../../modules/wodx-otherworlds/scripts/realm-worlds-rules.mjs";
-import {REALMS, REALM_ORDER} from "../../modules/wodx-otherworlds/scripts/realm-maps-rules.mjs";
+import * as RW from "../../modules/wodx-rules/otherworlds/realm-worlds-rules.mjs";
+import {REALMS, REALM_ORDER} from "../../modules/wodx-rules/otherworlds/realm-maps-rules.mjs";
 
 const maps = Object.fromEntries(RW.REALM_IDS.map(id => [id, RW.build(id, {year: 1197})]));
 
@@ -66,7 +66,7 @@ test("0.22.0: ways in and out and located dangers are places; a traveller arrive
 });
 
 test("0.23.0: the book lookup's named places stand on the maps with what they are and their page; the notes come with the map", async () => {
-  const {PLACES, LAYOUT, CHANGE} = await import("../../modules/wodx-otherworlds/scripts/realm-places.mjs");
+  const {PLACES, LAYOUT, CHANGE} = await import("../../modules/wodx-rules/otherworlds/realm-places.mjs");
   assert.deepEqual(Object.keys(PLACES).sort(), [...RW.REALM_IDS].sort());
   let n = 0;
   for ( const id of RW.REALM_IDS ) {

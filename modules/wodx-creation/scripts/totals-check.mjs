@@ -4,8 +4,8 @@
  * nothing on the sheet changes.
  */
 import {esc} from "./actor-data.mjs";
-import {TOTALS, checkCreation} from "./totals-rules.mjs";
-import {defaultLine} from "../data/creation-totals.mjs";
+import {TOTALS, checkCreation} from "../../wodx-rules/creation/totals-rules.mjs";
+import {defaultLine} from "../../wodx-rules/creation/data/creation-totals.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 
 const {ApplicationV2} = foundry.applications.api;
@@ -36,7 +36,9 @@ export function totalsView(actor, lineId) {
     art: sum(i => i.type === "Power" && typed(/\.art$/)(i)),
     realm: sum(i => i.type === "Realm"),
     lore: sum(i => i.type === "Power" && typed(/lore/)(i)),
-    hekau: sum(i => i.type === "Power" && typed(/hekau/)(i))
+    hekau: sum(i => i.type === "Power" && typed(/hekau/)(i)),
+    // B7820: a mortal's Numina (HH2, Sorcerer Revised): the rating on each numina Power, not its sub-powers
+    numina: sum(i => i.type === "Power" && i.system?.type === "wod.types.numina")
   };
   // B5024: Pillars and Dominions as WoDX Actions keeps them; edges as Powers, with the hunter's Virtues in the same pool
   const fl = actor?.flags?.["wodx-actions"] ?? {};
@@ -57,7 +59,7 @@ export function totalsView(actor, lineId) {
 }
 
 const COST_LABEL = {road: "Humanity or Road", po: "P'o", hun: "Hun", chi: "Chi Virtues", martialArts: "Martial Arts", bloodPath: "Blood Sorcery path",
-  otherHorror: "Another Shade's Horror", horror: "The Shade's Horrors"};
+  otherHorror: "Another Shade's Horror", horror: "The Shade's Horrors", holyArt: "The Holy Art"};
 /** The costed Traits the check does not count (Willpower, Rage, Arete and the like). */
 function extras(L) {
   const counted = new Set(["attribute", "ability", "background", "virtue", ...(L.powers ?? []).map(p => p.key)]);

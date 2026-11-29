@@ -8,8 +8,8 @@ import {dirname, join} from "node:path";
 /* WoDX Solo, step 4 of The Lone Chronicle: the director, experience from the night's log, the recap (B6045 to B6049) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const D = await import(pathToFileURL(join(root, "modules/wodx-solo/scripts/director-rules.mjs")));
-const WR = await import(pathToFileURL(join(root, "modules/wodx-storyteller/scripts/wrapup-rules.mjs")));
+const D = await import(pathToFileURL(join(root, "modules/wodx-rules/solo/director-rules.mjs")));
+const WR = await import(pathToFileURL(join(root, "modules/wodx-rules/storyteller/wrapup-rules.mjs")));
 const DAY = 86400;
 const at = (night, hour) => (night * DAY) + (DAY / 2) + (hour * 3600); // hours after noon
 const NOW = at(100, 9); // night 100, 9 hours after noon
@@ -86,6 +86,11 @@ test("experience: what the log shows, by the line's own list, at most 5", () => 
   const deeds = D.nightDeeds({entries, me, ledger, night: 100, seenBefore: ["Olomouc"]});
   assert.deepEqual([deeds.there, deeds.danger, deeds.learning, deeds.success], [true, true, true, true]);
   assert.equal(deeds.why.learning, "saw Brno for the first time");
+  // B6896: an objective a map event finished counts as a success too
+  const mapDone = [{id: "m", kind: "objective", status: "kept", from: me, what: "reach the abbey", history: [{at: at(100, 5), what: "Done: reach the abbey."}]}];
+  assert.equal(D.nightDeeds({entries, me, ledger: mapDone, night: 100, seenBefore: ["Olomouc"]}).success, true);
+  const mapStep = [{...mapDone[0], status: "open", history: [{at: at(100, 5), what: "Step done: the gate."}]}];
+  assert.equal(D.nightDeeds({entries, me, ledger: mapStep, night: 100, seenBefore: ["Olomouc"]}).success, false);
   const reasons = WR.reasonsFor("vampire", {story: true});
   const ticks = D.xpTicks(deeds, reasons);
   assert.ok(ticks.includes("there") && ticks.includes("danger") && ticks.includes("success"));

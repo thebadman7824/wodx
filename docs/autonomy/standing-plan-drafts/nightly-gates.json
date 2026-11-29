@@ -1,0 +1,21 @@
+{
+ "id": "nightly-gates",
+ "standing": true,
+ "draft": true,
+ "approval": null,
+ "title": "Nightly full gate run on main",
+ "pc": "Secondary PC (lane 8)",
+ "class": "gates-run",
+ "commands": [
+  "node tools/pcq/nightly-gates.mjs"
+ ],
+ "schedule": "daily 05:00 UTC (existing task WoDX nightly gates on the Secondary PC)",
+ "checks": [
+  "gates"
+ ],
+ "job": {
+  "actions": [],
+  "paths": []
+ },
+ "note": "No report since 25 Nov; the cause is not checked."
+}

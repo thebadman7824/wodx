@@ -19,24 +19,27 @@
  *   menu / macros keep working from v1.x
  */
 
-import * as R from "./rules.js";
+import * as R from "../../wodx-rules/combat/rules.js";
 import * as P from "./profiles.js";
 import * as F from "./flavor.js";
 import * as AU from "./auto.js";
 import * as CD from "./conductor.js";
-import * as CR from "./conductor-rules.js";
+import * as CR from "../../wodx-rules/combat/conductor-rules.js";
 import * as ST from "./start.js";
 import * as FEnd from "./fight-end.js";
-import * as AM from "./ambush-rules.js";
+import * as AM from "../../wodx-rules/combat/ambush-rules.js";
 import * as MVJ from "./movement.js";
 import * as BD from "./body.js";
-import * as BodyRules from "./body-rules.js";
+import * as BodyRules from "../../wodx-rules/combat/body-rules.js";
 import * as AA from "./aftermath.js";
 import * as FTime from "./fight-time.js";
 import { searchBox } from "../../wodx-chronicle/scripts/search.mjs";
-import * as PW from "./powder-rules.js";
+import * as PW from "../../wodx-rules/combat/powder-rules.js";
 import * as MTD from "./mounted.js";
 import * as VH from "./vehicles.js";
+import * as SW from "./swarm.js";
+import * as SWR from "../../wodx-rules/combat/swarm-rules.js";
+import * as GM from "./garou-maneuvers.js";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const chronicle = () => game.modules?.get?.("wodx-chronicle")?.api ?? null;
 
@@ -52,14 +55,14 @@ function registerSettings() {
     const s = (key, name, hint, type, def, extra = {}) =>
         game.settings.register(MOD, key, { name, hint, scope: "world", config: true, type, default: def, ...extra });
     s("autoApply", "Apply damage automatically",
-        "Write damage to the target's health track as soon as the attack resolves. Off: the chat card shows an Apply button.",
+        "Damage goes on the target's health track as soon as the attack lands. Off: the card shows an Apply button.",
         Boolean, true);
     s("spendResources", "Deduct Willpower and blood",
         "Remove the Willpower and blood points spent in the attack and soak options from the character sheet.",
         Boolean, true);
     // B3921: Knocked down is read at the start of the fallen character's turn
     s("standUpRoll", "Roll to stand up when knocked down",
-        "At the start of a knocked-down character's turn, roll Dexterity + Athletics at difficulty 6 (V20 Dark Ages p. 348): a success stands them up at -2 Initiative next turn; a failure keeps them down and loses the action.", Boolean, true);
+        "A knocked-down character rolls to stand up at the start of their turn. A failure keeps them down and costs the action.", Boolean, true);
     s("celerityDice", "Celerity adds dice to Dexterity rolls",
         "Add Celerity dots to Dexterity-based attack and defense pools (never to Initiative, V20 p. 142).", Boolean, true);
     s("potenceDice", "Potence adds dice to Strength damage",
@@ -74,30 +77,34 @@ function registerSettings() {
     s("classicManeuvers", "Offer World of Darkness: Combat maneuvers",
         "Add Heavy/Quick Strike, Heavy/Quick Kick and Grapple from the 1996 supplement to the maneuver list (optional rules).",
         Boolean, false);
+    // B7694
+    s("companion2002Maneuvers", "Offer the Dark Ages Companion (2002) maneuvers",
+        "Adds Choke Hold, Gobbet Rend, Joint Break, Neck Snap and Tendon Slice to the maneuver list.",
+        Boolean, true);
     s("showKindMenus", "Show actor-type options",
         "Show the attacker/defender type selectors and the type-specific options (Rage, Glamour, Pathos, banes...) in the attack dialog.",
         Boolean, true);
     s("autoInitiative", "Roll initiative automatically",
-        "Roll everyone's initiative (d10 + Dexterity + Wits) when a fight starts, or at the start of every turn as VtDA20 does (printed p. 343).",
+        "Rolls everyone's initiative when a fight starts, or at the start of every turn as the book does.",
         String, "round", { choices: { round: "Every turn", start: "When the fight starts", off: "Off" } });
     s("flavorText", "Flavor text on attack cards",
-        "Add one short line of description under the dice of each attack card, picked to fit the outcome (miss, hit, heavy hit, soaked, botch). Edit the lines in scripts/flavor.js.",
+        "Adds one short line describing what happened to each attack card.",
         String, "all", { choices: { all: "Shown to everyone", gm: "Whispered to the GM", off: "Off" } });
     game.settings.register(MOD, "countShots", { name: "Count shots and reloads (house rule)",
-        hint: "Each shot uses one round from a ranged weapon that has a capacity on its sheet; an empty weapon must be reloaded first (one turn for a firearm, V20 p. 278; a crossbow takes longer). Bows and slings are never counted.",
+        hint: "Each shot uses a round, and an empty gun or crossbow has to be reloaded. Bows and slings are not counted.",
         scope: "world", config: true, type: Boolean, default: false });
     s("blackPowder", "Black powder misfires and wet powder",
-        "Matchlocks, wheellocks and flintlocks misfire on a botch, and on any 1 in rain or standing in water; heavy rain puts out a match and a misfire there wets the powder until the gun is reloaded. A gun that names no lock takes the lock of the year. Percussion caps and cartridges use the plain botch rule.",
+        "Old guns can misfire on a botch or in the wet, and rain puts out a lit match.",
         Boolean, true);
     s("movementLimit", "Movement in a fight",
-        "Count each token's movement in yards during its turn of a fight (walk 7, jog 12 + Dexterity, run 20 + 3 × Dexterity, Celerity added, wounds limiting it; VtDA20 pp. 333, 351). Works on gridless scenes. By default a player's move past the running speed (or a carrying or dragging pace) is stopped, and a player's attack after moving more than half the running speed is refused (the GM is never stopped, and only warned). Show the pace only to make both warnings.",
+        "Counts how far each token moves on its turn, and stops a move past its running speed. The Storyteller can hold Alt to move an NPC further.",
         String, "block", { choices: { block: "Show it, stop moves past the running speed and attacks after a long move", note: "Show the pace only (warnings)", off: "Off" } });
     s("turnMoves", "Moves out of turn",
-        "In a fight, players move a character's token only on that character's turn (a character holding the action steps in first). The Storyteller can always move any token, for a dodge, a shove or a fall.",
+        "Players can move a token only on that character's turn. The Storyteller can always move any token.",
         String, "off", { choices: CR.TURN_MOVES });
     // B6020
     s("conditionsHold", "Conditions hold the token",
-        "A player cannot move the token of a character who is Held, Completely immobilized, Staked, in Torpor, Incapacitated or Asleep, in a fight or out of one; Numbed moves at three-quarter pace. The Storyteller moves any token freely.",
+        "A player can't move a character who is held, staked, asleep or otherwise helpless.",
         Boolean, true);
 }
 const setting = k => game.settings.get(MOD, k);
@@ -227,11 +234,12 @@ function shieldsOf(actor) {
         const s = i.flags?.["wodx-library"]?.shield;
         if (s && i.system?.isequipped) shields.push({ name: i.name, parry: num(s.parry) || null, attack: num(s.attack), closeOnly: !!s.closeOnly });
     }
+    shields.push(...R.formDefences(actor?.items)); // B6729: Shroud of Flames, Radiant Aura, Mirage, Alter Size
     const mw = (actor?.items ?? []).filter(i => i.type === "Melee Weapon" && !i.system?.isnatural);
     const weapon = (mw.find(i => i.system?.isequipped) ?? null)?.name ?? "";
     // B5073: a shield needs a hand of its own; a burden may leave none for it
     const hb = MVJ.haulOfActor(actor), HR = game.modules.get("wodx-interactables")?.api?.haul?.rules;
-    if (hb && !hb.carried && HR && !HR.shieldHeld({ free: hb.free, weaponHands: weapon ? 1 : 0 })) return { shields: [], weapon: hb.free ? weapon : "" };
+    if (hb && !hb.carried && HR && !HR.shieldHeld({ free: hb.free, weaponHands: weapon ? 1 : 0 })) return { shields: shields.filter(s => s.attackRanged != null), weapon: hb.free ? weapon : "" };
     return { shields, weapon };
 }
 
@@ -290,6 +298,8 @@ function healthTrack(actor) {
     // recompute has run through bodyTotals; added here only when it has not)
     const body = toughness(actor);
     if (body?.bruised && !h.bruised?.wodxBody) totals.bruised += num(body.bruised);
+    // B6922: a Bodach's two fewer levels (C20 p. 373), when the stored totals do not carry them yet
+    if (body?.fewer && !R.FEWER_ORDER.some(k => h[k]?.wodxFewer)) for (const [k, cut] of Object.entries(R.fewerCuts(totals, body.fewer))) totals[k] -= cut;
     const d = h.damage ?? {};
     const damage = { bashing: num(d.bashing), lethal: num(d.lethal), aggravated: num(d.aggravated) };
     const max = R.WOUND_LEVELS.reduce((s, k) => s + totals[k], 0);
@@ -321,9 +331,11 @@ async function rollD10(n) {
 
 async function rollPool(dice, difficulty, opts = {}) {
     const diff = R.clampDifficulty(difficulty);
+    // B7120: rolled at 10, each point past it takes a success (M20 pdf 504)
+    const over = opts.over ?? R.overTen(difficulty);
     const { roll, faces } = await rollD10(dice);
-    const res = R.countSuccesses(faces, diff, opts);
-    return { ...res, roll, faces, dice, difficulty: diff };
+    const res = R.countSuccesses(faces, diff, { ...opts, over });
+    return { ...res, roll, faces, dice, difficulty: diff, wanted: diff + (res.over || 0) };
 }
 
 function diceHtml(faces, diff, specialty = false) {
@@ -383,7 +395,18 @@ function weaponList(actor) {
     try { const rw = VH.ramWeapon(actor); if (rw) list.push(rw); } catch (e) { /* no vehicle */ }
     const GXR = garouRules();
     const nat = GXR?.isShifter?.(actor) ? GXR.naturalWeapons(actor) : null;
+    // B7938: a fae's Monster's Mien, Beastly Visage and an earthen Elemental Form (Dark Ages: Fae pp. 106-107)
+    const fb = faeBodyOf(actor);
+    if (fb?.weapons?.horns) { const h = fb.weapons.horns; list.push({ id: "unarmed:horns", unarmed: true, natural: true, ranged: false, name: `Horns (${h.why}, ${h.type})`, attribute: "dexterity", ability: "brawl",
+        accuracy: 0, dmgAttr: "strength", dmgBonus: h.bonus, type: h.type, diff: 6, secondaryId: "", minStr: 0, piercing: 0, desc: h.ref }); }
     for (const [k, u] of Object.entries(R.UNARMED)) {
+        const fw = fb?.weapons?.[k];
+        if (!nat && (fw || (k === "bite" && fb?.biteDice))) {
+            const bonus = (fw ? fw.bonus : u.dmgBonus) + (k === "bite" ? num(fb.biteDice) : 0), type = fw?.type ?? (k === "bite" ? "bashing" : u.type);
+            list.push({ id: `unarmed:${k}`, unarmed: true, natural: true, ranged: false, ...u, type, dmgBonus: bonus,
+                name: `${k === "bite" ? "Bite" : k === "claw" ? "Claws" : "Punch"} (${fw?.why ?? "Beastly Visage"}, ${type})`, secondaryId: "", minStr: 0, piercing: 0, desc: fw?.ref ?? "Dark Ages: Fae p. 106" });
+            continue;
+        }
         if (nat && (k === "bite" || k === "claw")) {
             const type = nat[k];
             if (!type) continue;
@@ -424,6 +447,8 @@ function weaponAbility(actor, w) {
 
 /** WoDX Actions' Werewolf and Fera helpers, when that module is on (Phase 6b). */
 function garouRules() { return game.wodxActions?.garouRules ?? null; }
+/** B7938: a Dark Ages fae's Greater Features in the mien (WoDX Actions): {soak, names, weapons, biteDice} or null. */
+function faeBodyOf(actor) { try { return game.wodxActions?.faeBody?.(actor) ?? null; } catch (e) { return null; } }
 /** Soak options read from WoDX Actions: a demon's apocalyptic form {formOn}; a Dark Ages fae (DA:Fae pp. 88, 104) {lethalSoak, baneSoak}. */
 function soakOpts(actor, profile) {
     if (profile === "demon") {
@@ -551,12 +576,14 @@ export function corpusCondition(d, max) {
     return { key: "ok", label: "Corporeal" };
 }
 
-export async function applyDamage(actor, type, levels, { status = true } = {}) {
+export async function applyDamage(actor, type, levels, { status = true, swarmArea = false } = {}) {
     if (!actor) throw new Error("No actor");
     if (!actor.isOwner) {
         requestGM({ action: "applyDamage", uuid: actor.uuid, type, levels });
         return { requested: true };
     }
+    // B7677: a swarm counts its harm against its chart health, not a health track (V20 Dark Ages p. 399)
+    if (SWR.isSwarm(actor)) return SW.harm(actor, levels, { area: swarmArea });
     const ct = corpusTrack(actor);
     if (ct) {
         const before = { ...ct.damage };
@@ -611,7 +638,9 @@ function requestGM(payload) {
  * them, they are fired again there, with relayed: true. Documents travel as uuids and are found again on that side.
  * The Storyteller's own rolls are not sent, so nothing fires twice on one client.
  */
-const RELAYED = ["wodxAttackRolled", "wodxDamageApplied"];
+// B6787: wodxFed (WoDX Actions) too: its payload is the one argument, so it is fired again as it came, marked relayed
+const RELAYED = ["wodxAttackRolled", "wodxDamageApplied", "wodxFed"];
+const PAYLOAD_ONLY = ["wodxFed"];
 function relayHook(hook, subject, data = {}) {
     try {
         if (!RELAYED.includes(hook) || !subject?.uuid || isResponsibleGM() || !game.users.activeGM) return false;
@@ -627,6 +656,7 @@ async function onRelayedHook(p, subject) {
         const t = p.targetUuid ? await fromUuid(p.targetUuid).catch(() => null) : null;
         data.target = t?.actor ?? t ?? null;
     }
+    if (PAYLOAD_ONLY.includes(p.hook)) return Hooks.callAll(p.hook, data);
     Hooks.callAll(p.hook, subject, data);
 }
 
@@ -654,6 +684,7 @@ async function onSocket(p) {
     else if (p.action === "blinded") await chronicle()?.applyTimed?.(actor, { name: "Blinded", condition: "blinded", key: "wodx-blinded", duration: { kind: "scene" }, source: "WoDX house rule" });
     else if (p.action === "follow" && ["knockdown", "held", "staked"].includes(p.follow?.condition)) await markFollow(actor, p.follow);
     else if (p.action === "update") await actor.update(p.data);
+    else if (p.action === "disarm") { const it = actor.items?.get?.(p.itemId); if (it) await dropWeapon(actor, it, { yards: Number(p.yards) || 0, from: p.from ?? null }); }
     else if (p.action === "maim" && p.offer?.part) await BD.offerMaim(actor, p.offer, { attacker: p.by ? { name: String(p.by) } : null });
 }
 
@@ -679,9 +710,14 @@ function kindOpts(sel, autoLabel) {
         Object.entries(P.PROFILES).map(([k, v]) => `<option value="${k}" ${sel === k ? "selected" : ""}>${v.label}</option>`).join("");
 }
 
-function maneuverTable() {
-    return setting("classicManeuvers") ? { ...R.MANEUVERS, ...R.CLASSIC } : R.MANEUVERS;
+function maneuverTable(actor = null) {
+    const t = setting("classicManeuvers") ? { ...R.MANEUVERS, ...R.CLASSIC } : R.MANEUVERS;
+    const t2 = setting("companion2002Maneuvers") ? { ...t, ...R.DA2002 } : t;
+    // B7937: the Garou's maneuvers and pack tactics (Dark Ages: Werewolf pp. 102-105) for a shapechanger, and for lookups
+    return !actor || isShifterActor(actor) ? { ...t2, ...R.DAW } : t2;
 }
+function isShifterActor(a) { return getKind(a) === "lupine" || ["Werewolf", "Changing Breed"].includes(a?.type); }
+function garouForm(a) { try { return garouRules()?.info?.(a)?.form ?? "homid"; } catch (e) { return "homid"; } }
 
 function attackDialogHtml(attacker, target, weapons, selWeapon) {
     const aKind = getKind(attacker);
@@ -706,6 +742,8 @@ function attackDialogHtml(attacker, target, weapons, selWeapon) {
         return `<div class="form-group vtc-kind" data-kinds="${bo.kinds.join(" ")}"><label>${bo.label}${extra} [${r.ok ? r.value : "—"}]</label>
           <input type="number" name="boost_${bo.id}" value="0" min="0" max="${bo.max}" style="width:4em"/></div>`;
     }).join("");
+    // #2509 (desk pick): Aim at is the one control: a part of the body, or an item they hold; Targeting is gone
+    const aimField = `${aimHtml(target)}<input type="hidden" name="targeting" value="none"/>`;
     return `
 <form class="vtc-form">
   <p class="vtc-head"><b>${attacker.name}</b> attacks <b>${target ? target.name : "(no target)"}</b></p>
@@ -718,9 +756,8 @@ function attackDialogHtml(attacker, target, weapons, selWeapon) {
   </fieldset>` : ""}
   <fieldset><legend>Attack</legend>
     <div class="form-group"><label>Weapon</label>${weapons.length > 5 ? searchBox("select[name=weapon]", "Search weapons…", "Search weapons") : ""}<select name="weapon">${wOpts}</select></div>
-    <div class="form-group"><label>Maneuver</label><select name="maneuver" data-fixed>${opts(maneuverTable(), "normal")}</select></div>
-    <div class="form-group"><label>Targeting</label><select name="targeting" data-fixed>${opts(R.TARGETING, "none")}</select></div>
-    ${aimHtml(target)}
+    <div class="form-group"><label>Maneuver</label><select name="maneuver" data-fixed>${opts(maneuverTable(attacker), "normal")}</select></div>
+    ${aimField}
     <div class="form-group"><label>Range (ranged)</label><select name="range" data-fixed>${opts(R.RANGE, "short")}</select></div>
     <div class="form-group"><label>Position</label><select name="flank" data-fixed>
        <option value="auto" selected>Automatic: from the tokens' facing</option><option value="">Front</option><option value="flank">Flank (+1 die)</option><option value="rear">Rear (+2 dice)</option></select></div>
@@ -798,8 +835,16 @@ function resolveTokens(attackerArg, targetArg) {
  * since B6360). With the limit only shown, and always for the GM, that last one is a warning (pastWalk), not a refusal.
  */
 function noAttackWhy(attacker, attackerTok) {
-    // B6372: asleep for the day or out cold (WoDX Actions api.cannotAct): a player makes no attack; the Storyteller still may
+    // B6372: asleep for the day or out cold (WoDX Actions api.cannotAct): a player makes no attack; the Storyteller still may.
+    // B6660: Dazed in a fight is one of those reasons; with WoDX Actions off, the Dazed mark is read here
     try { const idle = game.modules.get("wodx-actions")?.api?.cannotAct?.(attacker); if (idle && !game.user.isGM) return { why: String(idle).replace(/\.$/, "") }; } catch (e) { /* Actions off */ }
+    try { if (!game.user.isGM && game.combat?.started && chronicle()?.conditions?.hasCondition?.(attacker, "dazed")) return { why: `${attacker.name} is Dazed and loses this turn's action (V20 Dark Ages p. 348)` }; } catch (e) { /* Chronicle off */ }
+    // B6036: a condition that takes the turn away (a fomor's gas or liquid form, Dazed outside a fight) stops a player's attack too; the Storyteller still may
+    const gone = cannotActWhy(attacker);
+    if (gone && !game.user.isGM) return { why: `${attacker.name} cannot attack this turn: ${gone}` };
+    // B6787: held, grappled or clinched by someone: no physical action but the struggle (the Storyteller still may)
+    const grip = attacker?.getFlag?.(MOD, "grip");
+    if (!game.user.isGM && R.gripActive(grip, game.combat) && ["hold", "grapple"].includes(grip.kind)) return { why: `${attacker.name} is held by ${grip.byName ?? "someone"} and can only struggle to break free (at the start of their turn)` };
     const lost = attacker?.getFlag?.(MOD, "lostAction");
     // B6386: WoDX Chronicle's Phobia bout sets the same flag, naming the derangement in why
     if (lost && R.lostActionNow(lost, game.combats?.get?.(lost.combat))) return { why: lost.why ? `${attacker.name} is in the grip of ${lost.why} and has lost this turn's action` : `${attacker.name} failed to stand up and has lost this turn's action (V20 Dark Ages p. 348)` };
@@ -924,11 +969,16 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
     if (barred?.pastWalk) ui.notifications.warn(`WoDX Combat: ${barred.pastWalk}.`);
     let w = weapon;
     const log = [], rolls = [], spendNotes = [];
+    // B6035: what the target's conditions do to the blow: no defence, or hit without a roll
+    const tcm = target ? conditionMods(attacker, target) : null;
     const maneuver = maneuverTable()[fd.maneuver] ?? R.MANEUVERS.normal;
     const aKind = (fd.atkKind && fd.atkKind !== "auto") ? fd.atkKind : getKind(attacker);
     // Aiming at a part sets the targeting size the book gives for it (hit locations, house rule B1203)
     const tBody = target && setting("hitLocations") ? bodyOf(target) : null;
-    if (tBody && fd.aim) {
+    // #2509: an item they hold takes the book's size for it (V20DA p. 346) and hits the item, not a part
+    const held = R.heldAim(fd.aim);
+    if (held) { fd.targeting = held; fd.aimType = "item"; fd.aim = ""; }
+    else if (tBody && fd.aim) {
         const p = tBody.parts.find(x => x.id === fd.aim);
         const size = p ? BodyRules.PART_TYPES[p.type]?.size : null;
         if (size && R.TARGETING[size]) fd.targeting = size;
@@ -955,6 +1005,23 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
         autoAtkNote = `Automatic attack: ${w.name} (expected health levels: ${shown})${out ? `. Not used: ${out}` : ""}`
             + (ignoredDistance ? `. Nothing reaches at the tokens' distance (${Math.round(distance)}): chosen as if in reach` : distance != null ? `. Distance ${Math.round(distance)}` : "") + ".";
     }
+    // ---- B6787: what an earlier clinch, hold or defense allows (V20 Dark Ages p. 347); the Storyteller is warned, a player stopped
+    const mkey = R.maneuverKey(maneuver);
+    const gripWhy = [
+        R.clinchLimit(attacker.getFlag?.(MOD, "clinch"), game.combat, target?.uuid ?? null, w?.id),
+        w?.id === "unarmed:bite" && !w.natural && !R.biteReady(target?.getFlag?.(MOD, "grip"), attacker.uuid, game.combat) ? "a bite needs a clinch, hold or tackle on this target first" : "",
+        mkey === "riposte" && game.combat?.started && !R.riposteReady(recentCards().filter(d => AU.countThisRound([d], roundKey(), () => true)), attacker.uuid) ? "a riposte needs a successful defense earlier this turn" : "",
+        // B7694: the Dark Ages Companion (2002) maneuvers' prerequisites
+        R.da2002Why(mkey, { brawl: ability(attacker, "brawl").value, melee: ability(attacker, "melee").value, strength: attr(attacker, "strength"),
+            dexterity: attr(attacker, "dexterity"), potence: discipline(attacker, "Potence"), protean: discipline(attacker, "Protean") }, w),
+        // B7937: the Garou's maneuvers: a shapechanger in the book's forms, a claw or bite, Savage on a foe already down
+        R.dawWhy(mkey, { shifter: isShifterActor(attacker), form: garouForm(attacker), brawlAttack: !!(w?.unarmed || w?.natural || w?.ability === "brawl"),
+            down: !!(target && chronicle()?.conditions?.hasCondition?.(target, "knockdown")) })
+    ].filter(Boolean);
+    if (gripWhy.length) {
+        if (!game.user.isGM) throw new Error(`${attacker.name}: ${gripWhy[0]}.`);
+        log.push(`Storyteller's call: ${esc(gripWhy.join("; "))}.`);
+    }
     // ---- B5073: hands full with a burden
     const handsNow = handsCheck(attacker, w);
     if (handsNow.blocked) throw new Error(`${attacker.name} cannot use ${w.name}: ${handsNow.blocked}. Letting go is free.`);
@@ -978,7 +1045,7 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
     if (w?.grow) {
         if (blood(attacker) < 1 && setting("spendResources")) throw new Error(`${attacker.name} has no blood to grow claws.`);
         spendNotes.push(...await spend(attacker, 0, 1));
-        await attacker.createEmbeddedDocuments("ActiveEffect", [{ name: "Feral Claws", img: "icons/svg/claw.svg", description: "Protean: claws grown for the scene (aggravated, Strength + 1).", flags: { [MOD]: { grown: true } } }]);
+        await attacker.createEmbeddedDocuments("ActiveEffect", [{ name: "Feral Claws", img: "icons/svg/pawprint.svg", description: "Protean: claws grown for the scene (aggravated, Strength + 1).", flags: { [MOD]: { grown: true } } }]);
         w = weaponList(attacker).find(x => x.id === "unarmed:claw" && x.natural) ?? { ...w, grow: false, natural: true, type: "aggravated", dmgBonus: 1, name: "Claws (Feral Claws, aggravated)" };
         log.push(`${esc(attacker.name)} grows claws (Feral Claws).`);
     }
@@ -1018,7 +1085,8 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
     const pool = attackPoolFor(attacker, w, fd, maneuver, targeting, boostDice, target);
     const fitNow = fitPlan(attacker, w, fd);
     if (fitNow.notes.length) log.push(esc(`${fitNow.notes.join(". ")}.`));
-    if (pool.difficulty > 10) log.push(`<b>Difficulty ${pool.difficulty}:</b> above 10: the action is impossible (VtDA20 p. 323). Rolled at 10.`);
+    // B7120: the old note cited VtDA20 p. 323, which is the trying-again rule; past 10 the roll needs more successes
+    if (pool.difficulty > 10) log.push(`<b>Difficulty ${pool.difficulty}:</b> rolled at 10; ${esc(R.overTenText(R.overTen(pool.difficulty)))} (M20 pdf 504, V20 pdf 166).`);
 
     let bloodSpent = (fd.potBlood ? 1 : 0) + (fd.celMulti ? 1 : 0) + (fd.extraBlood || 0);
     const bloodBoost = boostSpend.find(x => x[0] === "blood")?.[1] ?? 0;
@@ -1048,6 +1116,11 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
         }
     }
     if (atk.roll) rolls.push(atk.roll);
+    // B6035: a Staked or completely immobilized target is hit automatically (V20 Dark Ages p. 348)
+    if (tcm?.autoHit && !(atk.successes > 0)) {
+        atk.successes = 1; atk.botch = false;
+        log.push(`<b>Hit automatically:</b> ${esc(target.name)} cannot get out of the way (${esc(autoHitWhy(target))}, VtDA20 p. 348).`);
+    }
     // B6004: the Blessing or Curse the blow used is spent
     if (pool.once?.length) { try { await game.modules.get("wodx-actions")?.api?.powerMods?.spend?.(attacker, pool.once); } catch (e) { /* nothing spent */ } }
     if (perShot?.ok) { await spendRows([perShot.spend]); log.push(`${esc(perShot.spend.item.name)}: one is shot.`); }
@@ -1076,11 +1149,16 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
     }
     // "Automatic": the defense with the most expected successes for this attack, from the defender's sheet
     let autoNote = "";
+    // B6035: Incapacitated, Torpor, Asleep, Staked or completely immobilized: no defence roll (V20 Dark Ages pp. 348, 350)
+    if (target && tcm?.defenderCannotDefend) {
+        fd.defense = "none";
+        autoNote = `No defense: ${target.name} cannot defend (${noDefenseWhy(target)}).`;
+    }
     if (target && (fd.defense === "auto" || !fd.defense)) {
         const { best, plans } = bestDefense(target, fd, w, maneuver);
         fd.defense = best?.type ?? "none";
         const why = plans.map(p => p.valid ? `${cap(p.type)} ${p.dice} dice at ${p.diff}${p.type === "parry" && !p.weapon ? " (no weapon)" : ""}` : `${cap(p.type)}: not possible`).join("; ");
-        autoNote = best ? `Automatic defense: ${cap(best.type)} is the best choice (${why}).` : `Automatic defense: none possible (${why}).`;
+        autoNote = best ? `Automatic defense: ${cap(best.type)} is the best choice (${why}).` : committedThisRound(target) ? `Automatic defense: none. ${plans[0].invalid}` : `Automatic defense: none possible (${why}).`;
     }
     if (target && fd.defense !== "none") {
         def = await rollDefense(target, fd, w, maneuver);
@@ -1125,7 +1203,11 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
             soak.pool = sp;
             if (soak.roll) rolls.push(soak.roll);
             const left = R.damageAfterSoak(dmg.successes, soak.successes, dmgType, profile, { elder: isElder(target) });
-            if (minLevels && left.levels < minLevels) { left.levels = minLevels; log.push(`A ${sb.metal} hit does at least ${minLevels} level.`); }
+            // B7672: an immunity stops its harm outright (a demon's Immunity to Fire, V20 Dark Ages p. 402)
+            if (sp.immune) { left.levels = 0; log.push(`${esc(target.name)}: ${esc(sp.immune)}, no harm.`); }
+            // B7677: a swarm does not soak, and a weapon does it at most one level a turn (V20 Dark Ages p. 399)
+            else if (SWR.isSwarm(target)) { left.levels = SWR.harmToSwarm(dmg.successes, { takenThisTurn: SW.takenThisTurn(target) }); left.halved = false; log.push(`${esc(target.name)} is a swarm: no soak, and a weapon does at most one level a turn (V20 Dark Ages p. 399).`); }
+            else if (minLevels && left.levels < minLevels) { left.levels = minLevels; log.push(`A ${sb.metal} hit does at least ${minLevels} level.`); }
             outcome = { levels: left.levels, halved: left.halved, type: dmgType };
             const dz = dazedThreshold(target, tKind);
             if (left.levels > dz.threshold) {
@@ -1136,9 +1218,26 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
         }
     }
 
+    // ---- B6781: a Disarm rolls damage against the victim's Strength; the extra successes send the weapon flying
+    let disarmed = null, disarmYards = 0;
+    if (hit && maneuver.disarm && target) {
+        dmgPool = damagePool(attacker, w, net, maneuver, targeting, fd, pot);
+        const dr = await rollPool(dmgPool.dice, 6, { canBotch: false, autoSuccesses: dmgPool.auto });
+        if (dr.roll) rolls.push(dr.roll);
+        dmgPool = null;
+        const str = attr(target, "strength");
+        const res = R.disarmResult(dr.successes, str);
+        const held = (target.items ?? []).find(i => ["Melee Weapon", "Ranged Weapon"].includes(i.type) && !i.system?.isnatural && i.system?.isequipped);
+        if (res.flies && held) { disarmed = held; disarmYards = res.yards; }
+        log.push(`<b>Disarm:</b> damage ${dr.dice} dice at 6: ${dr.successes} success${dr.successes === 1 ? "" : "es"} against Strength ${str}. ${!res.flies ? `${esc(target.name)} keeps hold of their weapon.` : held ? `${esc(held.name)} flies ${res.yards} yard${res.yards === 1 ? "" : "s"} from ${esc(target.name)}'s hand.` : `${esc(target.name)} has no weapon in hand to lose.`}`);
+    }
+
     // ---- Where it lands (hit locations, house rule B1203)
     let location = null;
-    if (tBody && hit) {
+    if (hit && fd.aimType === "item") {
+        // #2509: the blow strikes the item; what it does to it, or to the grip, is the Storyteller's call (V20DA p. 346)
+        log.unshift(`<b>Lands on:</b> the item they hold (aimed). The Storyteller says what the blow does to it.`);
+    } else if (tBody && hit) {
         location = BodyRules.hitLocation(tBody, { aimed: fd.aim || (fd.targeting !== "none" ? fd.targeting : null) });
         if (location) log.unshift(`<b>Lands on:</b> ${esc(location.label.toLowerCase())}${location.aimed ? " (aimed)" : ""}.`);
     }
@@ -1156,10 +1255,12 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
         attacker: attacker.uuid, target: target?.uuid ?? null, targetToken: targetTok?.document?.uuid ?? null,
         combatId: rk?.combatId ?? null, round: rk?.round ?? null, defended: !!(def && !def.invalid && def.type !== "mount"),
         mountDodge: !!(def && !def.invalid && def.type === "mount"),
+        defOk: !!(def && !def.invalid && !def.botch && defSucc > 0),
         type: outcome?.type, levels: outcome?.levels ?? 0, applied: false, fireSun: !!fd.fireSun,
         counter: counter ? { uuid: attacker.uuid, type: counter.type, levels: counter.levels } : null,
         location: location ? { id: location.id, label: location.label } : null,
-        noise: R.fightNoise({ ...w, silenced: fitNow.silenced })
+        noise: R.fightNoise({ ...w, silenced: fitNow.silenced }),
+        noDefense: !!maneuver.noDefense
     };
     if (autoAtkNote) log.unshift(esc(autoAtkNote));
     if (autoNotes.length) log.unshift(esc(`Automatic: ${autoNotes.join("; ")}.`));
@@ -1168,10 +1269,60 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
     const kotE = target?.type === "Vampire" && target.system?.settings?.variant === "kindredeast";
     const chi = kotE ? String(target.getFlag?.("wodx-actions", "kote")?.aspect ?? "") : null;
     const metal = !w?.ranged && R.LONG_METAL.test(String(w?.name ?? ""));
-    const follow = target && setting("statusEffects") ? R.followOn(R.maneuverKey(maneuver), { hit: !!hit && !atk.botch, damageSuccesses: dmg?.successes ?? 0, profile, chi, metal }) : [];
+    let follow = target && setting("statusEffects") ? R.followOn(R.maneuverKey(maneuver), { hit: !!hit && !atk.botch, damageSuccesses: dmg?.successes ?? 0, profile, chi, metal }) : [];
     if (kotE && chi && ["stake", "impale"].includes(R.maneuverKey(maneuver)) && hit && !atk.botch && (dmg?.successes ?? 0) >= 3 && !follow.some(f => f.condition === "staked"))
         log.push(`${target.name} is a Kuei-jin aspected to ${chi === "yin" ? "Yin: only wood holds them" : chi === "yang" ? "Yang: only a long metal blade through the heart holds them" : "Balance: no stake holds them"} (Kindred of the East).`);
-    for (const f of follow) log.push(`${f.name}: ${target.name} is marked on the token${f.lasts === "staked" ? " until the stake is pulled out" : " until their next action"} (V20 Dark Ages pp. 347–348).`);
+    // B6782: a fall the fighter may resist (Tackle): each rolls Dexterity + Athletics, and only a failure falls
+    const selfFollow = [];
+    if (follow.some(f => f.resist)) {
+        const kept = [];
+        for (const f of follow) {
+            if (!f.resist) { kept.push(f); continue; }
+            for (const who of f.both ? [target, attacker] : [target]) {
+                const dice = Math.max(0, attr(who, "dexterity") + ability(who, "athletics").value + woundPenalty(who));
+                const r = await rollPool(dice, f.resist);
+                if (r.roll) rolls.push(r.roll);
+                const falls = r.botch || r.successes < 1;
+                log.push(`${esc(who.name)} keeps their feet? Dexterity + Athletics, ${dice} dice at ${f.resist}: ${r.botch ? "a botch" : `${r.successes} success${r.successes === 1 ? "" : "es"}`}, ${falls ? "knocked down" : "still standing, off balance"}.`);
+                if (falls) (who === target ? kept : selfFollow).push({ condition: f.condition, name: f.name, lasts: f.lasts });
+            }
+        }
+        follow = kept;
+    }
+    for (const f of follow) log.push(`${f.name}: ${target.name} is marked on the token${f.lasts === "staked" ? " until the stake is pulled out" : f.lasts === "grip" ? " until they break free (resisted Strength + Brawl at the start of their turn)" : " until their next action"} (V20 Dark Ages pp. 347–348).`);
+    // ---- B6787: a heart pierced kills a human outright (V20 Dark Ages p. 347)
+    if (target && R.stakeKills(mkey, { hit: !!hit && !atk.botch, damageSuccesses: dmg?.successes ?? 0, profile })) {
+        const lethalAll = healthTrack(target).max;
+        outcome = { ...(outcome ?? {}), levels: Math.max(outcome?.levels ?? 0, lethalAll), type: "lethal", staked: true };
+        data.levels = outcome.levels; data.type = "lethal";
+        log.push(`<b>Heart pierced:</b> three damage successes drive the stake home. ${esc(target.name)} dies of it.`);
+    }
+    // ---- B6787: what the blow leaves between the two: a grip to bite through or struggle out of, a clinch, a stumble
+    const grips = [];
+    if (target && hit && !atk.botch) {
+        const now = game.combat?.started ? { combat: game.combat.id, round: game.combat.round } : { combat: null, round: null };
+        const kind = mkey === "hold" ? "hold" : mkey === "choke" ? "choke" : mkey === "c_grapple" ? "grapple" : w?.id === "unarmed:clinch" ? "clinch" : mkey === "tackle" ? "tackle" : null;
+        if (kind) grips.push([target, "grip", { by: attacker.uuid, byName: attacker.name, kind, ...now }]);
+        if (kind === "clinch") {
+            grips.push([target, "clinch", { with: attacker.uuid, combat: now.combat }], [attacker, "clinch", { with: target.uuid, combat: now.combat }]);
+            log.push(`Clinch: ${esc(attacker.name)} and ${esc(target.name)} are locked together; neither takes any other physical action until ${esc(target.name)} breaks free (V20 Dark Ages p. 347).`);
+        }
+        if (kind === "tackle" && now.combat) {
+            grips.push([target, "offBalance", now], [attacker, "offBalance", now]);
+            log.push(`Both fighters are off balance: +1 difficulty to all their actions next turn (V20 Dark Ages p. 348).`);
+        }
+    }
+    // B6921: the house Lunge and Hook and Pull leave marks that this module reads on the turn after
+    if (game.combat?.started) {
+        const now = { combat: game.combat.id, round: game.combat.round };
+        for (const [who, key, value] of R.houseAfter(mkey, { hit: !!hit && !atk.botch, levels: outcome?.levels ?? 0, now })) {
+            const doc = who === "attacker" ? attacker : target;
+            if (!doc) continue;
+            grips.push([doc, key, value]);
+            log.push(key === "overextended" ? `${esc(attacker.name)} is marked overextended: defence rolls are at +1 difficulty for the rest of this turn and the next.`
+                : `${esc(target.name)} is marked hooked: their token cannot move next turn.`);
+        }
+    }
     // B4772, B4773: the lance and keeping the saddle when struck
     let saddle = { lines: [], rolls: [], apply: async () => {} };
     try {
@@ -1211,11 +1362,22 @@ async function resolveAttack({ attacker, attackerTok, target, targetTok, weapon,
     await wreck.apply();
     if (target && outcome?.dazed && setting("statusEffects")) await markDazed(target);
     for (const f of follow) await markFollow(target, f);
+    for (const f of selfFollow) await markFollow(attacker, f);
+    if (disarmed) { const ac = attackerTok?.center ?? attackerTok?.object?.center ?? null; await dropWeapon(target, disarmed, { yards: disarmYards, from: ac ? { x: ac.x, y: ac.y } : null }); }
+    for (const [who, key, value] of grips) await flagAny(who, key, value);
     if (special || (atk.botch && fitNow && w?.ranged && armsLib()?.rules?.kindsOf?.(w)?.has?.("bow"))) await armsAftermath({ attacker, target, w, hit, outcome, special, botch: atk.botch });
     if (target && location && outcome?.levels) {
         const offer = BodyRules.maimOffer(location, { levels: outcome.levels, type: outcome.type });
         if (offer && target.isOwner) await BD.offerMaim(target, offer, { attacker });
         else if (offer) requestGM({ action: "maim", uuid: target.uuid, offer, by: attacker?.name ?? "" });
+    }
+    // B7937: the taunt is spent on this attack; a Garou maneuver's marks (DA:W pp. 102-105)
+    if (GM.tauntedDice(attacker)) await GM.clearTaunt(attacker).catch(e => console.warn(`${MOD} | taunt`, e));
+    if (target && R.DAW[mkey]) await GM.afterHit(mkey, { attacker, target, hit: !!hit, botch: !!atk.botch, damageSuccesses: dmg?.successes ?? 0, levels: outcome?.levels ?? 0 }).catch(e => console.warn(`${MOD} | DA:W maneuver`, e));
+    // B7694: what a Dark Ages Companion (2002) maneuver leaves
+    if (target && R.DA2002[mkey]) {
+        const fx = R.da2002After(mkey, { hit: !!hit && !atk.botch, levels: outcome?.levels ?? 0, profile, aimed: String(fd.aimType ?? fd.targeting ?? "") });
+        if (fx.length) await da2002Effects(target, fx, attacker).catch(e => console.warn(`${MOD} | 2002 maneuver`, e));
     }
     return { attack: atk, defense: def, damage: dmg, soak, outcome, counter, message: msg };
 }
@@ -1307,7 +1469,10 @@ function attackPoolFor(attacker, w, fd, maneuver, targeting, boostDice = 0, targ
     // B6416: the roll effects WoDX Chronicle keeps on the attacker (drink and drugs, merits and flaws, derangement
     // bouts) for this Attribute and Ability, as WoDX Actions' rolls and the sheet's rolls count them
     const tr = traitRollMods(attacker, attrKey, w.ability, target);
-    const pm = { ...pm0, dice: num(pm0.dice) + tr.dice, diff: num(pm0.diff) + tr.diff, parts: [...(pm0.parts ?? []), ...tr.parts] };
+    // B6850: the target's own powers can make blows at them harder (a demon's Shroud of Flames, Mirage)
+    let dm = { diff: 0, parts: [] };
+    try { dm = game.modules.get("wodx-actions")?.api?.powerMods?.defend?.(target, { ranged: !!w.ranged }) ?? dm; } catch (e) { /* Actions off */ }
+    const pm = { ...pm0, dice: num(pm0.dice) + tr.dice, diff: num(pm0.diff) + tr.diff + num(dm.diff), parts: [...(pm0.parts ?? []), ...tr.parts, ...(dm.parts ?? []).map(x => `target: ${x}`)] };
     const pool = R.attackPool({
         attribute: at.value, attributeLabel: `${cap(attrKey)}${at.mount ? " (the mount's)" : ""}`,
         ability: held.value, abilityLabel: held.label,
@@ -1324,6 +1489,9 @@ function attackPoolFor(attacker, w, fd, maneuver, targeting, boostDice = 0, targ
         sheetDice, sheetDiff, shieldDiff: sh.attackDiff, fitDice: fp.fitDice, fitDiff: fp.fitDiff, wetString: fp.wetString
     });
     if (pm.parts.length) { pool.parts = [...(pool.parts ?? []), ...pm.parts]; pool.once = pm.once; }
+    // B7937: a successful Taunt takes dice off the next attack (Dark Ages: Werewolf p. 103)
+    const tz = Math.min(GM.tauntedDice(attacker), Math.max(0, pool.dice));
+    if (tz) { pool.dice -= tz; pool.parts = [...(pool.parts ?? []), `Taunted -${tz}`]; pool.taunted = tz; }
     if (w.wellMade) pool.parts = [...(pool.parts ?? []), `${w.name}: well made (${w.wellMade} difficulty)`];
     // B4792: a ram's pool is the driving pool, held to the vehicle's Maneuver
     if (w.vehicle) { try { const c = VH.capPool(attacker, w, pool.dice); if (c.note) { pool.dice = c.dice; pool.parts.push(c.note); } } catch (e) { /* no vehicle */ } }
@@ -1376,14 +1544,22 @@ function soakPoolFor(target, profile, w, fd, dp, attacker = null) {
     // B3802: a cyber limb or plate soaks a blow aimed at it with its own dice; B3800: the sheet's soak rows
     const limb = R.limbSoak(cyber(target)?.limbs ?? [], fd.aimType ?? fd.targeting);
     const sheetSoak = R.sheetBonus(target?.items, "soak_buff", dp.dmgType);
-    return R.soakPool({
+    // B6732: a Ward or a soak Boost from a power or ritual stands against a blow too, not only against a power's harm
+    const pw = powerModsOf(target, { soak: true, harm: { type: dp.dmgType, of: fd.fireSun ? "fire" : "", fireSun: !!fd.fireSun, bane: !!dp.bane } });
+    const sp = R.soakPool({
         profile, damageType: dp.dmgType,
         stamina: attr(target, "stamina"), fortitude: discipline(target, "Fortitude"),
-        armor: (arm[dp.dmgType] ?? 0) + limb.dice, armorPiercing: w.piercing, bypassArmor: fd.bypass,
-        fireOrSun: !!fd.fireSun, fortitudeBlood: !!fd.fortBlood, bane: dp.bane, bonus: num(fd.soakBonus) + sheetSoak + num(sigSoak(target, attacker).dice),
+        // B7937: the armour Fur Gnarl tore away does not soak a blow struck at the gnarled hide (DA:W p. 104)
+        armor: Math.max(0, (arm[dp.dmgType] ?? 0) - (fd.maneuver === "gnarled" ? GM.gnarlOf(target) : 0)) + limb.dice, armorPiercing: w.piercing, bypassArmor: fd.bypass,
+        // B7938: a fae's Armored Hide: three dice more against any harm (Dark Ages: Fae p. 106)
+        fireOrSun: !!fd.fireSun, fortitudeBlood: !!fd.fortBlood, bane: dp.bane, bonus: num(fd.soakBonus) + sheetSoak + num(sigSoak(target, attacker).dice) + num(pw.dice) + num(faeBodyOf(target)?.soak)
+            + (fd.maneuver === "necksnap" ? attr(target, "strength") : 0), // B7694: Strength soaks a Neck Snap too (DAC 2002 p. 36)
         aggSoak: garouRules()?.isShifter?.(target) ? garouRules().aggSoak(target) : true,
         ...soakOpts(target, profile)
     });
+    if (pw.parts?.length && Array.isArray(sp.notes)) sp.notes.push(...pw.parts);
+    if (pw.immune) sp.immune = pw.immune;
+    return sp;
 }
 
 /**
@@ -1405,9 +1581,10 @@ function tokenDistance(a, b, { reach = false } = {}) {
 const withHeightOf = (d, a, b) => { try { return Math.hypot(d, MVJ.heightBetween(a, b)); } catch (e) { return d; } };
 
 /** Can this attack be used at all? Bites and claws need the right body; melee needs reach; missiles need range. */
-function attackUsable(attacker, w, distance, reachD = distance) {
+function attackUsable(attacker, w, distance, reachD = distance, target = null) {
     const shifter = !!garouRules()?.isShifter?.(attacker);
-    if (w.id === "unarmed:bite" && !w.natural) return "a bite needs a hold first (clinch, hold or tackle)";
+    // B6787: after a clinch, hold or tackle on this target, a bite is allowed (V20 Dark Ages p. 347)
+    if (w.id === "unarmed:bite" && !w.natural && !R.biteReady(target?.getFlag?.(MOD, "grip"), attacker?.uuid, game.combat)) return "a bite needs a hold first (clinch, hold or tackle)";
     if (w.id === "unarmed:claw" && !w.natural && !w.grow && !shifter)
         return discipline(attacker, "Vicissitude") >= 3 ? "no claws grown (sculpt bone talons first)" : "no claws (Protean 2, a shape with claws, or bone talons)";
     if (w.ranged && w.shots?.empty && countShots()) return "empty: reload first";
@@ -1474,7 +1651,7 @@ function planAttacks(attacker, target, fd, distance, reachD = distance) {
     const plans = [];
     for (const w of weaponList(attacker)) {
         if (w.grow) continue; // growing claws costs blood: only when the player picks it
-        const why = attackUsable(attacker, w, distance, reachD);
+        const why = attackUsable(attacker, w, distance, reachD, target);
         if (why) { plans.push({ w, valid: false, why, score: -1 }); continue; }
         // Range band from the distance, for missiles
         let rangeBand = null;
@@ -1497,7 +1674,7 @@ function planAttacks(attacker, target, fd, distance, reachD = distance) {
             minLevels: dp.minLevels ?? 0, noDamage: !!maneuver.noDamage });
         const score = maneuver.noDamage ? harm.expectedNet : harm.expectedLevels * (R.HARM_WEIGHT[dp.dmgType] ?? 1);
         plans.push({ w, valid: true, score: score + (w.equipped ? 1e-6 : 0), dmgType: dp.dmgType, rangeBand,
-            atkDice: pool.dice, atkDiff: pool.difficulty, defDice, ...harm });
+            atkDice: pool.dice, atkDiff: pool.difficulty, defDice, soakDice: target ? sp.dice : 0, ...harm });
     }
     const best = plans.filter(p => p.valid).sort((a, b) => b.score - a.score)[0] ?? null;
     return { best, plans };
@@ -1509,14 +1686,16 @@ function planAttacks(attacker, target, fd, distance, reachD = distance) {
  * Fortitude or armor; dodging missiles is +2 difficulty unless Celerity is in play.
  */
 function planDefense(target, type, fd, w, maneuver) {
+    // B6780: a Great Blow or Overhead Cleave earlier this turn leaves no defense for the rest of it (V20 Dark Ages p. 347)
+    if (type !== "mount" && committedThisRound(target)) return { type, valid: false, invalid: `${target.name} put everything into a committed blow this turn: no defense.`, expected: 0 };
     // B4771: the mount dodges for its rider, once a turn, at no cost to the rider (V20 Dark Ages p. 399)
     if (type === "mount") {
         let m = null;
         try { m = MTD.mountDodgeOf(target, { ranged: !!w.ranged, used: mountDodgedThisRound(target), celerity: false }); } catch (e) { m = null; }
         if (!m) return { type, valid: false, invalid: "No mount under the rider to dodge for them: no defense.", expected: 0 };
         if (!m.valid) return { type, valid: false, invalid: `${cap(m.why)}: no defense.`, expected: 0 };
-        const diff = Math.min(10, m.diff + (maneuver.defDiff || 0));
-        return { type, valid: true, dice: m.dice, diff, abKey: "athletics", notes: m.notes, weapon: null, abilityName: m.abilityName, expected: R.expectedSuccesses(m.dice, diff) };
+        const want = m.diff + (maneuver.defDiff || 0), diff = Math.min(10, want);
+        return { type, valid: true, dice: m.dice, diff, over: R.overTen(want), abKey: "athletics", notes: m.notes, weapon: null, abilityName: m.abilityName, expected: R.expectedSuccesses(m.dice, diff) };
     }
     // B4794: at the wheel, the vehicle swerves; anyone else sat inside does not dodge
     if (type === "swerve") {
@@ -1524,8 +1703,8 @@ function planDefense(target, type, fd, w, maneuver) {
         try { s = VH.swerveOf(target, { ranged: !!w.ranged, wounds: woundPenalty(target) }); } catch (e) { s = null; }
         if (!s) return { type, valid: false, invalid: "Not at the wheel of a vehicle: no swerve.", expected: 0 };
         if (!s.valid) return { type, valid: false, invalid: `Cannot swerve (${s.why}): no defense.`, expected: 0 };
-        const diff = Math.min(10, s.diff + (fd.defDiff || 0) + (maneuver.defDiff || 0));
-        return { type, valid: true, dice: Math.max(0, s.dice + (fd.defDice || 0) - num(fd.defIndex)), diff, abKey: "drive", notes: s.notes, weapon: null, abilityName: s.abilityName, expected: R.expectedSuccesses(s.dice, diff) };
+        const want = s.diff + (fd.defDiff || 0) + (maneuver.defDiff || 0), diff = Math.min(10, want);
+        return { type, valid: true, dice: Math.max(0, s.dice + (fd.defDice || 0) - num(fd.defIndex)), diff, over: R.overTen(want), abKey: "drive", notes: s.notes, weapon: null, abilityName: s.abilityName, expected: R.expectedSuccesses(s.dice, diff) };
     }
     if (type === "dodge") {
         let seat = null;
@@ -1562,6 +1741,10 @@ function planDefense(target, type, fd, w, maneuver) {
         else { diff += 2; notes.push("dodging missiles +2 diff"); }
     }
     if (maneuver.defDiff) notes.push(`${maneuver.label.split(" ")[0].toLowerCase()} +${maneuver.defDiff} diff`);
+    // B6787: unbalanced by a Tackle last turn: +1 difficulty to all actions (V20 Dark Ages p. 348)
+    if (R.offBalanceNow(target.getFlag?.(MOD, "offBalance"), game.combat)) { diff += 1; notes.push("off balance after a tackle +1 diff"); }
+    // B6921: overextended by their own Lunge (house rule)
+    if (R.overextendedNow(target.getFlag?.(MOD, "overextended"), game.combat)) { diff += 1; notes.push("overextended after a lunge +1 diff"); }
     if (num(fd.defIndex)) notes.push(`full defense: -${num(fd.defIndex)} dice`);
     let weapon = null;
     if (type === "parry") {
@@ -1570,7 +1753,9 @@ function planDefense(target, type, fd, w, maneuver) {
         if (!weapon) notes.push("no melee weapon on the sheet");
     }
     const abLabel = game.i18n.localize(target.system?.abilities?.[abKey]?.label || "") || ab.name || abKey;
-    return { type, valid: true, dice, diff: Math.min(10, diff), abKey, notes, weapon,
+    // B7120: held at 10 for the dice; each point past it needs one more success
+    if (diff > 10) notes.push(R.overTenText(R.overTen(diff), diff));
+    return { type, valid: true, dice, diff: Math.min(10, diff), over: R.overTen(diff), abKey, notes, weapon,
         abilityName: (abLabel.startsWith("wod.") || abLabel === abKey) ? cap(abKey) : abLabel,
         expected: R.expectedSuccesses(dice, Math.min(10, diff)) };
 }
@@ -1599,7 +1784,7 @@ export function bestDefense(target, fd, w, maneuver = {}) {
 async function rollDefense(target, fd, w, maneuver) {
     const p = planDefense(target, fd.defense, fd, w, maneuver);
     if (!p.valid) return { invalid: p.invalid };
-    const r = await rollPool(p.dice, p.diff);
+    const r = await rollPool(p.dice, p.diff, { over: p.over || 0 });
     return { ...r, type: p.type, abilityName: p.abilityName, notes: p.notes, weapon: p.weapon };
 }
 
@@ -1678,12 +1863,13 @@ const TYPE_LABEL = { bashing: "bashing", lethal: "lethal", aggravated: "aggravat
 
 /** "Aim at" for the attack dialog: the target's parts (hit locations, house rule B1203). */
 function aimHtml(target) {
-    if (!target || !setting("hitLocations")) return "";
-    const b = bodyOf(target);
+    if (!target) return "";
+    const b = setting("hitLocations") ? bodyOf(target) : null;
     const parts = b ? BodyRules.aimOptions(b) : [];
-    if (!parts.length) return "";
     const size = { medium: "+1", small: "+2", precise: "+3" };
-    return `<div class="form-group"><label>Aim at</label><select name="aim" data-fixed><option value="">No part (the targeting size, or where it lands)</option>${parts.map(p => `<option value="${esc(p.id)}">${esc(p.label)} (${size[p.size]} diff)</option>`).join("")}</select></div>`;
+    const partOpts = parts.map(p => `<option value="${esc(p.id)}">${esc(p.label)} (${size[p.size]} diff)</option>`).join("");
+    const itemOpts = R.HELD_AIMS.map(h => `<option value="${esc(h.id)}">${esc(h.label)}</option>`).join("");
+    return `<div class="form-group"><label>Aim at</label><select name="aim" data-fixed><option value="">Nothing in particular (the blow lands where it falls)</option>${partOpts ? `<optgroup label="A part of them">${partOpts}</optgroup>` : ""}<optgroup label="An item they hold">${itemOpts}</optgroup></select></div>`;
 }
 
 function attackCard(c) {
@@ -1798,8 +1984,8 @@ async function applyFromMessage(msg, which = "main") {
             ui.notifications.info(`Damage to ${actor.name} sent to the GM.`);
         return;
     }
-    const r = await applyDamage(actor, src.type, src.levels);
-    if (!isCounter) await BD.recordWound(actor, data, r, msg.id).catch(e => console.warn(`${MOD} | wounds`, e));
+    const r = await applyDamage(actor, src.type, src.levels, { swarmArea: !isCounter && !!data.swarmArea });
+    if (!isCounter && !r.swarm) await BD.recordWound(actor, data, r, msg.id).catch(e => console.warn(`${MOD} | wounds`, e));
     // Other WoDX modules react to applied damage (WoDX Actions: frenzy, Rötschreck, sin and torpor prompts)
     const applied = { type: src.type, levels: src.levels, before: r.before, after: r.after, condition: r.condition?.key ?? null,
         fireSun: !isCounter && !!data.fireSun, attacker: isCounter ? data.target : (data.attacker ?? null), messageId: msg.id };
@@ -1912,6 +2098,12 @@ export async function soakAndApply(tok, fd) {
         } else left = R.damageAfterSoak(dmgLevels, soak.successes, type, profile, { elder: isElder(actor) });
     }
     if (fd.chimerical && kind !== "fae") left = { levels: 0, halved: false };
+    // B7672: an immunity stops its harm outright (a demon's Immunity to Fire, V20 Dark Ages p. 402)
+    const immune = powerModsOf(actor, { soak: true, harm: { type, of: fd.of ?? (fd.fireSun ? "fire" : ""), fireSun: !!fd.fireSun, bane } }).immune;
+    if (immune) { left = { levels: 0, halved: false }; (sp?.notes ?? []).push(`${immune}: no harm`); }
+    // B7677: a swarm takes fire and other area harm in full and a weapon's at most one level a turn, with no soak (V20 Dark Ages p. 399)
+    const swarmArea = SWR.isSwarm(actor) ? (fd.area ?? (!!fd.fireSun || fd.of === "fire")) : false;
+    if (SWR.isSwarm(actor)) { soak = null; left = { levels: SWR.harmToSwarm(dmgLevels, { area: swarmArea, takenThisTurn: SW.takenThisTurn(actor) }), halved: false }; }
     // Damage from one attack, entered by hand, dazes the same way (V20 Dark Ages p. 348)
     const dz = dazedThreshold(actor, kind);
     const dazed = left.levels > dz.threshold;
@@ -1920,11 +2112,12 @@ export async function soakAndApply(tok, fd) {
     else html += `<div class="vtc-sec"><b>Damage</b> ${dmgLevels} ${type} levels</div>`;
     if (soak) html += `<div class="vtc-sec"><b>Soak</b> (${profileLabel(profile)}): ${sp.dice} dice${sp.autoSoak ? ` + ${sp.autoSoak} automatic` : ""}${soakDiff !== 6 ? `, diff ${soakDiff}` : ""}<div class="vtc-parts">${sp.notes.join(" · ")}</div>${diceHtml(soak.faces, soakDiff)}<div class="vtc-res">${soak.successes} soaked${left.halved ? " · bashing halved" : ""}</div></div>`;
     html += `<div class="vtc-big ${left.levels ? "hit" : ""}">${left.levels ? `${left.levels} ${type}` : "No damage"}</div>`;
+    if (immune) html += `<div class="vtc-note">${esc(actor.name)}: ${esc(immune)}, the fire does no harm (V20 Dark Ages p. 402).</div>`;
     if (dazed) html += `<div class="vtc-note"><b>Dazed:</b> ${left.levels} levels after soak is more than ${dz.label} (${dz.threshold}): ${esc(actor.name)} spends the next turn shaking it off (V20 Dark Ages p. 348).</div>`;
     if (fd.chimerical) html += `<div class="vtc-note">Chimerical damage: only changelings and chimerical beings are hurt; the body of a mortal or other supernatural is unharmed${kind === "fae" ? "" : "; apply nothing to " + actor.name + " unless the Storyteller rules otherwise"}.</div>`;
     if (left.levels) html += `<div class="vtc-pending">${setting("autoApply") ? "Applying…" : ""}<button type="button" class="vtc-apply" data-which="main">Apply ${left.levels} ${type} to ${actor.name}</button></div>`;
     html += `</div>`;
-    const data = { target: actor.uuid, targetToken: tok.document?.uuid ?? null, type, levels: left.levels, applied: false, fireSun: !!fd.fireSun };
+    const data = { target: actor.uuid, targetToken: tok.document?.uuid ?? null, type, levels: left.levels, applied: false, fireSun: !!fd.fireSun, swarmArea };
     const msg = await postCard(tok.document ? tok : null, actor, html, rolls, data);
     // B5650: a power whose harm the book applies outright (a spirit's Blast, a fomor's splash) asks for it with apply: true
     if ((setting("autoApply") || fd.apply) && left.levels) await applyFromMessage(msg, "main");
@@ -1961,7 +2154,8 @@ export async function rollInitiative({ combat = game.combat, combatants = null, 
         if (a.getFlag?.(MOD, "stoodUp") && R.stoodPenalty(a.getFlag(MOD, "stoodUp"), combat)) await a.unsetFlag(MOD, "stoodUp");
         const sheetInit = R.sheetBonus(a.items, "initiative_buff") + num(armsLib()?.atHand?.([...a.items], weaponList(a))?.init) - stood
             + powerModsOf(a, { initiative: true }).dice; // B6004: an Initiative Boost from a power
-        const roll = new Roll(`1d10 + ${dex} + ${wits} + ${cel} + ${wp > -99 ? wp : 0} + ${sheetInit}`);
+        // B7677: a swarm acts on the chart's Initiative, not a roll (V20 Dark Ages p. 399)
+        const roll = SWR.isSwarm(a) ? new Roll(String(SWR.specOf(a)?.init ?? 1)) : new Roll(`1d10 + ${dex} + ${wits} + ${cel} + ${wp > -99 ? wp : 0} + ${sheetInit}`);
         if (GEN() < 12) await roll.evaluate({ async: true }); else await roll.evaluate();
         rolls.push(roll);
         // Ties go to the higher rating (Dexterity + Wits), encoded as decimals.
@@ -2055,6 +2249,9 @@ const MACROS = [
     { name: "WoDX: Quick Attack", img: "icons/skills/melee/blade-tip-orange.webp", command: "game.wodxCombat.quickAttack();" },
     { name: "WoDX: Reload", img: "icons/weapons/ammunition/bullets-cartridge-shell-gray.webp", command: "game.wodxCombat.reload();" },
     { name: "WoDX: Light the match", img: "icons/svg/fire.svg", command: "game.wodxCombat.lightMatch();" },
+    // B7937: the Garou's Taunt and the pack's Harrying (Dark Ages: Werewolf pp. 103-105): the selected token at the targeted one
+    { name: "WoDX: Taunt", img: "icons/svg/sound.svg", command: "const a = canvas.tokens.controlled[0]?.actor, t = [...game.user.targets][0]?.actor; if (a && t) game.wodxCombat.daw.taunt(a, t); else ui.notifications.warn('Select the one taunting and target the foe.');" },
+    { name: "WoDX: Harry the prey", img: "icons/svg/pawprint.svg", command: "const a = canvas.tokens.controlled[0]?.actor, t = [...game.user.targets][0]?.actor; if (a && t) game.wodxCombat.daw.harry(a, t); else ui.notifications.warn('Select the chasing Garou and target the prey.');" },
     { name: "WoDX: Soak Policy", img: "icons/svg/shield.svg", command: "const a = canvas.tokens.controlled[0]?.actor ?? game.user.character; if (a) game.wodxCombat.setSoakPolicy(a); else ui.notifications.warn('Select a token first.');" }
 ];
 
@@ -2090,10 +2287,13 @@ Hooks.once("init", () => {
     const mounted = MTD.setupMounted({ MOD, SOCKET, attr, ability: (a, k) => ability(a, k)?.value ?? 0, esc, rollPool, applyDamage, soakFall, markFollow });
     const vehicles = VH.setupVehicles({ MOD, SOCKET, attr, ability: (a, k) => ability(a, k)?.value ?? 0, esc, rollPool, applyDamage, soakFall });
     FTime.setupFightTime();
-    const api = { body, movement, holdOfActor, traitRoll, mounted, vehicles, aftermath, useRoom, shieldOf, conductor: CD.conductorApi, attack, soakDialog, soakAndApply, applyDamage, healDamage, setDamage, rollInitiative, standUp, getProfile, heavyFire: Object.assign(heavyFire, { dialog: heavyFireDialog }),
-        getKind, setKind, pickKind, profiles: P, attr, ability, discipline, armor, armorPenalty, rules: R, version: "3.46.0", reload, lightMatch, powder: PW, fight: ST.fightApi, fightEnd: FEnd.fightEndApi, movementFor, corpusTrack, corpusCondition,
-        conditionMods, followOn: R.followOn, markFollow, dazedThreshold, bestDefense, bestAttack, quickAttack, setSoakPolicy, soakPolicy, attackHints: computeHints,
-        defensesThisRound, attacksThisRound, auto: AU, _dialogs: { attackDialogHtml } };
+    SW.init({ rollPool, soakAndApply, markFollow, attr, ability });
+    GM.init({ rollPool, markFollow, attr, ability: (a, k) => ability(a, k)?.value ?? 0, getKind });
+    SW.hooks();
+    const api = { daw: { taunt: (a, t, o) => GM.taunt(a, t, o), harry: (c, p, o) => GM.harry(c, p, o), afterHit: GM.afterHit, gnarlOf: GM.gnarlOf, savagedBy: GM.savagedBy, tauntedDice: GM.tauntedDice }, swarm: { make: k => SW.make(k), turn: t => SW.turn(t), dodge: a => SW.dodge(a), victimsOf: t => SW.victimsOf(t), spider: (t, o) => SW.spider(t, o), rules: SWR }, body, movement, holdOfActor, traitRoll, mounted, vehicles, aftermath, useRoom, shieldOf, conductor: CD.conductorApi, attack, soakDialog, soakAndApply, applyDamage, healDamage, setDamage, rollInitiative, standUp, getProfile, heavyFire: Object.assign(heavyFire, { dialog: heavyFireDialog }),
+        getKind, setKind, pickKind, profiles: P, attr, ability, discipline, armor, armorPenalty, rules: R, version: "3.52.5", reload, lightMatch, powder: PW, fight: ST.fightApi, fightEnd: FEnd.fightEndApi, movementFor, corpusTrack, corpusCondition,
+        conditionMods, cannotActWhy, followOn: R.followOn, markFollow, breakFree, relayHook, dazedThreshold, bestDefense, bestAttack, quickAttack, setSoakPolicy, soakPolicy, attackHints: computeHints,
+        defensesThisRound, attacksThisRound, auto: AU, _dialogs: { attackDialogHtml }, _onSocket: onSocket };
     game.wodxCombat = api;
     game.wodx ??= {};
     game.wodx.combat = api;
@@ -2173,6 +2373,19 @@ function fightOf(doc) {
     }
     return null;
 }
+/* B6661: a player's token stays put on the turn a failed stand-up spent; the Storyteller may still move it. Registered
+ * before the yards count, so a refused move is not counted. */
+export function lostMoveBlock(doc, changes, options) {
+    if (game.user.isGM || !("x" in changes || "y" in changes) || options?.wodxMove === false) return true;
+    const f = fightOf(doc);
+    // B6921: hooked by a Hook and Pull last turn: the move is lost (house rule)
+    const why = f ? (R.lostMoveWhy(doc.actor?.getFlag?.(MOD, "lostAction"), f.combat, doc.name) || R.hookedMoveWhy(doc.actor?.getFlag?.(MOD, "hooked"), f.combat, doc.name)) : "";
+    if (!why) return true;
+    ui.notifications.warn(`${why}.`);
+    try { canvas.interface?.createScrollingText?.(doc.object?.center ?? { x: doc.x, y: doc.y }, "Cannot move", { anchor: CONST.TEXT_ANCHOR_POINTS?.TOP, fontSize: 22, fill: "#ff6060", stroke: 0x000000, strokeThickness: 4, duration: 2500 }); } catch (e) { /* no canvas */ }
+    return false;
+}
+Hooks.on("preUpdateToken", (doc, changes, options) => lostMoveBlock(doc, changes, options) === false ? false : undefined);
 // Out of turn, a player's token stays put (3.8.1). Registered before the yards count, so a refused move is not counted.
 Hooks.on("preUpdateToken", (doc, changes, options) => {
     if (game.user.isGM || !("x" in changes || "y" in changes) || options?.wodxMove === false) return;
@@ -2208,7 +2421,11 @@ Hooks.on("preUpdateToken", (doc, changes, options, userId) => {
     const total = (prev?.tag === tag ? Number(prev.yards) || 0 : 0) + yards;
     const cap = way.limit === null ? lim.run : way.limit;
     const p = way.limit === null ? AU.pace(total, lim) : (total <= cap + 1e-6 ? way.mode : "over");
-    if (p === "over" && mode === "block" && !game.user.isGM) {
+    // #2485: an NPC the Storyteller drags (or moves with the keys) keeps to the same running speed as a player's
+    // character; Alt held while moving lets the Storyteller past it for a shove, a fall or a power
+    const method = options?.movement?.[doc.id]?.method ?? options?.movement?.method ?? "";
+    const gmHand = game.user.isGM && !doc.actor.hasPlayerOwner && ["dragging", "keyboard"].includes(method) && !game.keyboard?.isModifierActive?.("Alt");
+    if (p === "over" && mode === "block" && (!game.user.isGM || gmHand)) {
         ui.notifications.warn(`${doc.name}: ${Math.round(total)} yards is past their ${way.limit === null ? "running speed" : `${MV_LABEL(way.mode).toLowerCase()} limit`} this turn (${cap}${way.note ? `; ${way.note}` : lim.note ? `; ${lim.note}` : ""}).`);
         return false;
     }
@@ -2257,18 +2474,22 @@ Hooks.on("combatStart", combat => {
 const standSeen = new Set();
 export async function standUp(actor, combat = game.combat) {
     if (!actor || !chronicle()?.conditions?.hasCondition?.(actor, "knockdown")) return null;
-    const dice = Math.max(0, attr(actor, "dexterity") + ability(actor, "athletics").value + woundPenalty(actor));
-    const r = await rollPool(dice, R.STAND_DIFF);
+    // B7937: under a Savage, Strength + Athletics at 4 + 1 for each Garou on them (Dark Ages: Werewolf p. 105)
+    const savaged = GM.savagedBy(actor).length;
+    const dice = Math.max(0, attr(actor, savaged ? "strength" : "dexterity") + ability(actor, "athletics").value + woundPenalty(actor));
+    const standDiff = savaged ? R.savageStandDiff(savaged) : R.STAND_DIFF;
+    const r = await rollPool(dice, standDiff);
     const res = R.standResult(r);
     if (res.up) {
         await chronicle().conditions.setCondition(actor, "knockdown", false);
+        if (savaged) await GM.clearSavaged(actor);
         if (combat?.started) await actor.setFlag(MOD, "stoodUp", { combat: combat.id, round: combat.round });
     } else if (combat?.started) {
         // B6151: the failed roll spends this turn's action: attacks refuse it and the turn conductor skips the turn
         await actor.setFlag(MOD, "lostAction", { combat: combat.id, round: combat.round });
     }
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.roll ? [r.roll] : [],
-        content: `<div class="vtc-card"><h3>${esc(actor.name)} tries to stand</h3><p>Dexterity + Athletics, ${dice} dice at ${R.STAND_DIFF}: ${r.botch ? "a botch" : `${r.successes} success${r.successes === 1 ? "" : "es"}`}.</p>${diceHtml(r.faces, R.STAND_DIFF)}<p>${esc(res.line)}</p></div>` });
+        content: `<div class="vtc-card"><h3>${esc(actor.name)} tries to stand</h3><p>${savaged ? `Strength + Athletics under ${savaged} Garou (Savage)` : "Dexterity + Athletics"}, ${dice} dice at ${standDiff}: ${r.botch ? "a botch" : `${r.successes} success${r.successes === 1 ? "" : "es"}`}.</p>${diceHtml(r.faces, R.STAND_DIFF)}<p>${esc(res.line)}</p></div>` });
     return { ...res, roll: r };
 }
 Hooks.on("updateCombat", (combat, changed) => {
@@ -2284,6 +2505,76 @@ Hooks.on("updateCombat", (combat, changed) => {
     if (standSeen.has(key)) return;
     standSeen.add(key);
     standUp(c.actor, combat).catch(e => console.error("WoDX | stand up", e));
+});
+/* B6787: someone held, grappled or clinched struggles at the start of their turn: resisted Strength + Brawl, and only
+ * more successes than the holder's break free (V20 Dark Ages pp. 346-347). Failing, they stay held for the turn. */
+const gripSeen = new Set();
+export async function breakFree(actor, combat = game.combat) {
+    const grip = actor?.getFlag?.(MOD, "grip");
+    if (!R.gripActive(grip, combat) || !R.GRIP_HOLDS.includes(grip.kind)) return null;
+    const holderDoc = await fromUuid(grip.by).catch(() => null);
+    const holder = holderDoc?.actor ?? holderDoc;
+    const free = async () => {
+        await actor.unsetFlag(MOD, "grip");
+        if (actor.getFlag(MOD, "clinch")) await actor.unsetFlag(MOD, "clinch");
+        if (holder?.getFlag?.(MOD, "clinch")?.with === actor.uuid) await flagAny(holder, "clinch", null);
+        try { await chronicle()?.conditions?.setCondition?.(actor, "held", false); } catch (e) { /* no conditions */ }
+    };
+    // a holder who is gone, down or out of the fight holds nobody
+    if (!holder || cannotActWhy(holder) || chronicle()?.conditions?.hasCondition?.(holder, "incapacitated")) { await free(); return { free: true, line: `${actor.name} slips free: ${grip.byName ?? "the holder"} no longer holds on.` }; }
+    // B7694: a choke is fought with Strength alone (DAC 2002 p. 35)
+    const pool = a => Math.max(0, attr(a, "strength") + (grip.kind === "choke" ? 0 : ability(a, "brawl").value) + woundPenalty(a));
+    const rv = await rollPool(pool(actor), 6), rh = await rollPool(pool(holder), 6);
+    const out = R.breaksFree(rv.botch ? 0 : rv.successes, rh.botch ? 0 : rh.successes);
+    if (out) await free();
+    const what = { hold: "the hold", grapple: "the grapple", clinch: "the clinch", choke: "the choke hold" }[grip.kind];
+    let line = out ? `${actor.name} breaks free of ${what}.` : `${actor.name} stays in ${what} and can take no other physical action this turn.`;
+    if (!out && grip.kind === "choke") line += ` ${await chokeTick(actor, grip, combat)}`;
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [rv.roll, rh.roll].filter(Boolean),
+        content: `<div class="vtc-card"><h3>${esc(actor.name)} struggles against ${esc(holder.name)}</h3><p>${grip.kind === "choke" ? "Strength" : "Strength + Brawl"}, resisted at 6: ${esc(actor.name)} ${rv.successes}, ${esc(holder.name)} ${rh.successes}.</p>${diceHtml(rv.faces, 6)}${diceHtml(rh.faces, 6)}<p>${esc(line)}</p></div>` });
+    return { free: out, line };
+}
+/* B8052 (#2494): a fight's holds end with it. When a fight is ended (by the tracker or the solo panel's I am stuck),
+ * the active Storyteller clears every fighter's grip, clinch and the marks a blow left (off balance, hooked,
+ * overextended), and the Held condition, so nothing carries into the next fight. */
+export const FIGHT_MARKS = ["grip", "clinch", "offBalance", "hooked", "overextended"];
+export async function clearFightMarks(combat) {
+    const seen = new Set();
+    for (const c of combat?.combatants ?? []) {
+        const actor = c.actor;
+        if (!actor || seen.has(actor.uuid)) continue;
+        seen.add(actor.uuid);
+        const had = FIGHT_MARKS.filter(k => actor.getFlag?.(MOD, k) !== undefined);
+        if (had.length) await actor.update(Object.fromEntries(had.map(k => [`flags.${MOD}.-=${k}`, null]))).catch(e => console.warn(`${MOD} | fight marks`, e));
+        try { if (chronicle()?.conditions?.hasCondition?.(actor, "held")) await chronicle().conditions.setCondition(actor, "held", false); } catch (e) { /* no conditions */ }
+    }
+    return seen.size;
+}
+Hooks.on("deleteCombat", combat => { if (isActiveGM()) clearFightMarks(combat).catch(e => console.warn(`${MOD} | fight marks`, e)); });
+Hooks.on("updateCombat", (combat, changed) => {
+    if (!isActiveGM() || !combat.started || !("turn" in (changed ?? {}) || "round" in (changed ?? {}))) return;
+    const c = combat.combatant;
+    if (!c?.actor?.getFlag?.(MOD, "grip")) return;
+    const key = `${combat.id}:${combat.round}:${combat.turn}:${c.actor.id}`;
+    if (gripSeen.has(key)) return;
+    gripSeen.add(key);
+    breakFree(c.actor, combat).catch(e => console.error("WoDX | break free", e));
+});
+/* B6921: a hooked fighter's turn opens with a card and a mark over the token: no move this turn (the move block
+ * above refuses a player's drag; the Storyteller moving an NPC is told the same). */
+const hookSeen = new Set();
+Hooks.on("updateCombat", (combat, changed) => {
+    if (!isActiveGM() || !combat.started || !("turn" in (changed ?? {}) || "round" in (changed ?? {}))) return;
+    const c = combat.combatant, a = c?.actor;
+    const why = a ? R.hookedMoveWhy(a.getFlag?.(MOD, "hooked"), combat, a.name) : "";
+    if (!why) return;
+    const key = `${combat.id}:${combat.round}:${a.id}`;
+    if (hookSeen.has(key)) return;
+    hookSeen.add(key);
+    const tok = c.token?.object ?? a.getActiveTokens?.()?.[0];
+    try { if (tok) canvas.interface?.createScrollingText?.(tok.center, "Hooked: no move", { anchor: CONST.TEXT_ANCHOR_POINTS?.TOP, fontSize: 24, fill: "#ff9040", stroke: 0x000000, strokeThickness: 4, duration: 3000 }); } catch (e) { /* no canvas */ }
+    ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), flags: { [MOD]: { hooked: { actor: a.uuid, combat: combat.id, round: combat.round } } },
+        content: `<div class="vtc-card"><h3>${esc(a.name)} is off balance</h3><p>${esc(why)}.</p></div>` }).catch(e => console.error("WoDX | hooked", e));
 });
 /* B6151: with Initiative not rolled again each turn, standing up still costs 2 on the next turn: the combatant's
  * Initiative drops by 2 when that turn starts and comes back when the one after starts. The turn stays on whoever
@@ -2357,6 +2648,41 @@ function recentCards() {
 /** B4771: whether this rider's mount has already dodged for them this turn. */
 function mountDodgedThisRound(target) {
     return target ? AU.countThisRound(recentCards(), roundKey(), d => d.mountDodge && d.target === target.uuid) > 0 : false;
+}
+/** B6787: set (or clear, with null) one of this module's flags on any actor: the Storyteller's computer writes it for a player. */
+async function flagAny(actor, key, value) {
+    if (!actor) return;
+    if (actor.isOwner) return value === null ? actor.unsetFlag(MOD, key) : actor.setFlag(MOD, key, value);
+    requestGM({ action: "update", uuid: actor.uuid, data: value === null ? { [`flags.${MOD}.-=${key}`]: null } : { [`flags.${MOD}.${key}`]: value } });
+}
+/**
+ * B6781, B6788: a disarmed weapon leaves the hand. With WoDX Interactables it lands on the map as loose gear the
+ * given number of yards away, away from the attacker, where anyone may pick it up; without it, it is only unequipped.
+ * The Storyteller's computer does it for a token the player does not own.
+ */
+async function dropWeapon(actor, item, { yards = 0, from = null } = {}) {
+    const loose = game.modules.get("wodx-interactables")?.active ? game.modules.get("wodx-interactables").api?.loose : null;
+    const tok = actor.getActiveTokens?.()[0]?.document ?? null;
+    const float = () => { try { if (tok) MTD.floatFor?.(tok, "Disarmed!", "#ffd36a"); } catch (e) { /* no float */ } };
+    if (loose?.setDown && tok) {
+        if (!game.user.isGM) return requestGM({ action: "disarm", uuid: actor.uuid, itemId: item.id, yards, from });
+        const g = Number(tok.parent?.grid?.size) || 100, unit = Number(tok.parent?.grid?.distance) || 5;
+        const perSquare = AU.toYards ? AU.toYards(unit, tok.parent?.grid?.units ?? "ft") : unit / 3;
+        const cx = Number(tok.x) + (Number(tok.width) || 1) * g / 2, cy = Number(tok.y) + (Number(tok.height) || 1) * g / 2;
+        let dx = cx - Number(from?.x ?? cx - 1), dy = cy - Number(from?.y ?? cy);
+        const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+        const px = Math.max(1, Number(yards) || 0) / (perSquare || 1) * g;
+        const at = { x: cx + dx * px, y: cy + dy * px };
+        const pile = await loose.setDown(tok, [item.id], { at, how: `loses hold of ${item.name}: it lands ${yards} yard${yards === 1 ? "" : "s"} away.` });
+        if (pile) return float();
+    }
+    if (!actor.isOwner) return requestGM({ action: "disarm", uuid: actor.uuid, itemId: item.id, yards, from });
+    await item.update({ "system.isequipped": false });
+    float();
+}
+/** B6780: whether this fighter made a Great Blow or Overhead Cleave this turn (no defensive actions for the rest of it). */
+function committedThisRound(actor) {
+    return actor ? AU.countThisRound(recentCards(), roundKey(), d => d.noDefense && d.attacker === actor.uuid) > 0 : false;
 }
 /** How many times this defender has already defended this turn (each further defense is −1 die, VtDA20 p. 344). */
 export function defensesThisRound(target) {
@@ -2490,7 +2816,7 @@ export function computeHints(attacker, target, fdIn = {}, tokens = {}) {
     const table = maneuverTable();
     let best = null;
     for (const [k, m] of Object.entries(table)) {
-        if (AU.SUGGEST_SKIP.has(k) || m.noDamage) continue;
+        if (AU.SUGGEST_SKIP.has(k) || m.noDamage || R.DA2002[k]) continue; // B7694: the 2002 moves have prerequisites and costs of their own
         const p = planChoice(attacker, target, { ...fd, maneuver: k }, fd.weapon, tokens);
         if (p && (!best || p.expectedLevels > best.p.expectedLevels)) best = { k, m, p };
     }
@@ -2700,6 +3026,14 @@ export function useRoom(tok) { return game.modules.get("wodx-interactables")?.ap
 /*  WoDX conditions (registry in WoDX Chronicle)                       */
 /* ------------------------------------------------------------------ */
 
+/** B6036: the conditions that take this turn's action away (noAction), by name, or "" when there are none. */
+export function cannotActWhy(actor) {
+    try { return (chronicle()?.conditions?.conditionsOf?.(actor) ?? []).filter(c => c.mods?.noAction).map(c => c.name).join(", "); } catch (e) { return ""; }
+}
+const condNames = (actor, test) => { try { return (chronicle()?.conditions?.conditionsOf?.(actor) ?? []).filter(test).map(c => c.name).join(", "); } catch (e) { return ""; } };
+const noDefenseWhy = actor => condNames(actor, c => c.mods?.noDefense || c.mods?.autoHit);
+const autoHitWhy = actor => condNames(actor, c => c.mods?.autoHit);
+
 /** What the conditions on attacker and defender change: {attackerDice, attackerDiff, notes}. */
 export function conditionMods(attacker, target) {
     const c = chronicle()?.conditions;
@@ -2716,6 +3050,8 @@ export function conditionMods(attacker, target) {
         const tm = traitRoll(attacker, ["attack", "combat"]);
         if (tm.dice || tm.diff) { out.attackerDice += tm.dice; out.attackerDiff += tm.diff; out.notes = [...(out.notes ?? []), ...tm.parts.map(p => `${attacker.name}: ${p}`)]; }
     } catch (e) { /* no traits */ }
+    // B6787: unbalanced by a Tackle last turn: +1 difficulty to all actions (V20 Dark Ages p. 348)
+    if (R.offBalanceNow(attacker.getFlag?.(MOD, "offBalance"), game.combat)) { out.attackerDiff += 1; out.notes = [...(out.notes ?? []), `${attacker.name} is off balance after a tackle (+1 difficulty)`]; }
     // B4885: someone held as a shield by a WoDX NPC hostage-taker makes every attack on them 2 harder (house rule)
     try {
         const sh = shieldOf(target);
@@ -2771,6 +3107,8 @@ async function markFollow(actor, f) {
     if (!api?.applyTimed) return;
     let duration = game.combat?.started ? { kind: "rounds", rounds: 1 } : { kind: "scene" };
     // B6151: a knockdown lasts until the character stands (the roll at the start of each of their turns), not one turn
+    // B6787: a hold stays on until the victim escapes it (the resisted roll at the start of each of their turns)
+    if (f.lasts === "grip") duration = { kind: "scene" };
     if (f.condition === "knockdown") { let roll = true; try { roll = !!setting("standUpRoll"); } catch (e) { roll = true; } duration = R.knockdownDuration({ inFight: !!game.combat?.started, standRoll: roll }); }
     await api.applyTimed(actor, { name: f.name, condition: f.condition, key: `wodx-${f.condition}`, duration, source: "V20 Dark Ages pp. 347–348" });
 }
@@ -2782,4 +3120,44 @@ async function markDazed(actor) {
     // In a fight Dazed lasts the next turn; outside one there are no turns, so it lasts until the scene ends
     const duration = game.combat?.started ? { kind: "rounds", rounds: 1 } : { kind: "scene" };
     await api.applyTimed(actor, { name: "Dazed", condition: "dazed", key: "wodx-dazed", duration, source: "V20 Dark Ages p. 348" });
+}
+
+/* ---------- B7694: the Dark Ages Companion (2002) maneuvers ---------- */
+async function da2002Effects(target, fx, attacker) {
+    if (!target.isOwner && !game.user.isGM) return;
+    const lines = [];
+    for (const f of fx) {
+        if (f.kind === "blood") {
+            const now = blood(target);
+            if (now > 0) { await target.update({ "system.advantages.bloodpool.temporary": Math.max(0, now - f.points) }); lines.push(`${f.points} blood point torn away (${now} → ${now - f.points}).`); }
+            else lines.push("No blood left to tear away.");
+        } else if (f.kind === "cripple" || f.kind === "tendon") {
+            await target.createEmbeddedDocuments("ActiveEffect", [{ name: `Crippled: ${f.label.toLowerCase()}`, img: "icons/svg/bones.svg",
+                description: f.kind === "tendon" ? "Tendon cut (Dark Ages Companion 2002 p. 34): a wrist's hand holds no weapon; an ankle cuts the move to a quarter (a beast's to a half). For life, unless blood or magic heals it."
+                    : "Limb broken (Dark Ages Companion 2002 p. 36): useless until the damage heals.",
+                flags: { [MOD]: { crippled: f.part, da2002: f.kind } } }]);
+            lines.push(f.kind === "tendon" ? `The ${f.label.toLowerCase().replace(" (tendon cut)", "")} tendon is cut.` : "The limb breaks: useless until it heals.");
+        } else if (f.kind === "neck") {
+            if (f.how === "dies") { await killOutright(target); lines.push("The neck breaks: death."); }
+            else if (f.how === "paralysed") { await chronicle()?.conditions?.setCondition?.(target, "immobilized", true); lines.push("The neck breaks: paralysed until the damage is healed."); }
+            else { await chronicle()?.conditions?.setCondition?.(target, "incapacitated", true); lines.push("The neck breaks: Incapacitated, healing from there as usual."); }
+        }
+    }
+    if (lines.length) await ChatMessage.create({ speaker: { alias: "WoDX Combat" }, content: `<div class="vtc-card"><p><b>${esc(target.name)}</b>${attacker ? ` (by ${esc(attacker.name)})` : ""}: ${lines.map(esc).join(" ")}</p></div>` });
+}
+/** B7694: a death that is no wound's worsening: the track filled with lethal, any aggravated kept. */
+async function killOutright(actor) {
+    const t = healthTrack(actor), agg = Math.min(t.max, num(t.damage?.aggravated));
+    await setDamage(actor, { bashing: 0, lethal: t.max - agg, aggravated: agg });
+    try { await setStatus(actor, "dead"); } catch (e) { /* no status */ }
+}
+async function chokeTick(actor, grip, combat) {
+    const vampire = P.detectProfile(actor) === "vampire";
+    const incap = !!chronicle()?.conditions?.hasCondition?.(actor, "incapacitated") || actor.statuses?.has?.("unconscious");
+    const t = R.chokeTurn({ round: combat?.round ?? 0, startRound: grip.round ?? 0, incapacitated: incap, incapTurns: grip.incapTurns ?? 0, stamina: attr(actor, "stamina"), vampire });
+    if (t.incapTurns !== (grip.incapTurns ?? 0)) await actor.setFlag(MOD, "grip", { ...grip, incapTurns: t.incapTurns });
+    if (vampire) return "A Cainite needs no breath: only silenced.";
+    if (t.dies) { await killOutright(actor); return "Held past their Stamina while Incapacitated: they die."; }
+    if (t.levels) { await applyDamage(actor, "bashing", t.levels); return "A health level lost to the choke, not soaked (it heals at one an hour)."; }
+    return incap ? `Incapacitated in the choke: ${Math.max(0, attr(actor, "stamina") - t.incapTurns)} turn(s) more and they die.` : "No harm yet: the first turn only silences.";
 }

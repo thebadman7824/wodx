@@ -3,7 +3,7 @@
  * sprite rig draws. The picture here is quick, one ready layer per piece; the walking sprite itself is drawn from the
  * saved choice with the next batch (B2586). Rules in figure-rules.mjs. buildMenu and paint need no Foundry.
  */
-import * as F from "./figure-rules.mjs";
+import * as F from "../../wodx-rules/paperdoll/figure-rules.mjs";
 const MOD = "wodx-paperdoll";
 const esc = s => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -142,7 +142,7 @@ export function makeFigureApp({skin, hair, year, ageOf = () => ({age: null, mino
       wire(div, this.fig, cat, this.ui, {
         ui: u => { this.ui = u; this.render(); },
         fig: f => { this.fig = f; this.render(); },
-        save: async f => { if ( this.actor.flags?.[MOD]?.figure ) await this.actor.unsetFlag(MOD, "figure"); await this.actor.setFlag(MOD, "figure", f); await markChild(this.actor, f.growth ?? ""); ui.notifications?.info(`${this.actor.name}: figure kept. The walking sprite follows when the sprites are next drawn.`); }
+        save: async f => { if ( this.actor.flags?.[MOD]?.figure ) await this.actor.unsetFlag(MOD, "figure"); await this.actor.setFlag(MOD, "figure", f); await markChild(this.actor, f.growth ?? ""); ui.notifications?.info(`${this.actor.name}: figure kept. The token takes the new sprite once the PC sprite drawer has drawn it; until then the token keeps its picture.`); }
       });
       return div;
     }

@@ -104,7 +104,6 @@ The Clock's buttons:
 | Safety | Players may sign their lines and veils | off |
 | Timeline | Time of Judgment (2004) | off |
 | Timeline | Future Darkness branch (2010 onward) | off |
-| Rules | Ghouls use V20 Dark Ages rules in every era | on |
 | Passing the years | Thick blood | off |
 | Passing the years | Mortal decline | on |
 | Passing the years | Morality drift | off |
@@ -135,7 +134,7 @@ The Clock's buttons:
 
 **Cross the Shroud** (skull, Storyteller). Moves the selected tokens to the Shadowlands level and back, and whispers the place's Shroud and how they crossed. It makes no roll: each power rolls for itself. A Garou cannot step sideways from the Shadowlands.
 
-**Disconnection.** Each lunar cycle spent in one world adds +1 to crossing into the other. After a year and a day in the Umbra, a proposal reaches the queue.
+**Disconnection.** Each lunar cycle spent in one world adds +1 to crossing into the other. Once 366 days have passed in the Umbra, a proposal reaches the queue.
 
 **Read the Soul** (sparkling hand). Select the reader and target the one read. Auspex 2; Perception + Empathy at 8. Only you see the roll; the player sees what the soul shows for the successes, and a botch shows a false reading. The aura is drawn round the token for the reader alone for 20 seconds. Set a character's colours with the palette button; vampire, ghoul, werebeast, witch, ghost, fae and frenzy are read from the sheet.
 
@@ -446,6 +445,8 @@ Outside a chase, whoever holds the reins of a horse, cart, car or boat moves at 
 In the saddle no Ability counts for more dots than the rider has in Ride (V20 Dark Ages p. 399); the attack line says when it bites. In the saddle a blow down at someone on foot is 1 easier and a blow up at the rider 1 harder; shots from a saddle or a vehicle are 1 harder, and nobody sneaks on either. A rider on a horse or mule adds a damage die to a hand-to-hand blow for each 10 yards ridden that turn, five at most. A rider who is knocked down is prone: take them off with Get off.
 
 Weight matters in deep water. Worn armor counts by its Dexterity penalty, and the weight button on the token HUD sets what else the character carries, from nothing that matters to all they can lift. Each step takes a quarter off the swimming speed and adds 1 to the difficulty of blows, dodges and footing in the water; at four steps the character goes under until they let something go. Strength and Potence of 4 or more take a step off. All of this is a house rule.
+
+Weight counts on dry land too. When WoDX Library knows the gear's weight, a character carrying more than half of what Strength and Potence lift has +1 difficulty to dodge and to stealth, and one carrying more than all of it moves at half speed. A burden picked on the weight button wins over the gear's weight: a heavy load counts as past half, all they can lift as past the lift, and a pack as nothing on land. Pick "By what they carry" to go back to the weight. A flyer, a rider and a mist or spirit are left out. A house rule.
 
 Look, Listen and Smell answer from where the character is: from the air the eye reaches further, from the ground or the water less far, and under the water there is nothing to smell. Someone lying prone or under the water is found only on a closer look.
 

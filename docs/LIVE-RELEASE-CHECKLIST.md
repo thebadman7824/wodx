@@ -2,6 +2,8 @@
 
 For a release of the system and the WoDX modules to the live server (wodx.online, world rothenstein-live). Nothing goes to the live server without Ben's go-ahead for that release. Releases go out the day before a game night, never during one.
 
+Before a build goes to Live, it is played in the solo world as a frozen release candidate ([SOLO-TESTING.md](SOLO-TESTING.md), B7161), and the problems reported there are fixed or accepted.
+
 ## Before (cloud or PC)
 
 1. The release commit is on main, and the harness passes on it: `cd tools/harness && node --test *.test.mjs`. This includes the letter-case test (path-case.test.mjs), the language-key test, the cross-module import test and the text-cleanup test.
@@ -9,7 +11,7 @@ For a release of the system and the WoDX modules to the live server (wodx.online
 3. UI fit passes: `node tools/harness/ui-fit.mjs "<path to foundry2.css>"`.
 4. Every package whose files changed since the last release has a higher version, and MODULES.md shows the same versions.
 5. The release log lists each module that changes, its version on Live and the new one, and any setting that has to change in the live world. A world setting changes only when Ben has said so for that setting.
-6. Any module that is new to Live stays off in the live world until Ben turns it on.
+6. Any module that is new to Live stays off in the live world until Ben turns it on. WoDX Rules (modules/wodx-rules, B8060) must be installed with the others from its first release on; the other modules load its files while it is off, so it needs no switching on.
 
 ## Release (PC helper, with Ben's go-ahead)
 
@@ -24,6 +26,15 @@ For a release of the system and the WoDX modules to the live server (wodx.online
 11a. Look over the Users list on Live: remove accounts nobody uses, and make sure none has a blank password.
 12. Write the release log entry: date, commit, versions, settings changed.
 13. If something is wrong, put the previous release folder back and restart. Restore the backup only if world data changed.
+
+## Release, 2026-11-25 (ccdd0a4): what to know next time
+
+- Log: /mnt/project-files/releases/live-release-2026-11-25-ccdd0a4.md (project files). Live went from 5854053 to ccdd0a4, and wodx-rothenstein was switched on in rothenstein-live.
+- A rehearsal came first: the fresh Live world backup, unpacked on a free testbed lane as `rothenstein-live-rehearsal`, with the release deployed and every sheet kind opened. It found nothing, and it is worth keeping for any release that spans many module versions.
+- The 11 November release scripts were gone from %TEMP% on the Main PC and were rebuilt: %TEMP%\wodx-vps\rel-ccdd0a4.sh (checks, backups, staging, then `swap`), D:\WoDX\pcq\ops\world-modcfg.cjs (turns a module on or off in a stopped world) and D:\WoDX\pcq\ops\rehearsal-check.mjs. Keep them outside %TEMP% from now on.
+- `ssh root@wodx.online` answered "Permission denied (publickey)" until Ben gave the go-ahead in the Main PC thread. The key needs a passphrase and is served by the Windows ssh-agent; `ssh-add -l` on the Main PC shows whether the agent holds it.
+- Step 7's droplet snapshot was skipped: doctl is not set up on the PC, and the server backups (world and previous code) were taken instead.
+- After the swap, 96 compendium LevelDB files under systems/worldofdarkness/packs no longer match the MD5 manifest. Foundry rewrites them when it opens the packs, so check the manifest with Foundry stopped.
 
 ## Security routine (Security Desk, 13 November 2026)
 

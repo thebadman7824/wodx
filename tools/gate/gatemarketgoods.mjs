@@ -24,13 +24,16 @@ export async function run() {
   const before = new Set(game.messages.map(m => m.id));
   const scenes = [];
   try {
-    const GP = await import(`/modules/${ST}/scripts/goods-place-rules.mjs`);
+    const GP = await import(`/modules/wodx-rules/storyteller/goods-place-rules.mjs`);
     const {GOODS} = await import(`/modules/wodx-library/data/goods.mjs`);
-    const W = await import(`/modules/wodx-library/data/goods-ways.mjs`);
-    const [kyoto, brno] = await Scene.create([
+    const W = await import(`/modules/wodx-rules/library/data/goods-ways.mjs`);
+    // B7980: a batch create does not keep its order (kit rule 1); nightly job 2448 priced Kyoto on the Moravian scene and
+    // Moravia on the Kyoto one, so each scene is matched by its name
+    const made = await Scene.create([
       {name: "WoDX gate: Kyoto market", width: 1000, height: 1000, padding: 0, flags: {[CH]: {place: {region: "japan"}}}},
       {name: "WoDX gate: Moravian market", width: 1000, height: 1000, padding: 0, flags: {[CH]: {place: {region: "moravia"}}}}]);
-    scenes.push(kyoto, brno);
+    scenes.push(...made);
+    const kyoto = made.find(s => s.name === "WoDX gate: Kyoto market"), brno = made.find(s => s.name === "WoDX gate: Moravian market");
     const year = Number(ch()?.eras?.currentYear?.()) || 1197;
     const wayOf = r => ch().world.rules.sphereFor(r, year);
     const inUse = (r, way) => (g, y) => W.inUseAt(g, y, {way, region: r});
@@ -42,6 +45,10 @@ export async function run() {
       return money().price(name, {scene});
     };
 
+    // B6958: where the price thinks it is, so an order-dependent miss on a shared lane says why
+    const whereNow = sc => { try { return {here: ch().world.here(sc)?.id ?? null, homeland: ch().world.homeland?.()?.id ?? ch().world.homeland?.() ?? null, abroad: !!ch().world.isAbroad?.(sc), moneyRegion: game.settings.get(ST, "moneyRegion"),
+      // B7654: the scene's own place as stored, when a failure reads the homeland for the Kyoto scene
+      placeFlag: foundry.utils.deepClone(game.scenes.get(sc?.id)?.flags?.[CH]?.place ?? null), sceneThere: !!game.scenes.get(sc?.id)}; } catch (e) { return {whereError: e.message}; } };
     await G.step("1. the rules and the setting", async () => {
       G.ok("1. the rules and the setting", typeof GP.placeOf === "function" && game.settings.settings.has(`${ST}.goodsByPlace`) && Object.keys(GP.LAND_TRADE).length === 16);
     });
@@ -51,14 +58,14 @@ export async function run() {
       const on = g ? await price(g.name, kyoto, true) : null, off = g ? await price(g.name, kyoto, false) : null;
       const ratio = on && off ? on.each / off.each : 0;
       G.ok("2. Kyoto: brought from far off", !!g && on.origin === "far" && /brought from far off/.test(on.text) && ratio > 2.3 && ratio < 3.8,
-        {good: g?.name, ratio, text: on?.text, year});
+        {good: g?.name, ratio, text: on?.text, year, ...whereNow(kyoto)});
     });
     await G.step("3. Moravia: the land's own", async () => {
       const mo = {region: "moravia", way: wayOf("moravia")};
       const g = byValue.find(x => x.ways && x.kind !== "coin" && x.from <= year && (x.to ?? 9999) >= year && GP.placeOf(x, year, inUse("moravia", mo.way), mo).why === "own");
       const on = g ? await price(g.name, brno, true) : null, off = g ? await price(g.name, brno, false) : null;
       const ratio = on && off ? on.each / off.each : 0;
-      G.ok("3. Moravia: the land's own", !!g && on.origin === "own" && /the land's own/.test(on.text) && ratio > 0.55 && ratio < 0.95, {good: g?.name, ratio, text: on?.text});
+      G.ok("3. Moravia: the land's own", !!g && on.origin === "own" && /the land's own/.test(on.text) && ratio > 0.55 && ratio < 0.95, {good: g?.name, ratio, text: on?.text, ...whereNow(brno)});
       await game.settings.set(ST, "goodsByPlace", true);
     });
     const kinds = Object.keys((await import(`/modules/wodx-library/data/goods.mjs`)).KINDS ?? {});
@@ -79,7 +86,7 @@ export async function run() {
       G.ok("5. a caravan names goods of Japan", /\(/.test(line), {line});
     });
     await G.step("6. plague at home moves the markets once", async () => {
-      const R = await import(`/modules/${CH}/scripts/events-rules.mjs`);
+      const R = await import(`/modules/wodx-rules/chronicle/events-rules.mjs`);
       const part = R.partOf(ch().world.homeland());
       const cards = () => game.messages.filter(m => !before.has(m.id) && m.flags?.[ST]?.marketNews?.world === "plague");
       const ev = n => ({id: `wh-${year}-wodx-gate-plague-${n}`, year, name: "WoDX gate: a plague", summary: "A sickness spreads.", region: part, tags: ["plague"]});

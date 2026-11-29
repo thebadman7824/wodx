@@ -320,7 +320,8 @@ export class DialogPower extends FormApplication {
                                 .sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
         }
         else {
-            data.config.powerAbilities = this.actor.system.listdata.powerAbilities; 
+            // WoDX: listdata is built when the sheet renders; a power rolled before that (a macro, a gate, a fresh NPC) had none
+            data.config.powerAbilities = this.actor.system.listdata?.powerAbilities ?? [];
         }        
         
         const actortype = this._getActorType();
@@ -1036,18 +1037,12 @@ export class DialogPower extends FormApplication {
 
     // if rolling art/glamour then replace Nightmare number of dices to Nightmare dice (black dices) (p275)
 
-    //     Players can reduce the difficulty of a cantrip roll by 1 by
-    // replacing another three dice in the pool with Nightmare dice.
-    // The character must have three non-Nightmare dice in the pool
-    // to gain this benefit. Doing so does not increase the character’s
-    // Nightmare pool past that one roll (unless the player rolls some
-    // 10s, of course).
-
-    //      Nightmare dice function like normal dice for the roll,
-    // except that when the player rolls a 10 on a Nightmare die, she
-    // immediately adds another point to the character’s Nightmare
-    // pool. The character can accumulate multiple Nightmare points
-    // during a single roll, but the Nightmare rating never exceeds 10.
+    // Rule summary (own words): swapping three more pool dice for Nightmare dice
+    // takes 1 off a cantrip's difficulty, as long as three ordinary dice stay in
+    // the pool. The swap lasts for that roll only; the Nightmare rating rises
+    // only from 10s. A Nightmare die counts like any other die, but each 10 on
+    // one adds a point of Nightmare at once (several per roll are possible),
+    // to a cap of 10.
     
     async _rollPower(event) {
         if (this.object.close) {
@@ -1134,7 +1129,7 @@ export class DialogPower extends FormApplication {
         const powerRoll = new DiceRollContainer(this.actor);
         powerRoll.action = this.object.name;
         powerRoll.attribute = this.object.dice1;     
-        powerRoll.ability = this.object.abilityKey;   
+        powerRoll.ability = this.object.abilityKey ?? this.object.dice2; // WoDX fork (B6720): the object has no abilityKey, so the Ability was never passed
         powerRoll.origin = "power";
         powerRoll.powerType = this.object.type;
         powerRoll.numDices = numDices;

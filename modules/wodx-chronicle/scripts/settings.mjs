@@ -1,7 +1,7 @@
 import {MODULE_ID} from "./util.mjs";
-import HOUSE_RULE_DATA from "../data/house-rules.mjs";
-import {REFORMS} from "./calendar-math.mjs";
-import {WORLD_REGIONS, DEFAULT_REGION} from "./world-rules.mjs";
+import HOUSE_RULE_DATA from "../../wodx-rules/chronicle/house-rules.mjs";
+import {REFORMS} from "../../wodx-rules/core/calendar-math.mjs";
+import {WORLD_REGIONS, DEFAULT_REGION} from "../../wodx-rules/chronicle/world-rules.mjs";
 
 /** House-rule definitions. */
 export const HOUSE_RULES = HOUSE_RULE_DATA;
@@ -22,7 +22,7 @@ export function registerSettings(hooks) {
 
   game.settings.register(MODULE_ID, "homeland", {
     name: "Homeland",
-    hint: "Where in the world the chronicle is set. Choosing one sets the latitude, the part of the world and the people's names below, and the weather follows it. Money keeps its own setting in WoDX Storyteller, because purses are not converted.",
+    hint: "Where the chronicle is set: it sets the latitude, the names and the weather. Money is set in WoDX Storyteller.",
     scope: "world", config: true, type: String, default: DEFAULT_REGION,
     choices: Object.fromEntries(Object.entries(WORLD_REGIONS).map(([k, v]) => [k, v.label])),
     onChange: value => hooks.onHomelandChange?.(value)
@@ -57,13 +57,15 @@ export function registerSettings(hooks) {
   game.settings.register(MODULE_ID, "skipping", {scope: "world", config: false, type: Object, default: null});
   game.settings.register(MODULE_ID, "declinedFixes", {scope: "world", config: false, type: Object, default: {}});
   game.settings.register(MODULE_ID, "openingSet", {scope: "world", config: false, type: Boolean, default: false});
+  // B6948: the chronicle's opening year, saved even when the clock is left alone, for rules that need a year before one is set
+  game.settings.register(MODULE_ID, "openingYear", {scope: "world", config: false, type: Number, default: 0});
   game.settings.register(MODULE_ID, "approvals", {
     scope: "world", config: false, type: Object, default: {pending: [], history: []},
     onChange: () => hooks.onApprovalsChange()
   });
   game.settings.register(MODULE_ID, "autoApprove", {scope: "world", config: false, type: Object, default: {},
     onChange: () => hooks.onApprovalsChange()});
-  game.settings.register(MODULE_ID, "npcCap", {name: "NPC proposals a session", hint: "How many proposals from WoDX NPC (faction moves and the like) reach the approval queue in one session; the rest are held back until you put them in. 0 means no cap.",
+  game.settings.register(MODULE_ID, "npcCap", {name: "NPC suggestions a session", hint: "How many NPC suggestions (faction moves and the like) reach the approval queue in one session; the rest wait. 0 means no limit.",
     scope: "world", config: true, type: Number, default: 0, range: {min: 0, max: 100, step: 1}});
 
   // House rules

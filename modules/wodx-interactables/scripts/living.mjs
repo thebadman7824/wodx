@@ -6,7 +6,7 @@
  * hides or repaints it. Nothing is done while WoDX Chronicle holds the world. A Storyteller can force a look with
  * api.living.sync({force: true}).
  */
-import * as L from "./living-rules.mjs";
+import * as L from "../../wodx-rules/interactables/living-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 
 const MOD = "wodx-interactables";
@@ -21,7 +21,7 @@ let lastKey = null, running = null;
 
 /** The moment, as the rules read it. */
 export async function context(time = game.time.worldTime) {
-  CAL ??= await import("../../wodx-chronicle/scripts/calendar.mjs");
+  CAL ??= await import("../../wodx-rules/core/calendar.mjs");
   let lat = 50;
   try { lat = game.settings.get("wodx-chronicle", "latitude"); } catch (e) { lat = 50; }
   const d = CAL.describeTime(time, lat);

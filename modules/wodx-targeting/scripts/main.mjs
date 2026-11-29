@@ -16,7 +16,7 @@ import * as T from "./target-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 
 const MOD = "wodx-targeting";
-const VERSION = "0.4.1";
+const VERSION = "0.4.8";
 const num = v => Number(v) || 0;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 const C = () => game.wodxCombat;
@@ -35,7 +35,7 @@ let lastTargetId = null;
 function registerSettings() {
   game.settings.register(MOD, "mode", {
     name: "Targeting", scope: "world", config: true, type: String, default: "suggest",
-    hint: "Suggest: an action window names a likely target and the next few, and the player may switch. Automatic (the Storyteller only; players keep Suggest): the target is set as the window opens. Automatic for everyone: players too, for play with nobody in the Storyteller's chair. A target set by hand is always kept.",
+    hint: "Action windows suggest a target, or set it at once.",
     choices: {off: "Off", suggest: "Suggest", auto: "Automatic (Storyteller only)", everyone: "Automatic for everyone"}
   });
   game.settings.register(MOD, "mine", {
@@ -254,6 +254,8 @@ export function attach(root, {actor, tag = () => null, onPick = () => {}, cast =
     castDefault();
     const t = currentTag();
     const key = t ? T.tagCode(t) : "none";
+    // B8048 (#2483): the area's outline belongs to an area power only; any other choice, or targets set by hand, clear it
+    if ( t?.intent !== "area" || handSet() ) clearPreview();
     const castRow = cast ? `<div class="wodx-aim-cast"><label>Aimed at <select class="wodx-aim-intent" data-fixed aria-label="Aimed at">${intentOptions(intent)}</select></label></div>` : "";
     if ( handSet() ) {
       const names = [...game.user.targets].map(x => x.name);

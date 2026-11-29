@@ -8,7 +8,7 @@
  */
 import {MODULE_ID, esc, emit, isActiveGM} from "./util.mjs";
 import {searchBox} from "./search.mjs";
-import {VIEWS} from "./player-view-rules.mjs";
+import {VIEWS} from "../../wodx-rules/chronicle/player-view-rules.mjs";
 
 /** The WoDX buttons a player sees by default, in toolbar order. */
 export const PLAYER_TOOLS = [
@@ -20,6 +20,7 @@ export const PLAYER_TOOLS = [
   {name: "wodxSpirits", label: "Standing with the spirits", module: "WoDX Otherworlds"},
   {name: "wodxOtherRolls", label: "Otherworld rolls", module: "WoDX Otherworlds"},
   {name: "wodxJack", label: "Jack into the Net", module: "WoDX Otherworlds"},
+  {name: "wodxNet", label: "The Net: data fortresses", module: "WoDX Otherworlds"},
   {name: "wodxCreation", label: "Spend experience", module: "WoDX Creation"},
   {name: "wodxFindMe", label: "Find my character", module: "WoDX Chronicle"},
   {name: "wodxLegends", label: "Legends of the Chronicle", module: "WoDX Chronicle"},

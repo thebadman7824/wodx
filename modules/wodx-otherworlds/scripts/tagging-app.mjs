@@ -1,17 +1,23 @@
 import {MODULE_ID, sceneRatings, activeChartId, behaviorType} from "./ratings.mjs";
-import {SETTLEMENTS, CHARTS, gauntletFor, suggestSettlement, battlemapParent} from "./rules.mjs";
+import {SETTLEMENTS, CHARTS, gauntletFor, suggestSettlement, battlemapParent} from "../../wodx-rules/otherworlds/rules.mjs";
 import {buildPenumbraPrototype} from "./prototype.mjs";
 import {clearCrossing} from "./crossing.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
+import {current as chronicleInPlay} from "../../wodx-rules/chronicle/chronicle-data.mjs";
 
 const {ApplicationV2} = foundry.applications.api;
 const esc = v => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-/** Presets shipped with the module: data/presets/<id>.json */
-export const PRESETS = {rothenstein: "What Sleeps Beneath Rothenstein"};
+/**
+ * Scene-tag presets come from the chronicle in play (Chronicle Packs Desk f1): {id: {title, path}}, path from the Foundry
+ * data root. With no chronicle in play there are none, and the preset row is hidden.
+ */
+export const presets = () => chronicleInPlay()?.scenePresets ?? {};
 
 async function loadPreset(id) {
-  const url = foundry.utils.getRoute(`modules/${MODULE_ID}/data/presets/${id}.json`);
+  const p = presets()[id];
+  if ( !p ) throw new Error("The chronicle in play has no such preset");
+  const url = foundry.utils.getRoute(p.path);
   const response = await fetch(url, {cache: "no-store"});
   if ( !response.ok ) throw new Error(`Preset ${id} could not be loaded`);
   return response.json();
@@ -69,7 +75,7 @@ export class TaggingApp extends ApplicationV2 {
         <td><input type="checkbox" name="${s.id}.umbralStorm" ${r.umbralStorm ? "checked" : ""}></td>
       </tr>`;
     }).join("");
-    const presetOptions = Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+    const presetOptions = Object.entries(presets()).map(([k, v]) => `<option value="${esc(k)}">${esc(v.title)}</option>`).join("");
     const div = document.createElement("div");
     div.className = "wodx-body";
     div.innerHTML = `
@@ -77,8 +83,8 @@ export class TaggingApp extends ApplicationV2 {
       <p>Era chart in force: <strong>${esc(chart.name)}</strong> (${esc(chart.source)}). A region with the "WoDX: Otherworld ratings" behavior overrides its scene.</p>
       <div class="wodx-buttons">
         <button type="button" data-action="fillNames" title="Only fills rows that are not set">Suggest from scene names</button>
-        <select name="preset">${presetOptions}</select>
-        <button type="button" data-action="fillPreset" title="Only fills rows that are not set">Fill from preset</button>
+        ${presetOptions ? `<select name="preset">${presetOptions}</select>
+        <button type="button" data-action="fillPreset" title="Only fills rows that are not set">Fill from preset</button>` : ""}
         <button type="button" data-action="followParents">Battlemaps follow their scene</button>
         <button type="button" data-action="report"><i class="fa-solid fa-book"></i> Write report</button>
         <button type="button" data-action="prototype" title="Copies the scene you are viewing">Penumbra prototype</button>
@@ -235,7 +241,7 @@ export async function writeChartsPage() {
       <li><strong>Shift time:</strong> 1 success, five minutes; 2, thirty seconds; 3 or more, instantly.</li>
       <li><strong>Packs:</strong> the opener of the way, usually the highest Gnosis, rolls once for the whole pack.</li>
       <li><strong>WoDX reading:</strong> when a caught traveller succeeds, or a packmate's roll frees them, they arrive on the far side.</li>
-      <li><strong>Disconnection</strong> (W20 p. 319): each lunar cycle spent in one world makes crossing to the other 1 harder; after a year and a day in the Penumbra a shapechanger begins to become a creature of spirit (proposed to the Storyteller). House rule: the same rule is used in the Dark Ages, which gives none.</li>
+      <li><strong>Disconnection</strong> (W20 p. 319): each lunar cycle spent in one world makes crossing to the other 1 harder; once 366 days have passed in the Penumbra a shapechanger starts turning into a creature of spirit (proposed to the Storyteller). House rule: the same rule is used in the Dark Ages, which gives none.</li>
     </ul>
     <h2>One Umbra</h2>
     <p>Where the lines' rules or ideas of the spirit world conflict, WoDX follows Wraith: the Oblivion first, then Werewolf: the Apocalypse, then Mage: the Ascension. Conflicts decided so far:</p>

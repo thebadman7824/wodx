@@ -17,14 +17,17 @@
  * Built by main.js with its helpers (ctx). Pure rules: fae-da-rules.js.
  */
 import * as LIM from "./limits.js";
-import * as F from "./fae-da-rules.js";
+import * as TH from "./trait-hooks.js";
+import * as F from "../../wodx-rules/actions/fae-da-rules.js";
+import * as H from "../../wodx-rules/actions/hunter-rules.js";
+import * as P from "./profiles.js";
 import * as DC from "./fae-da-cantrips.js";
 import { searchBox } from "../../wodx-chronicle/scripts/search.mjs";
 import { aim } from "./aim.js";
 import * as EF from "./effects.js";
-import * as E from "./effects-rules.js";
+import * as E from "../../wodx-rules/actions/effects-rules.js";
 import * as PW from "./power-effects.js";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-actions";
 const n = v => { const x = parseInt(v); return Number.isFinite(x) ? x : 0; };
@@ -79,6 +82,12 @@ export function parseOaths(text) {
 export const oathLine = o => `${F.OATHS[o.kind]?.label.split(" ")[0] ?? o.kind} ${o.rating}: ${o.terms}${o.active === false ? " (inactive)" : ""}`;
 const lines = t => String(t ?? "").split(/\n+/).map(l => l.trim()).filter(Boolean);
 
+/** B7932: a merit or flaw of Dark Ages: Fae pp. 98-102 on the sheet (WoDX Chronicle's trait table). */
+const has = (actor, key) => { try { return Number(game.modules.get("wodx-chronicle")?.api?.traits?.has?.(actor, key)) > 0; } catch (e) { return false; } };
+const faeMerits = actor => ({ freeThinker: has(actor, "free-thinker"), stableMind: has(actor, "stable-mind"), delicateSoul: has(actor, "delicate-soul"),
+    control: has(actor, "unleashing-control"), affinity: has(actor, "cantrip-affinity"), intolerant: has(actor, "echo-intolerant"),
+    cherished: has(actor, "cherished"), feared: has(actor, "feared"), demonic: has(actor, "demonic") });
+
 export function build(ctx) {
     const { post, rollPool, rollBlock, dialog, setFlag, background, traits, spendWillpower, notify } = ctx;
 
@@ -93,17 +102,33 @@ export function build(ctx) {
         const day = Math.floor(game.time.worldTime / DAY);
         const wd = f.weavingDay?.day === day ? n(f.weavingDay.n) : 0;
         const hiddenDays = f.hiddenSince != null ? Math.floor((game.time.worldTime - n(f.hiddenSince)) / DAY) : null;
-        return { f, origin, O: F.ORIGINS[origin] ?? null, court, C: F.COURTS[court] ?? null, dominions, mists, weaving, willpower,
+        const mf = faeMerits(actor), gaps = F.imbalanceGaps(mf);
+        return { mf, gaps, f, origin, O: F.ORIGINS[origin] ?? null, court, C: F.COURTS[court] ?? null, dominions, mists, weaving, willpower,
             cantrips: Array.isArray(f.cantrips) ? f.cantrips : [], lesser: Array.isArray(f.lesser) ? f.lesser : [], greater: Array.isArray(f.greater) ? f.greater : [],
             echoes: Array.isArray(f.echoes) ? f.echoes : [], oaths: Array.isArray(f.oaths) ? f.oaths : [],
-            mien: !!(f.mien || F.ORIGINS[origin]?.alwaysMien), imbalance: F.imbalance(mists.perm, weaving.perm),
+            mien: !!(f.mien || F.ORIGINS[origin]?.alwaysMien), imbalance: F.imbalance(mists.perm, weaving.perm, gaps),
             weavingToday: wd, suppression: F.suppression({ spendsToday: wd, mists: mists.perm, streak: n(f.weavingStreak), willpower }),
             hiddenDays, holdings: background(actor, "Holdings"), sprites: background(actor, "Sprites"),
             gramarye: n(actor.system?.abilities?.gramarye?.value) || n(ctx.findAbility?.(actor, "gramarye")?.value) };
     }
     const save = (actor, patch) => setFlag(actor, "daFae", { ...(actor.getFlag(MOD, "daFae") ?? {}), ...patch });
+    // B6586: an Echo met this scene weighs on the fae's own magic: +1 difficulty at level 1, +2 from level 2; at level 4
+    // no Unleashing while it lasts (Dark Ages: Fae pp. 110-111). It ends with the scene.
+    const echoHold = actor => { const h = actor?.getFlag?.(MOD, "daFae")?.echoHold; return h && n(h.scene) === LIM.sceneNo() ? n(h.level) : 0; };
+    const echoDiff = actor => { const l = echoHold(actor); return l >= 2 ? 2 : l ? 1 : 0; };
+    // B7112: the warning signs (p. 103) from what the fae has done: an imbalance, cantrips botched this week, an Echo
+    // that bit harder than the one before it this month (a house reading of "Echoes bite differently")
+    const drift = i => {
+        const now = game.time.worldTime;
+        const spoiledCasts = (Array.isArray(i.f.spoiled) ? i.f.spoiled : []).filter(t => now - n(t) <= 7 * DAY).length;
+        const met = (Array.isArray(i.f.echoesMet) ? i.f.echoesMet : []).filter(e => now - n(e.t) <= 30 * DAY);
+        const echoesWorse = met.length >= 2 && n(met.at(-1).level) > n(met.at(-2).level);
+        return F.driftSigns({ mists: i.mists.perm, weaving: i.weaving.perm, spoiledCasts, changedNature: !!i.f.changedNature, echoesWorse });
+    };
     async function spend(actor, which, k) {
         const i = info(actor);
+        // B7870: Thin Mists (an Echo of two, p. 112): Mists powers cost double for the scene
+        if (which === "mists" && n(i.f.echoThin?.scene) === LIM.sceneNo() && i.f.echoThin) k = k * 2;
         const have = i[which].temp;
         if (have < k) { notify(`${actor.name} has ${have} ${which === "mists" ? "Mists" : "Weaving"}; this needs ${k}.`); return false; }
         const patch = { [which]: { perm: i[which].perm, temp: have - k } };
@@ -127,8 +152,8 @@ export function build(ctx) {
     async function clockNow() {
         if (ctx.clockNow) return ctx.clockNow();
         try {
-            const cal = await import("../../wodx-chronicle/scripts/calendar.mjs");
-            const cm = await import("../../wodx-chronicle/scripts/calendar-math.mjs");
+            const cal = await import("../../wodx-rules/core/calendar.mjs");
+            const cm = await import("../../wodx-rules/core/calendar-math.mjs");
             const lat = game.settings.get("wodx-chronicle", "latitude");
             const t = cal.describeTime(game.time.worldTime, lat);
             const g = cm.jdnToGregorian(t.jdn);
@@ -159,8 +184,9 @@ export function build(ctx) {
           <fieldset><legend>Dominions</legend>${dom}</fieldset>
           ${area("cantrips", "Cantrips", i.cantrips.map(cantripLine).join("\n"), "one a line: Night 1: Hush (manipulation) [veil]; the brackets say what it does; a cantrip the book names needs no brackets")}
           ${(() => { const picks = bookPicks(i.dominions, i.cantrips).filter(p => !p.known); return picks.length ? `<div class="form-group stacked"><label>Add from the book <small>the Dominions' named cantrips up to the dots on this sheet (Dark Ages: Fae pp. 123–162); hold Ctrl to pick several</small></label>${picks.length > 5 ? searchBox("select[name=book]", "Search the book's cantrips…", "Search the book's cantrips") : ""}<select name="book" multiple size="8" data-fixed>${picks.map(p => `<option value="${p.id}" title="${esc(DC.CANTRIPS[p.id].fx)}">${esc(p.label)}</option>`).join("")}</select></div>` : ""; })()}
-          ${area("lesser", "Lesser Features", i.lesser.join("\n"), "one a line")}
-          ${area("greater", "Greater Features", i.greater.join("\n"), "one a line")}
+          ${area("lesser", "Lesser Features", i.lesser.join("\n"), `one a line; the book's: ${F.LESSER_FEATURES.map(([, nm]) => nm).join(", ")} (cosmetic, ${REF} pp. 105-106)`)}
+          ${area("greater", "Greater Features", i.greater.join("\n"), `one a line, with its kind where it has one (Monster's Mien: horns). The book's work in play while the mien shows: ${Object.values(F.GREATER_FEATURES).map(g => `${g.name} (${g.line})`).join("; ")} (${REF} pp. 106-107)`)}
+          ${(() => { const fs = F.featuresOf(i.greater); return fs.length ? `<p class="vta-note">At work in the mien: ${fs.map(x => esc(`${x.f.name}${x.variant ? ` (${x.variant})` : ""}: ${x.v?.line ?? x.f.line}`)).join("; ")}.</p>` : ""; })()}
           ${area("echoes", "Echoes", i.echoes.map(e => e.trigger).join("\n"), "one trigger a line")}
           ${area("oaths", "Oaths", i.oaths.map(oathLine).join("\n"), "one a line: Iron 2: what each side keeps (inactive)")}
           <div class="form-group"><label><input type="checkbox" name="mien"${i.mien ? " checked" : ""}${i.O?.alwaysMien ? " disabled" : ""}/> In the fae mien now</label></div>
@@ -184,8 +210,8 @@ export function build(ctx) {
             const oaths = parseOaths(fd.oaths);
             await save(actor, { origin, court, mists, weaving, dominions, cantrips, lesser: lines(fd.lesser), greater: lines(fd.greater), echoes, oaths,
                 mien: origin && F.ORIGINS[origin].alwaysMien ? true : !!fd.mien, system: fd.system || null });
-            const probs = F.cantripProblems(cantrips, { weaving: weaving.perm, dominions });
-            notify(`${actor.name}: ${origin ? F.ORIGINS[origin].label : "no Origin"}${court ? `, ${F.COURTS[court].label} Court` : ""} saved.${probs.length ? ` Check: ${probs.map(p => p.problem).join("; ")}.` : ""}${F.imbalance(mists.perm, weaving.perm) ? ` In ${F.imbalance(mists.perm, weaving.perm) === "mists" ? "Mists" : "Weaving"} imbalance (Dark Ages: Fae p. 102).` : ""}`);
+            const probs = F.cantripProblems(cantrips, { weaving: weaving.perm, dominions, affinity: faeMerits(actor).affinity ? F.COURTS[court]?.favored ?? null : null });
+            notify(`${actor.name}: ${origin ? F.ORIGINS[origin].label : "no Origin"}${court ? `, ${F.COURTS[court].label} Court` : ""} saved.${probs.length ? ` Check: ${probs.map(p => p.problem).join("; ")}.` : ""}${F.imbalance(mists.perm, weaving.perm, F.imbalanceGaps(faeMerits(actor))) ? ` In ${F.imbalance(mists.perm, weaving.perm, F.imbalanceGaps(faeMerits(actor))) === "mists" ? "Mists" : "Weaving"} imbalance (Dark Ages: Fae p. 102).` : ""}`);
             return true;
         }, { width: 560 });
     }
@@ -279,6 +305,10 @@ export function build(ctx) {
                 { time, holding: fd.holding ? 1 : 0, base, mod: n(fd.mod) });
             if (!plan.ok) { notify(`${actor.name}: ${plan.why}.`); return null; }
             if (pre) plan.notes.push(`difficulty ${base} from the book${pre.diff === "willpower" ? " (the target's Willpower)" : ""}`);
+            // B7866: against a target who ate faerie food in the last day, their Willpower is a step weaker (p. 85; a house reading)
+            if (pre?.diff === "willpower" && tActor && F.foodActive(tActor.getFlag?.(MOD, "faerieFood"), game.time.worldTime)) {
+                plan.difficulty = Math.max(3, plan.difficulty - 1); plan.notes.push(`${tActor.name} ate faerie food: -1 (${REF} p. ${F.FOOD.page})`);
+            }
             if (pre?.weaving && !(await spend(actor, "weaving", n(pre.weaving)))) return null;
             if (pre?.willpower && !(await spendWillpower(actor, n(pre.willpower)))) { notify(`${actor.name}: ${pre.name} costs a Willpower point.`); return null; }
             if (pre?.once) await setOnce(actor, c.preset, pre.once);
@@ -286,10 +316,19 @@ export function build(ctx) {
             const lim = await LIM.gate(actor, { name: c?.name ?? `${F.DOMINIONS[dominion]?.label ?? dominion} ${level}`, disc: F.DOMINIONS[dominion]?.label ?? dominion, level });
             if (!lim) return null;
             if (lim.diff) plan.notes.push((lim.label || `Drained +${lim.diff}`));
+            const ed = echoDiff(actor);
+            if (ed) plan.notes.push(`an Echo this scene +${ed}`);
+            // B7870: Cantrip Unleashed (an Echo of four, p. 113): for a day each cantrip also calls up an Unleashing
+            if (n(i.f.echoUnleashed?.until) > game.time.worldTime) plan.notes.push("Cantrip Unleashed (an Echo): the Storyteller rolls an Unleashing pool too, two successes counting as one");
             if (fd.cloak && !(await spend(actor, "mists", 1))) return null;
             const wp = !!fd.wp && await spendWillpower(actor, 1);
-            const r = await rollPool(plan.dice, plan.difficulty + lim.diff, { willpower: wp });
+            // B6662: the target's ward or Magic Resistance makes a cantrip on them harder
+            const rm = TH.targetResist(actor, ["magic"]);
+            plan.notes.push(...rm.parts);
+            const r = await rollPool(plan.dice, plan.difficulty + lim.diff + ed + n(rm.diff), { willpower: wp });
             await lim.done({ successes: r.botch ? 0 : r.successes });
+            // B7112: a botched cantrip is spoiled magic, one of the warning signs (p. 103); the last five are kept
+            if (r.botch) await save(actor, { spoiled: [...(Array.isArray(i.f.spoiled) ? i.f.spoiled : []), game.time.worldTime].slice(-5) });
             const name = c?.name ?? `a level-${level} ${F.DOMINIONS[dominion].label} cantrip`;
             let body = rollBlock(`${F.DOMINIONS[dominion].label} + ${esc(t.label)}`, r, [...plan.notes, ...(fd.cloak ? ["cloaked: Perception + Kenning (8) to see it"] : []), ...(wp ? ["Willpower"] : [])]);
             body += r.botch ? `<div class="vta-big bad">The cantrip twists: the Storyteller says how.</div>`
@@ -340,7 +379,7 @@ export function build(ctx) {
         if (!i) return null;
         const clock = await clockNow();
         const content = `<form>
-          <p><b>${esc(actor.name)}</b>: Mists ${i.mists.perm}; Unleashing dice ${i.O.unleashDice}. Weaving ${i.weaving.temp} to spend.${i.O.unleashOnlyInMien && !i.mien ? " <b>Not in the mien:</b> a changeling Unleashes only in mien." : ""}</p>
+          <p><b>${esc(actor.name)}</b>: Mists ${i.mists.perm}; Unleashing dice ${i.mf.control && i.O.unleashDice > 3 ? `3 (Unleashing Control)` : i.O.unleashDice}. Weaving ${i.weaving.temp} to spend.${i.O.unleashOnlyInMien && !i.mien ? " <b>Not in the mien:</b> a changeling Unleashes only in mien." : ""}</p>
           <div class="form-group"><label>Dominion</label><select name="dominion" data-fixed>${DOM_OPTS(i.C?.favored, i.dominions)}</select></div>
           <div class="form-group stacked"><label>What the fae wants (a short intent)</label><input type="text" name="intent" value=""/></div>
           <div class="form-group"><label>Weaving to remove Unleashing dice</label><input type="number" name="weave" min="0" max="5" value="0"/></div>
@@ -352,10 +391,11 @@ export function build(ctx) {
             const d = fd.dominion;
             const time = fd.clock ? F.timeBonus(d, clock) : {};
             const plan = F.unleashPlan({ dominion: d, rating: i.dominions[d], origin: i.origin, court: i.court, mists: i.mists.perm, weaving: i.weaving.perm, mien: i.mien },
-                { time, holding: fd.holding ? 1 : 0, holdingCalm: !!fd.calm, weavingSpent: Math.min(n(fd.weave), i.weaving.temp), base: n(fd.base) || 6 });
+                { time, holding: fd.holding ? 1 : 0, holdingCalm: !!fd.calm, weavingSpent: Math.min(n(fd.weave), i.weaving.temp), base: n(fd.base) || 6, control: i.mf.control && i.origin !== "firstborn", gaps: i.gaps });
             if (!plan.ok) { notify(`${actor.name}: ${plan.why}.`); return null; }
+            if (echoHold(actor) >= 4) { notify(`${actor.name} met an Echo of the fourth level this scene: no Unleashing while it lasts.`); return null; }
             if (plan.weavingSpent && !(await spend(actor, "weaving", plan.weavingSpent))) return null;
-            const base = await rollPool(plan.dice, plan.difficulty);
+            const base = await rollPool(plan.dice, plan.difficulty + echoDiff(actor));
             const wild = await rollPool(plan.wildDice, plan.wildDifficulty);
             const out = F.unleashOutcome(base, plan.wildDice ? wild : { successes: 0, botch: false });
             const back = await gain(actor, "mists", out.mistsBack);
@@ -414,14 +454,28 @@ export function build(ctx) {
     /*  Echoes                                                         */
     /* -------------------------------------------------------------- */
 
-    async function echo(actor) {
+    /** B7871: an inquisitor's Conviction (Dark Ages: Inquisitor): on the sheet's resource, else the inquisitor flag. */
+    const convOf = a => { const c = P.resource(a, "conviction"); return c.ok ? c.value : n(a?.getFlag?.(MOD, "inquisitor")?.conviction); };
+    async function setConv(a, to) {
+        const c = P.resource(a, "conviction"), v = Math.max(0, Math.min(10, n(to)));
+        if (c.ok) return P.adjust(a, "conviction", v - c.value, { note: false });
+        return a.setFlag(MOD, "inquisitor", { ...(a.getFlag(MOD, "inquisitor") ?? {}), conviction: v });
+    }
+    /** pre: {e: the Echo's index, who: "none" | "mortal", wielder: an actor id, why: what set it off} from a village prompt. */
+    async function echo(actor, pre = {}) {
         const i = await needFae(actor);
         if (!i) return null;
+        const CE = F.COURT_ECHOES[i.court];
+        const wielders = game.actors.filter(a => a.id !== actor.id && !a.getFlag(MOD, "daFae"));
         const oaths = i.oaths.map((o, k) => ({ ...o, k })).filter(o => o.active !== false);
         const content = `<form>
-          <div class="form-group"><label>The Echo</label><select name="e" data-fixed><option value="">(another)</option>${i.echoes.map((e, k) => `<option value="${k}">${esc(e.trigger)}</option>`).join("")}</select></div>
-          <div class="form-group"><label>Who wields it</label><select name="who" data-fixed><option value="none">No one (bells, holy ground): 5 dice</option><option value="mortal">A mortal: their Willpower</option></select></div>
+          ${pre.why ? `<p><b>${esc(pre.why)}</b></p>` : ""}
+          <div class="form-group"><label>The Echo</label><select name="e" data-fixed><option value="">(another)</option>${i.echoes.map((e, k) => `<option value="${k}"${n(pre.e) === k && pre.e != null ? " selected" : ""}>${esc(e.trigger)}</option>`).join("")}</select></div>
+          <div class="form-group"><label>Who wields it</label><select name="who" data-fixed><option value="none">No one (bells, holy ground): 5 dice</option><option value="mortal"${pre.who === "mortal" ? " selected" : ""}>A mortal: their Willpower</option></select></div>
+          <div class="form-group"><label>The mortal</label><select name="wielder" data-fixed><option value="">(by number)</option>${wielders.map(a => `<option value="${a.id}"${pre.wielder === a.id ? " selected" : ""}>${esc(a.name)}</option>`).join("")}</select></div>
           <div class="form-group"><label>The mortal's Willpower</label><input type="number" name="will" min="1" max="10" value="5"/></div>
+          <div class="form-group"><label>An inquisitor's Conviction: risked as dice (1-3), spent as successes</label><input type="number" name="risk" min="0" max="3" value="0"/><input type="number" name="convSpend" min="0" max="10" value="0"/></div>
+          ${CE ? `<p class="wodx-quiet">${esc(F.COURTS[i.court]?.label ?? i.court)} Echoes: ${esc(CE.style)}; ${esc(CE.holy)} (${REF} p. ${CE.page}).</p>` : ""}
           <div class="form-group"><label><input type="checkbox" name="name"/> The fae's true name (level 5 before oaths)</label></div>
           ${oaths.length ? `<fieldset><legend>Oaths to call on (rating at 7)</legend>${oaths.map(o => `<div class="form-group"><label><input type="checkbox" name="o-${o.k}" checked/> ${esc(oathLine(o))}</label></div>`).join("")}</fieldset>` : `<p class="wodx-quiet">No active oaths.</p>`}
           ${i.sprites ? `<div class="form-group"><label>Sprites dice to add (up to ${i.sprites} a session)</label><input type="number" name="sprites" min="0" max="${i.sprites}" value="0"/></div>` : ""}
@@ -431,9 +485,27 @@ export function build(ctx) {
             const e = fd.e !== "" && fd.e != null ? i.echoes[n(fd.e)] : null;
             const rolls = [];
             let er = { successes: 0, botch: false };
-            if (!fd.name) { er = await rollPool(fd.who === "mortal" ? Math.max(1, n(fd.will)) : 5, 7); rolls.push(er.roll); }
+            // B7871: a named mortal rolls their own Willpower; an inquisitor may risk Conviction as dice and spend it as successes (p. 182)
+            const wa = fd.who === "mortal" && fd.wielder ? game.actors.get(fd.wielder) : null;
+            const isInq = !!wa && (P.resource(wa, "conviction").ok || !!wa.getFlag(MOD, "inquisitor"));
+            const conv = isInq ? convOf(wa) : 0;
+            const risk = isInq ? Math.min(n(fd.risk), 3, conv) : 0, cspend = isInq ? Math.min(n(fd.convSpend), conv - risk) : 0;
+            const willDice = wa ? Math.max(1, n(wa.system?.advantages?.willpower?.permanent)) : Math.max(1, n(fd.will));
+            const ip = F.inquisitorEcho({ willpower: willDice, risk, spend: cspend });
+            const inqParts = [];
+            if (!fd.name) {
+                // B7932: Echo Intolerant (p. 100): one more die on the Echo's roll
+                er = await rollPool((fd.who === "mortal" ? ip.dice : 5) + (i.mf.intolerant ? 1 : 0), 7); rolls.push(er.roll);
+                if (i.mf.intolerant) inqParts.push(`Echo Intolerant: +1 die (${REF} p. 100)`);
+                if (fd.who === "mortal" && ip.extra && !er.botch) { er = { ...er, successes: n(er.successes) + ip.extra }; inqParts.push(`${ip.extra} Conviction spent: +${ip.extra}`); }
+                if (isInq && (risk || cspend)) {
+                    const rk = H.riskConviction(risk, er, conv - cspend);
+                    await setConv(wa, rk.after);
+                    if (risk) inqParts.push(`${risk} Conviction risked: ${conv - cspend} to ${rk.after}${rk.lostAll ? " (a botch: all of it)" : ""}`);
+                }
+            }
             let oathS = 0, body = "";
-            if (!fd.name) body += rollBlock(fd.who === "mortal" ? "The mortal's Willpower" : "The Echo (5 dice)", er, [`${i.O.label}: ${i.O.echoShift > 0 ? "+1 success" : i.O.echoShift < 0 ? "−1 success" : "no shift"}`]);
+            if (!fd.name) body += rollBlock(fd.who === "mortal" ? `${wa ? esc(wa.name) : "The mortal"}'s Willpower${risk ? ` + ${risk} risked` : ""}` : "The Echo (5 dice)", er, [`${i.O.label}: ${i.O.echoShift > 0 ? "+1 success" : i.O.echoShift < 0 ? "−1 success" : "no shift"}`, ...inqParts]);
             const spriteDice = Math.min(n(fd.sprites), i.sprites);
             let spriteLeft = spriteDice;
             for (const o of oaths) {
@@ -447,9 +519,26 @@ export function build(ctx) {
             const weave = Math.min(n(fd.weave) - (n(fd.weave) % 2), i.weaving.temp - (i.weaving.temp % 2));
             if (weave && !(await spend(actor, "weaving", weave))) return null;
             const level = F.echoLevel({ successes: er.botch ? 0 : er.successes, origin: i.origin, oathSuccesses: oathS, weavingSpent: weave, trueName: !!fd.name });
+            // B7112: the Echoes met, for the warning sign "Echoes bite differently" (p. 103); the last five are kept
+            if (level) await save(actor, { echoesMet: [...(Array.isArray(i.f.echoesMet) ? i.f.echoesMet : []), { t: game.time.worldTime, level }].slice(-5) });
             body += `<div class="vta-big ${level ? "bad" : "good"}">${level ? `Echo, level ${level}` : "The Echo fails"}${e ? `: ${esc(e.trigger)}` : ""}.</div><div class="vta-res">${esc(F.ECHO_LEVELS[level])}</div>`;
             if (weave) body += `<div class="vta-note">${weave} Weaving spent: −${weave / 2}.</div>`;
-            if (level >= 1 && level <= 5) body += `<div class="vta-note">For instance: ${F.ECHO_PICKS[level].map(esc).join("; ")}.</div>`;
+            // B7870: the book's five effects for this level, each a button the Storyteller presses to make it so (pp. 112-113)
+            if (level >= 1 && level <= 5) body += `<div class="vta-note">The Storyteller picks the effect:</div><div class="vta-buttons">${F.ECHO_EFFECTS.filter(x => x.level === level).map(x => `<button type="button" class="vta-btn" data-fx="echopick:${x.id}" data-actor="${esc(actor.uuid)}" data-gm title="${esc(x.does)}">${esc(x.label)}</button>`).join("")}</div>`;
+            // B6586: levels 1 to 4 take hold for the scene: the fae's own rolls (and attacks, through the Echo condition) are harder,
+            // level 4 stops Unleashing, and the harm of levels 3 and 4 is a button the Storyteller presses
+            if (level >= 1 && level <= 4) {
+                await save(actor, { echoHold: { level, scene: LIM.sceneNo() } });
+                const C = game.modules.get("wodx-chronicle")?.api;
+                try {
+                    C?.registerCondition?.({ id: "fae-echo", name: "An Echo", img: "icons/svg/sound.svg", source: `${REF} pp. 110–111`, lines: ["changeling", "fae"],
+                        summary: "An Echo weighs on the fae for the scene: harder magic and harder blows.", mods: { ownDiff: 1 } });
+                    await C?.timed?.applyTimed?.(actor, { name: `An Echo (level ${level})`, duration: { kind: "scene" }, condition: "fae-echo", key: "wodx-fae-echo", source: `${REF} pp. 110–111` });
+                } catch (e) { console.warn("WoDX | Echo", e); }
+                body += `<div class="vta-res">For the scene: +${level >= 2 ? 2 : 1} difficulty on ${esc(actor.name)}'s cantrips and Unleashing${level >= 4 ? ", and no Unleashing at all" : ""}.</div>`;
+                if (level === 3) body += `<button type="button" class="vta-btn" data-fx="echo3" data-actor="${esc(actor.uuid)}" data-gm>Apply 3 bashing (soakable)</button>`;
+                if (level === 4) body += `<button type="button" class="vta-btn" data-fx="echo4" data-actor="${esc(actor.uuid)}" data-gm>Apply 4 lethal</button>`;
+            }
             if (level === 5) {
                 const h = F.echoFive(i.origin);
                 body += `<div class="vta-note">${h.aggravated ? `${h.aggravated} aggravated levels, then ${h.lethalPerTwoTurns} lethal per two turns near it` : esc(h.note)}${h.aggravated && h.note ? ` ${esc(h.note)}` : ""}.</div>`;
@@ -472,10 +561,20 @@ export function build(ctx) {
         const hidden = i.hiddenDays !== null;
         const content = `<form>
           <p><b>${esc(actor.name)}</b>: Mists ${i.mists.temp}/${i.mists.perm}.${hidden ? ` Hidden by the Mists for ${i.hiddenDays} day${i.hiddenDays === 1 ? "" : "s"} (Willpower ${i.willpower}).` : ""}${i.suppression.over ? " Weaving overspent today: +2 to Mists rolls." : ""}</p>
+          ${i.f.lost ? `<p class="vta-warn">Lost, after an Echo (${REF} p. 113): unless the player took a new permanent Echo instead.</p>` : ""}
+          ${(() => { const d = drift(i); return d.signs.length ? `<p class="wodx-quiet">Warning signs: ${esc(d.signs.join(", "))}${d.near ? ` (close to ${d.toward ?? "Lost or Locked"})` : ""}.</p>` : ""; })()}
           <div class="form-group"><label>Use</label><select name="use" data-fixed>
             ${hidden ? `<option value="release">Let the Mists fall (end the hiding)</option>` : `<option value="hide">Hide from mortals (Mists, 7)</option>`}
             <option value="kenning">Bestow Kenning for a day</option>
-            <option value="enhance">Enhance the mien for the scene (2)</option></select></div>
+            <option value="enhance">Enhance the mien for the scene (2)</option>
+            <option value="seen">Mortals saw the mien (risk a new Echo)</option></select></div>
+          <fieldset><legend>If mortals saw the mien</legend>
+            <div class="form-group"><label>How many mortals</label><input type="number" name="mortals" min="1" max="99" value="1"/></div>
+            <div class="form-group"><label><input type="checkbox" name="sawCantrip"/> They saw a cantrip cast</label></div>
+            ${i.mf.cherished || i.mf.feared ? `<div class="form-group"><label><input type="checkbox" name="legend" checked/> They know the fae's legend (${i.mf.cherished ? "Cherished, +1 die" : "Feared, -1 die"})</label></div>` : ""}
+            ${i.mf.demonic ? `<div class="form-group"><label><input type="checkbox" name="priest"/> A priest or holy person is by (Demonic, -1 die)</label></div>` : ""}
+            <div class="form-group"><label><input type="checkbox" name="sawUnleash"/> They saw an Unleashing</label> <label><input type="checkbox" name="awry"/> and it went awry</label></div>
+          </fieldset>
           <div class="form-group"><label>Kenning for</label><select name="target" data-fixed><option value="mortal">a mortal (1)</option><option value="humane-kindred">a Kindred on the Road of Humanity (1)</option><option value="homid">a homid Garou (1)</option><option value="supernatural">another supernatural being (2)</option></select></div>
           <div class="form-group"><label><input type="checkbox" name="unwilling"/> Unwilling: they resist (Willpower 6 against Mists 6)</label></div>
         </form>`;
@@ -495,10 +594,42 @@ export function build(ctx) {
                 const cost = F.kenningCost(fd.target);
                 if (!(await spend(actor, "mists", cost))) return null;
                 body += `<div class="vta-res">${cost} Mists: Kenning 1 for a day.</div>`;
-                if (fd.unwilling) { const r = await rollPool(i.mists.perm, 6 + i.suppression.mistsPenalty); rolls.push(r.roll); body += rollBlock("Mists (against their Willpower, 6)", r) + `<div class="vta-note">The Storyteller rolls the target's Willpower (6); more successes and the gift fails.</div>`; }
+                if (fd.unwilling) {
+                    const r = await rollPool(i.mists.perm, 6 + i.suppression.mistsPenalty); rolls.push(r.roll); body += rollBlock("Mists (against their Willpower, 6)", r);
+                    // B7866: a targeted mortal's Willpower is rolled here; faerie food eaten in the last day costs them a success (p. 85)
+                    const tg = EF.targetsOf(actor), ta = !tg.self ? (tg.docs[0]?.actor ?? null) : null;
+                    if (ta) {
+                        const wr = await rollPool(n(ta.system?.advantages?.willpower?.permanent) || 1, 6); rolls.push(wr.roll);
+                        const food = ta.getFlag?.(MOD, "faerieFood"), fedNow = F.foodActive(food, game.time.worldTime);
+                        const theirs = wr.botch ? 0 : F.afterFood(wr.successes, food, game.time.worldTime), mine = r.botch ? 0 : r.successes;
+                        body += rollBlock(`${esc(ta.name)}: Willpower (6)`, wr, fedNow ? [`faerie food eaten: one success fewer (${REF} p. ${F.FOOD.page})`] : []);
+                        body += mine > theirs ? `<div class="vta-big good">The Kenning takes hold of ${esc(ta.name)}.</div>` : `<div class="vta-big bad">${esc(ta.name)} throws it off: the gift fails.</div>`;
+                    } else body += `<div class="vta-note">The Storyteller rolls the target's Willpower (6); more successes and the gift fails. Target the mortal to roll it here.</div>`;
+                }
             } else if (u === "enhance") {
                 if (!(await spend(actor, "mists", 2))) return null;
+                await save(actor, { enhanced: LIM.sceneNo() });
                 body += `<div class="vta-res">2 Mists: a Lesser Feature works as a Greater one for the scene. Mortals who see it may bring a new Echo.</div>`;
+            } else if (u === "seen") {
+                // B7113: mortals who see the mien risk a new Echo (p. 114): 10 dice at 7, less for each thing they saw;
+                // enhanced this scene, every Lesser Feature counts as a Greater one
+                const enh = i.f.enhanced != null && n(i.f.enhanced) === n(LIM.sceneNo());
+                const lesser = enh ? 0 : i.lesser.length, greater = i.greater.length + (enh ? i.lesser.length : 0);
+                const mfMod = (fd.legend ? (i.mf.cherished ? 1 : 0) - (i.mf.feared ? 1 : 0) : 0) - (fd.priest && i.mf.demonic ? 1 : 0);
+                const pool = F.newEchoPool({ lesser, greater, origin: i.origin, mortals: Math.max(1, n(fd.mortals)), cantrip: !!fd.sawCantrip, unleash: !!fd.sawUnleash, awry: !!fd.awry, mod: mfMod });
+                if (!pool.atRisk) body += `<div class="vta-res good">Too few Features show (${i.lesser.length} Lesser, ${i.greater.length} Greater): no new Echo.</div>`;
+                else {
+                    const r = pool.dice > 0 ? await rollPool(pool.dice, pool.difficulty) : { successes: 0, botch: false, roll: null };
+                    if (r.roll) { rolls.push(r.roll); body += rollBlock("Escaping a new Echo", r, [`${lesser} Lesser, ${greater} Greater`, `${Math.max(1, n(fd.mortals))} mortal${n(fd.mortals) === 1 ? "" : "s"}`, ...(fd.sawCantrip ? ["a cantrip seen"] : []), ...(fd.sawUnleash ? [fd.awry ? "an Unleashing gone awry" : "an Unleashing seen"] : [])]); }
+                    else body += `<div class="vta-note">No dice left to roll.</div>`;
+                    const k = F.newEchoOutcome(r, pool.dice);
+                    if (k) {
+                        const fresh = Array.from({ length: k }, () => ({ trigger: "A new Echo from mortal eyes (the Storyteller names it)", fresh: true }));
+                        await save(actor, { echoes: [...i.echoes, ...fresh] });
+                        body += `<div class="vta-big bad">${k === 1 ? "A new Echo takes" : "Two new Echoes take"} hold.</div><div class="vta-note">Added to the sheet's Echoes for the Storyteller to name.</div>`;
+                    } else body += `<div class="vta-big good">The mortals' eyes leave no new Echo.</div>`;
+                }
+                body += `<div class="wodx-quiet">${REF} p. 114</div>`;
             }
             body += `<div class="wodx-quiet">${REF} p. 101</div>`;
             return post(actor, `${actor.name} calls the Mists`, body, rolls.filter(Boolean));
@@ -526,10 +657,33 @@ export function build(ctx) {
         const i = await needFae(actor);
         if (!i) return null;
         const oaths = i.oaths.map((o, k) => ({ ...o, k })).filter(o => o.active !== false);
-        if (!oaths.length) return notify(`${actor.name} keeps no active oath.`);
-        const content = `<form><div class="form-group"><label>The oath kept</label><select name="o" data-fixed>${oaths.map(o => `<option value="${o.k}">${esc(oathLine(o))}</option>`).join("")}</select></div>
-          <p class="wodx-quiet">Each time the fae takes the time to keep their side, roll the oath's rating (6): a Weaving point per success (Dark Ages: Fae p. 102).</p></form>`;
-        return dialog(`Keep an oath: ${actor.name}`, content, "Roll", async fd => {
+        // B7114: the oath window also forges a new oath (forgeCheck, p. 109) and records a baptism (baptismClears, p. 108)
+        const content = `<form><div class="form-group"><label>What happens</label><select name="op" data-fixed>
+            ${oaths.length ? `<option value="keep">Keep an oath (Weaving back)</option>` : ""}<option value="forge">Forge a new oath</option>${i.oaths.length ? `<option value="baptism">Baptised: Iron and Stone Oaths wash away</option>` : ""}</select></div>
+          ${oaths.length ? `<div class="form-group"><label>The oath kept</label><select name="o" data-fixed>${oaths.map(o => `<option value="${o.k}">${esc(oathLine(o))}</option>`).join("")}</select></div>
+          <p class="wodx-quiet">Each time the fae takes the time to keep their side, roll the oath's rating (6): a Weaving point per success (Dark Ages: Fae p. 102).</p>` : `<p class="wodx-quiet">No active oaths to keep.</p>`}
+          <fieldset><legend>A new oath</legend>
+            <div class="form-group"><label>Kind</label><select name="kind" data-fixed>${Object.entries(F.OATHS).map(([k, o]) => `<option value="${k}">${esc(o.label)} (${o.min}–${o.max}, Gramarye ${o.gramarye})</option>`).join("")}</select></div>
+            <div class="form-group"><label>Rating</label><input type="number" name="rating" min="1" max="5" value="1"/></div>
+            <div class="form-group"><label>What each side keeps</label><input type="text" name="terms" maxlength="200"/></div>
+            <p class="wodx-quiet">Forging costs Weaving equal to the rating, with no roll (${REF} p. 109). Gramarye ${i.gramarye}; Weaving ${i.weaving.temp}.</p>
+          </fieldset></form>`;
+        return dialog(`Oaths: ${actor.name}`, content, "Do it", async fd => {
+            if (fd.op === "forge") {
+                const chk = F.forgeCheck({ kind: fd.kind, rating: n(fd.rating), gramarye: i.gramarye, weaving: i.weaving.temp });
+                if (!chk.ok) return notify(`${actor.name} cannot forge it: ${chk.why}.`);
+                const terms = String(fd.terms ?? "").trim().slice(0, 200) || "terms the Storyteller sets";
+                if (!(await spend(actor, "weaving", chk.cost))) return null;
+                const o = { kind: fd.kind, rating: n(fd.rating), terms, active: true };
+                await save(actor, { oaths: [...(actor.getFlag(MOD, "daFae")?.oaths ?? []), o] });
+                return post(actor, `${actor.name} forges an oath`, `<div class="vta-big good">${esc(oathLine(o))}</div><div class="vta-res">${chk.cost} Weaving spent; the oath is on the sheet.</div><div class="wodx-quiet">${REF} pp. 107–109</div>`);
+            }
+            if (fd.op === "baptism") {
+                const kept = F.baptismClears(i.oaths), gone = i.oaths.filter(o => !kept.includes(o));
+                await save(actor, { oaths: kept });
+                return post(actor, `${actor.name} is baptised`, `<div class="vta-big ${gone.length ? "bad" : ""}">${gone.length ? `${gone.length} oath${gone.length === 1 ? "" : "s"} wash${gone.length === 1 ? "es" : ""} away: ${esc(gone.map(oathLine).join("; "))}.` : "No oath is lost."}</div>${kept.length ? `<div class="vta-res">Gold Oaths survive: ${esc(kept.map(oathLine).join("; "))}.</div>` : ""}<div class="wodx-quiet">${REF} p. 108</div>`);
+            }
+            if (!oaths.length) return notify(`${actor.name} keeps no active oath.`);
             const o = i.oaths[n(fd.o)];
             const r = await rollPool(o.rating, 6);
             const got = await gain(actor, "weaving", r.botch ? 0 : r.successes);
@@ -564,6 +718,36 @@ export function build(ctx) {
         return dialog(`Cold iron: ${actor.name}`, `<form><div class="form-group"><label>Levels after soak</label><input type="number" name="k" min="1" max="10" value="1"/></div></form>`, "Apply", fd => go(Math.max(1, n(fd.k))));
     }
 
+    /** B7870: the Storyteller picks the Echo's effect on the card: a condition for the scene, harm, or a change to the fae. */
+    async function echoPick(msg, id) {
+        if (!game.user.isGM) return null;
+        const e = msg.getFlag(MOD, "daFaeEcho"), x = F.echoEffect(id);
+        const a = e?.actor ? await fromUuid(e.actor) : null;
+        if (!a || !x || x.level !== e.level) return null;
+        if ((e.picked ?? []).includes(id)) return notify(`${x.label} is already applied.`);
+        await msg.setFlag(MOD, "daFaeEcho", { ...e, picked: [...(e.picked ?? []), id] });
+        const ap = x.apply ?? {}, lines = [];
+        if (ap.cond) {
+            const C = game.modules.get("wodx-chronicle")?.api;
+            try {
+                C?.registerCondition?.({ id: `fae-echo-${id}`, name: x.label, img: "icons/svg/sound.svg", source: `${REF} pp. 112-113`, lines: ["changeling", "fae"], summary: x.does, mods: ap.cond });
+                await C?.timed?.applyTimed?.(a, { name: `Echo: ${x.label}`, duration: { kind: "scene" }, condition: `fae-echo-${id}`, key: `wodx-fae-echo-${id}`, source: `${REF} pp. 112-113` });
+                lines.push("For the scene, on the sheet's conditions.");
+            } catch (err) { console.warn("WoDX | Echo pick", err); }
+        }
+        if (ap.dmg) {
+            const C = game.modules.get("wodx-combat")?.api;
+            if (ap.dmg.soak && C?.soakAndApply) await C.soakAndApply(a.getActiveTokens?.()[0] ?? a, { mode: "levels", amount: ap.dmg.n, type: ap.dmg.type, soak: true });
+            else { const r = await game.wodxCombat?.applyDamage?.(a, ap.dmg.type, ap.dmg.n); lines.push(`${ap.dmg.n} ${ap.dmg.type}${r?.woundLabel ? `: now ${r.woundLabel}` : ""}.`); }
+        }
+        if (ap.sheet === "reveal") { await save(a, { hiddenSince: null, mienShown: game.time.worldTime }); lines.push("The Mists fall away: the mien shows."); }
+        if (ap.sheet === "thin") { await save(a, { echoThin: { scene: LIM.sceneNo() } }); lines.push("Mists powers cost double this scene."); }
+        if (ap.sheet === "humble") { await save(a, { echoHumble: { scene: LIM.sceneNo() } }); lines.push("Willpower rolls +3 this scene."); }
+        if (ap.sheet === "unleashed") { await save(a, { echoUnleashed: { until: game.time.worldTime + DAY } }); lines.push("For a day each cantrip also rolls an Unleashing pool."); }
+        if (ap.sheet === "lost") { await save(a, { lost: true, lostAt: game.time.worldTime }); lines.push("Lost, unless the player takes a new permanent Echo instead."); }
+        return post(a, `Echo: ${a.name}, ${x.label}`, `<div class="vta-big bad">${esc(x.does)}.</div>${lines.map(l => `<div class="vta-res">${esc(l)}</div>`).join("")}<div class="wodx-quiet">${REF} pp. 112-113</div>`);
+    }
+
     /** Card buttons: lower a havoc with Weaving; apply an Echo's level-5 harm. */
     async function onButton(msg, what) {
         if (what === "calm") {
@@ -571,11 +755,28 @@ export function build(ctx) {
             const actor = h ? await fromUuid(h.actor) : null;
             if (!actor) return null;
             if (!actor.isOwner) return notify("Only the fae's player or the Storyteller spends the Weaving.");
-            if (h.step <= 1) return notify("The havoc is at its first step: it cannot go lower.");
-            if (!(await spend(actor, "weaving", 2))) return null;
-            await msg.setFlag(MOD, "daFaeHavoc", { ...h, step: h.step - 1, lowered: h.lowered + 1 });
-            return post(actor, `${actor.name} reins in the havoc`, `<div class="vta-res">2 Weaving: the havoc is ${h.lowered + 1} step${h.lowered ? "s" : ""} lower (step ${h.step - 1} of 5).</div><div class="wodx-quiet">${REF} p. 102</div>`);
+            // B6935: havocStep is the rule: 2 Weaving a step, never below the first (p. 102)
+            const hs = F.havocStep(h.step, 2);
+            if (!hs.cost) return notify("The havoc is at its first step: it cannot go lower.");
+            if (!(await spend(actor, "weaving", hs.cost))) return null;
+            await msg.setFlag(MOD, "daFaeHavoc", { ...h, step: hs.step, lowered: h.lowered + 1 });
+            return post(actor, `${actor.name} reins in the havoc`, `<div class="vta-res">${hs.cost} Weaving: the havoc is ${h.lowered + 1} step${h.lowered ? "s" : ""} lower (step ${hs.step} of 5).</div><div class="wodx-quiet">${REF} p. 102</div>`);
         }
+        if (what === "echo3" || what === "echo4") {
+            if (!game.user.isGM) return null;
+            const e = msg.getFlag(MOD, "daFaeEcho");
+            const a = e?.actor ? await fromUuid(e.actor) : null;
+            if (!a || e.level !== (what === "echo3" ? 3 : 4)) return null;
+            if (e.done) return notify("That Echo's harm is already applied.");
+            await msg.setFlag(MOD, "daFaeEcho", { ...e, done: true });
+            const type = what === "echo3" ? "bashing" : "lethal", k = what === "echo3" ? 3 : 4;
+            // Level 3 is soakable bashing (Dark Ages: Fae p. 111): WoDX Combat rolls the soak and posts its own card
+            const C = game.modules.get("wodx-combat")?.api;
+            if (what === "echo3" && C?.soakAndApply) return C.soakAndApply(a.getActiveTokens?.()[0] ?? a, { mode: "levels", amount: 3, type: "bashing", soak: true });
+            const r = await game.wodxCombat?.applyDamage?.(a, type, k);
+            return post(a, `Echo: ${a.name}`, `<div class="vta-big bad">${k} ${type} levels.</div>${r?.woundLabel ? `<div class="vta-res">Now ${esc(r.woundLabel)}.</div>` : ""}`);
+        }
+        if (String(what).startsWith("echopick:")) return echoPick(msg, String(what).slice(9));
         if (what === "echo5") {
             if (!game.user.isGM) return null;
             const e = msg.getFlag(MOD, "daFaeEcho");
@@ -607,6 +808,8 @@ export function build(ctx) {
             await actor.setFlag(MOD, "daFae", { ...f, ...patch });
             const warn = [];
             if (i.hiddenDays !== null && F.hiddenRisk(i.hiddenDays, i.willpower)) warn.push(`hidden by the Mists ${i.hiddenDays} days, more than Willpower ${i.willpower}: the fae becomes Lost (Dark Ages: Fae p. 101)`);
+            const dr = drift(i);
+            if (dr.near && n(f.driftWarned) !== day) { warn.push(`${dr.signs.length} warning signs (${dr.signs.join(", ")}): close to ${dr.toward ?? "Lost or Locked"} (Dark Ages: Fae p. 103)`); await actor.setFlag(MOD, "daFae", { ...actor.getFlag(MOD, "daFae"), driftWarned: day }); }
             if (n(patch.weavingStreak) > i.willpower) warn.push(`Weaving overspent ${patch.weavingStreak} days running, more than Willpower: the fae may become Locked (Dark Ages: Fae p. 102)`);
             if (warn.length) await ChatMessage.create({ whisper: [...new Set([...gmIds(), ...game.users.filter(u => !u.isGM && actor.testUserPermission(u, "OWNER")).map(u => u.id)])],
                 content: `<div class="vta-card wodx-x"><div class="vta-body">${esc(actor.name)}: ${warn.map(esc).join("; ")}.</div></div>` });

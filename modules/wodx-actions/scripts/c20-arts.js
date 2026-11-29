@@ -6,9 +6,9 @@
  * the caster's permanent Glamour (gt turns, gm minutes, g5m five minutes, g30m half hours, gh hours, gd days).
  * dice: a function of {willpower, glamour} and successes for attacks that roll damage dice. Pure: no Foundry calls.
  */
-import { H, T, C, N, S, MV, HL, outcomesOf } from "./mage-da-effects.js";
+import { H, T, C, N, S, MV, HL, outcomesOf } from "../../wodx-rules/actions/mage-da-effects.js";
 import * as PK from "./power-keywords.js";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const A = (art, level, fx, lasts, type, spec = null, extra = {}) => ({ art, level, fx, lasts, type, spec, ...extra });
 
@@ -112,6 +112,10 @@ CANTRIPS["holly-strike"].dice = (c, s) => Math.max(0, (c.willpower || 0) + (c.gl
 CANTRIPS["lord-of-levin"].dice = (c, s) => 5 + Math.max(0, s - 1);
 
 /** The cantrips of an Art at or below a level, in order. */
+/** B6857: cantrips with no table effect, with the page (read). */
+export const ART_STORY = {
+  "time-dilation": "C20 p. 201: years pass for the subject in a moment; WoDX keeps no age or wear"
+};
 export const cantripsOf = (art, upTo = 5) => Object.entries(CANTRIPS).filter(([, c]) => c.art === art && c.level <= upTo).map(([id, c]) => ({ id, ...c }));
 
 const CODE = { t: { rounds: 1 }, m: 60, "2m": 120, "3m": 180, "4m": 240, "5m": 300, "10m": 600, h: 3600, s: "scene", d: DAY, w: 7 * DAY, mo: 30 * DAY, "6mo": 182 * DAY,

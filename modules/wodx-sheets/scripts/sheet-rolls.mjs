@@ -12,7 +12,7 @@
  * World setting wodx-sheets.sheetRollMods (on by default) turns it off.
  */
 import { DialogGeneralRoll } from "../../../systems/worldofdarkness/module/dialogs/dialog-generalroll.js";
-import * as RR from "./sheet-roll-rules.mjs";
+import * as RR from "../../wodx-rules/sheets/sheet-roll-rules.mjs";
 
 const MOD = "wodx-sheets";
 const api = id => (game.modules.get(id)?.active ? game.modules.get(id).api : null);
@@ -45,7 +45,8 @@ export function modsFor(actor, roll = {}) {
     if ( pm && tags.length ) powers = pm(actor, {tags: [...tags, ...(tags.some(t => PHYSICAL.includes(t)) ? ["physical"] : [])], frenzy: false });
   } catch (e) { console.warn("WoDX Sheets | power effects", e); }
   try { conditions = api("wodx-chronicle")?.conditions?.conditionsOf?.(actor) ?? []; } catch (e) { conditions = []; }
-  const sum = RR.combine({traits, powers, conditions, sight: attrKey === "perception"});
+  // B6664: a Social Attribute or a social Ability also counts the conditions' socialDice and socialDiff (Grieving...)
+  const sum = RR.combine({traits, powers, conditions, sight: attrKey === "perception", social: RR.isSocial(tags)});
   return {...sum, once: powers?.once ?? [], tags};
 }
 
@@ -59,8 +60,8 @@ function markNextCard(actor, mods, applied) {
     if ( speaker !== actor.id || data?.flags?.[MOD]?.rollMods ) return;
     off();
     const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-    msg.updateSource({content: `${msg.content ?? ""}<div class="wodx-sheet-rollmods"><small>${esc(line)}${applied.capped ? " (difficulty held at 10)" : ""}</small></div>`,
-      [`flags.${MOD}.rollMods`]: {dice: mods.dice, diff: mods.diff, parts: mods.parts, difficulty: applied.difficulty, bonus: applied.bonus}});
+    msg.updateSource({content: `${msg.content ?? ""}<div class="wodx-sheet-rollmods"><small>${esc(line)}${RR.overNote(applied)}</small></div>`,
+      [`flags.${MOD}.rollMods`]: {dice: mods.dice, diff: mods.diff, parts: mods.parts, difficulty: applied.difficulty, bonus: applied.bonus, over: applied.over || 0}});
   });
   setTimeout(off, 15000);
 }
@@ -78,11 +79,11 @@ function wrap() {
     const keep = {bonus: o.bonus, difficulty: o.difficulty};
     const applied = RR.applyTo(keep, mods, Number(CONFIG.worldofdarkness?.lowestDifficulty) || 2);
     markNextCard(this.actor, mods, applied);
-    o.bonus = applied.bonus; o.difficulty = applied.difficulty; o.wodxApplied = true;
+    o.bonus = applied.bonus; o.difficulty = applied.difficulty; o.wodxApplied = true; o.wodxOver = applied.over || 0;
     try { return original.call(this, event); }
     finally {
       // the system read the numbers when it built the roll: the window's own fields go back as the player left them
-      o.bonus = keep.bonus; o.difficulty = keep.difficulty; o.wodxApplied = false;
+      o.bonus = keep.bonus; o.difficulty = keep.difficulty; o.wodxApplied = false; o.wodxOver = 0;
       if ( mods.once?.length ) game.wodxActions?.powerMods?.spend?.(this.actor, mods.once)?.catch?.(() => {});
     }
   };
@@ -93,7 +94,7 @@ function wrap() {
 export function setup() {
   game.settings.register(MOD, "sheetRollMods", {
     name: "WoDX on the sheet's own rolls",
-    hint: "Clicking an Attribute or Ability on a sheet rolls with the merits and flaws, derangements, drink and drugs, powers and conditions WoDX Actions' rolls count, and the card names each one.",
+    hint: "Clicking a trait on the sheet rolls it with everything that changes the roll, and the card names each one.",
     scope: "world", config: true, type: Boolean, default: true
   });
   wrap();

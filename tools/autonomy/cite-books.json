@@ -1,0 +1,10 @@
+{
+ "_about": "Book ids the page-reference rules use (tools/audit/ref-rules.mjs) that differ from the manifest id of the same book (B8193). Each was confirmed on 29 Nov 2026 by the book's own title in the first page of its canonical file. Ids not listed here and not in the manifest give the verdict no-book until someone confirms which file holds the book.",
+ "ids": {
+  "dagrim": "dagrimoire",
+  "cbassamite": "cb-assamite",
+  "bloodsac": "blood-sacrifice",
+  "cp2020": "cp2020-core"
+ },
+ "unconfirmed": ["toj", "ascension", "apocalypse", "gehenna", "endgame", "warofages", "worldofrage", "mstc", "chibn", "montrealbn", "kotecomp", "succubus", "velvet", "vav"]
+}

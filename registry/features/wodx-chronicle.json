@@ -1,0 +1,105 @@
+{
+ "module": "wodx-chronicle",
+ "seeded": false,
+ "rows": [
+  {
+   "id": "chronicle.dated-events",
+   "name": "Dated events: history fires on its date as the clock passes it",
+   "module": "wodx-chronicle",
+   "core": true,
+   "files": [
+    "modules/wodx-chronicle/scripts/events.mjs",
+    "modules/wodx-rules/chronicle/events-rules.mjs"
+   ],
+   "steps": {
+    "built": {
+     "pr": 1414,
+     "decisions": "B120, B5890-B5892, B5920-B5926, B7260"
+    },
+    "wired": {
+     "reader": "modules/wodx-chronicle/scripts/main.mjs:events.checkEvents()"
+    },
+    "shown": {
+     "what": "a 'The world turns' card naming the event, 'Not yet happened' when the clock goes back, and the event's sky or war smoke over the towns (Storyteller town looks)"
+    },
+    "gated": {
+     "gate": "tools/gate/gatedatedplay.mjs",
+     "step": "5"
+    }
+   },
+   "open": [
+    "book: the 25 book events carry their pages in data/events.mjs; the world timeline lines are real history read on the approved timeline desk, not yet tied to a page each",
+    "a homeland outside Moravia hears no war at home: worldNewsFor and HOME_WAR_LOOK read Moravia only (global rule, 12 November 2026)"
+   ],
+   "deferred": [],
+   "faults": [],
+   "prs": [
+    1414
+   ]
+  },
+  {
+   "id": "chronicle.languages-in-chat",
+   "name": "Languages in chat: speech in a language a player's characters lack shows as made-up words",
+   "module": "wodx-chronicle",
+   "core": true,
+   "files": [
+    "modules/wodx-chronicle/scripts/languages.mjs",
+    "modules/wodx-rules/chronicle/languages-rules.mjs"
+   ],
+   "steps": {
+    "built": {
+     "pr": 1414,
+     "decisions": "B3162, B3163, B7267-B7270"
+    },
+    "wired": {
+     "reader": "modules/wodx-chronicle/scripts/languages.mjs:registerLanguageHooks"
+    },
+    "shown": {
+     "what": "the Speaking box above the chat box, 'In Latin' on a line, made-up words and 'which your character does not speak' to a player without it, and a 'Try for the gist' button through a kindred language"
+    },
+    "gated": {
+     "gate": "tools/gate/gateplaylang.mjs",
+     "step": "4"
+    }
+   },
+   "open": [
+    "gateplaylang is a two-browser gate: the PC gates job does not run it; queue it by name with submit.mjs gate-two",
+    "a character's languages are listed by hand in the Languages window; character creation does not fill them yet"
+   ],
+   "deferred": [],
+   "faults": [],
+   "prs": [
+    1414
+   ]
+  },
+  {
+   "id": "chronicle.da-line-traits",
+   "name": "The Dark Ages line books' merits and flaws: Werewolf, Fae, Devil's Due and the Inquisitor Companion",
+   "module": "wodx-chronicle",
+   "core": false,
+   "files": [
+    "modules/wodx-rules/chronicle/data/trait-lines-da.mjs"
+   ],
+   "steps": {
+    "built": {
+     "pr": null,
+     "decisions": "B7931-B7934"
+    },
+    "wired": {
+     "reader": "modules/wodx-rules/chronicle/data/trait-effects.mjs:MERITS_FLAWS"
+    },
+    "shown": {
+     "what": "the rows in the Trait effects window with book and page, their lines on the roll window's odds and its tick boxes, the fae window and the Curse roll card"
+    },
+    "gated": {
+     "gate": "tools/gate/gatedalists.mjs",
+     "step": "1"
+    }
+   },
+   "open": [
+    "gateinqcompanion gates the four inquisitor merits and flaws (steps 1-3)",
+    "many rows are cards to the Storyteller where the book gives no number (docs/PENDING-REVIEW.md)"
+   ]
+  }
+ ]
+}

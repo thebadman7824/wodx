@@ -8,16 +8,16 @@
  *                                               Storyteller's client it spends at once.
  *   api.time.clockRow() / bindClockRow(el)      The Time row on the Chronicle Clock: each character's own time.
  */
-import * as SR from "./spend-rules.mjs";
-import * as W from "./world-rules.mjs";
+import * as SR from "../../wodx-rules/storyteller/spend-rules.mjs";
+import * as W from "../../wodx-rules/storyteller/world-rules.mjs";
 import {MOD, SOCKET, esc, chron, isActiveGM, setting, pcs, whereIs, absentIds, ownerOf, advancePersonal, setPersonal, personalTime, log, tell, sceneName} from "./core.mjs";
 
 export const T_TIME = `${MOD}.time`;
 const all = c => c?.contents ?? [...(c?.values?.() ?? c ?? [])];
 
 export function registerSpendSettings() {
-  game.settings.register(MOD, "timeApart", {name: "Work done apart goes on the character's own time",
-    hint: "A long roll, an interaction, a fight or a journey by characters on another scene from the main group moves their own time instead of the world clock. Convene lines everyone up later.",
+  game.settings.register(MOD, "timeApart", {name: "Characters apart keep their own time",
+    hint: "Characters on another scene from the group keep their own time, and Convene lines everyone up later.",
     scope: "world", config: true, type: Boolean, default: true});
 }
 

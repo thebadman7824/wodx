@@ -6,21 +6,23 @@
  * Every card carries its page reference. Nothing here copies book text.
  */
 import * as SUM from "./summons.js";
-import * as SR from "./summon-rules.js";
+import * as SR from "../../wodx-rules/actions/summon-rules.js";
 import * as TH from "./trait-hooks.js";
 import * as LIM from "./limits.js";
 import { spendTime } from "./spend-time.js";
 import { floatOver } from "./daysleep.js";
 import * as P from "./profiles.js";
-import * as G from "./garou-rules.js";
-export { bringsDelirium } from "./garou-rules.js";
+import * as G from "../../wodx-rules/actions/garou-rules.js";
+import * as TOT from "../../wodx-rules/actions/totem-rules.js";
+import * as DEED from "../../wodx-rules/actions/garou-deeds-rules.js";
+export { bringsDelirium } from "../../wodx-rules/actions/garou-rules.js";
 import { searchBox } from "../../wodx-chronicle/scripts/search.mjs";
 import { aim } from "./aim.js";
 import * as EF from "./effects.js";
 import * as BR from "./book-rituals.js";
-import { outcomesOf } from "./mage-da-effects.js";
+import { outcomesOf } from "../../wodx-rules/actions/mage-da-effects.js";
 import * as FOM from "./fomor.js";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-actions";
 const DATA = {};
@@ -46,10 +48,69 @@ async function fetchData(name) {
 }
 export async function loadData() {
     for (const k of ["garou", "fera", "gifts-daw", "gifts-w20", "gifts-fera"]) if (!DATA[k]) DATA[k] = await fetchData(k);
+    // B7082: the pack totems, a rules table (W20 pp. 371-377)
+    if (!DATA.totems) DATA.totems = await fetchData("rules/werewolf/totems-w20");
+    // B7860: the Dark Ages table (DA:W pp. 227-231) for the Dark Ages and the Long Night
+    if (!DATA.totemsDA) DATA.totemsDA = await fetchData("rules/werewolf/totems-da");
     if (!DATA.garou) console.error("WoDX | WoDX Actions could not load data/garou.json");
     return DATA;
 }
 export const data = () => DATA;
+
+/* ------------------------------------------------------------------ */
+/*  Pack totems (B7082-B7087)                                          */
+/* ------------------------------------------------------------------ */
+
+/** A packmate's totem state: flag wodx-actions.totem = {key, accepted, choice, spent, banned, claim: {id, scene}}. */
+export const totemState = actor => actor?.getFlag?.(MOD, "totem") ?? {};
+/** The totem row the character's pack follows: the flag override (wodx-actions.rules.totem) first, else the Pack Totem field. */
+export function totemOf(actor) {
+    if (!DATA.totems || !actor) return null;
+    return TOT.totemForEra(DATA.totemsDA, DATA.totems, actor.system?.packtotem ?? "", actor.getFlag?.(MOD, "rules")?.totem ?? "", { daw: basis() === "daw" });
+}
+/** The character's packmates (the same Pack Name), the character first. */
+export function packOf(actor) {
+    const name = TOT.norm(actor?.system?.packname);
+    if (!name) return actor ? [actor] : [];
+    const mates = (game.actors?.contents ?? []).filter(a => a.id !== actor.id && isShifter(a) && TOT.norm(a.system?.packname) === name);
+    return [actor, ...mates];
+}
+/** The scene key a Pack Trait claim is held for (the scene on the canvas). */
+export const totemScene = () => `s${canvas?.scene?.id ?? ""}`;
+/** Everything the rules need about a character's totem: {row, state, banned, holds, claims, pack}. */
+export function totemView(actor) {
+    const row = totemOf(actor);
+    if (!row) return null;
+    const pack = packOf(actor);
+    const st = totemState(actor);
+    const banned = pack.some(a => totemState(a).banned && totemState(a).key === row.key);
+    const claims = pack.map(a => ({ actorId: a.id, ...(totemState(a).claim ?? {}) })).filter(c => c.id);
+    const scene = totemScene();
+    const holds = claims.filter(c => c.actorId === actor.id && c.scene === scene).map(c => c.id);
+    return { row, state: st, banned, holds, claims, pack, scene, accepted: st.accepted === row.key };
+}
+/** B7083: the totem's dice and difficulty on one roll of the general window. fd: the window's fields; pool: readPool's. */
+export function totemMods(actor, fd = {}, pool = {}, tags = []) {
+    const v = isShifter(actor) ? totemView(actor) : null;
+    if (!v || !v.accepted) return null;
+    const ticked = TOT.ticksOf(v.row, v.banned).map((t, i) => (fd[`totem-tick-${i}`] ? t.label : null)).filter(Boolean);
+    const attrKey = String(fd.attr ?? "").startsWith("special:") ? null : fd.attr;
+    return TOT.rollMods(v.row, { tags, ticked, banned: v.banned, attrKey, abilityKey: pool.abilityKey, holds: v.holds, choice: v.state.choice });
+}
+/** The Use a Gift window's box for a held giftDice Pack Trait (B7086). */
+export function totemGiftBox(actor) {
+    const v = isShifter(actor) ? totemView(actor) : null;
+    const g = v?.row?.pack?.giftDice;
+    if (!g || !v.accepted || v.banned || !v.holds.includes("gift")) return "";
+    return `<div class="form-group"><label><input type="checkbox" name="totemGift"/> This Gift is one of ${esc(g.kinds)} (${esc(v.row.name)}: +${n(g.dice)} dice, ${esc(v.row.book ?? "W20")} p. ${v.row.page})</label></div>`;
+}
+/** The roll window's totem ticks (Thunder's name invoked, a Garou of another tribe...). */
+export function totemTicksHtml(actor, escF = esc) {
+    const v = isShifter(actor) ? totemView(actor) : null;
+    if (!v || !v.accepted) return "";
+    const t = TOT.ticksOf(v.row, v.banned);
+    return t.length ? `<fieldset class="vta-ticks"><legend>${escF(v.row.name)}</legend>${t.map((x, i) => `<label><input type="checkbox" name="totem-tick-${i}"/> ${escF(x.label)} (${escF(x.note)})</label>`).join(" ")}</fieldset>` : "";
+}
 export function gifts() { return DATA["gifts-daw"]?.gifts ?? []; }
 export function findGift(name) {
     const key = String(name ?? "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -132,7 +193,7 @@ const renownLabel = (fera, k) => fera?.renown?.[RENOWN.indexOf(k)] ?? k[0].toUpp
 /** Current moon phase index (0 new … 4 full … 7) from the Chronicle Clock. */
 export async function moonNow() {
     try {
-        const cal = await import("../../wodx-chronicle/scripts/calendar.mjs");
+        const cal = await import("../../wodx-rules/core/calendar.mjs");
         const lat = game.settings.get("wodx-chronicle", "latitude");
         const t = cal.describeTime(game.time.worldTime, lat);
         return { index: t.moon.index, name: t.moon.name, isNight: t.isNight, jdn: t.jdn, hour: t.hour, time: t };
@@ -315,7 +376,30 @@ export function build(ctx) {
         const notes = kind === "fox"
             ? "Fox frenzy: takes Lupus and flees to safety, attacking only what blocks the way. Usually costs Wisdom (DA:W p. 95)."
             : `Berserk: ${gnosisSafe ? "spares packmates (Gnosis ≥ Rage)" : "attacks anything that moves, packmates too, and won't remember (Rage > Gnosis)"}. Bite, claw or run only; no Gifts, fetishes or stepping sideways; wound penalties ignored (DA:W pp. 94–95).${thrall ? " Thrall of the Wyrm: the Storyteller picks the targets; a Wits (7) botch after a kill brings the breed's horror." : ""}`;
+        // B7880: a frenzy costs Wisdom, a fox frenzy Glory as well (DA:W p. 99): a suggestion for the Storyteller to confirm
+        if (!thrall) await suggestDeed(actor, DEED.frenzyDeed(kind), { why: kind === "fox" ? "fled in a fox frenzy" : "went berserk" });
         return post(actor, `${actor.name}: ${thrall ? "Thrall of the Wyrm" : kind === "fox" ? "fox frenzy" : "berserk frenzy"}`, `<div class="vta-note">${esc(notes)}</div>`);
+    }
+
+    /**
+     * B7880: a deed seen in play raises a Renown suggestion on the Storyteller's approval queue; approving it applies the
+     * book's award (DA:W pp. 98-99). Only for player characters' shapeshifters; one per deed per actor per game day.
+     */
+    async function suggestDeed(actor, deedId, { why = "", key = null } = {}) {
+        if (!actor || !isShifter(actor) || !actor.hasPlayerOwner) return null;
+        const day = Math.floor((game.time?.worldTime ?? 0) / DAY);
+        const p = DEED.deedProposal(actor, deedId, { why, key, day });
+        if (!p) return null;
+        return chronicle()?.approvals?.propose?.(p) ?? null;
+    }
+    async function approveDeed(entry) {
+        const d = entry?.data ?? {}, a = game.actors.get(d.actorId), deed = DEED.deedById(d.deed);
+        if (!a || !deed) return { ok: false, why: "The character or the deed is gone." };
+        const lines = await applyRenown([a], deed.d, deed.label.toLowerCase());
+        return { ok: true, lines };
+    }
+    function registerHandlers() {
+        chronicle()?.approvals?.registerHandler?.("wodx-actions.renown", { label: "Renown from a deed seen in play (Werewolf)", approve: approveDeed });
     }
 
     async function endFrenzy(actor) {
@@ -503,7 +587,7 @@ export function build(ctx) {
           <div class="wodx-gift-info vta-note"></div>
           <div class="form-group"><label>Difficulty</label><input type="number" name="diff" value="6"/></div>
           <div class="form-group"><label>Extra points (variable costs)</label><input type="number" name="extra" value="0" min="0"/></div>
-          <div class="form-group"><label>Bonus dice</label><input type="number" name="bonus" value="0"/></div></div>`;
+          <div class="form-group"><label>Bonus dice</label><input type="number" name="bonus" value="0"/></div>${totemGiftBox(actor)}</div>`;
         const i = info(actor);
         let gauntlet = null;
         try {
@@ -544,10 +628,13 @@ export function build(ctx) {
                 const pool = poolOf(actor, code, i);
                 // B6411: the target's ward or Magic Resistance makes a Gift on them harder
                 const rm = TH.targetResist(actor, ["magic"]);
-                const rr = await rollPool(Math.max(0, pool.dice + n(fd.bonus)), Math.min(10, n(fd.diff) + lim.diff + n(rm.diff)));
+                // B7086: a held Pack Trait of the pack's totem adds its dice to a Gift of its kinds (Cockroach, Owl, Unicorn)
+                const tv = totemView(actor);
+                const td = tv ? TOT.giftDice(tv.row, { holds: tv.holds, ofKind: !!fd.totemGift, banned: tv.banned }) : 0;
+                const rr = await rollPool(Math.max(0, pool.dice + n(fd.bonus) + td), n(fd.diff) + lim.diff + n(rm.diff));
                 rolls.push(rr.roll);
                 successes = rr.botch ? 0 : rr.successes;
-                body += rollBlock(pool.label, rr, [n(fd.bonus) ? `bonus ${fd.bonus}` : "", ...rm.parts, lim.diff ? (lim.label || `Drained +${lim.diff}`) : ""].filter(Boolean));
+                body += rollBlock(pool.label, rr, [n(fd.bonus) ? `bonus ${fd.bonus}` : "", td ? `${tv.row.name}: +${td} (Pack Trait)` : "", ...rm.parts, lim.diff ? (lim.label || `Drained +${lim.diff}`) : ""].filter(Boolean));
             }
             if (g) body += `<div class="vta-note">${esc(g.e)} <span class="wodx-quiet">(${giftRef(g)})</span></div>`;
             const dur = successes > 0 ? G.giftDuration(g?.t, successes) : null;
@@ -559,8 +646,9 @@ export function build(ctx) {
             // The Gift's keywords on the effects card (Traits With Teeth step 4): the Dark Ages library, else the W20 list by name
             let fxItems = [];
             // A library Gift with no roll counts one success (B3751)
-            if (g?.book === "W20 CB" && successes > 0 && EF.isOn()) {
-                const pp = EF.planOf(actor, feraGiftResults(g, successes), successes, { name: g.n, line: "Werewolf (Changing Breeds)" });
+            // B7936: a Dark Ages Gift with its own spec (Survivor) works the same way
+            if ((g?.book === "W20 CB" || g?.spec) && successes > 0 && EF.isOn()) {
+                const pp = EF.planOf(actor, feraGiftResults(g, successes), successes, { name: g.n, line: g.book === "W20 CB" ? "Werewolf (Changing Breeds)" : "Werewolf (Dark Ages)" });
                 body += pp.html;
                 fxItems = pp.items.filter(x => x.route !== "off" && x.route !== "st");
             } else if ((code || g) && successes > 0 && EF.isOn()) {
@@ -577,13 +665,13 @@ export function build(ctx) {
     async function learnGift(actor) {
         const i = info(actor);
         const known = new Set(giftItems(actor).map(it => it.name.toLowerCase()));
-        const rankCap = Math.max(1, i.rank);
+        const rankCap = G.giftTerms(1, false, i).cap; // B6729: a Skin Dancer learns level one only
         // A Fera learns its own breed's Gifts as well as the shared list (B3756)
         const pool = i.feraKey && i.feraKey !== "Garou" ? [...feraGifts().filter(g => g.breed === i.feraKey), ...gifts()] : gifts();
-        const ownOf = g => g.breed ? g.breed === i.feraKey : G.giftIsOwn(g, i);
+        const ownOf = g => g.breed ? G.feraGiftIsOwn(g, i) : G.giftIsOwn(g, i);
         const rows = pool.filter(g => !known.has(g.n.toLowerCase())).map(g => {
-            const own = ownOf(g);
-            return { g, own, ok: g.l <= rankCap, xp: G.giftXP(g.l, own) };
+            const t = G.giftTerms(g.l, ownOf(g), i);
+            return { g, own: t.own, ok: g.l <= rankCap, xp: t.xp };
         }).sort((a, b) => (b.own - a.own) || (a.g.l - b.g.l) || a.g.n.localeCompare(b.g.n));
         const groupsTxt = g => g.breed ? [g.breed, g.sub].filter(Boolean).join(", ") : (g.g ?? []).map(cap).join(", ").replace(/-/g, " ");
         const content = `<form class="wodx-learn"><p><b>${esc(actor.name)}</b>: ${esc(cap(i.breed))}, ${esc(cap(i.auspice) || "no auspice")}, ${esc(cap(i.tribe).replace(/-/g, " ") || "no tribe")}; Rank ${i.rank} (Gifts up to level ${rankCap}, DA:W p. 111).</p>
@@ -591,10 +679,10 @@ export function build(ctx) {
           <ul class="wodx-gift-list" style="max-height:340px;overflow-y:auto;flex:none">${rows.map(r => `<li data-search-item><label><input type="radio" name="gift" value="${r.g.id}" ${r.ok ? "" : "disabled"}/> <b>${esc(r.g.n)}</b> (level ${r.g.l}): ${esc(groupsTxt(r.g))} · ${r.xp} XP${r.own ? "" : " (outside)"}${r.ok ? "" : " · rank too low"}<br><span class="wodx-quiet">${esc(r.g.e)}</span></label></li>`).join("")}</ul>
           <div class="form-group"><label>Spend experience through the log</label><input type="checkbox" name="xp" checked/></div>
           ${spiritApi() ? `<p class="vta-note">The spirits: ${esc((spiritApi().rules.summary(spiritApi().of(actor)).join("; ")) || "no court knows this one yet")}. Standing changes the difficulty to summon the teacher; a scorned court may refuse to teach.</p>` : ""}
-          <p class="vta-note">Learned from a spirit (summoned at a caern), another Garou (a month; +1 difficulty until practised) or a quest (DA:W p. 111). Cost: level × 3 for the breed's, auspice's or tribe's own, × 5 otherwise (p. 107).</p></form>`;
+          <p class="vta-note">Learned from a spirit (summoned at a caern), another Garou (a month; +1 difficulty until practised) or a quest (DA:W p. 111). Cost: level × 3 for the breed's, auspice's or tribe's own, × 5 otherwise (p. 107).${G.isSkinDancer(i.tribe) ? " A Skin Dancer pays level × 7 for every Gift and learns level one only (W20 p. 199)." : ""}</p></form>`;
         return dialog(`Learn a Gift: ${actor.name}`, content, "Learn", async fd => {
             const g = pool.find(x => x.id === fd.gift); if (!g) return null;
-            const own = ownOf(g), xp = G.giftXP(g.l, own);
+            const { own, xp } = G.giftTerms(g.l, ownOf(g), i); // B6729: Skin Dancers pay level x 7
             // B6274: with WoDX Creation, a Gift is bought like any other trait: the chart of the line, a spirit or a
             // Garou to teach it, and it is known when the study is done (or at once when the Storyteller waives it)
             const cr = game.modules.get("wodx-creation")?.api;
@@ -728,7 +816,7 @@ export function build(ctx) {
             const gn = Math.max(2, Math.min(10, n(it.system?.gnosis) || 6));
             const talen = fd.talen || !!it.getFlag?.(MOD, "talen") || it.system?.type === "wod.types.talen";
             if (it.getFlag?.(MOD, "spent")) { ctx.notify(`${it.name} is spent: its spirit has gone.`); return null; }
-            let body = "", rolls = [], woke = false;
+            let body = "", rolls = [], woke = false, lastHits = 0;
             if (fd.how === "spend") {
                 const note = await pay(actor, "gnosis", 1); if (note === false) return null;
                 woke = true;
@@ -738,10 +826,19 @@ export function build(ctx) {
                 const rr = await rollPool(effectiveGnosis(actor), gn);
                 rolls.push(rr.roll);
                 body += rollBlock("Gnosis", rr, [`difficulty ${gn}`, ...(sp ? [`${sp} less for silver carried`] : [])]);
+                lastHits = rr.successes;
                 if (rr.successes > 0) {
                     if (fd.how === "attune") { await it.setFlag?.(MOD, "attuned", true); body += `<div class="vta-big good">Attuned (and dedicated).</div>`; }
                     else { woke = true; body += `<div class="vta-big good">It wakes.</div>`; }
                 } else body += `<div class="vta-note">${fd.how === "attune" ? "Rejected: no new attempt until the Garou makes peace with the spirit." : "It stays silent."}</div>`;
+            }
+            // B6737: a woken fetish puts its keywords on the effects card, as a Gift does; the spend counts one success (B3751)
+            let fxItems = [];
+            const wk = it.getFlag?.("wodx-library", "wonder")?.key || it.name;
+            if (woke && EF.isOn()) {
+                const pp = EF.powerPlan(actor, { set: "fetish", id: wk, name: it.name, successes: fd.how === "spend" ? 1 : lastHits, source: it.system?.reference || "", noRoll: fd.how === "spend", world: "Werewolf (fetish)" });
+                body += pp.html;
+                fxItems = pp.items.filter(x => x.route !== "off" && x.route !== "st");
             }
             body += await markTurn(actor, "gnosis");
             if (talen && woke) {
@@ -749,7 +846,98 @@ export function build(ctx) {
                 await it.setFlag?.(MOD, "spent", true);
                 body += `<div class="vta-note">The talen is spent; its spirit goes free. It stays on the sheet marked spent until someone removes it.</div>`;
             }
-            return post(actor, `${actor.name}: ${esc(it.name)}`, body, rolls.filter(Boolean));
+            return post(actor, `${actor.name}: ${esc(it.name)}`, body, rolls.filter(Boolean), fxItems.length ? { kind: "effects", caster: actor.name, items: fxItems } : undefined);
+        });
+    }
+
+    /* ---------------- Pack totem (B7082-B7087, W20 pp. 371-377) ---------------- */
+
+    async function packTotem(actor) {
+        if (!DATA.totems) return ctx.notify("The totem table did not load.");
+        const tv = totemView(actor);
+        if (!tv) return ctx.notify(`${actor.name}'s sheet names no totem WoDX knows (Pack Totem field: "${actor.system?.packtotem ?? ""}").`);
+        const { row, state, banned, claims, pack, scene, accepted } = tv;
+        const I = row.individual ?? {};
+        const held = TOT.holders(claims, scene);
+        const nameOf = id => pack.find(a => a.id === id)?.name ?? "another packmate";
+        const left = TOT.poolLeft(row, pack.map(a => (totemState(a).key === row.key ? n(totemState(a).spent) : 0)));
+        const gm = game.user.isGM;
+        const opts = [];
+        // B7860: a totem that will take no Garou pack in this age (Bear in the Dark Ages, DA:W p. 193)
+        if (row.refused) return dialog(`Pack totem: ${actor.name}`, `<p><b>${esc(row.name)}</b> will not answer.</p><p class="vta-note">${esc(row.refused)}</p><p class="vta-note">The pack gains none of ${esc(row.name)}'s gifts and owes no ban.</p>`, "Close", async () => null);
+        if (!accepted) opts.push(["accept", `The totem accepts ${actor.name}'s pack`]);
+        if (accepted && !banned) {
+            for (const c of TOT.claimable(row)) {
+                const h = held[c.id];
+                if (h === actor.id) opts.push([`release:${c.id}`, `Let go of ${c.label}`]);
+                else if (!h) opts.push([`claim:${c.id}`, `Take ${c.label} for this scene`]);
+            }
+            if (n(row.pack?.willpower)) opts.push(["draw", `Draw 1 Willpower from the totem (${left} of ${n(row.pack.willpower)} left this story)`]);
+        }
+        if (gm && accepted) opts.push(banned ? ["contrition", "Rite of Contrition done: the totem's gifts come back"] : ["ban", "The pack broke the ban: every gift stops"]);
+        const ind = [
+            ...Object.entries(I.renown ?? {}).map(([k, d]) => `${TOT.label(k)} ${d > 0 ? "+" : ""}${d} once`),
+            ...Object.entries(I.renownOnce ?? {}).map(([k, d]) => `${TOT.label(k)} ${d} once`),
+            ...Object.entries(I.awards ?? {}).map(([k, d]) => `every ${TOT.label(k)} award ${d}`),
+            ...Object.entries(I.attrs ?? {}).map(([k, d]) => `${TOT.label(k)} +${d}`),
+            ...(I.attrChoice ? [`one of ${I.attrChoice.map(TOT.label).join(", ")} +1`] : []),
+            ...Object.entries(I.traits ?? {}).map(([k, d]) => `${TOT.label(k)} +${d}`),
+            ...(I.effects ?? []).map(e => e.note || ""),
+            ...(I.rageAtStory ? [`+${I.rageAtStory} Rage at the start of each story`] : []),
+            ...(I.notes ?? [])
+        ].filter(Boolean);
+        const packTraits = TOT.claimable(row).map(c => `${esc(c.label)}${held[c.id] ? ` (held by ${esc(nameOf(held[c.id]))})` : ""}`);
+        const content = `<form><p><b>${esc(row.name)}</b> (${esc(row.book ?? "W20")} p. ${row.page}, ${n(row.cost)} Background points)${row.outOfBook ? " · not in the Dark Ages book, so its W20 row is used" : ""}${banned ? ` <b>· ban broken: no gifts until a Rite of Contrition</b>` : ""}${accepted ? "" : " · not yet accepted"}</p>
+          ${ind.length ? `<p><b>Each packmate:</b> ${ind.map(esc).join("; ")}</p>` : ""}
+          ${packTraits.length || n(row.pack?.willpower) ? `<p><b>Pack:</b> ${[...packTraits, n(row.pack?.willpower) ? `${n(row.pack.willpower)} Willpower a story, ${left} left` : ""].filter(Boolean).join("; ")}. One packmate holds a Pack Trait at a time, until the scene ends (p. 372).</p>` : ""}
+          ${(row.pack?.notes ?? []).length ? `<p class="vta-note">${row.pack.notes.map(esc).join(" ")}</p>` : ""}
+          <p class="vta-note"><b>Ban:</b> ${esc(row.ban)}</p>
+          ${row.friends ? `<p class="vta-note">Favored by ${esc(row.friends)}.${row.refuses ? ` Will not take ${esc(row.refuses)}.` : ""}</p>` : ""}
+          <p class="vta-note">Packmates: ${pack.map(a => esc(a.name)).join(", ")} (the same Pack Name).</p>
+          ${opts.length ? `<div class="form-group"><label>Do</label><select name="how" data-fixed>${opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>` : `<p class="vta-note">Nothing to do now.</p>`}
+          ${!accepted && I.attrChoice ? `<div class="form-group"><label>Attribute the totem raises</label><select name="choice" data-fixed>${I.attrChoice.map(k => `<option value="${k}">${TOT.label(k)}</option>`).join("")}</select></div>` : ""}</form>`;
+        if (!opts.length) return dialog(`Pack totem: ${actor.name}`, content, "Close", async () => null);
+        return dialog(`Pack totem: ${actor.name}`, content, "Do it", async fd => {
+            const how = String(fd.how ?? "");
+            const save = patch => actor.setFlag(MOD, "totem", { ...totemState(actor), key: row.key, ...patch });
+            let body = "";
+            if (how === "accept") {
+                const i = info(actor);
+                const temp = Object.fromEntries(RENOWN.map(k => [k, n(i.renown?.[k]?.temp)]));
+                const d = TOT.acceptRenown(row, temp);
+                await save({ accepted: row.key, choice: I.attrChoice ? (I.attrChoice.includes(fd.choice) ? fd.choice : I.attrChoice[0]) : null, spent: 0, banned: false, claim: null });
+                if (Object.keys(d).length) await applyRenown([actor], d, `${row.name} accepts the pack`, { raw: true });
+                body = `<div class="vta-big good">${esc(row.name)} accepts the pack.</div>${Object.keys(d).length ? `<div class="vta-parts">${Object.entries(d).map(([k, v]) => `${TOT.label(k)} ${v > 0 ? "+" : ""}${v}`).join(", ")} temporary Renown</div>` : ""}`;
+            } else if (how.startsWith("claim:") || how.startsWith("release:")) {
+                const id = how.split(":")[1];
+                if (how.startsWith("claim:")) {
+                    const ok = TOT.canClaim(row, id, actor.id, totemView(actor).claims, scene);
+                    if (!ok.ok) { ctx.notify(`${actor.name} cannot: ${ok.why}.`); return null; }
+                    await save({ claim: { id, scene } });
+                    const c = TOT.claimable(row).find(x => x.id === id);
+                    body = `<div class="vta-big good">${esc(actor.name)} takes ${esc(c.label)} from ${esc(row.name)} for this scene.</div>`;
+                    try { await chronicle()?.applyTimed?.(actor, { name: `${row.name}: ${c.label}`, img: "icons/svg/aura.svg", duration: { kind: "scene" }, key: "wodx-totem-trait",
+                        description: `${c.label}, held from ${row.name} until the scene ends`, source: row.book === "DA:W" ? "DA:W p. 228" : "W20 p. 372" }); } catch {}
+                } else {
+                    await save({ claim: null });
+                    body = `<div class="vta-note">${esc(actor.name)} lets the Pack Trait go; another packmate may take it.</div>`;
+                }
+            } else if (how === "draw") {
+                const now = totemView(actor);
+                const spentNow = Math.max(0, ...now.pack.map(a => (totemState(a).key === row.key ? n(totemState(a).spent) : 0)));
+                if (TOT.poolLeft(row, [spentNow]) <= 0) { ctx.notify(`${row.name} has no Willpower left to give this story.`); return null; }
+                const i = info(actor);
+                if (i.willpower.temp >= i.willpower.perm) { ctx.notify(`${actor.name}'s Willpower is already full.`); return null; }
+                await save({ spent: spentNow + 1 });
+                await actor.update({ "system.advantages.willpower.temporary": i.willpower.temp + 1 });
+                body = `<div class="vta-parts">${esc(actor.name)} draws 1 Willpower from ${esc(row.name)}: ${i.willpower.temp} → ${i.willpower.temp + 1}. ${TOT.poolLeft(row, [spentNow + 1])} left this story.</div>`;
+            } else if (how === "ban" || how === "contrition") {
+                const banned2 = how === "ban";
+                for (const a of pack) if (a.isOwner) await a.setFlag(MOD, "totem", { ...totemState(a), key: row.key, banned: banned2, ...(banned2 ? { claim: null } : {}) });
+                body = banned2 ? `<div class="vta-big bad">The pack broke ${esc(row.name)}'s ban. Every gift of the totem stops until a Rite of Contrition (W20 p. 372).</div>`
+                    : `<div class="vta-big good">The Rite of Contrition is done; ${esc(row.name)}'s gifts come back.</div>`;
+            } else return null;
+            return post(actor, `${actor.name}: ${esc(row.name)}`, body, []);
         });
     }
 
@@ -765,15 +953,21 @@ export function build(ctx) {
     }
 
     /** Change Renown on actors. deltas = {glory, honor, wisdom}. Returns the lines written. */
-    async function applyRenown(actors, deltas, reason = "") {
+    async function applyRenown(actors, deltas, reason = "", { raw = false } = {}) {
         const b = basis(), D = DATA.garou ?? {};
         const lines = [];
         for (const actor of actors) {
             const i = info(actor);
             const upd = {};
             const parts = [];
+            // B7084: a totem that cuts this Renown's awards (Bear, Coyote, Cuckoo, Fox; W20 pp. 374-377)
+            const tv = raw ? null : totemView(actor);
+            const cutRow = tv?.accepted ? tv.row : null;
             for (const k of RENOWN) {
-                const d = n(deltas[k]); if (!d) continue;
+                const asked = n(deltas[k]);
+                const d = cutRow ? TOT.award(cutRow, k, asked, tv.banned) : asked;
+                if (asked && d !== asked) parts.push(`${renownLabel(i.fera, k)} award ${asked} cut to ${d} by ${cutRow.name}`);
+                if (!d) continue;
                 const r = G.renownChange(i.renown[k], d);
                 upd[`system.renown.${k}.permanent`] = r.permanent;
                 upd[`system.renown.${k}.temporary`] = r.temporary;
@@ -785,7 +979,12 @@ export function build(ctx) {
             const perm = Object.fromEntries(RENOWN.map(k => [k, i.renown[k].permanent]));
             const eligible = b === "daw" || D.rankChart?.[b] ? G.rankFor(i.auspice, perm, D.rankChart?.daw) : null;
             const rankNote = eligible !== null && eligible > i.rank ? ` Renown meets Rank ${eligible} (${D.rankNames?.[eligible] ?? ""}): a challenge set by a Garou of that rank is next (DA:W p. 101).` : "";
-            lines.push(`${actor.name}: ${parts.join(", ")}${reason ? ` (${reason})` : ""}.${rankNote}`);
+            // B7879: seven or more lost in one category for one deed is a crime (DA:W p. 98)
+            const crime = DEED.crimeIn(deltas);
+            const crimeNote = crime.length ? ` A crime: the sept judges and punishes it beyond the lost ${crime.map(k => renownLabel(i.fera, k)).join(" and ")} (DA:W p. 98).` : "";
+            lines.push(`${actor.name}: ${parts.join(", ")}${reason ? ` (${reason})` : ""}.${rankNote}${crimeNote}`);
+            // B7882: a rank challenge becomes a sept event (WoDX Storyteller's sept window lists it)
+            if (eligible !== null && eligible > i.rank) Hooks.callAll("wodxRankReady", { actorId: actor.id, name: actor.name, rank: eligible, from: i.rank });
         }
         if (lines.length) {
             await writeRenownLog(lines);
@@ -801,13 +1000,22 @@ export function build(ctx) {
         const content = `<form><p>Renown is earned only when others hear of the deed; spirits count (DA:W p. 98).</p>
           ${shifters.length > 5 ? searchBox("div.wodx-renown-actors", "Search characters…", "Search characters") : ""}
           <div class="wodx-renown-actors" style="max-height:220px;overflow-y:auto;flex:none">${shifters.map(a => `<div class="form-group" data-search-item><label>${esc(a.name)}</label><input type="checkbox" name="a_${a.id}" ${sel.has(a.id) ? "checked" : ""}/></div>`).join("")}</div>
+          <div class="form-group"><label>The deed (DA:W pp. 98-99)</label><select name="deed" data-fixed data-wodx-deed><option value="">(set the numbers below)</option>${Object.entries(DEED.DEEDS).map(([k, v]) => `<option value="${k}">${esc(v.label)} (${esc(DEED.deltaLine(v.d))})</option>`).join("")}</select></div>
+          <div class="form-group"><label>A breach of the Litany (pp. 31-33)</label><select name="litany" data-fixed data-wodx-litany><option value="">(none)</option>${DEED.LITANY.map(l => `<option value="${l.id}">${esc(l.text)}${l.deed ? ` (${esc(DEED.deltaLine(DEED.DEEDS[l.deed].d))})` : " (the sept judges)"}</option>`).join("")}</select></div>
           ${RENOWN.map(k => `<div class="form-group"><label>${cap(k)} (temporary)</label><input type="number" name="${k}" value="0"/></div>`).join("")}
           <div class="form-group"><label>For</label><input type="text" name="reason" placeholder="the deed"/></div>
+          <p class="vta-note">A deed that costs seven or more in one category is a crime the sept punishes (p. 98).</p>
           <p class="vta-note">Losses beyond the pool break a permanent dot into ten (DA:W p. 100). Fera use their own Renown names for the same three slots.</p></form>`;
         return dialog("Award Renown", content, "Award", async fd => {
             const actors = shifters.filter(a => fd[`a_${a.id}`]);
             if (!actors.length) { ctx.notify("Pick at least one character."); return null; }
-            return applyRenown(actors, fd, fd.reason);
+            // B7879: the deed (or the Litany breach) sets the numbers when the boxes are left at 0
+            const lit = DEED.LITANY.find(l => l.id === fd.litany);
+            const deed = DEED.deedById(fd.deed || lit?.deed || "");
+            const typed = RENOWN.some(k => n(fd[k]));
+            const deltas = typed || !deed ? fd : deed.d;
+            const reason = fd.reason || [lit ? `broke the Litany: ${lit.text}` : "", deed && !typed ? deed.label.toLowerCase() : ""].filter(Boolean).join("; ");
+            return applyRenown(actors, deltas, reason);
         });
     }
 
@@ -962,13 +1170,23 @@ export function build(ctx) {
      * Returns a line for the end-of-story card, or "".
      */
     async function newStory(a) {
-        if (!a || !isShifter(a) || !setting("moonRage")) return "";
+        if (!a || !isShifter(a)) return "";
+        // B7085: the totem's pool of Willpower is full again each story (W20 p. 372), whatever the Rage setting
+        const tv = totemView(a);
+        if (tv?.accepted && n(tv.state.spent) && a.isOwner) await a.setFlag(MOD, "totem", { ...tv.state, spent: 0 });
+        if (!setting("moonRage")) return "";
         const i = info(a);
         if (i.fera?.rage === false || (i.fera?.rageAt && i.fera.rageAt !== "moon") || i.rage.perm <= 0) return "";
         const r = await new Roll("1d10").evaluate();
-        const to = G.newStoryRage(r.total, i.rage.perm);
+        let to = G.newStoryRage(r.total, i.rage.perm);
+        // and Wendigo's children start the story with five more Rage (W20 p. 374)
+        let extra = "";
+        if (tv?.accepted) {
+            const withTotem = TOT.rageAtStory(tv.row, to, tv.banned);
+            if (withTotem !== to) { extra = `, +${withTotem - to} from ${tv.row.name} (W20 p. ${tv.row.page})`; to = withTotem; }
+        }
         if (to !== i.rage.temp) await a.update({ "system.advantages.rage.temporary": to });
-        return `${a.name}: Rage rolled for the new story (${r.total}): ${i.rage.temp} → ${to} (${basis() === "daw" ? "DA:W p. 91" : "W20 p. 145"})`;
+        return `${a.name}: Rage rolled for the new story (${r.total}): ${i.rage.temp} → ${to}${extra} (${basis() === "daw" ? "DA:W p. 91" : "W20 p. 145"})`;
     }
 
     /** Each new round (active GM): shapechangers in the fight regenerate. */
@@ -976,9 +1194,12 @@ export function build(ctx) {
         if (!isActiveGM() || !setting("autoRegen")) return [];
         const lines = [], rolls = [];
         for (const c of combat.combatants ?? []) {
-            const a = c.actor; if (!a || !isShifter(a)) continue;
-            const i = info(a);
-            const r = G.regeneration({ breed: i.breed, form: i.form, fera: i.fera });
+            const a = c.actor; if (!a) continue;
+            // B7820: a Mockery Breed on a Creature sheet regenerates as a Garou does (W20 Book of the Wyrm)
+            const mock = isShifter(a) ? "" : (chronicle()?.traits?.mockeryOf?.(a) ?? "");
+            if (!isShifter(a) && !mock) continue;
+            const i = mock ? null : info(a);
+            const r = mock ? G.mockeryRegeneration(mock) : G.regeneration({ breed: i.breed, form: i.form, fera: i.fera });
             const h = a.system?.health?.damage ?? {};
             if (!r.regen || r.condition) continue;
             const type = n(h.lethal) ? "lethal" : n(h.bashing) ? "bashing" : null;
@@ -988,7 +1209,7 @@ export function build(ctx) {
                 if (!(rr.successes > 0)) { lines.push(`${a.name}: the lethal wound doesn't close (Stamina at 8${rr.botch ? ", botch: no more until rest" : ""}).`); continue; }
             }
             if (game.wodxCombat?.healDamage) await game.wodxCombat.healDamage(a, type, 1);
-            lines.push(`${a.name}: one ${type} level regenerates.`);
+            lines.push(`${a.name}: one ${type} level regenerates${r.page ? ` (${r.name}, ${r.page})` : ""}.`);
         }
         if (lines.length) await ChatMessage.create({ content: `<div class="vta-card"><h3>Regeneration, round ${combat.round}</h3><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul><p class="wodx-quiet">DA:W p. 102; W20 p. 256</p></div>`, whisper: gmIds(), speaker: { alias: "WoDX" }, rolls: rolls.filter(Boolean) });
         return lines;
@@ -1023,7 +1244,7 @@ export function build(ctx) {
             set: g?.book === "W20 CB" ? "fera" : g?.book === "W20" ? "w20" : "gift", id: g?.book === "W20" ? (g?.kw ?? "") : (g?.id ?? "") }; });
     }
     return { powersFor, shift, rageRoll, enterFrenzy, endFrenzy, spendRage, remainActive, remainActiveAuto, meditate, meditateDaily, useGift, learnGift, performRite, summonSpirit, useFetish,
-        awardRenown, applyRenown, accomplishment, battleScar, deliriumCheck, curse, kinfolk, chiminage, moonRise, newStory, regenRound, embracePain, onChatButton, setForm, info };
+        awardRenown, applyRenown, suggestDeed, registerHandlers, packTotem, accomplishment, battleScar, deliriumCheck, curse, kinfolk, chiminage, moonRise, newStory, regenRound, embracePain, onChatButton, setForm, info };
 }
 
 /** Settings this part adds (registered by main.js). */

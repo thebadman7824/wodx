@@ -1,12 +1,12 @@
-import * as TR from "./ties-rules.mjs";
+import * as TR from "../../wodx-rules/npc/ties-rules.mjs";
 import * as LM from "./line-mend.mjs";
-import * as SX from "./secrets-rules.mjs";
-import * as OP from "./opinion-rules.mjs";
-import {ratingsOf, ratingFrom} from "../../wodx-chronicle/scripts/when-rules.mjs";
+import * as SX from "../../wodx-rules/npc/secrets-rules.mjs";
+import * as OP from "../../wodx-rules/npc/opinion-rules.mjs";
+import {ratingsOf, ratingFrom} from "../../wodx-rules/chronicle/when-rules.mjs";
 import * as STANDING from "./standing.mjs";
 import * as KIN from "./kin.mjs";
 import * as BONDS from "./bonds.mjs";
-import {describeTime} from "../../wodx-chronicle/scripts/calendar.mjs";
+import {describeTime} from "../../wodx-rules/core/calendar.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 
 /**
@@ -288,7 +288,8 @@ export function build({MOD, esc, chron, gmIds, isActiveGM, attitude, rivalry}) {
   function regardHtml(npcLike) {
     const npc = worldOf(npcLike);
     if ( !game.user.isGM || !npc || npc.hasPlayerOwner ) return "";
-    const met = Object.keys(npc.flags?.[MOD]?.attitude ?? {});
+    // a character the NPC has fought counts as met, so the "Fought them" reason shows (gatefoughtregard)
+    const met = [...Object.keys(npc.flags?.[MOD]?.attitude ?? {}), ...Object.keys(npc.flags?.[MOD]?.fought ?? {})];
     const linked = TR.tiesOf(npc.id, allEdges()).map(e => e.to.id).filter(id => game.actors.get(id)?.hasPlayerOwner);
     const ids = [...new Set([...met, ...linked])].filter(id => game.actors.get(id));
     if ( !ids.length ) return `<p class="wodx-quiet">${esc(npc.name)} has not met any player's character yet.</p>`;

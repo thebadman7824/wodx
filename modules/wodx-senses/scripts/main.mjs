@@ -19,18 +19,18 @@
  *              Penumbra's resonance there. Kinds of place come from WoDX NPC's place tags.
  * Nothing here changes the world, so nothing goes through the approval queue.
  */
-import * as R from "./senses-rules.mjs";
+import * as R from "../../wodx-rules/senses/senses-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 import {registerPerceptionSettings, setupPerception, refreshScreen} from "./perception.mjs";
 import {registerQuiet, applyQuiet, quietCard} from "./quiet.mjs";
 import {registerSight, setupSight, cycleSight, colourSafe} from "./sight.mjs";
 import * as OW from "./otherworld-sight.mjs";
-import * as OR from "./otherworld-sight-rules.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as OR from "../../wodx-rules/senses/otherworld-sight-rules.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 
 const MOD = "wodx-senses";
-const VERSION = "0.15.3";
+const VERSION = "0.15.10";
 const SOCKET = `module.${MOD}`;
 const num = v => Number(v) || 0;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
@@ -333,7 +333,7 @@ export function gatherSources(scene, td, actor) {
   const presences = [];
   for ( const t of scene?.tokens ?? [] ) {
     if ( t.id === td.id || !t.actor ) continue;
-    presences.push({at: centerOf(t, scene), kind: kindOf(t.actor), wyrm: !!t.actor.flags?.[MOD]?.wyrm && !game.wodxActions?.fomor?.taintHidden?.(t.actor), hurt: num(t.actor.system?.health?.damage?.woundlevel) > 0 || num(t.actor.system?.health?.damage?.woundpenalty) < 0, name: t.name});
+    presences.push({at: centerOf(t, scene), kind: kindOf(t.actor), wyrm: (!!t.actor.flags?.[MOD]?.wyrm || wyrmTainted(t.actor)) && !game.wodxActions?.fomor?.taintHidden?.(t.actor), hurt: num(t.actor.system?.health?.damage?.woundlevel) > 0 || num(t.actor.system?.health?.damage?.woundpenalty) < 0, name: t.name});
   }
   const extra = [];
   try { Hooks.callAll("wodxSensesGather", {scene, token: td, actor, sources: extra}); } catch (e) { console.error(`${MOD} |`, e); }
@@ -341,6 +341,14 @@ export function gatherSources(scene, td, actor) {
   return {sources: out, presences, me};
 }
 const invisible = t => !!t.actor?.statuses?.has?.("invisible");
+/** B6790: the taint WoDX Otherworlds' Wyrm corruption leaves on people (and a Bane riding them) registers to Sense Wyrm too. */
+function wyrmTainted(actor) {
+  try {
+    const C = game.modules.get("wodx-otherworlds")?.active ? game.modules.get("wodx-otherworlds").api?.corruption : null;
+    const t = C?.taintOf?.(actor);
+    return !!(t && C.rules?.registersAsWyrm?.(t));
+  } catch (e) { return false; }
+}
 /** A Veil keyword on the token's actor (WoDX Actions): the difficulty to notice them, or 0. */
 const veiledBy = t => {
   const e = (t.actor?.effects ?? []).find?.(x => !x.disabled && x.flags?.["wodx-chronicle"]?.timed?.key === "wodx-effect-veil");
@@ -749,7 +757,9 @@ Hooks.once("init", () => {
   registerSight();
   setupSight({powerDots});
   const perception = setupPerception({attrOf, abilityOf, powerDots, formOf, sightBlocked, esc, gmIds});
-  const api = {perception, sight: {cycle: cycleSight, colourSafe, ties: OW.tiesDialog, enchant: OW.enchant, tieFetter: OW.tieFetter, traits: OW.traitsOf, rollFor: OW.rollFor, now: OW.sightNow, draw: OW.drawOther, filter: OW.filterFor, rules: OR}, version: VERSION, rules: R, tables: TABLES, ask, openAsk, answer, describePlace, openPlaceLines, gatherSources, traitsOf, noises: NOISES};
+  const api = {perception, sight: {cycle: cycleSight, colourSafe, ties: OW.tiesDialog, enchant: OW.enchant, tieFetter: OW.tieFetter, traits: OW.traitsOf, rollFor: OW.rollFor, now: OW.sightNow, draw: OW.drawOther, filter: OW.filterFor, rules: OR}, version: VERSION, rules: R, tables: TABLES, ask, openAsk, answer, describePlace, openPlaceLines, gatherSources, traitsOf, noises: NOISES,
+    /** Is this point indoors? A tagged region's own word first, else the scene's kind of place (WoDX Solo's sight in the dark, #2475). */
+    indoorAt: (scene, p) => R.isIndoor(placeAt(scene, p))};
   game.modules.get(MOD).api = api;
   game.wodx = Object.assign(game.wodx ?? {}, {senses: api});
 });
@@ -757,9 +767,9 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
   applyQuiet();
   await loadTables();
-  try { CAL = await import("../../wodx-chronicle/scripts/calendar.mjs"); } catch (e) { CAL = null; }
-  try { guessPlace = (await import("../../wodx-npc/scripts/routine-rules.mjs")).guessPlace; } catch (e) { guessPlace = null; }
-  try { IR = await import("../../wodx-interactables/scripts/interact-rules.mjs"); } catch (e) { IR = null; }
+  try { CAL = await import("../../wodx-rules/core/calendar.mjs"); } catch (e) { CAL = null; }
+  try { guessPlace = (await import("../../wodx-rules/npc/routine-rules.mjs")).guessPlace; } catch (e) { guessPlace = null; }
+  try { IR = await import("../../wodx-rules/interactables/interact-rules.mjs"); } catch (e) { IR = null; }
   game.socket.on(SOCKET, async msg => {
     if ( msg?.type === "ask" && isActiveGM() ) {
       try { await answer(msg.payload); } catch (e) { console.error(`${MOD} |`, e); }

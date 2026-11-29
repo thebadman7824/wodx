@@ -8,7 +8,7 @@ import {dirname, join} from "node:path";
 // WoDX NPC: cults and congregations that gather around a character (B3240-B3249).
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const src = p => readFileSync(join(root, p), "utf8");
-const C = await import(pathToFileURL(join(root, "modules/wodx-npc/scripts/cult-rules.mjs")));
+const C = await import(pathToFileURL(join(root, "modules/wodx-rules/npc/cult-rules.mjs")));
 const DAY = 86400;
 const place = {key: "Scene.s1", name: "The market"};
 const seq = vals => { let i = 0; return () => vals[i++ % vals.length]; };
@@ -147,7 +147,7 @@ test("cults: the Foundry side is wired, off by default, and players act by socke
   assert.match(main, /buildCults\(/); assert.match(main, /cults\.registerSettings\(\)/); assert.match(main, /cults\.registerHandler\(\)/);
   assert.match(main, /openCults: cults\.open/); assert.match(main, /tokens\.tools\.wodxCults/);
   assert.match(cults, /"cultsOn", \{[^}]*default: false/);
-  for ( const h of ["createChatMessage", "wodxPowerShown", "wodxBreach", "wodxFed", "wodxSocial", "wodxSkipEnd", "updateWorldTime"] ) assert.match(cults, new RegExp(`Hooks\\.on\\("${h}"`), h);
+  for ( const h of ["createChatMessage", "wodxPowerShown", "wodxBreach", "wodxFed", "wodxSocial", "wodxSkipEnd", "updateWorldTime"] ) assert.match(cults, new RegExp(`(Hooks\\.on|onPlayerHook)\\("${h}"`), h); // B6760: player-fired hooks go through the relay
   for ( const t of ["cult.preach", "cult.gather", "cult.ask"] ) assert.match(cults, new RegExp(`"${t.replace(".", "\\.")}"`), t);
   assert.match(cults, /Hooks\.callAll\("wodxCultNoticed"/);
   assert.match(cults, /testUserPermission\(u, "OWNER"\)/, "a player acts only for their own character");
@@ -166,7 +166,7 @@ test("cults: awe keyed by scene uuid survives the flag (stored as a list, keyed 
 });
 
 test("a gathering gives what the cult promises, once a week (B5960 to B5964)", async () => {
-  const C = await import("../../modules/wodx-npc/scripts/cult-rules.mjs");
+  const C = await import("../../modules/wodx-rules/npc/cult-rules.mjs");
   assert.deepEqual(C.gatheringGift("thralls", 4), {pool: "faith", path: "system.advantages.faith", gain: 4, label: "Faith", cap: 10});
   assert.equal(C.gatheringGift("dreamers", 3).gain, 3);
   const w = C.gatheringGift("remembrance", 3, [8, 1, 10]);
@@ -181,4 +181,14 @@ test("a gathering gives what the cult promises, once a week (B5960 to B5964)", a
   assert.ok(C.giftReady({lastGift: 100}, 100 + C.WEEK));
   assert.equal(C.normCult({lastGift: 55}).lastGift, 55);
   for ( const [kind, bg] of Object.entries(C.SHEET_BG) ) assert.equal(C.CULT_KINDS[kind].bg.split(" ")[0], bg, kind);
+});
+
+test("cults: the night of worship goes to a place of worship whatever the region order (B7530)", () => {
+  const haven = {uuid: "R.haven", kind: "haven"}, chapel = {uuid: "R.chapel", kind: "church"}, bare = {uuid: "R.bare"};
+  assert.equal(C.worshipPlace([haven, chapel]), "R.chapel");
+  assert.equal(C.worshipPlace([chapel, haven]), "R.chapel");
+  assert.equal(C.worshipPlace([bare, haven]), "R.haven", "no place of worship: the first tagged place");
+  assert.equal(C.worshipPlace([bare]), null);
+  assert.equal(C.worshipPlace([{uuid: "R.t", kind: "Temple"}, haven]), "R.t", "kinds match in any case");
+  assert.match(src("modules/wodx-npc/scripts/cults.mjs"), /C\.worshipPlace\(/, "serve uses the rule");
 });

@@ -8,7 +8,7 @@ import {readFileSync} from "node:fs";
 /* Phase 6e: the WoDX look (B51) — WoDX Actions 3.6.0 and WoDX Chronicle 0.3.0 */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const TR = await import(join(root, "modules/wodx-actions/scripts/theme-rules.js"));
+const TR = await import(join(root, "modules/wodx-rules/actions/theme-rules.js"));
 const {MENUS} = await import(join(root, "modules/wodx-actions/scripts/profile-menus.js")).catch(() => ({MENUS: null}));
 const RESMOD = await import(join(root, "modules/wodx-actions/scripts/profiles.js"));
 const {RES} = RESMOD;
@@ -194,7 +194,7 @@ test("player toolbar buttons: players only lose buttons, the X-card always stays
     "wodx-storyteller/scripts/main.mjs", "wodx-library/scripts/main.mjs", "wodx-senses/scripts/main.mjs", "wodx-senses/scripts/sight.mjs", "wodx-npc/scripts/main.mjs",
     "wodx-solo/scripts/panel.mjs"];
   const src = files.map(f => readFileSync(join(root, `modules/${f}`), "utf8")).join("\n");
-  const playerVisible = [...src.matchAll(/tools\.(wodx\w+) = \{[\s\S]*?visible: (true|!game\.user\.isGM|game\.user\.isGM \|\| toolShown|game\.user\.isGM \|\| game\.settings\.get|game\.user\.isGM)/g)].filter(x => x[2] !== "game.user.isGM").map(x => x[1]);
+  const playerVisible = [...src.matchAll(/tools\.(wodx\w+) = \{[\s\S]*?visible: (true|!game\.user\.isGM && isOn|!game\.user\.isGM|game\.user\.isGM \|\| isOn|game\.user\.isGM \|\| toolShown|game\.user\.isGM \|\| game\.settings\.get|game\.user\.isGM)/g)].filter(x => x[2] !== "game.user.isGM").map(x => x[1]);
   // A button shown to players once a world setting is on (the cults window, B3246) counts as theirs
   // The case board adds its button by name (Interactables case.mjs); the Beginner view's drawer buttons are not player buttons of their own
   playerVisible.push("wodxCaseBoard");

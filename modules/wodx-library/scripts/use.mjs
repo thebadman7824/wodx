@@ -15,12 +15,12 @@
  *   warns when nothing in Possessions has it, and the user may go ahead; full-or-empty supplies; liquids warn
  *   when there is nothing to carry them in.
  */
-import * as U from "./use-rules.mjs";
-import * as L from "./link-rules.mjs";
-import * as X from "./examine-rules.mjs";
+import * as U from "../../wodx-rules/library/use-rules.mjs";
+import * as L from "../../wodx-rules/library/link-rules.mjs";
+import * as X from "../../wodx-rules/library/examine-rules.mjs";
 import * as WU from "./wonder-use.mjs";
 import * as AU from "./arms-use.mjs";
-import * as AR from "./arms-rules.mjs";
+import * as AR from "../../wodx-rules/library/arms-rules.mjs";
 import * as FU from "./faith-use.mjs";
 import * as HU from "./hygiene-use.mjs";
 import * as GU from "./gamble-use.mjs";
@@ -59,7 +59,7 @@ export async function abilitiesOfItem(item) {
   // 2026-11-12: a food or drink a recipe uses can be cooked with as well as eaten
   if ( good && ["food", "drink"].includes(good.kind) && !list.includes("cook") ) {
     try {
-      RR ??= await import("./recipe-rules.mjs");
+      RR ??= await import("../../wodx-rules/library/recipe-rules.mjs");
       if ( RR.usesOf(good.name, G.GOODS, yearNow()).length ) list.push("cook");
     } catch (e) { /* recipes not loaded */ }
   }
@@ -83,9 +83,11 @@ async function tellPrivately(actor, title, text) {
 /* ---------------------------------------------------------------- the Storyteller's side */
 
 async function gmDo(op) {
-  if ( game.user.isGM ) return onSocket(op);
+  // B6779g: an owner (a Storyteller too) marks the patient itself; a second Storyteller who is not the active one
+  // was sent to onSocket, which only the active Storyteller answers, and the mark was lost
   const own = op?.op === "treated" ? game.actors.get(op.actor) : null;
   if ( own?.isOwner ) return own.setFlag("wodx-actions", "treated", true);
+  if ( game.user.isGM && game.users.activeGM?.id === game.user.id ) return onSocket(op);
   if ( !game.users.some(u => u.isGM && u.active) ) { ui.notifications.warn("The Storyteller is not here to note it."); return null; }
   game.socket.emit(SOCKET, op);
   return null;
@@ -109,6 +111,8 @@ async function spendOne(item) {
 
 /* ---------------------------------------------------------------- what an ability does */
 
+// B6776: a drug's crash and a crop's harvest wait while the world is held
+const held = () => { try { return !!game.modules.get("wodx-chronicle")?.api?.isHeld?.(); } catch (e) { return false; } };
 const chronTraits = () => game.modules.get("wodx-chronicle")?.api?.traits ?? null;
 const statOf = (a, k) => Number(a?.system?.attributes?.[k]?.total ?? a?.system?.attributes?.[k]?.value) || 0;
 const skillOf = (a, k) => Number(a?.system?.abilities?.[k]?.value) || 0;
@@ -496,7 +500,7 @@ export async function sleptOff(a) {
   return ids.length;
 }
 export async function setupUse() {
-  Hooks.on("updateWorldTime", t => { crashTick(t).catch(e => console.error(`${MOD} | crash`, e)); DU.ripenTick(t).catch(e => console.error(`${MOD} | harvest`, e)); });
+  Hooks.on("updateWorldTime", t => { if ( held() ) return; crashTick(t).catch(e => console.error(`${MOD} | crash`, e)); DU.ripenTick(t).catch(e => console.error(`${MOD} | harvest`, e)); });
   await load();
   game.socket?.on(SOCKET, onSocket);
   game.socket?.on(SOCKET, AU.onArmsSocket);

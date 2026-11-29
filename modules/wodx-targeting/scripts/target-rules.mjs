@@ -7,7 +7,7 @@
  * A tag comes from the reviewed table (data/tags.json) when the power is in it, else from seedTag(), which reads
  * the power's own data: a difficulty set by the target, "passive", and words in its summary.
  */
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 export const INTENTS = {
   h: {key: "hostile", label: "a foe"},
@@ -24,7 +24,7 @@ export const RANGES = {
   s: {key: "sight", label: "line of sight"},
   u: {key: "unlimited", label: "any distance"}
 };
-/** Voice range in yards (house rule, Ben 2026-11-08). */
+/** Voice range in yards (house rule, the owner 2026-11-08). */
 export const VOICE_YARDS = 30;
 export const MODES = ["off", "suggest", "auto", "everyone"];
 /** How many other candidates the window lists. */
@@ -232,7 +232,7 @@ export function rank(tag, state, {voiceYards = VOICE_YARDS, others = OTHERS} = {
   }
 }
 
-/** The mode in force for this user. Automatic is for the Storyteller and NPCs only (house rule, Ben 2026-11-08). */
+/** The mode in force for this user. Automatic is for the Storyteller and NPCs only (house rule, the owner 2026-11-08). */
 export function modeFor(setting, {isGM = false} = {}) {
   const m = MODES.includes(setting) ? setting : "suggest";
   // Automatic for players too (Targeting 0.4.0, B2458): the Hands off level, where nobody may be in the chair

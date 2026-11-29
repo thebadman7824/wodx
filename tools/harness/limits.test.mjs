@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {join, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const L = await import(join(root, "modules/wodx-actions/scripts/limit-rules.js"));
+const L = await import(join(root, "modules/wodx-rules/actions/limit-rules.js"));
 const DAY = 86400;
 
 test("a once-a-scene Gift is refused until the scene count moves", () => {
@@ -63,6 +63,16 @@ test("once a turn follows the fight's round", () => {
   const u = L.record({}, p, r1);
   assert.equal(L.check(u, p, r1).ok, false);
   assert.equal(L.check(u, p, r2).ok, true);
+});
+
+test("B6812: a once-a-turn use in a fight survives pruning whatever letter the fight's id starts with", () => {
+  const p = {name: "Samiel's Vengeance", level: 6};
+  for ( const id of ["sAbc", "nAbc", "dAbc", "wAbc", "mAbc", "lAbc", "tAbc", "xAbc"] ) {
+    const r1 = {combat: {id, round: 1}, scene: 3};
+    const u = L.prune(L.record({}, p, r1), r1);
+    assert.equal(L.check(L.prune(u, r1), p, r1).ok, false, id);
+    assert.equal(L.check(L.prune(u, {combat: {id, round: 2}, scene: 3}), p, {combat: {id, round: 2}, scene: 3}).ok, true, id);
+  }
 });
 
 test("old uses are pruned; story uses and tonight's family bars stay", () => {

@@ -10,13 +10,13 @@ import {dirname, join} from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const src = p => readFileSync(join(root, p), "utf8");
 const imp = p => import(pathToFileURL(join(root, p)));
-const TR = await imp("modules/wodx-npc/scripts/ties-rules.mjs");
-const SX = await imp("modules/wodx-npc/scripts/secrets-rules.mjs");
-const OP = await imp("modules/wodx-npc/scripts/opinion-rules.mjs");
-const PO = await imp("modules/wodx-npc/scripts/politics-rules.mjs");
-const F = await imp("modules/wodx-npc/scripts/faction-rules.mjs");
-const TK = await imp("modules/wodx-npc/scripts/talk-rules.mjs");
-const W = await imp("modules/wodx-chronicle/scripts/when-rules.mjs");
+const TR = await imp("modules/wodx-rules/npc/ties-rules.mjs");
+const SX = await imp("modules/wodx-rules/npc/secrets-rules.mjs");
+const OP = await imp("modules/wodx-rules/npc/opinion-rules.mjs");
+const PO = await imp("modules/wodx-rules/npc/politics-rules.mjs");
+const F = await imp("modules/wodx-rules/npc/faction-rules.mjs");
+const TK = await imp("modules/wodx-rules/npc/talk-rules.mjs");
+const W = await imp("modules/wodx-rules/chronicle/when-rules.mjs");
 const XH = await imp("modules/wodx-sheets/scripts/extras-html.mjs");
 
 const id = c => c.repeat(16);
@@ -239,4 +239,15 @@ test("the windows are wired into the API, the sheet and the People window", () =
   const when = src("modules/wodx-chronicle/scripts/when.mjs");
   assert.match(when, /a\.does === "secret"/); assert.match(when, /ratings:/);
   assert.match(src("modules/wodx-npc/scripts/factions.mjs"), /hooks: openHooks\(\)/);
+});
+
+test("an open Ledger entry come due marks both ends of the tie, and the sheet shows a Due badge to everyone", () => {
+  const entry = {kind: "debt", status: "open", from: {id: H, name: "Hana"}, to: {id: P, name: "Petr"}, what: "ten marks"};
+  const quiet = TR.edges(world(), {ledger: [entry]});
+  assert.ok(!quiet.some(x => x.source === "ledger" && x.due), "not due until the Ledger announces it");
+  const due = TR.edges(world(), {ledger: [{...entry, announced: true}]}).filter(x => x.source === "ledger");
+  assert.ok(due.length === 2 && due.every(x => x.due), "the debtor's and the creditor's ends");
+  const row = {...due[0], label: "Owes", groupLabel: "Debts", name: "Petr", kindText: "", xpSpent: null};
+  assert.match(XH.relationsHtml([row], {editable: false, gm: false}), /class="wodx-tie-due"[^>]*>Due</);
+  assert.doesNotMatch(XH.relationsHtml([{...row, due: false}], {editable: false, gm: false}), /wodx-tie-due/);
 });

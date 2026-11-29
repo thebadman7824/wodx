@@ -9,7 +9,13 @@
  * The numbers ride in the effect's WoDX Chronicle timed data (effects.js timedData), so an old effect without them
  * counts nothing, as before.
  */
+import * as DOM from "../../wodx-rules/actions/domain-da-rules.js";
+
 const n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+/** B6850: a Blessing or Curse key, the plain one or a standing scoped one ("wodx-effect-fortune:<name>:<tags>"). */
+const isFortune = k => k === "wodx-effect-fortune" || String(k ?? "").startsWith("wodx-effect-fortune:");
+/** B7832: a Boost key, the plain one or one held to some rolls ("wodx-effect-boost:<name>:<tags>"). */
+const isBoost = k => k === "wodx-effect-boost" || String(k ?? "").startsWith("wodx-effect-boost:");
 
 /** The keys, as WoDX Chronicle's timed effects carry them. */
 export const KEYS = {ward: "wodx-effect-ward", boost: "wodx-effect-boost", fortune: "wodx-effect-fortune", calm: "wodx-effect-calm", hasten: "wodx-effect-hasten",
@@ -49,8 +55,10 @@ export function timedData(out = {}) {
   const d = {};
   if ( out.difficulty ) d.difficulty = n(out.difficulty);
   if ( out.key === "ward" ) { d.dice = n(out.dice); if ( out.against ) d.against = String(out.against); }
-  if ( out.key === "boost" ) { d.dice = n(out.dice); d.on = String(out.on ?? "physical"); }
-  if ( out.key === "fortune" ) { d.shift = n(out.shift); d.once = true; }
+  if ( out.key === "boost" ) { d.dice = n(out.dice); d.on = String(out.on ?? "physical"); if ( d.on === "tags" && Array.isArray(out.tags) ) d.tags = out.tags.map(String); }
+  // B6850: a standing shift (a demon's Lordly Mien: Charisma and Manipulation 2 easier while the form lasts) is not spent,
+  // and tags hold it to the rolls it names; "defend", "defend-ranged" and "defend-close" are attacks against the bearer
+  if ( out.key === "fortune" ) { d.shift = n(out.shift); d.once = out.once !== false; if ( Array.isArray(out.tags) && out.tags.length ) d.tags = out.tags.map(String); }
   if ( out.key === "fear" && Number.isFinite(out.shift) ) d.shift = n(out.shift);
   if ( out.key === "hasten" ) { d.actions = n(out.actions); if ( out.name === "Slowed" || out.slow ) d.slow = true; }
   return Object.keys(d).length ? d : null;
@@ -59,6 +67,10 @@ export function timedData(out = {}) {
 /** The timed key a result goes under: a Calm or a Rousing is not a Fear, so it never holds the token away (binds.js). */
 export function keyFor(out = {}) {
   if ( out.key === "fear" && (out.name === "Calmed" || out.name === "Roused") ) return KEYS.calm;
+  // B6850: a standing, scoped shift keeps its own key, so two of them (Lordly Mien, Enhanced Senses) and a plain Blessing stand together
+  // B7832: a Boost held to some rolls (a Stain's three Stealth dice) keeps its own key too
+  if ( out.key === "boost" && out.on === "tags" && Array.isArray(out.tags) && out.tags.length ) return `${KEYS.boost}:${String(out.name ?? out.label ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}:${out.tags.join("-")}`;
+  if ( out.key === "fortune" && Array.isArray(out.tags) && out.tags.length ) return `${KEYS.fortune}:${String(out.name ?? out.label ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}:${out.tags.join("-")}`;
   return `wodx-effect-${out.key}`;
 }
 
@@ -81,20 +93,24 @@ export function modsFrom(effects = [], ctx = {}) {
   const roll = tags.size > 0 || ctx.soak || ctx.initiative || ctx.frenzy;
   let dice = 0, diff = 0;
   const parts = [], once = [];
-  let ward = 0, wardName = "";
+  let ward = 0, wardName = "", immune = "";
   for ( const e of effects ) {
     if ( !e || e.disabled ) continue;
     const d = e.data ?? {};
+    // B7672: an immunity (a demon's Immunity to Fire, V20 Dark Ages p. 402) stops its kind of harm outright
+    if ( e.key === KEYS.ward && ctx.soak && d.immune && wardHolds(d.against, ctx.harm ?? {}) ) { immune = e.name; continue; }
     if ( e.key === KEYS.ward && ctx.soak && wardHolds(d.against, ctx.harm ?? {}) ) {
       // The stronger of two Wards counts (effects-rules KEYWORDS.ward)
       if ( n(d.dice) > ward ) { ward = n(d.dice); wardName = e.name; }
-    } else if ( e.key === KEYS.boost && n(d.dice) ) {
+    } else if ( isBoost(e.key) && n(d.dice) ) {
       const on = d.on ?? "physical";
       // B6553: "all" reaches every roll but soak and Initiative (Rain-Strike, Nightmares: dice off every pool)
       const hit = (on === "soak" && ctx.soak) || (on === "initiative" && ctx.initiative) || (on === "all" && tags.size > 0 && !ctx.soak && !ctx.initiative)
-        || ((BOOST_TAGS[on] ?? []).some(t => tags.has(t)) && !ctx.soak && !ctx.initiative);
+        || ((BOOST_TAGS[on] ?? []).some(t => tags.has(t)) && !ctx.soak && !ctx.initiative)
+        || (on === "tags" && Array.isArray(d.tags) && d.tags.some(t => tags.has(String(t).toLowerCase())) && !ctx.soak && !ctx.initiative);
       if ( hit ) { dice += n(d.dice); parts.push(`${e.name} ${n(d.dice) > 0 ? "+" : ""}${n(d.dice)}`); }
-    } else if ( e.key === KEYS.fortune && n(d.shift) && roll && !ctx.soak && !ctx.initiative ) {
+    } else if ( isFortune(e.key) && n(d.shift) && roll && !ctx.soak && !ctx.initiative
+      && (!Array.isArray(d.tags) || (!d.tags.some(t => DEFEND.has(t)) && d.tags.some(t => tags.has(String(t).toLowerCase())))) ) {
       diff += n(d.shift);
       parts.push(`${e.name} ${n(d.shift) > 0 ? "+" : ""}${n(d.shift)} diff`);
       if ( d.once && e.id ) once.push(e.id);
@@ -110,7 +126,23 @@ export function modsFrom(effects = [], ctx = {}) {
   if ( ward ) { dice += ward; parts.push(`${wardName} +${ward} armour`); }
   const pen = penaltyFrom(effects, ctx);
   if ( pen.dice ) { dice += pen.dice; parts.push(...pen.parts); }
-  return {dice, diff, parts, once};
+  if ( immune ) parts.push(`${immune}: no harm`);
+  return {dice, diff, parts, once, immune};
+}
+
+/** B6850: the tags of a shift that stands on attacks against its bearer, not on the bearer's own rolls. */
+export const DEFEND = new Set(["defend", "defend-ranged", "defend-close"]);
+/** What the bearer's powers do to an attack against them: {diff, parts} (Shroud of Flames, Radiant Aura, Mirage). */
+export function defendFrom(effects = [], {ranged = false} = {}) {
+  let diff = 0;
+  const parts = [], want = new Set(["defend", ranged ? "defend-ranged" : "defend-close"]);
+  for ( const e of effects ) {
+    const d = e?.data ?? {};
+    if ( !e || e.disabled || !isFortune(e.key) || !n(d.shift) || !Array.isArray(d.tags) || !d.tags.some(t => want.has(t)) ) continue;
+    diff += n(d.shift);
+    parts.push(`${e.name} ${n(d.shift) > 0 ? "+" : ""}${n(d.shift)} diff`);
+  }
+  return {diff, parts};
 }
 
 /** B6553: powers that reach into the mind, and the shield a Ward against "mind" gives when its target resists one
@@ -151,7 +183,7 @@ export function looksFrom(effects = []) {
     const named = lookFor(e.name);
     const byKey = BY_KEY[e.key] ? LOOKS[BY_KEY[e.key]] : null;
     const l = named ?? byKey ?? (e.key === KEYS.boost ? LOOKS[n(e.data?.dice) < 0 ? "Sapped" : "Boosted"] : null)
-      ?? (e.key === KEYS.fortune ? LOOKS[n(e.data?.shift) > 0 ? "Cursed" : "Blessed"] : null);
+      ?? (isFortune(e.key) ? LOOKS[n(e.data?.shift) > 0 ? "Cursed" : "Blessed"] : null);
     if ( l ) out.push(l);
   }
   return out;
@@ -163,13 +195,35 @@ export function looksFrom(effects = []) {
 
 /** A character's live effects in the shape modsFrom reads. */
 export function effectsOf(actor) {
-  return [...(actor?.effects ?? [])].map(e => {
+  const out = [...(actor?.effects ?? [])].map(e => {
     const t = e.flags?.["wodx-chronicle"]?.timed ?? null;
     return {id: e.id, name: e.name ?? "", key: t?.key ?? null, data: t?.data ?? null, disabled: !!e.disabled};
   });
+  return [...out, ...standingOf(actor?.items ?? []), ...domainOf(actor)];
+}
+
+/** B7684: the holder's domain, as standing shifts on Commerce, Seneschal and Leadership, and Stealth in the manor. */
+function domainOf(actor) {
+  const d = actor?.flags?.["wodx-actions"]?.domainDA;
+  if ( !d ) return [];
+  const onManor = !!d.manorScene && globalThis.canvas?.scene?.id === d.manorScene;
+  // the Servants are the sheet's Background; an event that still runs moves the manor's aspects (B7682)
+  const sv = [...(actor?.items ?? [])].find(i => i?.type === "Feature" && /^servants/i.test(String(i.name ?? "").trim()) && String(i.system?.type ?? "").includes("background"));
+  const now = Number(globalThis.game?.time?.worldTime) || 0;
+  const aspects = DOM.withEvents(DOM.normAspects(d.aspects), (d.events ?? []).filter(e => DOM.ASPECT_KEYS.includes(e.bg)), now);
+  return DOM.standingShifts({...d, aspects}, {onManor, servants: n(sv?.system?.value)}).map(x => ({id: null, name: x.name, key: `${KEYS.fortune}:domain-${x.tags[0]}`, data: {shift: x.shift, once: false, tags: x.tags}, disabled: false}));
+}
+
+/** B7672: what a spirit's always-on Charm stands for in these terms: Immunity to Fire is no harm from fire (V20 Dark Ages p. 402). */
+export const FIRE_IMMUNE = /^\s*immun(e|ity) to fire\s*$/i;
+export function standingOf(items = []) {
+  const charm = [...items].filter(i => i?.type === "Power" && (i.system?.type === "wod.types.charm" || i.parent?.system?.settings?.powers?.hascharms));
+  return charm.some(i => FIRE_IMMUNE.test(i.name ?? "")) ? [{id: null, name: "Immunity to Fire", key: KEYS.ward, data: {against: "fire", immune: true}, disabled: false}] : [];
 }
 /** What the powers on a character do to one roll (see modsFrom). */
 export const powerMods = (actor, ctx = {}) => modsFrom(effectsOf(actor), ctx);
+/** B6850: what the target's powers do to an attack against them (see defendFrom). */
+export const defendMods = (actor, ctx = {}) => defendFrom(effectsOf(actor), ctx);
 /** B6370: the penalty dice alone (for a roll that reads no other power effect: a power window, a sin). */
 export const penaltyOf = (actor, ctx = {any: true}) => penaltyFrom(effectsOf(actor), ctx);
 /** After a roll: the Blessings and Curses it used are spent. Owners and the Storyteller only; others leave it to them. */

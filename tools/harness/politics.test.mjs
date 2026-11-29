@@ -6,8 +6,8 @@ import {dirname, join} from "node:path";
 
 // WoDX NPC 0.25.0: politics inside a faction (courts, dioceses, baronies).
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const F = await import(join(root, "modules/wodx-npc/scripts/faction-rules.mjs"));
-const PO = await import(join(root, "modules/wodx-npc/scripts/politics-rules.mjs"));
+const F = await import(join(root, "modules/wodx-rules/npc/faction-rules.mjs"));
+const PO = await import(join(root, "modules/wodx-rules/npc/politics-rules.mjs"));
 
 const stream = (seed = 7) => { let x = seed >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
 const keyed = salt => k => { let h = salt; for ( const ch of k ) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return stream(h); };
@@ -188,7 +188,11 @@ const ginfo = {
 const sept = (extra = {}) => F.normFaction({id: "sept", name: "The sept", kind: "garou", leader: "e", members: ["e", "w", "y", "z", "pc"], ...extra});
 
 test("Garou, fae and Wraith factions keep the polity of their kind and age", () => {
-  assert.equal(PO.polityFor(sept(), 1197), "garou-sept");
+  assert.equal(PO.polityFor(sept(), 1197), "garou-sept-da", "B7865: a Dark Ages sept keeps the DA:W positions");
+  assert.equal(PO.polityFor(sept(), 1450), "garou-sept");
+  assert.equal(PO.polityFor(sept({polity: "garou-sept"}), 1202), "garou-sept-da", "a W20 sept picked for 1202 stands in as the DA one");
+  assert.deepEqual(PO.POLITIES["garou-sept-da"].offices.map(o => o.title), ["Sept leader", "Caern Marshall", "Master of the Rite", "Elder of the council", "Gatekeeper", "Wyrm Foe", "Talesinger", "Master of the Challenge"]);
+  assert.ok(!PO.POLITIES["garou-sept-da"].offices.some(o => /Truthcatcher|Warder/.test(o.title)));
   const fae = F.normFaction({id: "f", name: "Fae", kind: "fae", members: ["a", "b", "c"]});
   assert.equal(PO.polityFor(fae, 1300), "fae-court");
   assert.equal(PO.polityFor(fae, 1350), "commoner-freehold");
@@ -377,7 +381,7 @@ test("a faction keeps its region, cleaned, and every court region is a world reg
   assert.equal(F.normFaction({id: "a", region: "egypt"}).region, "egypt");
   assert.equal(F.normFaction({id: "a", region: "Egypt; drop"}).region, "");
   assert.equal(F.normFaction({id: "a"}).region, "");
-  const W = await import(join(root, "modules/wodx-chronicle/scripts/world-rules.mjs"));
+  const W = await import(join(root, "modules/wodx-rules/chronicle/world-rules.mjs"));
   for ( const [r, key] of [...Object.entries(PO.REGION_COURTS), ...Object.entries(PO.REGION_SHIFTERS), ...Object.entries(PO.REGION_MAGES)] ) {
     assert.ok(W.WORLD_REGIONS[r], `${r} is a world region`);
     assert.ok(PO.POLITIES[key], `${key} is a polity`);
@@ -498,7 +502,7 @@ test("the Nagah and the Mokolé by name, ahead of the regional default", () => {
 });
 
 test("every region named by the new tables is a world region", async () => {
-  const W = await import(join(root, "modules/wodx-chronicle/scripts/world-rules.mjs"));
+  const W = await import(join(root, "modules/wodx-rules/chronicle/world-rules.mjs"));
   for ( const r of [...PO.NO_KINDRED_COURT, ...PO.NUNNEHI_LANDS, ...Object.keys(PO.SETTLER_SHIFTERS)] ) assert.ok(W.WORLD_REGIONS[r], r);
 });
 
@@ -512,7 +516,7 @@ test("the Ananasi, Corax, Gurahl, Ratkin and Rokea by name; the Hengeyokai's own
   assert.equal(PO.polityFor(g("pacific-islands", "The Rokea of the reef"), 2000), "rokea-shiver");
   assert.equal(PO.polityFor(g("japan", "Nezumi of the docks"), 1700), "beast-court", "the rats of Asia sit in the Beast Courts");
   assert.equal(PO.polityFor(g("china", "Ratkin of the river"), 1700), "ratkin-nest", "a name wins over the region");
-  assert.equal(PO.polityFor(g("british-isles", "Fianna of the hill"), 1300), "garou-sept", "a plain sept is unchanged");
+  assert.equal(PO.polityFor(g("british-isles", "Fianna of the hill"), 1300), "garou-sept-da", "a plain sept is unchanged (the Dark Ages one in 1300)");
   const ppl = {a: {name: "A", tribe: "Tenere", house: "Hirayanu", rank: 3, title: 3}, b: {name: "B", tribe: "Forest Walkers", house: "Pyon", rank: 2, title: 2}, c: {name: "C", tribe: "Knife Skulkers", rank: 1, title: 1}};
   for ( const key of ["ananasi-web", "corax-flock", "gurahl-den", "ratkin-nest", "rokea-shiver", "hsien-court", "land-fae-circle"] ) {
     const P = PO.POLITIES[key];
@@ -543,7 +547,7 @@ test("the Hsien in East Asia and the land's own fae in the Pacific and Siberia b
 });
 
 test("the Hsien and land-fae tables name world regions", async () => {
-  const W = await import(join(root, "modules/wodx-chronicle/scripts/world-rules.mjs"));
+  const W = await import(join(root, "modules/wodx-rules/chronicle/world-rules.mjs"));
   for ( const r of [...PO.HSIEN_LANDS, ...PO.LAND_FAE_LANDS] ) assert.ok(W.WORLD_REGIONS[r], r);
 });
 
@@ -561,4 +565,15 @@ test("the courts beyond Europe carry the books' own titles", () => {
   assert.equal(title("bastet-land", "holder"), "Holder of the Den-Realm");
   assert.equal(title("nunnehi-council", "voice"), "Voice of a tribe");
   assert.ok(!JSON.stringify(PO.POLITIES).includes("Zarad"), "Zarad is a Makara auspice, not a court");
+});
+
+test("the Dark Ages court has the Keeper and the Chamberlain V20 Dark Ages names (B7637)", () => {
+  const c = PO.POLITIES["dark-ages-court"];
+  const keys = c.offices.map(o => o.key);
+  for ( const k of ["prince", "chamberlain", "keeper", "sheriff", "scourge", "harpy"] ) assert.ok(keys.includes(k), k);
+  assert.equal(c.offices.find(o => o.key === "keeper").title, "Keeper of Elysium");
+  assert.equal(c.offices.find(o => o.key === "chamberlain").fill, "appoint");
+  assert.equal(c.offices.filter(o => o.top).length, 1);
+  assert.ok(c.law.includes("violence in Elysium"));
+  assert.match(c.notes, /elders/i);
 });

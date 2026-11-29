@@ -1,0 +1,38 @@
+{
+ "id": "re-ocr-zip-intake",
+ "standing": true,
+ "title": "Take each re-OCR zip batch from the Secondary PC into D:/WoDX/book-text",
+ "pc": "Main PC",
+ "class": "book-intake",
+ "commands": [
+  "node D:/WoDX/book-text-work/zip-intake.mjs prepare",
+  "node D:/WoDX/book-text-work/zip-intake.mjs commit <stamp> --preflight-ok \"<pages read>\"",
+  "node D:/WoDX/book-text-work/zip-intake.mjs finish <stamp>"
+ ],
+ "steps": [
+  "check each zip's sha256 and unpack to staging",
+  "re-grade every book on the Main PC and hold any whose pass differs from the Secondary's",
+  "hold any book that would put a different text on a row another book in the batch also lands on (desk for Ben)",
+  "a thread reads 3 random unflagged pages for reading order; any failure stops the batch",
+  "back up the manifest, hand the rest to the intake loop, run verify.py and write a proof bundle"
+ ],
+ "checks": [
+  "grader-output",
+  "verify-manifest",
+  "intake-log"
+ ],
+ "job": {
+  "actions": [
+   "book-text"
+  ],
+  "paths": [
+   "D:/WoDX/book-text/**"
+  ]
+ },
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLDTcUaskdvvws72MZoAZSRN",
+  "at": "2026-11-29T18:12:31Z",
+  "words": "approve the re-OCR zip intake standing plan"
+ }
+}

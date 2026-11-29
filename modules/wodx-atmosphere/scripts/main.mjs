@@ -14,20 +14,20 @@
  *   Credits     a journal listing every kit file's source, licence and credit.
  * Weather and light are small world changes made on the Storyteller's client; nothing waits in the approval queue.
  */
-import * as W from "./weather-rules.mjs";
-import * as K from "./kits-rules.mjs";
-import * as AR from "./adaptive-rules.mjs";
-import * as PR from "./print-rules.mjs";
-import * as OR from "./opening-rules.mjs";
-import {reckon} from "../../wodx-chronicle/scripts/reckoning-rules.mjs";
-import {countOf} from "../../wodx-chronicle/scripts/local-reckoning-rules.mjs";
-import {describeTime} from "../../wodx-chronicle/scripts/calendar.mjs";
+import * as W from "../../wodx-rules/atmosphere/weather-rules.mjs";
+import * as K from "../../wodx-rules/atmosphere/kits-rules.mjs";
+import * as AR from "../../wodx-rules/atmosphere/adaptive-rules.mjs";
+import * as PR from "../../wodx-rules/atmosphere/print-rules.mjs";
+import * as OR from "../../wodx-rules/atmosphere/opening-rules.mjs";
+import {reckon} from "../../wodx-rules/chronicle/reckoning-rules.mjs";
+import {countOf} from "../../wodx-rules/chronicle/local-reckoning-rules.mjs";
+import {describeTime} from "../../wodx-rules/core/calendar.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 import * as Mood from "./mood.mjs";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-atmosphere";
-const VERSION = "0.18.2";
+const VERSION = "0.18.9";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 const setting = k => { try { return game.settings.get(MOD, k); } catch (e) { return null; } };
 const setSetting = (k, v) => game.settings.set(MOD, k, v);
@@ -58,7 +58,7 @@ function registerSettings() {
   world("sceneEffects", {name: "Rain, snow and fog on outdoor scenes", hint: "Uses Foundry's own weather effects. A scene the Storyteller gave its own weather is left alone.", type: Boolean, default: true});
   world("tellPlayers", {name: "Tell the players the weather each night", hint: "Post the night's weather in chat for everyone when the night turns.", type: Boolean, default: false});
   world("lightFromClock", {name: "Light from the clock", hint: "Out-of-doors scenes, and any scene ticked \"Follow the clock\" in the Atmosphere window, get their darkness from the sun, the moon and the clouds. Untick it on a scene to keep its own light.", type: Boolean, default: true});
-  world("music", {name: "Era music", hint: "When the era changes, stop the old era's music and start the new era's calm playlist; play the combat playlist while a fight runs. Only playlists set in the Atmosphere window are touched.",
+  world("music", {name: "Era music", hint: "Plays the era's music, and the combat playlist during a fight.",
     type: Boolean, default: true});
   world("ambience", {name: "Ambience for each scene", hint: "When a scene is shown to the players, play the era kit's loop for its kind of place and, out of doors, for the weather.", type: Boolean, default: true});
   world("kitRoot", {name: "Era kit folder", hint: "Where the kits' files are, in the Data folder: one folder per kit (dark-ages, victorian...), each with music, ambience and sounds inside.", type: String, default: "wodx-kits"});
@@ -77,7 +77,7 @@ function registerSettings() {
   world("frames", {name: "Token frames", hint: "A ring or a square in the era's material round each token (iron, gilt, brass, chrome, neon).",
     type: String, default: "characters", choices: K.FRAME_WHO, onChange: () => redrawFrames()});
   game.settings.register(MOD, "framesHere", {scope: "client", config: true, name: "Show token frames", hint: "Turn the era's token frames off on this computer only.", type: Boolean, default: true, onChange: () => redrawFrames()});
-  world("adaptive", {name: "Music follows the tension", hint: "The era music moves with the table: the combat playlist in a fight, the frenzy playlist (or combat) when a player's character frenzies, tension while one hides or stalks, and back to your chosen mood when it is quiet.",
+  world("adaptive", {name: "Music follows the tension", hint: "The music follows the moment: combat, frenzy, tension while sneaking, then back to your chosen mood.",
     type: Boolean, default: true, onChange: () => adaptSoon({force: true})});
   world("tension", {name: "Tension", hint: "Read the table, or hold one tension by hand until you set it back.", type: String, default: "auto",
     choices: {auto: "Read the table", ...AR.TENSION_LABELS}, onChange: () => adaptSoon({force: true})});
@@ -433,6 +433,8 @@ function beat(volume) {
 export function heartbeatNow() {
   const a = game.user?.character;
   if ( !a || setting("heartbeat") === false ) return null;
+  // B8039 (#2473): no hunger cue while the character is still being made
+  try { if ( game.modules.get("wodx-creation")?.api?.unfinished?.(a) ) return null; } catch (e) { /* no Creation */ }
   const bp = a.system?.advantages?.bloodpool;
   const hb = AR.heartbeat({blood: bp?.temporary, max: bp?.max, hasBlood: /vampire/i.test(String(a.type)) || !!a.system?.settings?.hasbloodpool});
   return hb ? {...hb, volume: Math.min(1, Math.round(hb.volume * 2 * (Number(setting("cueVolume")) || 0.5) * 100) / 100)} : null;
@@ -862,7 +864,7 @@ export async function writeCredits() {
     <h3>Made for WoDX</h3><p>The dawn, sunset and notice cues, the birdsong and the cock-crow in the module's sounds folder were made for this project by sound synthesis, with no outside source. They play only where a kit folder has no recording of its own; the recordings are credited above, with what was done to each (cut short, faded and levelled).</p>
     <p>The fonts and their licences are listed in WoDX Chronicle's fonts/licenses folder.</p>`;
   let j = all(game.journal).find(x => x.flags?.[MOD]?.credits);
-  // Everyone at the table may read the credits (Ben, B2432); the Storyteller alone edits them
+  // Everyone at the table may read the credits (the owner, B2432); the Storyteller alone edits them
   const observer = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
   j ??= await JournalEntry.create({name: "WoDX · Asset credits", ownership: {default: observer}, flags: {[MOD]: {credits: true}}});
   if ( (j.ownership?.default ?? 0) < observer ) await j.update({"ownership.default": observer});
@@ -1215,9 +1217,9 @@ Hooks.once("init", () => {
 
 /** Load the calendar and publish the API (at ready; the harness calls it by itself). */
 export async function prime() {
-  try { CAL ??= await import("../../wodx-chronicle/scripts/calendar.mjs"); } catch (e) { console.warn(`${MOD} | no calendar`, e); }
+  try { CAL ??= await import("../../wodx-rules/core/calendar.mjs"); } catch (e) { console.warn(`${MOD} | no calendar`, e); }
   const api = {version: VERSION, open: () => AtmosphereApp.open(), mood: {ruleAt: Mood.ruleAt, rule: Mood.moodRule}, opening: {show: scene => { lastCard = null; openingCard(scene); }, rules: OR},
-    weather: {now, on: weatherOn, night: nightJdn, set: setNight, apply: applyWeather, modifiers: d => W.modifiers(d ?? now()), climate, isOutdoor, followsClock,
+    weather: {now, on: weatherOn, night: nightJdn, set: setNight, apply: applyWeather, modifiers: d => W.modifiers(d ?? now()), rollEffects: weatherRollSource, climate, isOutdoor, followsClock,
       moonHidden: () => !!now()?.moonHidden, post: (d = now(), {gm = true} = {}) => d ? postWeather(d, {gm}) : null, history: W.eraShift},
     kit: {current: currentKit, play: playMood, stop: stopMusic, build: buildPlaylists, ambience: applyAmbience, cue: playCue, cueSrc, grade: applyGrade, frame: drawFrame, frames: redrawFrames, frameFor: () => K.frameFor(currentKit())},
     walls: {muffle: muffleScene, changes: K.muffleChanges},
@@ -1232,9 +1234,22 @@ export async function prime() {
   return api;
 }
 
+/** B6796: the weather where the roller stands, on the rolls it names, through WoDX Chronicle's roll effects. */
+export function weatherRollSource(actor, ctx = {}) {
+  if ( !active || ctx?.channel !== "roll" || setting("weather") === "off" ) return [];
+  let scene = null;
+  try { scene = actor?.getActiveTokens?.()?.[0]?.document?.parent ?? viewed(); } catch (e) { scene = viewed(); }
+  if ( !scene || !isOutdoor(scene) ) return [];
+  const day = now(scene);
+  return day ? W.rollEffects(day, ctx.tags ?? []) : [];
+}
+
 Hooks.once("ready", async () => {
   if ( !active ) return;
   const api = await prime();
+  // B6796: WoDX Chronicle sets its api late in its own ready; wait for it when it is not there yet
+  const giveRolls = c => { try { c?.traits?.addSource?.(weatherRollSource); } catch (e) { console.warn(`${MOD} | weather on rolls`, e); } };
+  if ( chron()?.traits?.addSource ) giveRolls(chron()); else Hooks.once("wodxChronicleReady", giveRolls);
   applyGrade();
   applyDread();
   if ( isActiveGM() ) {
@@ -1306,7 +1321,8 @@ function openingCard(scene) {
   setTimeout(() => el.remove(), 6500);
 }
 Hooks.on("wodxSkipEnd", () => { if ( active && isActiveGM() ) { applyWeather({force: true}); ageEverything(); } });
-Hooks.on("wodxEraApplied", () => { if ( active ) { onEraApplied().catch(e => console.warn(`${MOD} | era`, e)); redrawFrames(); ageEverything(); } });
+// B6759: faces age with the era, but not while the world is held (a gate or a flashback moves the clock and puts it back)
+Hooks.on("wodxEraApplied", () => { if ( active ) { onEraApplied().catch(e => console.warn(`${MOD} | era`, e)); redrawFrames(); if ( !chron()?.isHeld?.() ) ageEverything(); } });
 Hooks.on("refreshToken", token => { if ( active ) { try { drawFrame(token); } catch (e) { console.warn(`${MOD} | frame`, e); } } });
 Hooks.on("canvasReady", () => {
   if ( !active ) return;

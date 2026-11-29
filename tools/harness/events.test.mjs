@@ -6,7 +6,7 @@ import {dirname, join} from "node:path";
 import {installMock} from "./foundry-mock.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const R = await import(join(root, "modules/wodx-chronicle/scripts/events-rules.mjs"));
+const R = await import(join(root, "modules/wodx-rules/chronicle/events-rules.mjs"));
 const DATA = (await import(join(root, "modules/wodx-chronicle/data/events.mjs"))).default;
 const E = DATA.events;
 
@@ -113,7 +113,7 @@ test("labels and override cleaning", () => {
 /* Runtime, on the Foundry stand-in */
 const mock = installMock({dataRoot: root});
 await import(join(root, "modules/wodx-chronicle/scripts/main.mjs"));
-const {getEngine} = await import(join(root, "modules/wodx-chronicle/scripts/calendar.mjs"));
+const {getEngine} = await import(join(root, "modules/wodx-rules/core/calendar.mjs"));
 const M = "wodx-chronicle";
 const date = (y, m, d) => getEngine().dateToTime({year: y, month: m, day: d, hour: 21});
 

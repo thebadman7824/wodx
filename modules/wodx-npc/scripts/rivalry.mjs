@@ -1,9 +1,10 @@
-import * as RV from "./rivalry-rules.mjs";
-import * as F from "./faction-rules.mjs";
-import * as FR from "./fight-rules.mjs";
-import * as AC from "./aftercare-rules.mjs";
-import * as Faces from "./faces-rules.mjs";
+import * as RV from "../../wodx-rules/npc/rivalry-rules.mjs";
+import * as F from "../../wodx-rules/npc/faction-rules.mjs";
+import * as FR from "../../wodx-rules/npc/fight-rules.mjs";
+import * as AC from "../../wodx-rules/npc/aftercare-rules.mjs";
+import * as Faces from "../../wodx-rules/npc/faces-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
+import {onPlayerHook} from "./hook-relay.mjs";
 
 /**
  * WoDX NPC 0.18.0 (B820 to B825): natural rivalries on the map. rivalry-rules.mjs has the rules. When an NPC moves,
@@ -26,7 +27,7 @@ export function build({MOD, esc, isActiveGM, chron, C, profileFor, savedProfile,
 
   function registerSettings() {
     game.settings.register(MOD, "rivalries", {
-      name: "Rivalries start fights", hint: "NPCs of rival sides who meet and know each other for what they are may come to blows (Garou and Kindred, Sabbat and Camarilla, the Inquisition and every monster, and so on, by year). The fight goes through WoDX Combat's \"Start fights by themselves\", so it follows that setting.",
+      name: "Rivalries start fights", hint: "NPCs of rival sides who meet and know each other may fight.",
       scope: "world", config: true, type: Boolean, default: true
     });
     game.settings.register(MOD, "rivalryRows", {scope: "world", config: false, type: Object, default: {off: [], extra: ""}});
@@ -299,7 +300,7 @@ export function build({MOD, esc, isActiveGM, chron, C, profileFor, savedProfile,
   }
   function hooks() {
     Hooks.on("updateToken", onTokenMoved);
-    Hooks.on("wodxFed", p => { onFed(p).catch(e => console.warn(`${MOD} | fed`, e)); });
+    onPlayerHook("wodxFed", p => onFed(p).catch(e => console.warn(`${MOD} | fed`, e))); // B6760: a player's feeding too
     Hooks.on("wodxSecretSeen", p => { onSecretSeen(p).catch(e => console.warn(`${MOD} | secret seen`, e)); });
   }
 

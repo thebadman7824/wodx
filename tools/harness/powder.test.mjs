@@ -8,7 +8,7 @@ import {dirname, join} from "node:path";
 /* Black powder (WoDX Combat 3.24.0, B2712 to B2714): old locks misfire, wet powder will not fire, a match goes out */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PW = await import(join(root, "modules/wodx-combat/scripts/powder-rules.js"));
+const PW = await import(join(root, "modules/wodx-rules/combat/powder-rules.js"));
 const gun = (name, year, desc = "") => PW.gunLock({name, ranged: true, desc}, year);
 const rain = PW.wetness({tags: ["rain"]}), storm = PW.wetness({tags: ["rain", "downpour"]}), dry = PW.wetness({tags: []});
 
@@ -91,4 +91,10 @@ test("Combat reads the powder before the shot and after the roll, and reloading 
   assert.match(s, /The wet powder is drawn and dry powder loaded/);
   assert.match(s, /s\("blackPowder"/);
   assert.match(s, /name: "WoDX: Light the match"/);
+});
+
+test("B6902: a tanegashima is a matchlock, not a hand cannon", () => {
+  assert.equal(gun("Tanegashima", 1560).lock, "matchlock");
+  assert.equal(gun("Tanegashima", 1560).label, "matchlock");
+  assert.equal(gun("Hand cannon", 1400).lock, "handgonne");
 });

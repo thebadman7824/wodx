@@ -1,15 +1,15 @@
 import {MODULE_ID, esc, isActiveGM} from "./util.mjs";
 import {propose, registerHandler} from "./approvals.mjs";
 import {currentYear} from "./eras.mjs";
-import {getEngine, describeTime} from "./calendar.mjs";
+import {getEngine, describeTime} from "../../wodx-rules/core/calendar.mjs";
 import * as events from "./events.mjs";
-import * as S from "./signature-rules.mjs";
+import * as S from "../../wodx-rules/chronicle/signature-rules.mjs";
 import * as POD from "./pod.mjs";
 import {registerTokenLook} from "./token-looks.mjs";
 import {on as ghoulNeedOn, isGhoul as needIsGhoul} from "./ghoul-need.mjs";
 import {isQuiet} from "./quiet.mjs";
-import * as TERMS from "./terms.mjs";
-import {DAY} from "./terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 /**
  * WoDX Chronicle 0.30.0: signature features on the Foundry side (Splat Features Desk, Vampire first). Rules in
@@ -41,27 +41,27 @@ const clanNames = a => { const s = a?.system ?? {}; return [a?.flags?.["wodx-act
 
 export function registerSignatureSettings() {
   game.settings.register(MODULE_ID, "sigVampire", {
-    name: "Clan features (Vampire)", hint: "Each clan's own feature: the Toreador's Muse, the Setite's Corruption ledger, the Brujah's Cause, the Gangrel's marks, the Malkavian's glimpses, the Tzimisce's soil, the Lasombra's empty frame, the Ravnos vice, the Caitiff's odd gifts, the Nosferatu's secrets, the Tremere Pyramid, the Ventrue's influence, Assamite contracts, the Giovanni's bound dead, the bloodlines and Laibon legacies, ghouls and revenant families. Off by default.",
+    name: "Clan features (Vampire)", hint: "Turns on each clan's own feature, like the Toreador's Muse or the Brujah's Cause.",
     scope: "world", config: true, type: Boolean, default: false
   });
   game.settings.register(MODULE_ID, "sigWerewolf", {
-    name: "Tribe, auspice and breed features (Werewolf)", hint: "Each tribe's, auspice's and breed's own feature, stacked: the Black Fury's guarded place, the Child of Gaia's truce, the Shadow Lord's leverage, the Silver Fang's madness, the Stargazer's sky, the Galliard's and Fianna's tales, the Philodox's ruling, the Ahroun first into battle, the metis deformity, Kinfolk, the lost tribes and the other Changing Breeds and the Beast Courts. Off by default.",
+    name: "Tribe, auspice and breed features (Werewolf)", hint: "Turns on each tribe's, auspice's and breed's own feature.",
     scope: "world", config: true, type: Boolean, default: false
   });
   game.settings.register(MODULE_ID, "sigMage", {
-    name: "Tradition, Craft and Convention features (Mage)", hint: "Each group's own feature, with the old names of each age: the Akashic dawn, Euthanatos mercy and Jhor, Hermetic certamen and the Houses, the Watchers of the New World Order, Syndicate leverage, Taftani djinn, the Sisters' oaths, the Celestial Masters' charts, the Nephandi's corruption and the rest. Off by default.",
+    name: "Tradition, Craft and Convention features (Mage)", hint: "Turns on each mage group's own feature, with the names it had in each age.",
     scope: "world", config: true, type: Boolean, default: false
   });
   game.settings.register(MODULE_ID, "sigChangeling", {
-    name: "Kith, seeming and court features (Changeling)", hint: "Each kith's, seeming's, court's and sidhe House's own feature, stacked: the Satyr's and Clurichaun's revels, the Pooka's lies, the Selkie's coat, troll and sidhe oaths, the court that holds power by the season, the Inanimae, Nunnehi, Thallain and Hsien. Off by default.",
+    name: "Kith, seeming and court features (Changeling)", hint: "Turns on each kith's, seeming's, court's and House's own feature.",
     scope: "world", config: true, type: Boolean, default: false
   });
   game.settings.register(MODULE_ID, "sigAuto", {
-    name: "Features give their points by themselves", hint: "A feature's Willpower, Rage, Glamour, Renown or Chi, a boon or a breach record is given as soon as it is earned, with Undo on the card, instead of a button for the Storyteller (through the approval queue when no Storyteller is connected).",
+    name: "Features give their points by themselves", hint: "Points and records a feature earns are given at once, with Undo, instead of waiting for the Storyteller.",
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MODULE_ID, "sigWraith", {
-    name: "Guild and legion features (Wraith)", hint: "Each Guild's, legion's and faction's own feature, picked in the feature window, with the legion suggested by the manner of death: the Oracles' riddles, the Pardoners' confessions, the Emerald luck, the Penitent ear, the Grim Legion's fighting and the rest. Off by default.",
+    name: "Guild and legion features (Wraith)", hint: "Turns on each Guild's, legion's and faction's own feature for wraiths.",
     scope: "world", config: true, type: Boolean, default: false
   });
   const SMALL_HINTS = {hunter: "Each creed's own feature (the imbued from 1999), mortal hunters to 1998, the Inquisition, the Arcanum and the agencies.",
@@ -456,7 +456,7 @@ async function soilTick(a, t) {
   const before = foundry.utils.deepClone(sig);
   sig.soil = r.soil;
   await a.update({[`flags.${MODULE_ID}.${FLAG}`]: sig});
-  if ( r.halved ) await cardFor(a, "soil", `${a.name}: no native soil`, `<p>${esc(a.name)} rested without their native soil. Every dice pool is halved tonight (rounded down) until they rest on it again.${r.soil.short > 1 ? ` Nights in a row: ${r.soil.short}.` : ""}</p>`, {whisper: ownerIds(a), undo: {uuid: a.uuid, path: FLAG, before}});
+  if ( r.halved ) await cardFor(a, "soil", `${a.name}: no native soil`, `<p>${esc(a.name)} rested without their native soil. Every dice pool is halved (rounded down, never under one die), once more for each night in a row without it, until they rest on it again; the rolls do it.${r.soil.short > 1 ? ` Nights in a row: ${r.soil.short}.` : ""}</p>`, {whisper: ownerIds(a), undo: {uuid: a.uuid, path: FLAG, before}});
 }
 /** Put two handfuls of native soil in a Tzimisce's pack. */
 export async function giveSoil(actorOrId, where = "") {
@@ -1117,12 +1117,17 @@ export function effects(actorOrId) {
   const out = S.markEffects(sig.marks ?? [], now());
   const rows = rowsOf(a), when = whenNow(a);
   for ( const row of rows ) for ( const e of row.effects ?? [] ) if ( !e.when || e.when === "monster" || when.has(e.when) ) out.push({...e, why: row.label});
+  // B6729: Titan's Power, a troll's held oaths as Strength dice (C20 p. 113)
+  const troll = S.trollOath((sig.oaths ?? []).filter(o => !o.broken).length);
+  if ( troll && rows.some(r => r.key === "troll") ) out.push({tags: ["strength"], dice: troll, why: "Trolls: Titan's Power"});
   const dfm = rowWith(a, "deformity") ? S.deformityByKey(sig.deformity) : null;
   for ( const e of dfm?.effects ?? [] ) out.push({...e, why: `Metis: ${dfm.label.toLowerCase()}`});
   const pen = S.beautyPenalty(sig.muses ?? []);
   if ( pen ) out.push({tags: ["beauty"], difficulty: pen, why: "Obsession with a Muse"});
   try { out.push(...countEffects(a)); } catch (e) { /* no canvas */ }
-  if ( sig.soil?.short > (rowWith(a, "soil")?.grace ?? 0) && isFeature(a, "soil") ) out.push({tags: ["all"], halve: true, why: "Rested without native soil"});
+  // B6925: the pools halve once for each night in a row without it (V20 p. 71), read by the roll pipeline
+  const soilGrace = rowWith(a, "soil")?.grace ?? 0;
+  if ( sig.soil?.short > soilGrace && isFeature(a, "soil") ) out.push({tags: ["all"], halve: S.soilHalvings(sig.soil.short, soilGrace), why: "Rested without native soil"});
   return out;
 }
 
@@ -1134,6 +1139,18 @@ function whenNow(a) {
   try { const c = rowsOf(a).find(r => r.feature === "court"); if ( c && S.courtInPower(describeTime(now(), 49.5).month) === c.key ) out.add("court"); } catch (e) { /* no clock */ }
   try { for ( const t of game.modules.get("wodx-atmosphere")?.api?.weather?.now?.()?.tags ?? [] ) out.add(t); } catch (e) { /* no weather */ }
   return out;
+}
+/** B6729: the extra Bruised levels a character's kith gives, for WoDX Combat's health track (through traits.toughness). {n, names} */
+export function bruisedFor(actorOrId) {
+  const a = toActor(actorOrId);
+  if ( !a || !on() || !isFae(a) ) return {n: 0, names: []};
+  try { return S.faeBruised(rowsOf(a), {oathsHeld: (sigOf(a).oaths ?? []).filter(o => !o.broken).length}); } catch (e) { return {n: 0, names: []}; }
+}
+/** B6922: the health levels a character's kith takes away, for WoDX Combat's health track (through traits.toughness). {n, names} */
+export function fewerFor(actorOrId) {
+  const a = toActor(actorOrId);
+  if ( !a || !on() || !isFae(a) ) return {n: 0, names: []};
+  try { return S.faeFewer(rowsOf(a)); } catch (e) { return {n: 0, names: []}; }
 }
 /** Signature effects for one roll, in the trait-effect shape (WoDX Chronicle's traits api adds them to its own). */
 export function rollEffects(actor, ctx = {}) {
@@ -1461,7 +1478,7 @@ async function piskie({actor, mode, give, owe} = {}) {
   await cardFor(actor, "line", `${actor.name} leaves a gift`, `<p>${esc(give)} left in the trade, freely.</p>`, {whisper: [...new Set([...ownerIds(actor), ...gmIds()])], act: {key: "glamour", label: "A point of Glamour", who: "gm", data: {ids: [actor.id], one: true}}});
 }
 
-export const signaturesApi = {soakFor,rowOf, allRowsOf, summary, setOff, fired, open, glimpse, hearAs, addMuse, museSeen, setCause, keptTemper, spendRant, addMark, healMark, corruption, setVice, work,
+export const signaturesApi = {soakFor, bruisedFor, fewerFor, rowOf, allRowsOf, summary, setOff, fired, open, glimpse, hearAs, addMuse, museSeen, setCause, keptTemper, spendRant, addMark, healMark, corruption, setVice, work,
   giveSoil, setCamera, emptyFrame, setRavnosVice, ravnosFed, movedOn, secret, setRank, order, influence, lostHolding, contract, settle,
   bindWraith, callWraith, releaseWraith, ghoulFed, foundFamily, effects, rollEffects, tick, rowsOf,
   setSplat, setWraith, luck,

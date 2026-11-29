@@ -1,7 +1,7 @@
 /**
  * WoDX Library: the Mage kit for the wonders registry (B3684-B3688). No Foundry calls here.
  *
- * Ben's Item Crafting Desk picks, all full: m1 Wonders (a Talisman, or a Device for the Technocracy) built from the
+ * The owner's Item Crafting Desk picks, all full: m1 Wonders (a Talisman, or a Device for the Technocracy) built from the
  * Effect keywords WoDX Actions already knows, m2 charms and periapts, m3 mage fetishes from the Garou list. The Book
  * of Secrets steps (pdf 152-162) run as one extended Arete roll: the energy and the investment each want three
  * successes a dot, at the highest Sphere + 4 (+ 3 in a Sanctum), less up to 3 for purification. The foundation (an
@@ -9,11 +9,11 @@
  * its own Arete, its Quintessence and its Paradox (the wonder-powers shape on flags.wodx-library.wonder).
  */
 import {MAGE_WONDERS, MAGE_FETISH, DIFF, byKey as mageByKey} from "../data/wonders-mage.mjs";
-import {WONDERS as GAROU_ROWS, MAKES} from "../data/wonders.mjs";
-import {KEYWORDS, spheresFor, leanOf} from "../../wodx-actions/scripts/effects-rules.js";
-import {SPHERES} from "../../wodx-actions/scripts/m20-rules.js";
+import {WONDERS as GAROU_ROWS, MAKES} from "../../wodx-rules/library/data/wonders.mjs";
+import {KEYWORDS, spheresFor, leanOf} from "../../wodx-rules/actions/effects-rules.js";
+import {SPHERES} from "../../wodx-rules/actions/m20-rules.js";
 import {registerLine} from "./wonder-registry.mjs";
-import * as GR from "./wonder-rules.mjs";
+import * as GR from "../../wodx-rules/library/wonder-rules.mjs";
 
 const n = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const para = s => `<p>${String(s ?? "").replace(/[<>&]/g, c => ({"<": "&lt;", ">": "&gt;", "&": "&amp;"})[c])}</p>`;

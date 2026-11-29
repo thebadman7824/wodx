@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import * as AR from "../../modules/wodx-atmosphere/scripts/adaptive-rules.mjs";
-import * as K from "../../modules/wodx-atmosphere/scripts/kits-rules.mjs";
+import * as AR from "../../modules/wodx-rules/atmosphere/adaptive-rules.mjs";
+import * as K from "../../modules/wodx-rules/atmosphere/kits-rules.mjs";
 
 /* WoDX Atmosphere 0.8.0: adaptive sound. */
 test("the tension: frenzy beats combat beats the hunt beats quiet; a tension held by hand wins", () => {
@@ -47,4 +47,12 @@ test("adaptive sound is wired: settings, effect hooks, the old combat switch kep
   assert.match(main, /Hooks\.on\("createActiveEffect", onEffect\)/);
   assert.match(main, /if \( setting\("adaptive"\) \) return adaptSoon\(\);\n  if \( !playlistFor\(currentKit\(\), "combat"\) \) return;/);
   assert.match(main, /adaptive: \{tension: tensionNow, adapt,/);
+});
+
+test("#2473 (B8039): a pool with no size yet gives no heartbeat, and nothing plays while the character is being made", async () => {
+  const {readFileSync} = await import("node:fs");
+  assert.equal(AR.heartbeat({blood: 0, hasBlood: true}), null, "unset max");
+  assert.equal(AR.heartbeat({blood: 0, max: 0, hasBlood: true}), null, "max 0");
+  const src = readFileSync(new URL("../../modules/wodx-atmosphere/scripts/main.mjs", import.meta.url), "utf8");
+  assert.match(src, /api\?\.unfinished\?\.\(a\)\ \) return null/);
 });

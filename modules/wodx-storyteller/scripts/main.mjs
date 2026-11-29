@@ -13,21 +13,21 @@
  */
 import * as C from "./core.mjs";
 import * as Wills from "./wills.mjs";
-import * as WillRules from "./will-rules.mjs";
+import * as WillRules from "../../wodx-rules/storyteller/will-rules.mjs";
 import * as A from "./apps.mjs";
-import * as W from "./world-rules.mjs";
+import * as W from "../../wodx-rules/storyteller/world-rules.mjs";
 import * as Led from "./ledger.mjs";
 import * as Setup from "./setup.mjs";
 import * as Builder from "./builder.mjs";
 import * as Ways from "./ways.mjs";
-import * as WayRules from "./way-rules.mjs";
+import * as WayRules from "../../wodx-rules/storyteller/way-rules.mjs";
 import * as Night from "./night.mjs";
 import * as Dreams from "./dreams.mjs";
 import * as Codex from "./codex.mjs";
 import * as Letters from "./letters.mjs";
-import * as LettersRules from "./letters-rules.mjs";
+import * as LettersRules from "../../wodx-rules/storyteller/letters-rules.mjs";
 import * as Up from "./upkeep.mjs";
-import * as UpRules from "./upkeep-rules.mjs";
+import * as UpRules from "../../wodx-rules/storyteller/upkeep-rules.mjs";
 import * as Money from "./money.mjs";
 import * as Markets from "./markets.mjs";
 import * as News from "./market-news.mjs";
@@ -47,57 +47,60 @@ import * as TownScars from "./town-scars.mjs";
 import * as SickLooks from "./sick-looks.mjs";
 import * as PowerLooks from "./power-looks.mjs";
 import * as Contagion from "./contagion.mjs";
+import * as FaeOaths from "./fae-oaths.mjs";
+import * as Sept from "./sept.mjs";
+import * as Cell from "./cell.mjs";
 import * as Power from "./power.mjs";
 import * as Herds from "./herds.mjs";
 import * as Sites from "./sites.mjs";
 import * as Tasks from "./tasks.mjs";
 import * as Spend from "./spend.mjs";
 import * as PassTime from "./pass-time.mjs";
-import * as SpendRules from "./spend-rules.mjs";
-import * as ProjectRules from "./projects-rules.mjs";
-import * as TaskRules from "./tasks-rules.mjs";
+import * as SpendRules from "../../wodx-rules/storyteller/spend-rules.mjs";
+import * as ProjectRules from "../../wodx-rules/storyteller/projects-rules.mjs";
+import * as TaskRules from "../../wodx-rules/storyteller/tasks-rules.mjs";
 import * as Havens from "./havens.mjs";
-import * as HavenRules from "./haven-rules.mjs";
+import * as HavenRules from "../../wodx-rules/storyteller/haven-rules.mjs";
 import * as Body from "./body.mjs";
-import * as BodyRules from "./body-rules.mjs";
+import * as BodyRules from "../../wodx-rules/storyteller/body-rules.mjs";
 import * as Hard from "./hardship.mjs";
-import * as HardRules from "./hardship-rules.mjs";
+import * as HardRules from "../../wodx-rules/storyteller/hardship-rules.mjs";
 import * as Remains from "./remains.mjs";
 import * as HuntFollow from "./hunt-follow.mjs";
-import * as RemainsRules from "./remains-rules.mjs";
+import * as RemainsRules from "../../wodx-rules/storyteller/remains-rules.mjs";
 import * as Hunters from "./hunters.mjs";
 import * as Levers from "./levers.mjs";
 import * as Reach from "./reach.mjs";
 import * as Inherit from "./inherit.mjs";
-import * as MoneyRules from "./money-rules.mjs";
+import * as MoneyRules from "../../wodx-rules/storyteller/money-rules.mjs";
 import * as Rumours from "./rumours.mjs";
-import * as Road from "./road-rules.mjs";
-import * as Country from "./country-rules.mjs";
+import * as Road from "../../wodx-rules/storyteller/road-rules.mjs";
+import * as Country from "../../wodx-rules/storyteller/country-rules.mjs";
 import * as Prelude from "./prelude.mjs";
 import * as Dash from "./dashboard.mjs";
-import * as PreludeRules from "./prelude-rules.mjs";
+import * as PreludeRules from "../../wodx-rules/storyteller/prelude-rules.mjs";
 import * as Hand from "./hand.mjs";
 import * as Between from "./between.mjs";
 import * as WorldMap from "./world-map.mjs";
-import * as DiscoveryRules from "./discovery-rules.mjs";
+import * as DiscoveryRules from "../../wodx-rules/storyteller/discovery-rules.mjs";
 import * as Teleport from "./teleport.mjs";
 import * as Own from "./owners.mjs";
 import * as Wonders from "./wonders.mjs";
 import * as Cook from "./cookery.mjs";
-import * as OwnRules from "./owner-rules.mjs";
-import * as CraftRules from "./craft-rules.mjs";
-import * as BuildRules from "./build-rules.mjs";
+import * as OwnRules from "../../wodx-rules/storyteller/owner-rules.mjs";
+import * as CraftRules from "../../wodx-rules/storyteller/craft-rules.mjs";
+import * as BuildRules from "../../wodx-rules/storyteller/build-rules.mjs";
 import * as Clocks from "./clocks.mjs";
-import * as ClockRules from "./clock-rules.mjs";
+import * as ClockRules from "../../wodx-rules/storyteller/clock-rules.mjs";
 import * as Battles from "./battles.mjs";
 import * as Naval from "./naval.mjs";
-import * as NavalRules from "./naval-rules.mjs";
-import * as BattleDeeds from "./battle-deeds.mjs";
-import * as BattleAftermath from "./battle-aftermath.mjs";
+import * as NavalRules from "../../wodx-rules/storyteller/naval-rules.mjs";
+import * as BattleDeeds from "../../wodx-rules/storyteller/battle-deeds.mjs";
+import * as BattleAftermath from "../../wodx-rules/storyteller/battle-aftermath.mjs";
 import * as BattleExtras from "./battle-extras.mjs";
-import * as BattleRules from "./battle-rules.mjs";
+import * as BattleRules from "../../wodx-rules/storyteller/battle-rules.mjs";
 import * as SiegeWorks from "./siege-works.mjs";
-import * as SiegeWorksRules from "./siege-works-rules.mjs";
+import * as SiegeWorksRules from "../../wodx-rules/storyteller/siege-works-rules.mjs";
 
 const isWoDXWorld = () => !!game.world?.flags?.wodx;
 let active = false;
@@ -138,11 +141,18 @@ Hooks.once("init", () => {
   Omens.registerOmenSettings();
   Signals.registerSignalSettings();
   Threads.registerThreadSettings();
+  // Chronicle Packs Desk c1: the Threads of Fate deck follows the chronicle in play (closed, or opened again)
+  Hooks.on("wodxChronicleInPlay", () => Threads.forgetDeck());
   Patron.registerPatronageSettings();
   Towns.registerTownSettings();
   TownLooks.registerTownLookSettings();
   TownScars.registerTownScarSettings();
   Contagion.registerContagionSettings();
+  FaeOaths.registerFaeOathSettings(); // B7866: fae oaths kept by the village
+  FaeOaths.registerFaeOathHooks();
+  Sept.registerSeptSettings(); // B7874: a sept to live in
+  Sept.registerSeptHooks();
+  Cell.registerCellSettings(); // B7891: an inquisitor cell to live in
   Power.registerPowerSettings();
   Herds.registerHerdSettings();
   Sites.registerSiteSettings();
@@ -230,8 +240,11 @@ Hooks.once("ready", () => {
     wills: {of: Wills.willOf, save: Wills.saveWill, open: Wills.willDialog, estate: Wills.estateOf, law: Wills.lawAt, kin: Wills.kinOf, rules: WillRules},
     ledger: {open: () => Led.LedgerApp.open(), state: Led.ledger, save: Led.saveEntry, remove: Led.removeEntry, status: Led.setStatus, veil: Led.moveVeil, checkDue: Led.checkDue, heirOf: Led.heirOf, breach: Led.onBreach, syncTraits: Led.syncTraits},
     beatsDialog: A.beatsDialog, endSessionDialog: A.endSessionDialog, editBeat: A.editBeat, placesDialog: A.placesDialog, TrackerClass: A.TrackerClass,
+    // Chronicle Packs Desk c2: carry characters and items to a new chronicle in a fresh world
+    carry: {open: () => import("./carry-app.mjs").then(m => m.openCarry()), write: (picks, opts) => import("./carry-app.mjs").then(m => m.writeCarry(picks, opts)),
+      read: path => import("./carry-app.mjs").then(m => m.readCarry(path)), rules: () => import("../../wodx-rules/storyteller/carry-rules.mjs")},
     setup: {open: Setup.openSetup, run: Setup.runSetup, have: Setup.have, enableModules: Setup.enableModules, refreshPrimer: Setup.refreshPrimer, refreshAbroad: Setup.refreshAbroad},
-    builder: {open: Builder.openBuilder, plan: Builder.plan, run: Builder.runStep, again: Builder.rerunStep, undo: Builder.undoStep, runAll: Builder.runAll, record: Builder.record, recipe: Builder.recipe, recipes: Builder.RECIPES, layWays: Builder.layWays, takeBackWays: Builder.takeBackWays},
+    builder: {open: Builder.openBuilder, plan: Builder.plan, run: Builder.runStep, again: Builder.rerunStep, undo: Builder.undoStep, runAll: Builder.runAll, record: Builder.record, recipe: Builder.recipe, get recipes() { return Builder.recipes(); }, layWays: Builder.layWays, takeBackWays: Builder.takeBackWays},
     night: {pacing: Night.pacingNow, draw: Night.drawNight, propose: Night.proposeNight, approve: Night.approveNight, dialog: Night.nightDialog, now: Night.nightNow, layers: Night.layersInPlay, road: Night.roadEncounter, place: Night.placeEncounter, placeCard: Night.placeCard, placeFrom: Night.placeFromCard, peopleIn: Night.N.peopleIn},
     aid: {draw: Night.drawAid, propose: Night.proposeAid, approve: Night.approveAid, dialog: Night.aidDialog, fragments: Night.fragmentsFor, makeItem: Night.makeAidItem},
     dreams: {open: () => Dreams.DreamsApp.open(), list: Dreams.dreams, save: Dreams.saveDream, release: Dreams.releaseDream, remove: Dreams.removeDream, check: Dreams.checkDreams},
@@ -257,7 +270,7 @@ Hooks.once("ready", () => {
       money: {of: Money.moneyOf, dialog: Money.moneyDialog, monthly: Money.monthly, setAway: Money.setAway, setNeglected: Money.setNeglected, coins: Money.coinsNow, rules: MoneyRules,
         purse: Money.purseOf, pay: Money.pay, receive: Money.receive, transfer: Money.transfer, undo: Money.undoLast, price: Money.priceNow, findGood: Money.findGood,
         cashIn: Money.cashIn, payDay: Money.payDay, priceSync: Money.priceSync, awayMoney: Money.awayMoney, changeQuote: Money.changeQuote, change: Money.changePurse, receiveForeign: Money.receiveForeign, foreign: Money.foreignOf, arrival: Money.arrival, market: Money.marketFor, money: Money.moneyNow, format: (v, m) => MoneyRules.formatMoney(v, m ?? Money.moneyNow())},
-      markets: Markets.api(), marketNews: News.api(), marketTurn: Turn.api(), marketMoves: Moves.api(), caravans: Caravans.api(), ventures: Ventures.api(), institutions: Inst.api(), towns: Towns.api(), townLooks: TownLooks.api(), townScars: TownScars.api(), sickLooks: SickLooks.api(), powerLooks: PowerLooks.api(), contagion: Contagion.api(), power: Power.api(), herds: Herds.api(), sites: Sites.api()},
+      markets: Markets.api(), marketNews: News.api(), marketTurn: Turn.api(), marketMoves: Moves.api(), caravans: Caravans.api(), ventures: Ventures.api(), institutions: Inst.api(), towns: Towns.api(), townLooks: TownLooks.api(), townScars: TownScars.api(), sickLooks: SickLooks.api(), powerLooks: PowerLooks.api(), contagion: Contagion.api(), faeOaths: FaeOaths.api(), sept: Sept.api(), cell: Cell.api(), power: Power.api(), herds: Herds.api(), sites: Sites.api()},
     hardship: {open: Hard.hardshipDialog, weatherOf: Hard.weatherOf, tick: Hard.tick, undo: Hard.undoTick, mark: Hard.mark, off: Hard.setOff, weather: Hard.setWeather, of: Hard.needsOf, living: Hard.living, rules: HardRules},
     hunters: Hunters.api(),
     // B4861-B4866: the world's own hand (the watch, hunters, road encounters, levers)
@@ -392,12 +405,20 @@ Hooks.on("getSceneControlButtons", controls => {
     button: true, visible: game.user.isGM, onChange: () => Threads.ThreadsApp.open()};
   tokens.tools.wodxLedger = {name: "wodxLedger", title: "The Ledger (oaths, debts, boons, consequences, the Veil)", icon: "fa-solid fa-scale-unbalanced", order: 114,
     button: true, visible: game.user.isGM, onChange: () => Led.LedgerApp.open()};
+  tokens.tools.wodxFaeOaths = {name: "wodxFaeOaths", title: "Fae oaths kept by the village (oaths, customs, household helpers, faerie food, the retinue)", icon: "fa-solid fa-clover", order: 114.2,
+    button: true, visible: game.user.isGM, onChange: () => FaeOaths.FaeOathsApp.open()};
+  tokens.tools.wodxSept = {name: "wodxSept", title: "The sept (chores, the moot, offices, rites taught by an elder, rank challenges)", icon: "fa-solid fa-moon", order: 114.3,
+    button: true, visible: game.user.isGM, onChange: () => Sept.SeptApp.open()};
+  tokens.tools.wodxCell = {name: "wodxCell", title: "The inquisitor cell (the daily round and chapter, rector, chapter-house, Flock, retreats)", icon: "fa-solid fa-cross", order: 114.4,
+    button: true, visible: game.user.isGM, onChange: () => Cell.CellApp.open()};
   tokens.tools.wodxUpkeep = {name: "wodxUpkeep", title: "Upkeep (ties that need tending, hunting grounds and heat)", icon: "fa-solid fa-hand-holding-heart", order: 121,
     button: true, visible: game.user.isGM, onChange: () => Up.upkeepChooser()};
   tokens.tools.wodxDashboard = {name: "wodxDashboard", title: "The Storyteller's dashboard (the party, clocks, open threads, consequences)", icon: "fa-solid fa-gauge", order: 117,
     button: true, visible: game.user.isGM, onChange: () => Dash.DashboardApp.open()};
   tokens.tools.wodxSetup = {name: "wodxSetup", title: "Start a chronicle (opening date, era, lines, the Storyteller screen)", icon: "fa-solid fa-book-open", order: 118,
     button: true, visible: game.user.isGM, onChange: () => Setup.openSetup()};
+  tokens.tools.wodxCarry = {name: "wodxCarry", title: "Carry to a new chronicle (characters and items to bring into a fresh world)", icon: "fa-solid fa-suitcase", order: 118.5,
+    button: true, visible: game.user.isGM, onChange: () => import("./carry-app.mjs").then(m => m.openCarry())};
   tokens.tools.wodxBuilder = {name: "wodxBuilder", title: "Build this chronicle (the recipe's steps, each safe to run twice, with Undo)", icon: "fa-solid fa-chess-rook", order: 127,
     button: true, visible: Builder.wanted(), onChange: () => Builder.openBuilder()};
   tokens.tools.wodxHand = {name: "wodxHand", title: "The Storyteller's hand (rules at a glance, call for a roll, before play, the end of the night, the timer)", icon: "fa-solid fa-hand-sparkles", order: 123,

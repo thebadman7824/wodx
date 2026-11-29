@@ -12,12 +12,12 @@
  *             sceneName, means, heard: {sceneUuid: at}, townAt, witnesses, dropped}].
  * Everything is the active Storyteller's; players never see a description or a test.
  */
-import * as W from "./wanted-rules.mjs";
-import * as GR from "./grudge-rules.mjs";
-import * as FW from "./follow-rules.mjs";
-import * as MR from "./mortal-rules.mjs";
+import * as W from "../../wodx-rules/npc/wanted-rules.mjs";
+import * as GR from "../../wodx-rules/npc/grudge-rules.mjs";
+import * as FW from "../../wodx-rules/npc/follow-rules.mjs";
+import * as MR from "../../wodx-rules/npc/mortal-rules.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 export function build(ctx) {
   const {MOD, esc, gmIds, isActiveGM, chron, routines, profileFor, attitude, servesOf, isPasserby, isAnimal = () => false} = ctx;
@@ -32,7 +32,7 @@ export function build(ctx) {
   async function save(next) { await game.settings.set(MOD, "descriptions", W.prune(next, now())); }
 
   function registerSettings() {
-    game.settings.register(MOD, "culpritDescriptions", {name: "Descriptions that spread", hint: "When a breach, a fight or a crime has witnesses, WoDX writes down what they saw of the culprit. Word spreads by the means of the year and fades; NPCs who have heard it may know the culprit again. Storyteller cards only.",
+    game.settings.register(MOD, "culpritDescriptions", {name: "Descriptions that spread", hint: "Witnesses remember what they saw of a culprit, and word spreads so others may know them again.",
       scope: "world", config: true, type: Boolean, default: true});
     game.settings.register(MOD, "descriptions", {scope: "world", config: false, type: Array, default: []});
   }

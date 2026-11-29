@@ -5,9 +5,9 @@ import {test} from "node:test";
 import fs from "node:fs";
 import path from "node:path";
 import {RULES, check, compare, loadBaseline, ROOT} from "./terms-guard.mjs";
-import * as T from "../../modules/wodx-chronicle/scripts/terms.mjs";
+import * as T from "../../modules/wodx-rules/core/terms.mjs";
 
-test("no module writes its own copy of a shared term (use modules/wodx-chronicle/scripts/terms.mjs)", () => {
+test("no module writes its own copy of a shared term (use modules/wodx-rules/core/terms.mjs)", () => {
   const {fresh} = compare(check(), loadBaseline());
   assert.deepEqual(fresh, [], `Import these from terms.mjs (or api.terms in play) instead:\n  ${fresh.join("\n  ")}`);
 });
@@ -65,10 +65,22 @@ test("night is sunset to sunrise for the date and place, not set hours", () => {
 });
 
 test("dice: V20 difficulty 2 to 10, a 10 always hits, 1s cancel, botch with no hit and a 1", () => {
-  assert.deepEqual(T.successes([10, 1, 6], 6), {raw: 2, ones: 1, net: 1, successes: 1, botch: false, difficulty: 6});
+  assert.deepEqual(T.successes([10, 1, 6], 6), {raw: 2, ones: 1, net: 1, successes: 1, botch: false, difficulty: 6, over: 0, rolled: 1});
   assert.equal(T.successes([1, 3], 6).botch, true);
   assert.equal(T.successes([1, 6], 6).botch, false, "a hit cancelled by a 1 is a failure, not a botch");
-  assert.equal(T.successes([10], 12).successes, 1, "a difficulty past 10 is 10");
+  // B7120: past 10 the dice roll at 10 and each point past it needs one more success (M20 pdf 504, V20 pdf 166)
+  assert.equal(T.successes([10], 12).difficulty, 10, "a difficulty past 10 is rolled at 10");
+  assert.equal(T.successes([10], 12).over, 2);
+  assert.equal(T.successes([10], 12).successes, 0, "one hit at 12 is short of the three needed");
+  assert.equal(T.successes([10, 10, 10], 12).successes, 1, "three hits at 12: one success");
+  assert.equal(T.successes([10], 12).botch, false, "falling short past 10 is a failure, not a botch");
+  assert.equal(T.successes([10, 10], 11, {willpower: true}).successes, 2, "Willpower's success counts toward the need");
+  assert.equal(T.successes([10, 10], 10, {over: 1}).successes, 1, "a caller that held it at 10 passes over");
+  assert.equal(T.overTen(13), 3);
+  assert.equal(T.overTen(9), 0);
+  assert.equal(T.overTen("x"), 0);
+  assert.equal(T.overTenText(2, 12), "2 more successes needed (difficulty 12, past 10)");
+  assert.equal(T.overTenText(0), "");
   assert.equal(T.successes([2], 1).successes, 1, "a difficulty below 2 is 2");
   assert.equal(T.successes([1], 1).botch, true, "a 1 never hits");
   assert.equal(T.successes([10], 6, {specialty: true}).successes, 2);
@@ -82,14 +94,14 @@ test("dice: V20 difficulty 2 to 10, a 10 always hits, 1s cancel, botch with no h
 test("every dice count in WoDX agrees with the shared one", async () => {
   const M = p => import(path.join(ROOT, "modules", p));
   const counts = [
-    [await M("wodx-combat/scripts/rules.js"), m => (f, d) => m.countSuccesses(f, d).successes],
-    [await M("wodx-chronicle/scripts/referee-rules.mjs"), m => (f, d) => m.successes(f, d).successes],
-    [await M("wodx-npc/scripts/faction-rules.mjs"), m => (f, d) => m.successes(f, d).net],
-    [await M("wodx-library/scripts/arms-rules.mjs"), m => (f, d) => m.countSuccesses(f, d).successes],
-    [await M("wodx-library/scripts/examine-rules.mjs"), m => (f, d) => m.countSuccesses(f, d).successes],
+    [await M("wodx-rules/combat/rules.js"), m => (f, d) => m.countSuccesses(f, d).successes],
+    [await M("wodx-rules/chronicle/referee-rules.mjs"), m => (f, d) => m.successes(f, d).successes],
+    [await M("wodx-rules/npc/faction-rules.mjs"), m => (f, d) => m.successes(f, d).net],
+    [await M("wodx-rules/library/arms-rules.mjs"), m => (f, d) => m.countSuccesses(f, d).successes],
+    [await M("wodx-rules/library/examine-rules.mjs"), m => (f, d) => m.countSuccesses(f, d).successes],
     [await M("wodx-library/scripts/wonder-powers.mjs"), m => (f, d) => m.countSuccesses(f, d).successes],
-    [await M("wodx-library/scripts/recipe-rules.mjs"), m => (f, d) => m.successes(f, d).successes],
-    [await M("wodx-otherworlds/scripts/rules.mjs"), m => (f, d) => m.countRoll(f, d).net]
+    [await M("wodx-rules/library/recipe-rules.mjs"), m => (f, d) => m.successes(f, d).successes],
+    [await M("wodx-rules/otherworlds/rules.mjs"), m => (f, d) => m.countRoll(f, d).net]
   ].map(([m, fn]) => fn(m));
   const rolls = [[[10, 1, 6], 6], [[1, 3], 6], [[1, 6], 6], [[10], 12], [[2, 2], 1], [[7, 8, 9], 8], [[10, 10, 1], 11]];
   for ( const [f, d] of rolls ) for ( const c of counts ) assert.equal(c(f, d), T.successes(f, d).successes, `${f} at ${d}`);

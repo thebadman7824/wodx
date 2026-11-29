@@ -2,14 +2,16 @@ import {MODULE_ID, SOCKET, isActiveGM, rule, setting, log} from "./util.mjs";
 import {termsApi} from "./terms-live.mjs";
 import {registerSettings} from "./settings.mjs";
 import * as tokenLooks from "./token-looks.mjs";
-import {makeCalendarClass, makeCalendarConfig, setReform, EPOCH_YEAR} from "./calendar.mjs";
+import {setReform, EPOCH_YEAR} from "../../wodx-rules/core/calendar.mjs";
+import {makeCalendarClass, makeCalendarConfig} from "./calendar.mjs";
 import * as eras from "./eras.mjs";
 import * as approvals from "./approvals.mjs";
 import * as nightwork from "./nightwork.mjs";
 import * as know from "./know.mjs";
-import * as knowRules from "./know-rules.mjs";
+import * as knowRules from "../../wodx-rules/chronicle/know-rules.mjs";
 import * as safety from "./safety.mjs";
 import {ClockApp, setDateDialog} from "./clock-app.mjs";
+import {registerTimeDialSettings, installTimeDial} from "./time-dial.mjs";
 import {HouseRulesApp} from "./house-rules-app.mjs";
 import {runEraTest} from "./era-test.mjs";
 import * as contentFixes from "./content-fixes.mjs";
@@ -21,7 +23,7 @@ import * as timed from "./timed.mjs";
 import * as theme from "./theme.mjs";
 import * as playerTools from "./player-tools.mjs";
 import * as playerView from "./player-view.mjs";
-import * as playerViewRules from "./player-view-rules.mjs";
+import * as playerViewRules from "../../wodx-rules/chronicle/player-view-rules.mjs";
 import * as playerHelp from "./player-help.mjs";
 import * as playerGuide from "./player-guide.mjs";
 import * as gen from "./gen.mjs";
@@ -45,27 +47,28 @@ import * as release from "./release.mjs";
 import * as when from "./when.mjs";
 import * as referee from "./referee.mjs";
 import * as ticket from "./ticket.mjs";
-import * as ticketRules from "./ticket-rules.mjs";
+import * as ticketRules from "../../wodx-rules/chronicle/ticket-rules.mjs";
 import * as roster from "./roster.mjs";
-import * as rosterRules from "./roster-rules.mjs";
-import * as refereeRules from "./referee-rules.mjs";
+import * as rosterRules from "../../wodx-rules/chronicle/roster-rules.mjs";
+import * as refereeRules from "../../wodx-rules/chronicle/referee-rules.mjs";
 import * as traits from "./traits.mjs";
 import * as derangements from "./derangements.mjs";
 import * as signatures from "./signatures.mjs";
 import * as ghoulNeed from "./ghoul-need.mjs";
 import * as place from "./place.mjs";
-import * as placeRules from "./place-rules.mjs";
-import * as worldRules from "./world-rules.mjs";
+import * as placeRules from "../../wodx-rules/chronicle/place-rules.mjs";
+import * as worldRules from "../../wodx-rules/chronicle/world-rules.mjs";
 import * as pace from "./pace.mjs";
 import * as pod from "./pod.mjs";
 import * as roads from "./roads.mjs";
 import * as legends from "./legends.mjs";
 import * as automation from "./automation.mjs";
-import * as automationRules from "./automation-rules.mjs";
+import * as automationRules from "../../wodx-rules/chronicle/automation-rules.mjs";
 import * as waiting from "./waiting.mjs";
 import * as age from "./age.mjs";
 import * as gender from "./gender.mjs";
-import * as waitingRules from "./waiting-rules.mjs";
+import * as waitingRules from "../../wodx-rules/chronicle/waiting-rules.mjs";
+import * as chronicleData from "../../wodx-rules/chronicle/chronicle-data.mjs";
 
 /** WoDX worlds carry flags.wodx in world.json; anywhere else this module stays idle. */
 const isWoDXWorld = () => !!game.world?.flags?.wodx;
@@ -114,6 +117,7 @@ Hooks.once("init", () => {
   waiting.registerWaitingSettings();
   // 0.35.0: the clock that runs with the table (off by default)
   pace.registerPaceSettings(() => ClockApp.refresh());
+  registerTimeDialSettings();
   // The WoDX look (6e): each player's own look, text size and motion
   theme.registerThemeSettings();
   theme.applyLook();
@@ -167,6 +171,8 @@ Hooks.once("init", () => {
   pod.registerPodSettings();
   roads.registerRoadSettings();
   pod.registerPodHooks();
+  // Chronicle Packs Desk c1: a chronicle closed or opened again brings its own world events, or takes them away
+  Hooks.on("wodxChronicleInPlay", () => { events.reloadChronicle().catch(err => console.error("WoDX | chronicle events", err)); });
   roads.registerRoadHooks();
   // Knowledge-gated handouts: @Know[Latin]{...} in journals
   know.registerKnow();
@@ -242,9 +248,12 @@ Hooks.once("ready", async () => {
   pace.startPace();
   Hooks.on("updateScene", (sc, ch) => { if ( ch?.flags?.[MODULE_ID] ) ClockApp.refresh(); });
   Hooks.on("canvasReady", () => ClockApp.refresh());
+  installTimeDial();
 
   age.listen();
   const api = {
+    // The story chronicle in play (Chronicle Packs Desk a1-a4): {current(), currentId(), list()}
+    chronicle: {current: chronicleData.current, currentId: chronicleData.currentId, list: chronicleData.chronicles},
     // B6180-B6199: one meaning for the words every module uses (time, dice, health, distance, eras, who is who)
     terms: termsApi(),
     // B3210: the age floor of 18 for anything romantic or sexual

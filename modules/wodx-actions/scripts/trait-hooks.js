@@ -11,6 +11,9 @@
  * Player characters and NPCs are read the same way.
  */
 import * as PM from "./power-mods.js";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
+import { AURA_TICKS } from "../../wodx-rules/actions/thrall-rules.js";
+import { FEATURE_TICKS, featuresOf } from "../../wodx-rules/actions/fae-da-rules.js";
 
 const NONE = Object.freeze({ dice: 0, diff: 0, parts: [] });
 
@@ -39,7 +42,7 @@ export function traitMods(actor, tags = [], { target = null, moon = null } = {})
         const against = target ? T.kindOf(target) : null;
         const list = T.effects(actor, { channel: "roll", tags, against, moon: moon ?? (tags.includes("frenzy") ? moonNow() : "") });
         const s = T.rules.sumEffects(list);
-        return pw ? { dice: s.dice + pw.dice, diff: s.diff + pw.diff, parts: [...s.parts, ...pw.parts], once: pw.once } : s;
+        return pw ? { dice: s.dice + pw.dice, diff: s.diff + pw.diff, parts: [...s.parts, ...pw.parts], once: pw.once, ...(s.noBotch ? { noBotch: true } : {}), ...(s.halve ? { halve: s.halve } : {}) } : s;
     } catch (e) { console.warn("WoDX Actions | trait effects", e); return pw ?? NONE; }
 }
 
@@ -92,7 +95,7 @@ export function powerTags(discipline = "") {
 export function registerTraitSetting() {
     game.settings.register("wodx-actions", "traitRolls", {
         name: "Merits and flaws on rolls",
-        hint: "Merits and flaws from the WoDX trait table change the dice and difficulty of the rolls they name, for players and NPCs alike, and each shows on the card. Needs WoDX Chronicle.",
+        hint: "Merits and Flaws change the rolls they name, for players and NPCs alike.",
         scope: "world", config: true, type: Boolean, default: true
     });
 }
@@ -108,6 +111,7 @@ export const TICKS = [
     { key: "taste", label: "Uses taste" }, { key: "touch", label: "Uses touch" }
 ];
 
+export const FELLOWSHIP_TICK = { key: "fellowship", label: "With your fellowship, or someone your lineage impresses" };
 export function ticksFor(actor) {
     const T = traits();
     if (!T || !actor) return [];
@@ -120,6 +124,13 @@ export function ticksFor(actor) {
         }
         // B3780: situations the merits and flaws name themselves (Introspection: the other side shares the Nature)
         const own = typeof T.ticks === "function" ? T.ticks(actor).filter(t => !TICKS.some(x => x.key === t.key)) : [];
+        // B7909: a Dark Ages mage with a degree may tick a roll with another of the fellowship
+        const f = actor.flags?.["wodx-actions"];
+        if (f?.daMage?.fellowship && f?.daHouse?.degree && !own.some(t => t.key === "fellowship")) own.push(FELLOWSHIP_TICK);
+        // B7926: a thrall may tick the Aura of Sin on a roll (Dark Ages: Devil's Due p. 97)
+        if (f?.thrall && !f.thrall.absolved) for (const t of AURA_TICKS) if (!own.some(x => x.key === t.key)) own.push(t);
+        // B7938: a fae's Beastly Visage and Season's Skin ask when the moment is theirs (Dark Ages: Fae pp. 106-107)
+        if (Array.isArray(f?.daFae?.greater)) { const have = featuresOf(f.daFae.greater).map(x => x.key); for (const t of FEATURE_TICKS) if (have.includes(t.feature) && !own.some(x => x.key === t.key)) own.push({ key: t.key, label: t.label }); }
         return [...TICKS.filter(t => tags.has(t.key)), ...own];
     } catch (e) { return []; }
 }
@@ -150,11 +161,13 @@ const storyNow = () => { try { return game.settings.get("wodx-actions", "storyId
  *  do not spend it. */
 export const FORTUNE_BACKGROUNDS = ["destiny", "fate"];
 const rating = (actor, key) => { const T = traits(); try { return Math.max(0, Number(T?.has?.(actor, key)) || 0); } catch (e) { return 0; } };
+/** B7908: a Dark Ages mage's Destiny works by its own rule (Dark Ages: Mage p. 85: a roll for Willpower), not as rerolls. */
+const daMageDestiny = (actor, k) => k === "destiny" && !!actor?.flags?.["wodx-actions"]?.daMage?.fellowship && actor.flags["wodx-actions"].daMage.system !== "m20";
 export function rerollsPerStory(actor) {
-    return (holds(actor, "lucky") ? LUCKY_PER_STORY : 0) + FORTUNE_BACKGROUNDS.reduce((n, k) => n + rating(actor, k), 0);
+    return (holds(actor, "lucky") ? LUCKY_PER_STORY : 0) + FORTUNE_BACKGROUNDS.reduce((n, k) => n + (daMageDestiny(actor, k) ? 0 : rating(actor, k)), 0);
 }
 export function fortuneName(actor) {
-    const names = [holds(actor, "lucky") ? "Lucky" : "", ...FORTUNE_BACKGROUNDS.filter(k => rating(actor, k)).map(k => k[0].toUpperCase() + k.slice(1))].filter(Boolean);
+    const names = [holds(actor, "lucky") ? "Lucky" : "", ...FORTUNE_BACKGROUNDS.filter(k => rating(actor, k) && !daMageDestiny(actor, k)).map(k => k[0].toUpperCase() + k.slice(1))].filter(Boolean);
     return names.join(" and ") || "Lucky";
 }
 export function luckyLeft(actor) {
@@ -187,6 +200,20 @@ export function digestionBonus(actor, drunk, room) {
 export const bloodCostMult = actor => (holds(actor, "thin-blood") ? 2 : 1);
 
 /** Waking by day: Deep Sleeper +2 difficulty; Light Sleeper wakes at once and acts without the Road cap. */
+/** B7066: Early Riser (V20 p. 480): rises each evening as though Humanity or the Road were 10. */
+export const riseRating = (actor, rating) => (holds(actor, "early-riser") ? 10 : rating);
+/** B7066: Slow Healing (V20 p. 483): two blood points heal one level of bashing or lethal. */
+export const healCostPerLevel = actor => (holds(actor, "slow-healing") ? 2 : 1);
+/** B7066: Slow Healing: a committed aggravated level heals only every five days. */
+export const SLOW_AGG_SECONDS = 5 * DAY;
+/** B7066: Permanent Wound (V20 p. 483): rises each night at the Wounded health level (four levels marked). */
+export const RISE_WOUNDED = 4;
+export const risesWounded = actor => holds(actor, "permanent-wound");
+/** B7066: Disease Carrier (V20 p. 483): one more blood point on waking each night, or the disease shows. */
+export const diseaseCarrier = actor => holds(actor, "disease-carrier");
+/** B7066: Deceptive Aura and Hidden Diablerie (V20 p. 493): what Aura Perception reads on a Kindred. */
+export const auraHides = actor => ({ kind: holds(actor, "deceptive-aura"), veins: holds(actor, "hidden-diablerie") });
+
 export function sleepMods(actor) {
     return { diff: holds(actor, "deep-sleeper") ? 2 : 0, light: holds(actor, "light-sleeper") };
 }

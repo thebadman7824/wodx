@@ -1,6 +1,6 @@
 /**
  * The shared terms guard (B6193). WoDX keeps one meaning for the words every module uses in
- * modules/wodx-chronicle/scripts/terms.mjs (time units, the turn, the night, dice, health levels, distance, eras, lines,
+ * modules/wodx-rules/core/terms.mjs (time units, the turn, the night, dice, health levels, distance, eras, lines,
  * player and Storyteller characters). This scan finds a module that writes its own copy again.
  *
  *   node tools/harness/terms-guard.mjs              list what each rule finds now
@@ -19,7 +19,8 @@ export const ROOT = path.resolve(HERE, "../..");
 const MODULES = path.join(ROOT, "modules");
 export const BASELINE = path.join(HERE, "terms-guard-baseline.json");
 /** The files that define the terms themselves. */
-const OWNERS = new Set(["wodx-chronicle/scripts/terms.mjs", "wodx-chronicle/scripts/calendar-math.mjs", "wodx-chronicle/scripts/calendar.mjs"]);
+const OWNERS = new Set(["wodx-rules/core/terms.mjs", "wodx-rules/core/calendar-math.mjs", "wodx-rules/core/calendar.mjs",
+  "wodx-chronicle/scripts/calendar.mjs"]);
 
 const UNIT_NAMES = "DAY|WEEK|MONTH|YEAR|HOUR|MINUTE|NIGHT|SECONDS_A_DAY|SECONDS_PER_DAY|SECONDS_PER_YEAR|YEAR_SECONDS|MONTH_SECONDS|TURN|TURN_SECONDS|DEFAULT_TURN|SCENE_SECONDS|LUNAR_MONTH|LUNAR_MONTH_DAYS|LUNAR_CYCLE_DAYS|SYNODIC_MONTH|YEAR_AND_A_DAY_DAYS";
 const count = (text, re) => (text.match(re) ?? []).length;
@@ -59,7 +60,7 @@ export function check() {
   const found = {};
   for ( const f of walk(MODULES) ) {
     const rel = path.relative(MODULES, f).split(path.sep).join("/");
-    if ( OWNERS.has(rel) || !/\/(scripts|data)\//.test(`/${rel}`) ) continue;
+    if ( OWNERS.has(rel) || !/\/(scripts|data)\//.test(`/${rel}`) && !rel.startsWith("wodx-rules/") ) continue;  // the rules core too
     const text = fs.readFileSync(f, "utf8");
     for ( const [rule, fn] of Object.entries(RULES) ) {
       const n = fn(text);

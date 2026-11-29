@@ -1,23 +1,24 @@
 /**
- * WoDX Storyteller 0.61.0: Build this chronicle (Rothenstein Rebuild Desk, B2780-B2785). The builder reads a recipe
- * (data/recipe-rothenstein.mjs) and makes the chronicle in the world it names, one step at a time. Each step is safe to
+ * WoDX Storyteller 0.61.0: Build this chronicle (the rebuild desk, B2780-B2785). The builder reads a recipe
+ * (a chronicle module's recipe, such as wodx-rothenstein/data/recipe.mjs) and makes the chronicle in the world it names, one step at a time. Each step is safe to
  * run twice (what it made carries a flag and is found again), and the steps that make documents can be taken back.
  *
  * Phase 1 steps: check the world (and turn on the WoDX modules in a world made for the recipe), Start a chronicle
  * with the recipe's homeland, opening night and lines, bring across the old world's documents from the carry file,
- * mark the anchor places and people, and lay the Ways between the walkable maps. The later steps are listed with the phase that brings them.
+ * make the cast the recipe names and set their Roads (B7806), mark the anchor places and people, and lay the Ways between the walkable maps. The later steps are listed with the phase that brings them.
  *
  * The builder never works in rothenstein-live, and in no other world than the recipe's unless forced.
  */
-import * as R from "./recipe-rules.mjs";
-import * as S from "./setup-rules.mjs";
+import * as R from "../../wodx-rules/storyteller/recipe-rules.mjs";
+import * as S from "../../wodx-rules/storyteller/setup-rules.mjs";
 import * as Setup from "./setup.mjs";
 import * as Ways from "./ways.mjs";
-import * as WR from "./way-rules.mjs";
+import * as WR from "../../wodx-rules/storyteller/way-rules.mjs";
 import {MOD, esc} from "./core.mjs";
-import {ROTHENSTEIN} from "../data/recipe-rothenstein.mjs";
+import {chronicles, current} from "../../wodx-rules/chronicle/chronicle-data.mjs";
 
-export const RECIPES = {[ROTHENSTEIN.id]: ROTHENSTEIN};
+/** Every registered chronicle's recipe, by recipe id (Chronicle Packs Desk a3: the builder reads the chronicles that are on). */
+export const recipes = () => Object.fromEntries(chronicles().filter(c => c.recipe).map(c => [c.recipe.id, c.recipe]));
 const all = c => c?.contents ?? [...(c?.values?.() ?? c ?? [])];
 const DEL = () => foundry.data?.operators?.ForcedDeletion ? new foundry.data.operators.ForcedDeletion() : null;
 
@@ -25,9 +26,9 @@ export function registerBuilderSettings() {
   game.settings.register(MOD, "builder", {scope: "world", config: false, type: Object, default: {}});
 }
 
-/** The recipe this world was made for (world flag wodx.recipe), else Rothenstein's. */
-export const recipeId = () => game.world?.flags?.wodx?.recipe ?? ROTHENSTEIN.id;
-export const recipe = (id = recipeId()) => RECIPES[id] ?? null;
+/** The recipe this world was made for (world flag wodx.recipe), else the chronicle in play's; "" with none. */
+export const recipeId = () => game.world?.flags?.wodx?.recipe ?? current()?.recipe?.id ?? "";
+export const recipe = (id = recipeId()) => recipes()[id] ?? null;
 /** Show the button only where a recipe belongs or the builder has run. */
 export const wanted = () => !!game.user?.isGM && (!!game.world?.flags?.wodx?.recipe || !!Object.keys(record().steps ?? {}).length);
 
@@ -55,7 +56,7 @@ async function stepCheck(r, {force}) {
   const here = R.canBuildHere(game.world.id, r, {force});
   if ( !here.ok ) return {error: here.reason};
   const regions = Object.keys(game.modules.get("wodx-chronicle")?.api?.world?.regions ?? {});
-  const kinds = await import("../../wodx-npc/scripts/routine-rules.mjs").then(m => Object.keys(m.PLACE_KINDS ?? {})).catch(() => []);
+  const kinds = await import("../../wodx-rules/npc/routine-rules.mjs").then(m => Object.keys(m.PLACE_KINDS ?? {})).catch(() => []);
   const problems = R.validate(r, {regions: regions.length ? regions : undefined, placeKinds: kinds.length ? kinds : undefined});
   if ( problems.length ) return {error: problems.join(" ")};
   // In a world made for this recipe, turn on the WoDX modules that are installed but off (Foundry reloads after)
@@ -79,7 +80,7 @@ async function stepSettings(r) {
   // The saga over the years (B3671): the recipe's spine names it, and Chronicle's switch goes on in this world
   let saga = "";
   if ( r.spine?.saga ) {
-    try { await game.settings.set("wodx-chronicle", "podSaga", true); saga = ", the Rothenstein saga on"; } catch (e) { saga = ", the saga switch was not found (WoDX Chronicle is too old)"; }
+    try { await game.settings.set("wodx-chronicle", "podSaga", true); saga = ", the chronicle's saga on"; } catch (e) { saga = ", the saga switch was not found (WoDX Chronicle is too old)"; }
   }
   return {note: `Done: ${res.done.join(", ")}${saga}.`};
 }
@@ -129,6 +130,39 @@ async function stepCarry(r) {
   return {made: [...new Set([...prev, ...made])], note: `Brought across ${made.length} documents${skipped ? `; ${skipped} were here already` : ""}.`};
 }
 
+/**
+ * The cast (B7806): the people the recipe needs that the old world never had are made (each once, found again by name),
+ * and the sheets the recipe names get their Road and ghoul variant. What each sheet held before is kept for Undo.
+ */
+let prevRecord = null; // rerunStep's record of the step, so a step run again adds to what it did before
+const actorRows = () => all(game.actors).map(x => ({id: x.id, name: x.name, playerOwned: !!x.hasPlayerOwner, road: R.roadOn(x.system), variant: x.system?.settings?.variant ?? null, hunter: !!x.flags?.["wodx-actions"]?.inquisitor, thrall: !!x.flags?.["wodx-actions"]?.thrall}));
+async function stepCast(r) {
+  const before = record().steps?.cast?.made ?? prevRecord?.made ?? [];
+  const made = [...before];
+  const first = R.castPlan(r, actorRows());
+  for ( const p of first.make ) {
+    const data = {name: p.name, type: p.type, flags: builtFlag("cast", `person:${p.name}`),
+      system: {...(p.note ? {notes: `<p>${esc(p.note)}</p>`} : {}), ...(p.variant ? {settings: {variant: p.variant}} : {})}};
+    // B7874: a Werewolf's tribe, auspice, breed and rank, and a Kinfolk's tribe
+    for ( const [k, v] of Object.entries(p.sheet ?? {}) ) foundry.utils.setProperty(data, k, v);
+    const a = await Actor.create(data, {wodxBuilder: true});
+    if ( a ) made.push({uuid: a.uuid, made: true});
+  }
+  const {set, missing} = R.castPlan(r, actorRows());
+  for ( const c of set ) {
+    const a = game.actors.get(c.id);
+    if ( !a ) continue;
+    const fields = R.castFields(c);
+    // The first value the builder found is the one Undo puts back
+    const had = made.find(m => m.uuid === a.uuid && !m.made);
+    const old = {};
+    for ( const k of Object.keys(fields) ) old[k] = foundry.utils.getProperty(a, k) ?? null;
+    if ( had ) had.old = {...old, ...had.old}; else made.push({uuid: a.uuid, made: false, old});
+    await a.update(fields);
+  }
+  return {made, note: `${first.make.length} people made, ${set.length} sheets set.${missing.length ? ` Not found: ${missing.join(", ")}.` : ""}`, missing};
+}
+
 async function stepAnchors(r) {
   const changes = record().steps?.anchors?.made ?? [];
   const seen = new Set(changes.map(c => c.uuid));
@@ -161,7 +195,7 @@ async function stepAnchors(r) {
 /* The scenes that are tries and prototypes, not places: no Ways are laid in them. */
 const NOT_WALKED = /\((gridless )?trial\)|^Prototype\b|^⚔|^WoDX gate/i;
 const WAY_T = `${MOD}.${Ways.TYPE}`;
-const FORBIDDEN = new RegExp(`^(${R.FORBIDDEN_WORLDS.join("|")})$`);
+const FORBIDDEN = {test: id => R.FORBIDDEN_WORLDS.includes(String(id ?? ""))}; // B7564: read when asked, so a chronicle's Live worlds count
 const hasWayTo = (scene, toId) => all(scene.regions).some(r => all(r.behaviors).some(b => b.type === WAY_T && b.system?.to === toId));
 function sceneBox(scene) {
   const d = scene.dimensions ?? {};
@@ -181,7 +215,9 @@ export async function layWays(r = recipe(), prev = record().steps?.ways?.made ??
   const scenes = only ? only.map(id => game.scenes.get(id)).filter(Boolean) : all(game.scenes).filter(s => !NOT_WALKED.test(s.name ?? ""));
   const view = scenes.map(s => ({id: s.id, name: s.name, regions: all(s.regions).map(x => ({id: x.id, name: x.name, flags: x.flags,
     behaviors: all(x.behaviors).map(b => ({id: b.id, type: b.type, disabled: b.disabled, system: b.system?.toObject?.() ?? b.system}))}))}));
-  const {ways, lost} = WR.exitsToWays(view);
+  // B7565: the recipe's castle anchors make the gates (the chronicle names its castle, shared code does not)
+  const castles = (r?.anchors?.places ?? []).filter(p => p.kind === "castle" && p.match).map(p => p.match);
+  const {ways, lost} = WR.exitsToWays(view, {castles});
   let exits = 0, doors = 0;
   for ( const w of ways ) {
     const region = game.scenes.get(w.sceneId)?.regions.get(w.regionId);
@@ -230,7 +266,7 @@ export async function takeBackWays(made = []) {
   return n;
 }
 
-const RUN = {check: stepCheck, settings: stepSettings, carry: stepCarry, anchors: stepAnchors, ways: stepWays};
+const RUN = {check: stepCheck, settings: stepSettings, carry: stepCarry, cast: stepCast, anchors: stepAnchors, ways: stepWays};
 
 /**
  * Run one step. opts: {force} lets the builder work in another world than the recipe's (never in Live).
@@ -259,7 +295,8 @@ export async function rerunStep(id, opts = {}) {
   const r = foundry.utils.deepClone(record());
   const prev = r.steps?.[id];
   if ( prev ) { delete r.steps[id]; await game.settings.set(MOD, "builder", r); }
-  const res = await runStep(id, opts);
+  prevRecord = prev ?? null;
+  const res = await runStep(id, opts).finally(() => { prevRecord = null; });
   if ( !res.ok && prev ) await saveStep(id, prev);
   return res;
 }
@@ -287,6 +324,14 @@ export async function undoStep(id) {
     }
   } else if ( id === "ways" ) {
     n = await takeBackWays(rec.made ?? []);
+  } else if ( id === "cast" ) {
+    // Only people the builder made and still flagged are deleted; a sheet gets back what it held before
+    for ( const c of rec.made ?? [] ) {
+      const d = fromUuidSync(c.uuid);
+      if ( !d ) continue;
+      if ( c.made ) { if ( builtKey(d) ) { await d.delete(); n++; } continue; }
+      if ( c.old ) { await d.update(c.old); n++; }
+    }
   } else if ( id === "anchors" ) {
     for ( const c of rec.made ?? [] ) {
       const d = fromUuidSync(c.uuid);

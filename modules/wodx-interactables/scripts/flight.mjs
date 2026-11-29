@@ -11,10 +11,10 @@
  *     fly themselves (their token is set to fly).
  * Paperdoll draws the height: the picture lifts, its shadow stays on the ground, dust blows out at take-off.
  */
-import * as F from "./flight-rules.mjs";
-import * as C from "./chase-rules.mjs";
-import * as R from "./interact-rules.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as F from "../../wodx-rules/interactables/flight-rules.mjs";
+import * as C from "../../wodx-rules/interactables/chase-rules.mjs";
+import * as R from "../../wodx-rules/interactables/interact-rules.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-interactables";
 let deps = {};

@@ -11,12 +11,14 @@
  *   scene ideas once a game week, one approval card of scenes the ties suggest; approved ideas go in the Ledger
  *   who sees    hidden ties show to the character who found them out; trust and warmth only to the one who feels them
  */
-import * as LR from "./legacy-rules.mjs";
-import * as TR from "./ties-rules.mjs";
-import * as SR from "./standing-rules.mjs";
-import {getEngine} from "../../wodx-chronicle/scripts/calendar.mjs";
+import * as LR from "../../wodx-rules/npc/legacy-rules.mjs";
+import * as TR from "../../wodx-rules/npc/ties-rules.mjs";
+import * as SR from "../../wodx-rules/npc/standing-rules.mjs";
+import {getEngine} from "../../wodx-rules/core/calendar.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
-import {DAY, WEEK} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY, WEEK} from "../../wodx-rules/core/terms.mjs";
+// B6776: while the world is held (a flashback, a test that moves the clock) nothing here reacts to the clock
+const heldClock = () => { try { return !!game.modules.get("wodx-chronicle")?.api?.isHeld?.(); } catch (e) { return false; } };
 
 const MOD = "wodx-npc";
 const T = {ideas: `${MOD}.scene-ideas`};
@@ -33,7 +35,7 @@ const lineOf = a => api()?.hearts?.lineOf?.(a) ?? "mortal";
 
 export function registerSettings() {
   game.settings.register(MOD, "sceneIdeas", {scope: "world", config: true, type: Boolean, default: true,
-    name: "Scene ideas from ties", hint: "Once a game week, the Storyteller gets one approval card of scenes the ties suggest: boons called in, hostages, feuds boiling over, families objecting, descendants asking questions."});
+    name: "Scene ideas from ties", hint: "Once a game week, the Storyteller gets scenes the characters' ties suggest: debts called in, feuds, family trouble."});
   game.settings.register(MOD, "sceneIdeasWeek", {scope: "world", config: false, type: Number, default: -1});
 }
 const on = k => { try { return !!game.settings.get(MOD, k); } catch (e) { return false; } };
@@ -217,7 +219,7 @@ export function registerHandlers() {
 }
 
 export function listen() {
-  Hooks.on("updateWorldTime", () => { weekly().catch(e => console.error(`${MOD} | scene ideas`, e)); });
+  Hooks.on("updateWorldTime", () => { if ( heldClock() ) return; weekly().catch(e => console.error(`${MOD} | scene ideas`, e)); });
   Hooks.on("updateActor", (a, change) => { const d = change?.flags?.["wodx-creation"]?.chronology?.died; if ( d !== undefined && d !== null ) onDeath(a).catch(e => console.error(`${MOD} | teaching`, e)); });
   Hooks.on("renderChatMessageHTML", (msg, el) => {
     const root = el?.[0] ?? el;

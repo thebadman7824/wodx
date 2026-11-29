@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
+import {readFileSync} from "node:fs";
 import {installMock} from "./foundry-mock.mjs";
 import {installActors} from "./actors-mock.mjs";
 
@@ -17,9 +18,9 @@ await import(join(root, "modules/wodx-chronicle/scripts/main.mjs"));
 await import(join(root, "modules/wodx-creation/scripts/main.mjs"));
 game.modules.set(M, {});
 const api = () => game.modules.get(M).api;
-const W = await import(join(root, "modules/wodx-creation/scripts/wizard-rules.mjs"));
-const R = await import(join(root, "modules/wodx-creation/scripts/first-night-rules.mjs"));
-const {MERITS_FLAWS, BACKGROUNDS} = await import(join(root, "modules/wodx-chronicle/data/trait-effects.mjs"));
+const W = await import(join(root, "modules/wodx-rules/creation/wizard-rules.mjs"));
+const R = await import(join(root, "modules/wodx-rules/creation/first-night-rules.mjs"));
+const {MERITS_FLAWS, BACKGROUNDS} = await import(join(root, "modules/wodx-rules/chronicle/data/trait-effects.mjs"));
 
 const exact = () => ({attributes: {physical: 7, social: 5, mental: 3}, abilities: {talent: {dots: 13, aboveCap: 0}, skill: {dots: 9, aboveCap: 0}, knowledge: {dots: 5, aboveCap: 0}},
   backgrounds: 5, powers: {discipline: 3}, virtues: 7});
@@ -34,7 +35,7 @@ test("ready", async () => {
 });
 
 test("pages follow the book's order and skip what a line lacks", () => {
-  assert.deepEqual(W.pagesFor("v20").map(p => p.key), ["book", "attributes", "abilities", "powers", "backgrounds", "virtues", "meritsFlaws", "freebies", "review"]);
+  assert.deepEqual(W.pagesFor("v20").map(p => p.key), ["book", "who", "attributes", "abilities", "powers", "backgrounds", "virtues", "meritsFlaws", "freebies", "kit", "review"]);
   assert.ok(!W.pagesFor("w20").some(p => p.key === "virtues"), "W20 has no Virtues");
   assert.ok(!W.pagesFor("orpheus").some(p => p.key === "powers"), "Orpheus has no creation powers on the totals");
   assert.equal(W.nextPage(W.pagesFor("v20"), "review", 1), "review");
@@ -110,7 +111,7 @@ test("pick lists: Merits by the line's kind, Backgrounds by its book, powers by 
 });
 
 test("every line's powers have a way onto the sheet", async () => {
-  const {TOTALS} = await import(join(root, "modules/wodx-creation/scripts/totals-rules.mjs"));
+  const {TOTALS} = await import(join(root, "modules/wodx-rules/creation/totals-rules.mjs"));
   for ( const [line, L] of Object.entries(TOTALS) ) for ( const p of L.powers ?? [] ) assert.ok(W.POWER_KIND[p.key], `${line} ${p.key}`);
 });
 
@@ -155,9 +156,11 @@ test("the wizard window walks a vampire through the book and writes to the sheet
   assert.ok([...a.items].some(i => i.name === "Resources" && i.system.type === "wod.types.background"));
   await act("go", {dataset: {page: "meritsFlaws"}});
   const mf = app.element.querySelector(".wodx-wz-add");
-  mf.querySelector("select[name=pick-mf]").value = "eat-food";
+  // B7665: a Dark Ages vampire takes the Dark Ages list, where Deceptive Eating stands in for V20's Eat Food
+  const eat = w0.line === "vtda20" ? ["deceptive-eating", "Deceptive Eating"] : ["eat-food", "Eat Food"];
+  mf.querySelector("select[name=pick-mf]").value = eat[0];
   await act("addFeature", mf.querySelector("button[data-action=addFeature]"));
-  assert.ok([...a.items].some(i => i.name === "Eat Food" && i.system.value === 1));
+  assert.ok([...a.items].some(i => i.name === eat[1] && i.system.value === 1));
   // Freebies: Willpower goes up and is in the ledger
   await act("go", {dataset: {page: "freebies"}});
   const wpBefore = a.system.advantages.willpower.permanent;
@@ -175,4 +178,56 @@ test("the wizard window walks a vampire through the book and writes to the sheet
   await act("removeItem", {dataset: {item: pres.id}});
   assert.ok(![...a.items].some(i => i.name === "Presence"));
   await app.close?.();
+});
+
+test("the Cyberpunks (B6612): a Future-branch bloodline from 2016 that brings Technica", async () => {
+  const R = await import("../../modules/wodx-rules/creation/rules.mjs");
+  const LR = await import("../../modules/wodx-rules/creation/lifepath-rules.mjs");
+  const C = R.findClan("Cyberpunks");
+  assert.deepEqual(W.clanDisciplines("Cyberpunks"), ["Celerity", "Potence", "Technica"]);
+  assert.equal(R.clanOpen(C, {year: 2030, futureBranch: true}), true);
+  assert.equal(R.clanOpen(C, {year: 2015, futureBranch: true}), false);
+  assert.equal(R.clanOpen(C, {year: 2030, futureBranch: false}), false);
+  assert.ok(!R.clansOpen({year: 1300}).some(c => c.id === "cyberpunks"));
+  assert.ok(!W.allDisciplines({year: 1990}).includes("Technica"));
+  assert.ok(W.allDisciplines({year: 2020, futureBranch: true}).includes("Technica"));
+  assert.ok(!LR.splatsFor("vampire", 2030).some(s => s.key === "cyberpunks"), "classic timeline: no Cyberpunks");
+  assert.ok(LR.splatsFor("vampire", 2030, {futureBranch: true}).some(s => s.key === "cyberpunks"));
+  assert.ok(!LR.splatsFor("vampire", 2010, {futureBranch: true}).some(s => s.key === "cyberpunks"));
+});
+
+/* The first solo test's creation fixes (B8034 to B8041) */
+
+test("#2474: Who they are asks each line's identity, and a Dark Ages Cainite picks a Road", () => {
+  assert.equal(W.pagesFor("vtda20")[1].key, "who");
+  const v = W.identityFor("Vampire").map(f => f.key);
+  for ( const k of ["concept", "nature", "demeanor", "clan", "road", "sire"] ) assert.ok(v.includes(k), k);
+  assert.ok(W.identityFor("Werewolf").some(f => f.path === "system.tribe"));
+  assert.ok(W.identityFor("Changeling").some(f => f.path === "system.kith"));
+  assert.deepEqual(W.identityFor("Mortal").map(f => f.key), ["concept", "nature", "demeanor"]);
+  assert.ok(W.ROAD_LINES.includes("vtda20") && !W.ROAD_LINES.includes("v20"));
+  const src = readFileSync(join(root, "modules/wodx-creation/scripts/wizard.mjs"), "utf8");
+  assert.match(src, /"flags\.wodx-actions\.road": \{key: k, path: path \|\| null\}, "system\.advantages\.path\.label": "custom", "system\.advantages\.path\.custom"/, "the same write as WoDX Actions' Road and Path");
+});
+
+test("#2501, #2479: a solo sheet is unfinished until the player says it is ready; others never are", () => {
+  assert.equal(W.unfinished({soloMade: true, marked: true}), true);
+  assert.equal(W.unfinished({soloMade: true, marked: true, wizard: {done: true}}), false);
+  assert.equal(W.unfinished({soloMade: false, marked: true}), false, "the Storyteller's own sheets are never held back");
+  assert.equal(W.unfinished({soloMade: true}), false, "a sheet made before the Ready button is never held back");
+  assert.ok(W.IDENTITY.Werewolf.every(f => f.list), "the sheet keeps tribe, breed and auspice as list keys");
+  assert.ok(W.IDENTITY.Hunter[0].list === "CreedList");
+  assert.equal(W.normWizard({done: true}).done, true);
+  assert.equal(W.normWizard({done: "yes"}).done, undefined);
+  const src = readFileSync(join(root, "modules/wodx-creation/scripts/wizard.mjs"), "utf8");
+  assert.match(src, /This character is ready/);
+  assert.match(src, /wodxCreationDone/);
+  const main = readFileSync(join(root, "modules/wodx-creation/scripts/main.mjs"), "utf8");
+  assert.match(main, /creationUnfinished\(me\) \) WizardApp\.openFor\(me\)/, "the wizard opens again after a refresh");
+});
+
+test("#2489: a native language from the chronicle's homeland", () => {
+  assert.equal(W.nativeFor("moravia"), "Czech");
+  assert.equal(W.nativeFor("levant"), "Arabic");
+  assert.equal(W.nativeFor("nowhere"), "");
 });

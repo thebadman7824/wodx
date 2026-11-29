@@ -12,26 +12,26 @@
  *   Off:     nothing.
  * Attacks go through WoDX Combat's quick attack (every automatic choice), so the dice and the rules are Combat's own.
  */
-import * as HN from "./hunt-npc-rules.mjs";
+import * as HN from "../../wodx-rules/npc/hunt-npc-rules.mjs";
 import {build as buildProwl} from "./prowl.mjs";
 import {build as buildAftercare} from "./aftercare.mjs";
 import * as LM from "./line-mend.mjs";
 import * as REFILL from "./line-refill.mjs";
-import * as LR from "./lines-rules.mjs";
-import * as NR from "./npc-rules.mjs";
-import * as PP from "./power-pick-rules.mjs";
-import * as RR from "./routine-rules.mjs";
-import * as AN from "./animal-rules.mjs";
-import * as MR from "./mortal-rules.mjs";
-import * as SR from "./supernatural-rules.mjs";
+import * as LR from "../../wodx-rules/npc/lines-rules.mjs";
+import * as NR from "../../wodx-rules/npc/npc-rules.mjs";
+import * as PP from "../../wodx-rules/npc/power-pick-rules.mjs";
+import * as RR from "../../wodx-rules/npc/routine-rules.mjs";
+import * as AN from "../../wodx-rules/npc/animal-rules.mjs";
+import * as MR from "../../wodx-rules/npc/mortal-rules.mjs";
+import * as SR from "../../wodx-rules/npc/supernatural-rules.mjs";
 import {build as buildRoutines} from "./routines.mjs";
 import {build as buildFactions} from "./factions.mjs";
 import {build as buildCarryGoals} from "./carry-goals.mjs";
 import {build as buildCarryAftercare} from "./carry-aftercare.mjs";
-import * as CG from "./carry-goal-rules.mjs";
+import * as CG from "../../wodx-rules/npc/carry-goal-rules.mjs";
 import * as FactionLooks from "./faction-looks.mjs";
 import {build as buildFounding} from "./founding.mjs";
-import * as OR from "./order-rules.mjs";
+import * as OR from "../../wodx-rules/npc/order-rules.mjs";
 import {build as buildOrders} from "./orders.mjs";
 import * as Faces from "./faces.mjs";
 import {build as buildTalk} from "./talk.mjs";
@@ -48,7 +48,7 @@ import {build as buildDayJobs} from "./day-jobs.mjs";
 import {build as buildResidents} from "./residents.mjs";
 import {build as buildSettlements} from "./settlement.mjs";
 import {build as buildCults} from "./cults.mjs";
-import * as RV from "./rivalry-rules.mjs";
+import * as RV from "../../wodx-rules/npc/rivalry-rules.mjs";
 import * as KIN from "./kin.mjs";
 import * as FATES from "./fates.mjs";
 import * as BONDS from "./bonds.mjs";
@@ -60,13 +60,13 @@ import * as HEARTS from "./hearts.mjs";
 import * as FAMILY from "./family.mjs";
 import * as STANDING from "./standing.mjs";
 import * as LEGACY from "./legacy.mjs";
-import * as PO from "./politics-rules.mjs";
-import * as AR from "./alert-rules.mjs";
+import * as PO from "../../wodx-rules/npc/politics-rules.mjs";
+import * as AR from "../../wodx-rules/npc/alert-rules.mjs";
 import {registerCondition} from "../../wodx-chronicle/scripts/conditions.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-npc";
-const VERSION = "0.102.3";
+const VERSION = "0.112.6";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const num = v => Number(v) || 0;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
@@ -85,6 +85,10 @@ function registerSettings() {
     name: "NPCs in combat", hint: "What NPCs with no player owner do on their turn, unless the scene or the NPC says otherwise.",
     scope: "world", config: true, type: String, default: "suggest", choices: NR.MODES
   });
+  game.settings.register(MOD, "walkRound", {
+    name: "My token walks round walls", hint: "A token dragged to a spot behind a wall walks round it instead of stopping. Not in a fight.",
+    scope: "client", config: true, type: Boolean, default: true
+  });
   game.settings.register(MOD, "gridless", {
     name: "Move NPCs on gridless scenes", hint: "On a scene with no grid, NPCs walk a square lattice of the scene's grid size, round walls, as on a square grid.",
     scope: "world", config: true, type: Boolean, default: true
@@ -94,7 +98,7 @@ function registerSettings() {
     scope: "world", config: true, type: Number, default: 40, range: {min: 5, max: 200, step: 5}
   });
   game.settings.register(MOD, "pickPowers", {
-    name: "NPCs choose their own powers", hint: "When an NPC uses a power, it picks one that fits the moment (heal when hurt, escape when losing, call help when outnumbered, else its strongest attack) and rolls it. Off: the actions menu opens for the Storyteller to pick. An NPC's Behaviour window can switch this off for that NPC alone.",
+    name: "NPCs choose their own powers", hint: "An NPC picks and rolls the power that fits the moment. Off: the Storyteller picks. An NPC's Behaviour window can turn it off for that NPC alone.",
     scope: "world", config: true, type: Boolean, default: true
   });
   game.settings.register(MOD, "options", {
@@ -196,7 +200,7 @@ function fearSources(actor) {
   }
   if ( num(actor?.system?.advantages?.faith?.permanent) > 0 ) out.add("faith");
   if ( [...(actor?.effects ?? [])].some(e => /crinos|hispo/i.test(e.name ?? "")) ) out.add("crinos");
-  // NPC 0.21.0: animals shy from the restless dead (Ben, 2026-11-12), not from Kindred
+  // NPC 0.21.0: animals shy from the restless dead (the owner, 2026-11-12), not from Kindred
   if ( C()?.getKind?.(actor) === "wraith" ) out.add("wraith");
   return [...out];
 }
@@ -315,7 +319,7 @@ export function readFight(tok, combat = game.combat) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  The fallen (B5077, Ben's Carry Bodies Desk c8)                     */
+/*  The fallen (B5077, the owner's Carry Bodies Desk c8)                     */
 /* ------------------------------------------------------------------ */
 
 const HAUL = () => IXA()?.haul ?? null;
@@ -518,14 +522,17 @@ const stepCost = () => gridKind() === "hex" ? (() => 1) : NR.squareCost;
 const hexHeuristic = goal => c => { try { return canvas.grid.getDistance?.(grid().getCenterPoint(c), grid().getCenterPoint(goal)) / (canvas.scene.grid.distance || 5) || 0; } catch (e) { return 0; } };
 const cellsFor = yards => Math.floor((yards * unitsPerYard()) / (canvas.scene.grid.distance || 5) + 1e-6);
 
+/* How the last walk went (for gates): moved along its way, or placed square by square when the move was refused. */
+let lastWalk = null;
 async function walk(tok, path) {
   if ( path.length < 2 ) return false;
   const waypoints = path.slice(1).map(c => topLeftFor(tok, c));
   const doc = tok.document;
+  lastWalk = {token: doc.id, steps: waypoints.length, how: "move", error: null, at: Date.now()};
   if ( typeof doc.move === "function" ) {
-    try { await doc.move(waypoints, {autoRotate: true}); }
-    catch (e) { for ( const w of waypoints ) await doc.update(w); }
-  } else for ( const w of waypoints ) await doc.update(w);
+    try { const ok = await doc.move(waypoints, {autoRotate: true}); if ( ok === false ) lastWalk.how = "refused"; }
+    catch (e) { lastWalk.how = "update"; lastWalk.error = String(e?.message ?? e).slice(0, 300); for ( const w of waypoints ) await doc.update(w); }
+  } else { lastWalk.how = "update"; for ( const w of waypoints ) await doc.update(w); }
   try { await tok.movementAnimationPromise; } catch (e) { /* none */ }
   await sleep(250);
   return true;
@@ -607,7 +614,7 @@ async function undo(snap) {
 
 /**
  * B5056: an animal ghoul's frenzy check: Willpower at difficulty 6 (an animal has no Self-Control, B5046; no easier
- * difficulty for animals, Ben's pick). Fails: WoDX Chronicle's frenzy condition goes on and shows on the token.
+ * difficulty for animals, the owner's pick). Fails: WoDX Chronicle's frenzy condition goes on and shows on the token.
  */
 async function animalFrenzy(tok) {
   const actor = tok.actor;
@@ -1036,9 +1043,12 @@ export async function takeTurn(combat = game.combat, {force = false} = {}) {
   handled.add(key);
   const cond = chron()?.conditions;
   const stuck = NO_ACTION.find(id => cond?.hasCondition?.(tok.actor, id)) ?? (wounds(tok.actor) >= 7 ? "incapacitated" : null);
-  if ( stuck ) report(combat.id, c.id, {cannotAct: true});
-  if ( stuck ) return ChatMessage.create({speaker: ChatMessage.getSpeaker({token: tok.document}), whisper: gmIds(),
-    content: `<div class="vta-card wodx-x wnpc"><header class="vta-head"><h3 style="${H3}">${esc(tok.name)}'s turn</h3></header><div class="vta-body">${esc(tok.name)} cannot act (${esc(cond?.getCondition?.(stuck)?.name ?? stuck)}).</div></div>`});
+  // B6945: a failed stand-up or a derangement's bout spends this turn's action (WoDX Combat's lostAction flag)
+  const lost = tok.actor.getFlag?.("wodx-combat", "lostAction");
+  const lostWhy = !stuck && C()?.rules?.lostActionNow?.(lost, combat) ? (lost.why ? `in the grip of ${lost.why}` : "failed to stand up") : "";
+  if ( stuck || lostWhy ) report(combat.id, c.id, {cannotAct: true});
+  if ( stuck || lostWhy ) return ChatMessage.create({speaker: ChatMessage.getSpeaker({token: tok.document}), whisper: gmIds(),
+    content: `<div class="vta-card wodx-x wnpc"><header class="vta-head"><h3 style="${H3}">${esc(tok.name)}'s turn</h3></header><div class="vta-body">${esc(tok.name)} cannot act (${esc(lostWhy || (cond?.getCondition?.(stuck)?.name ?? stuck))}).</div></div>`});
   // B4966: a beast with someone in its saddle goes where its rider takes it (its dodge and its blows go with the rider's)
   const ridden = IXA()?.riddenBy?.(tok.document);
   if ( ridden?.driver ) {
@@ -1194,6 +1204,134 @@ export async function openNpcPanel() {
 /*  Hooks                                                              */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/*  #2492: a player's own token walks round walls                       */
+/* ------------------------------------------------------------------ */
+
+/** The cells of a path, keeping only the turns. */
+function turnsOf(path) {
+  if ( path.length <= 2 ) return path;
+  const out = [path[0]];
+  for ( let k = 1; k < path.length - 1; k++ ) {
+    const a = path[k - 1], b = path[k], c = path[k + 1];
+    if ( (b.i - a.i) !== (c.i - b.i) || (b.j - a.j) !== (c.j - b.j) ) out.push(b);
+  }
+  out.push(path[path.length - 1]);
+  return out;
+}
+/**
+ * A drag of the player's own token that a wall cuts short walks a path round the walls instead (the NPCs' own path
+ * finder). Only the dragging user's client, only off a fight, and only when there is a way: otherwise the move goes
+ * as Foundry makes it.
+ */
+function walkRound(doc, movement, operation) {
+  try {
+    if ( game.user.isGM || operation?.wodxWalkRound || movement?.method !== "dragging" ) return true;
+    if ( game.settings.get(MOD, "walkRound") === false ) return true;
+    const tok = doc.object;
+    if ( !tok || !doc.isOwner || canvas.scene?.id !== doc.parent?.id || !squareGrid() ) return true;
+    if ( game.combats?.some(c => c.started && c.scene?.id === doc.parent?.id && c.combatants.some(x => x.tokenId === doc.id)) ) return true;
+    const dest = movement.destination ?? {};
+    if ( !Number.isFinite(dest.x) || !Number.isFinite(dest.y) ) return true;
+    const half = {x: tok.w / 2, y: tok.h / 2};
+    const from = {x: doc.x + half.x, y: doc.y + half.y}, to = {x: dest.x + half.x, y: dest.y + half.y};
+    let hit = false;
+    try { hit = !!CONFIG.Canvas.polygonBackends.move.testCollision(from, to, {type: "move", mode: "any"}); } catch (e) { hit = false; }
+    if ( !hit ) return true;
+    const hex = gridKind() === "hex";
+    const start = cellOf(tok), goal = grid().getOffset(hex ? to : {x: dest.x + 1, y: dest.y + 1});
+    // A bounded search, so a drop in a sealed room never holds the screen: no path means Foundry's own move
+    const path = NR.findPath(start, goal, passableFor(tok), {maxNodes: 4000, neighbors: stepsFor(), heuristic: hex ? hexHeuristic(goal) : null});
+    if ( !path || path.length < 2 ) return true;
+    const waypoints = (hex ? path : turnsOf(path)).slice(1).map(c => topLeftFor(tok, c));
+    setTimeout(() => { doc.move(waypoints, {autoRotate: true, wodxWalkRound: true}).catch(e => console.warn(`${MOD} | walk round`, e)); }, 0);
+    return false;
+  } catch (e) { console.warn(`${MOD} | walk round`, e); return true; }
+}
+Hooks.on("preMoveToken", walkRound);
+
+/* ------------------------------------------------------------------ */
+/*  #2508: a player's double-click on someone else's token              */
+/* ------------------------------------------------------------------ */
+
+/** What a player can see of a token they cannot open: its name, how hurt it looks, and its conditions with what they do. */
+export function lookCard(tok) {
+  const doc = tok?.document ?? tok, actor = doc?.actor;
+  const name = doc?.name || "Someone";
+  const rows = [];
+  try {
+    const w = actor?.system?.health?.damage?.woundlevel;
+    if ( w ) rows.push(`<p><b>How hurt they look:</b> ${esc(game.i18n.localize(w))}</p>`);
+  } catch (e) { /* no health */ }
+  const conds = [];
+  try { for ( const c of chron()?.conditions?.conditionsOf?.(actor) ?? [] ) conds.push({name: c.name, what: c.summary ?? ""}); } catch (e) { /* no Chronicle */ }
+  try {
+    for ( const id of actor?.statuses ?? [] ) {
+      if ( String(id).startsWith("wodx-") ) continue;
+      const fx = (CONFIG.statusEffects ?? []).find(e => e.id === id);
+      if ( fx ) conds.push({name: game.i18n.localize(fx.name ?? fx.label ?? id), what: fx.description ? game.i18n.localize(fx.description) : ""});
+    }
+  } catch (e) { /* no statuses */ }
+  rows.push(conds.length ? `<p><b>Conditions:</b></p><ul>${conds.map(c => `<li><b>${esc(c.name)}</b>${c.what ? `: ${esc(c.what)}` : ""}</li>`).join("")}</ul>` : "<p>No conditions you can see.</p>");
+  // Desk pick (#2508): what the looking character knows of them: the tie between them, how they seem, the tales heard
+  const known = lookKnows(doc, lookerOf());
+  if ( known.length ) rows.push(`<p><b>What you know of them:</b></p><ul>${known.map(k => `<li>${esc(k)}</li>`).join("")}</ul>`);
+  rows.push(`<p class="hint">Target them (T) for the WoDX Actions on them: speak, aim, feed, carry.</p>`);
+  return {name, html: rows.join("")};
+}
+/** The character a user looks with: the token they control, else their assigned character. */
+function lookerOf(user = game.user) {
+  const tok = (globalThis.canvas?.tokens?.controlled ?? []).find(t => t.actor?.testUserPermission?.(user, "OWNER"));
+  return tok?.actor ?? user?.character ?? null;
+}
+/** Lines of what a character knows of another token's person: the tie, their manner toward the character, tales heard. */
+export function lookKnows(doc, me) {
+  const out = [];
+  const them = doc?.actor;
+  const id = doc?.actorId ?? them?.id;
+  if ( !me || !them || !id || me.id === id ) return out;
+  try {
+    const base = game.actors?.get?.(id);
+    const ties = people.ties.of(me).filter(e => e.uuid === base?.uuid || e.to?.id === id);
+    for ( const t of ties ) out.push(`${t.label}${t.note ? `: ${t.note}` : ""}.`);
+  } catch (e) { /* no ties */ }
+  try {
+    const now = attitude.of(them, me);
+    if ( now?.met ) out.push(`How they are toward you: ${now.word || "hard to read"}.`);
+    else if ( now ) out.push("You have not met them.");
+  } catch (e) { /* no attitude */ }
+  try {
+    const heard = game.modules.get("wodx-storyteller")?.api?.rumours?.heardBy?.(me.id) ?? [];
+    for ( const r of heard.filter(r => (r.about?.id ?? r.about) === id).slice(0, 3) ) out.push(`You heard: ${r.text}`);
+  } catch (e) { /* no rumours */ }
+  return out;
+}
+function lookAt(tok) {
+  const {name, html} = lookCard(tok);
+  return foundry.applications.api.DialogV2.prompt({window: {title: name}, classes: ["wodx-dialog", "wnpc-look"], content: html, ok: {label: "Close"}, rejectClose: false}).catch(() => null);
+}
+/** A double-click that would do nothing (no right to open the sheet) shows the look card instead. */
+function installLook() {
+  const T = CONFIG.Token?.objectClass;
+  if ( !T?.prototype?._onClickLeft2 || T.prototype._wodxLookCard ) return;
+  const base = T.prototype._onClickLeft2;
+  // Foundry lets a double-click through only to a user who may view the token's actor; a player may look at anyone
+  const view = T.prototype._canView;
+  if ( typeof view === "function" ) T.prototype._canView = function (user, event) {
+    if ( user && !user.isGM && this.document?.actor && !this.document.actor.testUserPermission?.(user, "LIMITED") && this.isVisible !== false && !this.document.hidden ) return true;
+    return view.call(this, user, event);
+  };
+  T.prototype._onClickLeft2 = function (event) {
+    const actor = this.document?.actor;
+    if ( !game.user.isGM && actor && !actor.testUserPermission?.(game.user, "LIMITED") ) { lookAt(this); return; }
+    return base.call(this, event);
+  };
+  T.prototype._wodxLookCard = true;
+}
+// Before the first scene is drawn: a token's mouse handler keeps the methods it found when it was drawn
+Hooks.once("setup", installLook);
+Hooks.once("canvasInit", installLook);
+
 /* Phase 7c: routines, places and reactions, built with this module's grid helpers */
 const routines = buildRoutines({MOD, esc, gmIds, isActiveGM, C, chron, profileFor, H3, gridKind, grid, cellOf, cellsAt, topLeftFor, passableFor, stepsFor, stepCost,
   hexHeuristic, cellsFor, walk, approach, yardsBetween, obvious, hiddenByObfuscate});
@@ -1288,6 +1426,7 @@ Hooks.once("init", () => {
   HEARTS.listen();
   FAMILY.listen();
   STANDING.registerSettings();
+  STANDING.listenDeeds();
   cults.registerSettings();
   LEGACY.registerSettings();
   LEGACY.listen();
@@ -1326,6 +1465,7 @@ Hooks.once("init", () => {
       feudsOf: STANDING.feudsOf, feudSidesOf: STANDING.feudSidesOf, feudRows: STANDING.feudRows, rules: STANDING.rules},
     legacy: {pastLives: LEGACY.pastLives, addPastLife: LEGACY.addPastLife, recall: LEGACY.recall, teach: LEGACY.teach, taughtBy: LEGACY.taughtBy, teachingLine: LEGACY.teachingLine,
       web: LEGACY.web, openWeb: LEGACY.openWeb, ideas: LEGACY.ideasNow, rules: LEGACY.rules}, openWeb: LEGACY.openWeb};
+  api.lastWalk = () => lastWalk;
   game.modules.get(MOD).api = api;
 });
 /* Obfuscate and sneaking as token statuses, for the noticing roll (V20 Dark Ages pp. 169, 195, 224-226) */
@@ -1413,14 +1553,16 @@ Hooks.on("renderChatMessageHTML", (msg, el) => {
 Hooks.on("getSceneControlButtons", controls => {
   const tokens = controls.tokens ?? controls.token;
   if ( !tokens?.tools ) return;
+  // B6765: a player's button shows only while the world has its feature on (a switched-off one only said so)
+  const isOn = k => { try { return game.settings.get(MOD, k) !== false; } catch (e) { return false; } };
   tokens.tools.wodxTalk = {name: "wodxTalk", title: "Talk to the person you target, or the nearest one in reach", icon: "fa-solid fa-comments", order: 108,
-    button: true, visible: true, onChange: () => talk.openTalk()};
+    button: true, visible: game.user.isGM || isOn("talkMenu"), onChange: () => talk.openTalk()};
   tokens.tools.wodxOrders = {name: "wodxOrders", title: "Give an order (to a follower who serves your character)", icon: "fa-solid fa-bullhorn", order: 109,
-    button: true, visible: true, onChange: () => orders.openOrders()};
+    button: true, visible: game.user.isGM || isOn("followerOrders"), onChange: () => orders.openOrders()};
   tokens.tools.wodxFollowers = {name: "wodxFollowers", title: "Followers (everyone who serves your character)", icon: "fa-solid fa-users", order: 109.5,
     button: true, visible: true, onChange: () => followers.openFollowers()};
   tokens.tools.wodxRemembered = {name: "wodxRemembered", title: "Who remembers you (people who have not forgotten what you did)", icon: "fa-solid fa-brain", order: 109.6,
-    button: true, visible: !game.user.isGM, onChange: () => MEMORY.rememberedDialog()};
+    button: true, visible: !game.user.isGM && isOn("memory"), onChange: () => MEMORY.rememberedDialog()};
   tokens.tools.wodxNpcs = {name: "wodxNpcs", title: "WoDX NPCs (how NPCs act in combat)", icon: "fa-solid fa-chess-knight", order: 110,
     button: true, visible: game.user.isGM, onChange: () => openNpcPanel()};
   tokens.tools.wodxPlaces = {name: "wodxPlaces", title: "WoDX places (where routines send NPCs)", icon: "fa-solid fa-map-location-dot", order: 111,

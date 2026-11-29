@@ -1,0 +1,22 @@
+{
+ "id": "nightly-overlap",
+ "standing": true,
+ "draft": true,
+ "approval": null,
+ "title": "Nightly book-overlap check of main against the canonical copy",
+ "pc": "Main PC",
+ "class": "overlap-run",
+ "commands": [
+  "powershell -File D:/WoDX/reports/overlap/nightly-overlap.ps1"
+ ],
+ "schedule": "daily 02:41 UTC (needs the scheduled task, RED)",
+ "checks": [
+  "overlap-gate"
+ ],
+ "job": {
+  "actions": [],
+  "paths": [
+   "D:/WoDX/reports/overlap/**"
+  ]
+ }
+}

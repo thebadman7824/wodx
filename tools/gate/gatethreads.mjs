@@ -29,6 +29,9 @@ const createActors = async data => { const made = await Actor.create(data); retu
 async function until(fn, ms = 5000) { const t = Date.now(); while ( Date.now() - t < ms ) { if ( fn() ) return true; await sleep(100); } return !!fn(); }
 
 export async function run() {
+  // WoDX Creation starts after WoDX Chronicle's own ready work, which on a fresh lane can take a while (as
+  // gatecreationload found): wait up to 90 s for its api before the first step
+  for ( const t0 = Date.now(); !game.modules.get("wodx-creation")?.api && Date.now() - t0 < 90000; ) await new Promise(r => setTimeout(r, 500));
   const R = {started: new Date().toISOString(), world: game.world.id, steps: [], errors: [], notes: []};
   const ok = (name, pass, detail = {}) => R.steps.push({name, pass: !!pass, ...detail});
   const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, {error: e.message, stack: String(e.stack).split("\n").slice(0, 3).join(" | ")}); } };
@@ -121,7 +124,7 @@ export async function run() {
       ok("6 window", html.includes("Threads from the past"), {});
     });
 
-    const P = await import(`/modules/${CR}/scripts/first-night-prelude-rules.mjs`);
+    const P = await import(`/modules/wodx-rules/creation/first-night-prelude-rules.mjs`);
     await step("7 guest fit", async () => {
       const f = P.guestFit(1995, {line: "vampire", birthYear: 1170, turnYear: 1197}), n = P.guestFit(1150, {line: "vampire", birthYear: 1170, turnYear: 1197});
       ok("7 guest fit", f.ok && f.as === "elder" && !n.ok, {elder: f, unborn: n});
@@ -141,8 +144,10 @@ export async function run() {
       const i = log.findIndex(e => e.kind === "guest");
       app?.render?.(); await sleep(500);
       const undo = app?.element?.querySelector?.(`[data-action=undo][data-i="${i}"]`);
-      undo?.click(); await sleep(800);
-      const gone = !(game.actors.get(group.id).flags?.[CR]?.ties ?? []).some(t => t.kind === "guest" && t.from === guest.id);
+      // B8171: after gatecleanworld the box is busy (lane 9, 26 Nov: the undo landed after a fixed 800 ms), so wait for it
+      const tieGone = () => !(game.actors.get(group.id).flags?.[CR]?.ties ?? []).some(t => t.kind === "guest" && t.from === guest.id);
+      undo?.click(); await until(tieGone, 8000);
+      const gone = tieGone();
       await app?.close?.();
       ok("8 guest beat", btn && has && i >= 0 && !!undo && gone, {btn, has, logged: i >= 0, undo: !!undo, gone});
     });

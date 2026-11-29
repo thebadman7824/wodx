@@ -1,0 +1,8 @@
+Merge rules for b5d112a8 (base 95a4121a): 17 changed file(s), modules none, 0 gate(s) needed.
+ok   1. Release note
+ok   2. Gate result: no gate needed
+ok   3. File review
+ok   4. Feature registry
+ok   5. Decision numbers
+note 5. the claim registry is not readable here, so blocks were checked against main only; a thread's own run checks the registry too
+Every merge rule is met.

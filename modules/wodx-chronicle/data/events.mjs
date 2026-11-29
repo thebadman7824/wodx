@@ -5,6 +5,7 @@
  * start switched off. `dateNote` says where a book gives no exact date and WoDX picked one (a house rule).
  * Pages: "pdf" is the PDF page, "p." the printed page.
  */
+import {canon} from "../../wodx-rules/chronicle/data/canon/index.mjs";
 export default {
   version: 1,
   events: [
@@ -44,11 +45,11 @@ export default {
     {
       id: "first-conclave", year: 1486, branch: "both", lines: ["vampire"],
       name: "The first Camarilla Conclave",
-      summary: "The sect holds its first Conclave and names its first Justicars.",
+      summary: "The sect holds its first Conclave. Its first justicars are elected later, in 1504 (Archons and Templars).",
       source: "V20 Lore of the Clans pdf 251"
     },
     {
-      id: "thorns", year: 1493, branch: "both", lines: ["vampire"],
+      id: "thorns", year: canon("convention-of-thorns").from, branch: "both", lines: ["vampire"],
       name: "The Convention of Thorns",
       summary: "The Anarch Revolt ends at Thorns. The anarchs who refuse the treaty go on to found the Sabbat; the Assamites are cursed.",
       source: "V20 Lore of the Clans pdf 251"
@@ -76,9 +77,15 @@ export default {
     {
       id: "war-of-tears", year: 1899, branch: "both", lines: ["werewolf"],
       name: "The War of Tears ends",
-      summary: "The Bunyip are hunted out as Europeans settle Australia. No living Bunyip remains.",
+      summary: "The Bunyip are hunted out as Europeans settle Australia. The tribe is broken; a few hold out in the far country.",
       source: "W20 pp. 40-41",
-      dateNote: "W20 gives no end year; 1899 matches the lost-tribe year in era advancement. Rage Across Australia (pdf 24) makes the war itself a single year of killing, and Past Lives (pdf 70) sets the last stand of the Bunyip in 1937; move it to 1937 to follow Past Lives."
+      dateNote: "W20 gives no end year; 1899 is the house year for the war. Rage Across Australia (pdf 24) makes the war itself a single year of killing; the last of the tribe fall in 1937 (bunyip-last-stand, Past Lives pdf 70)."
+    },
+    {
+      id: "bunyip-last-stand", year: 1937, branch: "both", lines: ["werewolf"],
+      name: "The last stand of the Bunyip",
+      summary: "The last Bunyip make their stand in the far country and fall. No living Bunyip remains.",
+      source: "Past Lives pdf 70"
     },
     {
       id: "fourth-great-maelstrom", year: 1916, month: 7, day: 1, branch: "both", lines: ["wraith"],
@@ -87,7 +94,7 @@ export default {
       source: "Wraith 20th p. 39 (pdf 104); Wraith: The Great War pdf 34, 206"
     },
     {
-      id: "second-anarch-revolt", year: 1944, branch: "both", lines: ["vampire"],
+      id: "second-anarch-revolt", year: canon("second-anarch-revolt").from, branch: "both", lines: ["vampire"],
       name: "The Second Anarch Revolt",
       summary: "Anarchs drive the Camarilla out of California and declare the Anarch Free State.",
       source: "V20 p. 44 (pdf 52)"

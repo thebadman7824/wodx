@@ -105,7 +105,7 @@ export async function run() {
     });
 
     await G.step("8. travel by aerodyne", async () => {
-      const R = await import(`/modules/wodx-storyteller/scripts/road-rules.mjs?${Date.now()}`);
+      const R = await import(`/modules/wodx-rules/storyteller/road-rules.mjs?${Date.now()}`);
       const asked = R.tripByDistance({km: 60, road: "water", year: 2030, future: true, want: "aerodyne"});
       const not = R.tripByDistance({km: 60, road: "road", year: 2030, future: true});
       const owned = R.tripByDistance({km: 60, road: "road", year: 2030, future: true, owns: ["aerodyne"]});

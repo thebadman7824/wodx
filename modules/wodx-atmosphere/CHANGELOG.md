@@ -2,6 +2,13 @@
 
 Newest first. Moved from the module table in docs/MODULES.md on 12 November 2026; add each new release at the top.
 
+- 0.18.9 (Imports of the shared terms and the calendar point at the rules core, modules/wodx-rules/core, instead of Chronicle's old copies (B8068). Nothing changes in play)
+- 0.18.8 (This module's rules files moved to the rules core, modules/wodx-rules/atmosphere (B8065), and every import of them points there now. The rules themselves are unchanged. Files the solo-fix work is still editing stay in place until that work merges)
+- 0.18.7 (Plain words (B8142, #2503): the longest setting hints are cut to one plain line)
+- 0.18.6 (Fixes from the first solo test (B8039): no heartbeat or hunger cue while the character is still being made, or while the blood pool has no size yet (#2473))
+- 0.18.5 (Comments no longer name the first chronicle (B7566))
+- 0.18.4 (Aging faces wait while the world is held (final audit, B6759). An era put in force during a hold (a gate, a flashback) no longer rewrites the portraits and face records of every character with an aging face. The faces catch up when the clock moves freely again; Final audit fix. The weather card listed these modifiers and no roll read them (B6796))
+- 0.18.3 (The module description no longer says maps change with the year as if WoDX drew them: places that age switch a scene to later pictures of its map that the Storyteller supplies, by the chronicle's year, and no map is generated in play (the map generators in tools/mapgen run outside the game) (B6669))
 - 0.18.2 (Light from the clock now reaches scenes nobody ticked by hand: an out-of-doors scene (a built street, a solo landing, a setup scene) follows the clock unless the Storyteller unticks "Follow the clock's light" in the Atmosphere window, and the window's box shows that default (B6168))
 - 0.18.1 (Shared terms (B6180-B6199): time units, dice counts, health levels, distance, eras, lines and player characters come from WoDX Chronicle's shared terms instead of a copy of this module's own. Dawn and dusk sounds, the pale edge before sunrise, the cock-crow card and the scene's opening card follow the sun where the scene stands, not the home town's)
 - 0.18.0 (Recorded cues (B6260-B6264): kit folders may hold a cue for the faith of the scene's land (`dawn-islamic.ogg`), a `common` folder holds birdsong, cock-crow and the heartbeat, and `tools/atmosphere/fetch-cues.mjs` fills them from Freesound (CC0 and CC BY only) with credits. The generated cues stay as the fallback)

@@ -8,7 +8,7 @@ import {dirname, join} from "node:path";
 /* The night's work (B6220-B6229): what the Hand did, listed and taken back in one Undo. */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const R = await import(pathToFileURL(join(root, "modules/wodx-chronicle/scripts/nightwork-rules.mjs")));
+const R = await import(pathToFileURL(join(root, "modules/wodx-rules/chronicle/nightwork-rules.mjs")));
 const src = p => readFileSync(join(root, p), "utf8");
 
 /** A small world of plain documents, changed the way Foundry changes them, for the rules to read. */
@@ -183,7 +183,7 @@ test("the wiring: approvals carried out, the clock, the seat's choices, the hand
   assert.match(ap, /export async function markTakenBack/);
   const nw = src("modules/wodx-chronicle/scripts/nightwork.mjs");
   for ( const h of ["preUpdate${type}", "preCreate${type}", "preDelete${type}", "updateWorldTime", "createChatMessage"] ) assert.ok(nw.includes(h), h);
-  assert.match(nw, /hand\.addTool\(\{key: "nightWork"/);
+  assert.match(nw, /addHandTool\(\{key: "nightWork"/);
   assert.match(nw, /wodxNightUndo: true/, "the Undo's own changes are never written down as the Hand's");
   const main = src("modules/wodx-chronicle/scripts/main.mjs");
   assert.match(main, /nightwork: nightwork\.api\(\)/);

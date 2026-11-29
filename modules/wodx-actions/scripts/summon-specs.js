@@ -10,6 +10,16 @@ export const slug = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-
 export const specKey = (line, name) => `${slug(line)}|${slug(String(name ?? "").replace(/^[•\s]+/, ""))}`;
 
 export const SPECS = {
+ "vampire-dark-ages|summon-hellhounds": {
+  "what": "beast",
+  "profile": "servant",
+  "count": {"by": "rage"},
+  "lasts": {"kind": "scene"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "stats": {"attack": "a dog's (VtDA20 p. 397), its Attributes raised to the demon's Rage; bites and claws aggravated"},
+  "page": "VtDA20 p. 402",
+  "note": "B7672: five Essence calls one Hellhound for each dot of the demon's Rage; the book gives no length, so they stay the scene (house reading)."
+ },
  "fae-dark-ages|lesser-hounds-of-hell": {
   "what": "beast",
   "profile": "servant",
@@ -662,6 +672,15 @@ export const SPECS = {
   "page": "DA:W p. 122",
   "note": "Must know the spirit's name. One command, then it departs. Or 2 Gnosis calls every Gaian spirit within a mile. Abusers may be refused."
  },
+ "werewolf-dark-ages|totem-gift": {
+  "what": "spirit",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "task"},
+  "control": {"mode": "none"},
+  "page": "DA:W p. 115",
+  "note": "B6857: the tribal totem, or a servant it sends, acts by its nature on one general wish; one success a distraction, five the totem itself attacking a foe."
+ },
  "werewolf-dark-ages|faerie-aid": {
   "what": "faerie",
   "profile": "called",
@@ -999,6 +1018,15 @@ export const SPECS = {
   "page": "DA Mage p. 135",
   "note": "Battle slain only. One Quintessence per body, up to the successes. Extra successes and Quintessence on one body raise traits. Raised to fight."
  },
+ "mage-dark-ages|horse-bringer": {
+  "what": "animal",
+  "profile": "servant",
+  "count": {"by": "successes"},
+  "lasts": {"kind": "hours", "n": 24},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DA Grimoire p. 86",
+  "note": "B6857: one wild horse (or other beast) a success comes within a day and obeys; rare beasts obey a day a success."
+ },
  "mage-dark-ages|solomonic-summoning": {
   "what": "spirit",
   "profile": "called",
@@ -1144,6 +1172,55 @@ export const SPECS = {
   "page": "DA Grimoire p. 101",
   "note": "Wild places only, one large wolf per success. Willpower 3, Survival 5. Control and duration are not legible in the scan.",
   "unsure": "unsure"
+ },
+ "vampire-dark-ages|minions-of-deep-marmora": {
+  "what": "beast", "profile": "servant", "count": {"by": "successes"}, "lasts": {"kind": "scene"},
+  "control": {"mode": "orders", "orders": "simple"}, "page": "V20 Dark Ages p. 278",
+  "note": "B6855: one minion of the deep a success, up to the blood spent."
+ },
+ "vampire-dark-ages|seal-of-abamixtra": {
+  "what": "corpse", "profile": "servant", "count": {"by": "successes"}, "lasts": {"kind": "until-dismissed"},
+  "control": {"mode": "orders", "orders": "simple"}, "page": "V20 Dark Ages p. 279",
+  "note": "B6855: one corpse a success, one literal command; they do not defend themselves and work until the task is done or they rot."
+ },
+ "vampire-dark-ages|curse-of-the-maelstrom": {
+  "what": "ghost", "profile": "wild", "count": {"by": "successes"}, "lasts": {"kind": "scene"},
+  "control": {"mode": "none"}, "page": "V20 Dark Ages p. 291",
+  "note": "B6855: one Spectre a success, wreaking havoc around the necromancer; they ignore the caller."
+ },
+ "vampire-dark-ages|animate-the-unmoving": {
+  "what": "object", "profile": "servant", "count": {"by": "fixed", "fixed": 1}, "lasts": {"kind": "hours", "n": 1},
+  "control": {"mode": "direct", "range": "sight"}, "page": "V20 Dark Ages p. 299",
+  "note": "B6855: one object for up to an hour, in sight; no more at once than the caster's Intelligence."
+ },
+ "demon-dtf|coherent-light": {
+  "what": "construct",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1, "max": "faith"},
+  "lasts": {"kind": "scene"},
+  "control": {"mode": "direct", "range": "sight"},
+  "roll": {"when": "each-turn", "who": "summoner", "pool": "willpower", "diff": "torment", "fail": "attack-nearest"},
+  "page": "DtF p. 196",
+  "note": "B6852: solid light that acts on the successes as a pool; one level of harm dispels it. The each-turn Willpower roll is the high-Torment form's."
+ },
+ "demon-dtf|possess-plant": {
+  "what": "plant",
+  "profile": "servant",
+  "count": {"by": "successes"},
+  "lasts": {"kind": "scene"},
+  "control": {"mode": "direct", "range": "sight"},
+  "page": "DtF p. 206",
+  "note": "B6852: rooted; strikes with the demon's Willpower as Strength, attack and bashing dice."
+ },
+ "demon-dtf|unlife": {
+  "what": "corpse",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1, "max": "faith"},
+  "lasts": {"kind": "scene"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "roll": {"when": "each-turn", "who": "summoner", "pool": "willpower", "diff": 8, "fail": "attack-nearest"},
+  "page": "DtF p. 209",
+  "note": "B6852: mindless servants, Physical 1 each, no wound penalties, 10 levels to destroy; Willpower 7 a command. The each-turn Willpower 8 is the high-Torment form's, against frenzy."
  },
  "demon-dtf|animate": {
   "what": "object",
@@ -1510,6 +1587,15 @@ export const SPECS = {
   "persist": true,
   "page": "MtR p. 122",
   "note": "Cast over a dying person, who passes in peace while their shadow-soul stays there as a strong spirit harming the living. Necromancy binds it."
+ },
+ "kuei-jin-kote|cleave-the-demon": {
+  "what": "spirit",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1, "max": 1},
+  "lasts": {"kind": "scene"},
+  "control": {"mode": "direct"},
+  "page": "KotE p. 120",
+  "note": "B6857: the soul that loses the Hun-P'o contest leaves the body as a Yin- or Yang-spirit in the Mirror Lands, within 500 feet, with the vampire's Chi and Willpower (Hun as Gnosis or P'o as Rage); at zero Chi it goes to Yomi and the body falls into torpor."
  },
  "kuei-jin-kote|spirit-caul": {
   "what": "spirit",
@@ -2116,7 +2202,142 @@ export const SPECS = {
    "rankText": "4 Gaffling, 5 Jaggling, 7 totem avatar, 8-9 Incarna, 10 Celestine"
   },
   "page": "W20 p. 212",
-  "note": "Checked: the spirit cannot escape its caller and must attend, but nothing binds it to obey. Success count sets only its attitude."
+  "note": "Checked: the spirit has to come to its caller and cannot slip away, but nothing makes it obey. Success count sets only its attitude."
+ },
+ "vampire-dark-ages|unleash-the-dark-soul": {
+  "what": "shade",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "night"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 105",
+  "note": "B7697: the slain mortal's shadow serves until dawn: it spies, passes through matter and speaks mind to mind."
+ },
+ "vampire-dark-ages|recall-the-bloody-deed": {
+  "what": "demon",
+  "profile": "wild",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "days", "perSuccess": true},
+  "control": {"mode": "none"},
+  "page": "DAC 2002 p. 106",
+  "note": "B7697: a minor demon in the victim's likeness hunts the killer for a day and a night a success; it heeds no one."
+ },
+ "vampire-dark-ages|call-an-insignificant-demon": {
+  "what": "demon",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "task"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 107",
+  "note": "B7697: successes set how far it serves (the Storyteller's call); a failure wastes the night and a botch makes it attack."
+ },
+ "vampire-dark-ages|call-a-least-demon": {
+  "what": "demon",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "task"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 107",
+  "note": "B7697: successes set how far it serves (the Storyteller's call); a failure wastes the night and a botch makes it attack."
+ },
+ "vampire-dark-ages|call-a-lesser-demon": {
+  "what": "demon",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "task"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 107",
+  "note": "B7697: successes set how far it serves (the Storyteller's call); a failure wastes the night and a botch makes it attack."
+ },
+ "vampire-dark-ages|call-a-minor-demon": {
+  "what": "demon",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "task"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 107",
+  "note": "B7697: successes set how far it serves (the Storyteller's call); a failure wastes the night and a botch makes it attack."
+ },
+ "vampire-dark-ages|call-a-specific-demon": {
+  "what": "demon",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "task"},
+  "control": {"mode": "none"},
+  "page": "DAC 2002 p. 107",
+  "note": "B7697: a named demon who wants sacrifices and serves only its own ends; a botch makes it attack."
+ },
+ "vampire-dark-ages|animate-host": {
+  "what": "corpse",
+  "profile": "servant",
+  "count": {"by": "blood-spent"},
+  "lasts": {"kind": "rounds", "perSuccess": true},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 84",
+  "note": "B7699: a corpse a blood point, a turn a success; gone at Incapacitated."
+ },
+ "vampire-dark-ages|death-shroud": {
+  "what": "double",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "hours", "perSuccess": true},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 87",
+  "note": "B7699: the subject's own shadow, an hour a success; if it dies the caster loses half their Willpower."
+ },
+ "vampire-dark-ages|night-shades-servants": {
+  "what": "shade",
+  "profile": "servant",
+  "count": {"by": "willpower-spent", "max": 3},
+  "lasts": {"kind": "night"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 87",
+  "note": "B7699: up to three shadow servants, a Willpower point and five blood points each, until dawn."
+ },
+ "vampire-dark-ages|corrupt-construction": {
+  "what": "construct",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "until-destroyed"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 96",
+  "note": "B7699: one grafted guardian; the book gives an hour to a year by successes, so the Storyteller ends it."
+ },
+ "vampire-dark-ages|inscribe-the-forgotten-names": {
+  "what": "beast",
+  "profile": "called",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "scene"},
+  "control": {"mode": "none"},
+  "page": "DAC 2002 p. 100",
+  "note": "B7699: the ancient beast comes within the scene, unbound, and must be appeased."
+ },
+ "rituals-v20-dark-ages|bind-the-familiar-infernal": {
+  "what": "demon",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "until-destroyed"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 108",
+  "note": "B7697: a minor imp in an animal's body serves faithfully as a familiar."
+ },
+ "rituals-v20-dark-ages|blood-imp": {
+  "what": "construct",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "night"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 108",
+  "note": "B7697: a homunculus of the caster's blood for one night; it carries and spies but does not fight."
+ },
+ "rituals-v20-dark-ages|vile-swarm": {
+  "what": "swarm",
+  "profile": "servant",
+  "count": {"by": "fixed", "fixed": 1},
+  "lasts": {"kind": "upkeep"},
+  "control": {"mode": "orders", "orders": "simple"},
+  "page": "DAC 2002 p. 109",
+  "note": "B7697: kept hidden while the caster concentrates, a Willpower point an hour; only fire or great destruction stops it."
  }
 };
 

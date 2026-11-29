@@ -13,13 +13,14 @@
  *
  * Built by main.js with its helpers (ctx). Pure rules: kote-rules.js.
  */
-import * as NPW from "./npc-power-rules.js";
+import * as NPW from "../../wodx-rules/actions/npc-power-rules.js";
 import * as LIM from "./limits.js";
-import * as K from "./kote-rules.js";
+import * as TH from "./trait-hooks.js";
+import * as K from "../../wodx-rules/actions/kote-rules.js";
 import * as KA from "./kote-arts.js";
 import * as EF from "./effects.js";
 import { searchBox } from "../../wodx-chronicle/scripts/search.mjs";
-import {DAY} from "../../wodx-chronicle/scripts/terms.mjs";
+import {DAY} from "../../wodx-rules/core/terms.mjs";
 
 const MOD = "wodx-actions";
 const n = v => { const x = parseInt(v); return Number.isFinite(x) ? x : 0; };
@@ -161,12 +162,14 @@ export function build(ctx) {
             let body = `<div class="vta-sec">${it ? `<b>${esc(it.name)}</b>: ` : ""}${n(fd.k)} ${KIND[kind]} Chi.</div>`, rolls = [];
             if (def?.kind === "demon" || kind === "demon") {
                 const h = await rollPool(i.v.hun, Math.max(2, i.v.po || 6)); rolls.push(h.roll);
-                body += rollBlock("Hun harnesses the P'o", h) + `<div class="vta-res ${h.successes ? "good" : "bad"}">${h.successes ? "A controlled frenzy: the Hun keeps the body." : "The P'o takes the body while the Demon Art is used."}</div>`;
+                body += rollBlock("Hun harnesses the P'o", h) + `<div class="vta-res ${h.successes ? "good" : "bad"}">${h.successes ? "A controlled frenzy: the Hun keeps the body." : "The P'o holds the body for as long as the Demon Art runs."}</div>`;
             }
             let got = 1;
             if (n(fd.dice)) {
-                const r = await rollPool(n(fd.dice), n(fd.diff) + lim.diff); rolls.push(r.roll);
-                body += rollBlock(pw ? esc(pw.name) : it ? esc(it.name) : "The roll", r, lim.diff ? [(lim.label || `Drained +${lim.diff}`)] : []);
+                // B6662: the target's ward or Magic Resistance makes a Kuei-jin power on them harder
+                const rm = TH.targetResist(actor, ["magic"]);
+                const r = await rollPool(n(fd.dice), n(fd.diff) + lim.diff + n(rm.diff)); rolls.push(r.roll);
+                body += rollBlock(pw ? esc(pw.name) : it ? esc(it.name) : "The roll", r, [...rm.parts, ...(lim.diff ? [(lim.label || `Drained +${lim.diff}`)] : [])]);
                 got = r.botch ? 0 : r.successes;
                 if (r.botch && i.temp.length) {
                     const ex = K.chiExplosion({ yin: i.v.yin, yang: i.v.yang, yinChi: i.chi.yin - (kind === "yin" ? n(fd.k) : 0), yangChi: i.chi.yang - (kind === "yang" ? n(fd.k) : 0) });

@@ -16,12 +16,12 @@
  * grade), and the goods in containers become the everyday goods of that year where the scene stands. A second card
  * says what changed, names what has nothing like it in that year, and has Undo.
  */
-import * as AR from "./anachronism-rules.mjs";
-import {MOD} from "./extras-rules.mjs";
+import * as AR from "../../wodx-rules/sheets/anachronism-rules.mjs";
+import {MOD} from "../../wodx-rules/sheets/extras-rules.mjs";
 import {look, loadGoods} from "./extras.mjs";
+import {isLiveWorld} from "../../wodx-rules/chronicle/live-worlds.mjs";
 
-const LIVE_WORLDS = ["rothenstein-live"];
-const isLive = () => LIVE_WORLDS.includes(game.world?.id) || !!game.world?.flags?.wodx?.liveWorld;
+const isLive = () => isLiveWorld(game.world); // B7564: the one shared list
 const isActiveGM = () => !!game.user?.isGM && (game.users?.activeGM ? game.users.activeGM.id === game.user.id : true);
 const chron = () => game.modules.get("wodx-chronicle")?.api;
 const esc = v => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
@@ -263,7 +263,7 @@ const soon = () => { clearTimeout(timer); timer = setTimeout(() => check().catch
 
 export function setup() {
   game.settings.register(MOD, "anachronism", {
-    name: "Anachronism check", hint: "When the clock jumps a year or more, or the era changes, tell the Storyteller which possessions of the player characters, and which things on the maps, are out of their time. Automatic: on, except in the Live world.",
+    name: "Anachronism check", hint: "When time jumps or the era changes, tells the Storyteller which things are out of their time.",
     scope: "world", config: true, type: String, default: "auto", choices: {auto: "Automatic", on: "On", off: "Off"}
   });
   game.settings.register(MOD, "anachronismAt", {scope: "world", config: false, type: Object, default: {}});

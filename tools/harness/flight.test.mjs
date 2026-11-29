@@ -1,14 +1,15 @@
 // Flying cars and flight for every aircraft (B6620-B6629).
+import "./win-paths.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {readFileSync} from "node:fs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const F = await import(join(root, "modules/wodx-interactables/scripts/flight-rules.mjs"));
-const C = await import(join(root, "modules/wodx-interactables/scripts/chase-rules.mjs"));
-const IR = await import(join(root, "modules/wodx-interactables/scripts/interact-rules.mjs"));
-const MR = await import(join(root, "modules/wodx-paperdoll/scripts/mount-rules.mjs"));
+const F = await import(join(root, "modules/wodx-rules/interactables/flight-rules.mjs"));
+const C = await import(join(root, "modules/wodx-rules/interactables/chase-rules.mjs"));
+const IR = await import(join(root, "modules/wodx-rules/interactables/interact-rules.mjs"));
+const MR = await import(join(root, "modules/wodx-rules/paperdoll/mount-rules.mjs"));
 MR.learn(JSON.parse(readFileSync(join(root, MR.FOLDER, "mounts.json"), "utf8")));
 
 test("the flying cars exist only on the Future Darkness branch, with their book figures (B6620, B6621)", () => {

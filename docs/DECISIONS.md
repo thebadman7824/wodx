@@ -6,7 +6,7 @@ Decisions taken while building. The master plan's review table holds the design 
 
 Each block of numbers, what it covers and the modules it touches. Claim a block with tools/decisions/claim.mjs when work starts and write the decisions in a fragment under changes/decisions; tools/release/merge-stamp.mjs adds the row and the sections when the branch merges (docs/WORKFLOW.md, B3081, B3082); the harness (tools/harness/decisions-index.test.mjs) fails if a decision falls outside every row, rows overlap or the next free block is already used.
 
-Next free block: B6580
+Next free block: B8220
 
 <!-- decision-index:start -->
 | Block | Feature | Modules |
@@ -329,7 +329,7 @@ Next free block: B6580
 | B5980-B5989 | Lone Chronicle step 3: the oracle, the Leads page and night encounters on the map (used B5980-B5985) | Solo |
 | B5990-B5999 | Say or Do: full sentences and grieving (Ben's picks on law sentences and heartbreak) (used B5990-B5992) | Chronicle, NPC, Actions |
 | B6000-B6019 | Rituals and powers that really work: every effect read by a roll, soak, token or map system (used B6000-B6018) | Actions, Combat |
-| B6020-B6039 | Re-audit of marks and flags that nothing reads (non-power systems) (used B6020-B6034) | Combat, Chronicle, Actions, Storyteller |
+| B6020-B6039 | Re-audit of marks and flags that nothing reads (non-power systems) (used B6020-B6038) | Combat, Chronicle, Actions, Storyteller |
 | B6040-B6049 | Lone Chronicle step 4: the director, experience from the night's log, the recap (used B6040-B6049) | Solo |
 | B6050-B6059 | gate7b fresh arena each run (used B6050-B6051) | tools (gates) |
 | B6060-B6069 | Split the line skins stylesheet: each line's skin loads only when needed (used B6060-B6063) | Sheets |
@@ -338,6 +338,7 @@ Next free block: B6580
 | B6100-B6109 | Wraith 20th named Artifacts (forge, Skin, Spectre) and souled relics on the crafting table, with real Use powers and looks (used B6100-B6104) | Library, Creation |
 | B6110-B6129 | Line sheets move to ApplicationV2 (the newer sheet engine), one line at a time (used B6110-B6114) | System fork, Sheets, Chronicle |
 | B6130-B6139 | The eight held-back world timeline readings after the book check (used B6130-B6132) | Chronicle |
+| B6140-B6149 | Sprite tokens: own sprite automatically, door work plays moves, sprite check gate (used B6140-B6148) | Paperdoll, Interactables, PC job runner |
 | B6150-B6154 | Done-claims audit fixes for WoDX Combat: hook relay, knockdown, full defence, body conditions, extra-action pass (used B6150-B6154) | Combat, Paperdoll, Actions |
 | B6155-B6159 | Done-claims audit fixes for WoDX Actions (Golconda caps, the day's sleep in every window, conditions on rolls, frenzy held turn by turn, the inner voice) (used B6155-B6159) | Actions, system fork |
 | B6160-B6164 | Done-claims audit fixes for WoDX Chronicle (ghoul feeding, derangement bouts, skip and hold, looks, patrons) (used B6160-B6164) | Chronicle |
@@ -364,11 +365,129 @@ Next free block: B6580
 | B6490-B6499 | pc queue ageing (used B6490) | tools (pcq) |
 | B6500-B6509 | lanes ignore the dawn and dusk move and session id (used B6500) | tools (lanes) |
 | B6510-B6519 | Map generator licence label: the town layout port is GPL-3.0 (used B6510) | tools/mapgen |
-| B6520-B6529 | Graphics card heat watch; blind naming test on the PC; gates that failed on main (used B6520-B6525) | tools (pcq, vision, gate), NPC |
+| B6520-B6529 | Graphics card heat watch; blind naming test on the PC; gates that failed on main; gates jobs share one list over the lanes; lane 6 kept for the local agents (used B6520-B6527) | tools (pcq, vision, gate, lanes), NPC |
 | B6530-B6539 | Lone Chronicle step 5: frenzy by the game, torpor, death and heirs, sleeping the years (used B6530-B6536) | Solo |
-| B6540-B6549 | Names follow customs everywhere: more peoples dated, Sámi and Khmer lists to 300 (used B6540-B6546) | Creation |
+| B6540-B6549 | Names follow customs everywhere: more peoples dated, short lists to 300 (used B6540-B6547) (used B6540-B6547) | Creation |
 | B6550-B6569 | Dark Ages fae: Dominion cantrip presets, sprite Charms, Treasures (DA:Fae and C20) (used B6550-B6566) | Actions |
 | B6570-B6579 | Book check: Senses page refs and the eight World of Darkness timeline cards (used B6570-B6576) | Senses, Chronicle |
+| B6580-B6589 | Every line equal, second pass: no menu entry that only posts text (used B6580-B6587) | Actions |
+| B6590-B6619 | Technica, the Cyberpunks' Discipline, tied into the Net (used B6590-B6612) | Otherworlds, Chronicle, Creation |
+| B6640-B6659 | Rothenstein encounters in play (Volume Two picks v1-v6) and twists on the map (Volume Three picks x1-x5) (used B6640-B6654) | Chronicle |
+| B6660-B6669 | Audit recheck: the last partly-working claims (Dazed and a failed stand-up hold the turn, ward and conditions on every roll, aftercare for every NPC, hunters and bodies, death sentence in custody, era switches, wording, medieval gaol) (used B6660-B6669) | Combat, Actions, Sheets, NPC, Storyteller, Chronicle, Atmosphere, Interactables |
+| B6710-B6719 | Solo second walk fixes: hunger banner waits for the wizard, Foundry's User Configuration closes on arrival, walk confirms the Storyteller tools (used B6710-B6712) | Senses, Solo |
+| B6720-B6729 | Final systems audit, worker 1: the system fork (worldofdarkness) (used B6720-B6729) | System (worldofdarkness 7.3.2-wodx.17), Actions, Chronicle |
+| B6730-B6739 | Final systems audit (worker w2): WoDX Actions powers that only said they worked (used B6730-B6739) | Actions, Combat |
+| B6740-B6749 | Final systems audit, WoDX Chronicle (worker w3) (used B6740-B6748) | Chronicle |
+| B6750-B6759 | Final audit of WoDX Storyteller: approvals that change the world, the archive through a hold, the Banality panel (used B6750-B6759) | Creation, Storyteller, Actions, Solo, NPC, Atmosphere |
+| B6760-B6769 | Final systems audit, WoDX NPC and WoDX Voices (used B6760-B6768) | NPC, Voices, Chronicle, Creation |
+| B6770-B6779 | Final systems audit, worker w6 (Creation, Sheets, Library) (used B6770-B6779) | Creation, Sheets, Library, NPC, tools |
+| B6780-B6789 | Final systems audit w7: Combat, Targeting, Paperdoll, Interactables (used B6780-B6789) | Combat, Paperdoll, Interactables |
+| B6790-B6799 | Final systems audit w8: Otherworlds, Senses, Atmosphere, Solo (used B6790-B6799) | Senses, Otherworlds, Atmosphere |
+| B6810-B6814 | Final systems audit: lead's own fixes (used B6810-B6814) | Actions, Combat, NPC, Library, Chronicle |
+| B6815-B6819 | Final audit, second sweep (worker b): fixes in the system's health track, Library weights and Paperdoll faces (used B6815-B6819) | System, Library, Paperdoll |
+| B6850-B6879 | Final systems audit (worker w2, second pass): powers that only told now apply (used B6850-B6858) | Actions, Combat, Chronicle |
+| B6880-B6889 | Second PC runner: lane 7 takes only small named-gate jobs (used B6880-B6887) | tools (PC job queue, testbed lanes) |
+| B6890-B6894 | Final audit, second sweep (worker c): fixes in the NPC, Otherworlds and Paperdoll rules (used B6890) | NPC |
+| B6895-B6898 | Final audit, second sweep (worker d): fixes in the rules at a glance, the solo director and the market news (used B6895-B6897) | Storyteller, Solo |
+| B6899 | Audit coverage check: every script file needs a verdict before an audit claims full coverage (used B6899) | Tools |
+| B6900-B6902 | Final audit, second sweep (worker e): fixes in the Effect window's area cost, the Storyteller's ritual list and the black-powder locks (used B6900-B6902) | Actions, Combat |
+| B6903-B6904 | Audit coverage of every tracked file: asset and per-kind checks (used B6903-B6904) | Tools |
+| B6905-B6906 | Final audit, second sweep (worker f): seat titles in faction politics, the system's settings check on load (used B6905-B6906) | NPC, System |
+| B6907-B6909 | Final audit, third sweep (worker h): the system's licence path and the era timeline desk's rebuild line (used B6907-B6908) | System, docs |
+| B6910-B6912 | Delete 38 dead files; timeline rulings carried into deconflict.py | system, tools, docs |
+| B6913-B6919 | Gate fixes after full gate run 1771 | wodx-otherworlds, tools |
+| B6920-B6929 | Final audit desk rulings: Labyrinth Angst, lunge and hook, Bodach health, interactables hooks, Boggan no-botch, Tzimisce soil | Actions, Combat, Chronicle, Interactables, system |
+| B6930-B6939 | Final Audit Desk rulings, worker B (ghoul switch, feud year, faith founding, Lyon 2039, rising heat, Net burn, fae exports, demon powers) (used B6930-B6935) | Chronicle, Otherworlds, Actions |
+| B6940-B6949 | Final Audit Desk rulings (lead part) | system, all modules (comments only), tools, docs |
+| B6950-B6959 | Gate run 1774 fixes | wodx-sheets, wodx-chronicle, tools |
+| B6960-B6969 | Gate run 1779 fixes | tools |
+| B6970-B6979 | Gate diagnostics, lane snapshot, truth relay fighter (used B6970-B6972) | tools |
+| B6980-B6989 | PC queue: jobs can name the other PCs' lanes (used B6980) | tools |
+| B6990-B6999 | Final audit leftovers: the disarm relay, queue gates on the Balanced start, and the runner's reload check (used B6990-B6994) | Interactables |
+| B7000-B7009 | Merge rules: CI blocks a pull request without its note, gate result and file reviews (used B7000-B7006) | tools |
+| B7010-B7019 | PC gates queue themselves on every pull request, from a locked-down runner on the Secondary PC (used B7010-B7011) | tools |
+| B7020-B7029 | Nightly full gate run on the Secondary PC, and its PC runner at below-normal priority (used B7020-B7021) | tools |
+| B7060-B7079 | Game improvements: a test-gaps report that never writes zeros, the powers inventory (used B7060-B7067) | tools |
+| B7080-B7109 | Rules as data: Path bearings first, then kith, totems, fetishes, Thaumaturgy and factions as data tables (used B7080-B7093) | Actions |
+| B7110-B7119 | Dark Ages fae exports wired into play (used B7110-B7114) | Actions |
+| B7120-B7129 | Weekly review picks st1 and ac1 (17 November): difficulty past 10, trying again (used B7120-B7121) | Chronicle, NPC, Otherworlds, Combat, Actions, Sheets, system fork |
+| B7130-B7139 | Weekly review picks mc1, mc2, so1, st2 (17 November): weights on land, willing teachers, oracle, Voices freeze (ch1 came with the chronicle packs, PR 2098) (used B7130-B7134) | Combat, Creation, NPC, Solo |
+| B7140-B7159 | Finish-Line Phase 0: the feature registry, gate strength, merge rule 4, decision-number check, PC upkeep warning (used B7140-B7149) | tools (registry, merge rules), docs |
+| B7160-B7169 | Solo play testing: release-candidate build for the solo world and Report a problem (used B7160-B7163) | Solo |
+| B7170-B7179 | Chronicle canon: shared dates in one checked file, with a guard test (used B7170-B7177) | Chronicle, NPC, Storyteller, Creation, tools (harness) |
+| B7180-B7189 | Gate trust, first piece: the runner puts back document flags; a renamed decision fragment no longer clashes (used B7180-B7181) | tools (lanes, merge rules) |
+| B7190-B7199 | Gate trust: reset first, sheets and placed documents put back, busy runners take new lane tools (used B7190-B7194) | tools (pcq runner, lanes) |
+| B7200-B7209 | Gate runs that stop getting stuck: drift ignore list, hang watch, merge train (used B7200-B7209) | tools (testbed lanes, PC job queue) |
+| B7210-B7219 | Gate cleanup: corruption and upkeep start from a known table (used B7211-B7212) | tools (gates) |
+| B7220-B7229 | Gate runner and merge train upkeep: lane tests queued as jobs, hang watch merge (used B7220) | tools (PC job queue) |
+| B7230-B7239 | Gate runs put back what a gate leaves in the page: hooks, timers, swapped functions (used B7230) | tools (testbed lanes) |
+| B7240-B7249 | Cloud lane 9: headless Foundry gates in cloud threads (used B7240-B7243) | tools (testbed lanes) |
+| B7250-B7259 | gatevoices reads the Voices api against its start (used B7250) | tools (gates) |
+| B7260-B7279 | Master Plan gaps: languages in chat, the sheet's second page and the archive of the dead through real clicks (used B7260-B7271) | Chronicle, Sheets, Creation |
+| B7290-B7299 | PC watcher: ComfyUI off between renders is normal (used B7290-B7297) | tools (pcq) |
+| B7300-B7309 | Cloud lane 9 loads the PC world and modules (used B7300) | tools (testbed lanes) |
+| B7310-B7319 | gatetruthactions step 6 and gate7b name what moved the fight (used B7310-B7312) | tools (gates) |
+| B7320-B7329 | gate7b names what stops the runner's flight (used B7321-B7323) | tools (gates) |
+| B7330-B7339 | No gate run is wasted on a commit its pull request has already moved past (used B7330-B7332) | tools |
+| B7340-B7349 | Less lane time lost: restarts resume, idle lanes join, main failures are not proved again (used B7340-B7342) | tools |
+| B7350-B7359 | One priority order for every project process (used B7350-B7356) | tools |
+| B7380-B7389 | Gate recheck no longer faults every failing job (stopped is not defined) (used B7380) | tools |
+| B7390-B7399 | The merge-train push guard counts only pushes made while the label was on (used B7390) | tools |
+| B7420-B7429 | Urgent merges never stall: urgent train label, cloud merge rule for runner fixes, watcher alert for green unmerged pull requests (used B7420-B7422) | tools |
+| B7430-B7439 | Train guard ignores main's commits in a merge-main push (used B7430) | tools |
+| B7440-B7449 | Gate time cuts: gate times, order faults, reruns after main moves, tier-1 PR gates, nightly blame and skip, merge-train batches; the runner follows registry/priorities.json (queue order, windows, train clock) (used B7440-B7449) | tools |
+| B7460-B7469 | One nightly run, and the Main PC RAM install window (used B7460-B7461) | tools |
+| B7470-B7479 | gatetruthstoryteller step 3 waits for the convened record (used B7470) | tools |
+| B7480-B7489 | Bug tracking: one GitHub issue per bug, registry faults link issue numbers (used B7480) | docs |
+| B7490-B7499 | Chronicle packs: Rothenstein in a module of its own, engines read the chronicle in play (used B7490-B7493) | Rothenstein, Chronicle, Storyteller |
+| B7500-B7509 | The Secondary PC drives the merge train while the Main PC is down (used B7500) | tools |
+| B7510-B7519 | GPU guard in the repo, reading the GPU order from the priority file (used B7510) | tools |
+| B7520-B7529 | The gate recheck runs a flaky gate on main, so a fault main has too does not hold a pull request (used B7520-B7521) | tools |
+| B7530-B7539 | Cult worship goes to a place of worship (used B7530) | NPC |
+| B7540-B7549 | Recheck: each side's first run gets a full deploy (used B7540) | tools (pcq) |
+| B7550-B7559 | The PC watcher reads the merge train from the PC that drives it (used B7550) | tools |
+| B7560-B7569 | Clean template world and names out of shared code: wodx-clean, gatecleanworld, one Live list (used B7560-B7566) | Chronicle, Actions, Sheets, Creation, Atmosphere, Combat, NPC, Solo, Storyteller, tools |
+| B7570-B7579 | Close this chronicle, next book or close at a book's end, carry to a new chronicle (Chronicle Packs Desk c1, c2, c3) (used B7570-B7575) | Chronicle, Storyteller, tools |
+| B7580-B7589 | run-gate puts late settings back, so gatebattle no longer leaves a lane drifted (PR 2047, first written as B7320) (used B7580) | tools |
+| B7590-B7599 | No gate run on a pull request the train has already merged (PR 2112, first written as B7400) (used B7590) | tools |
+| B7600-B7609 | Small talk and coin by home region (Chronicle Packs Desk d3) (used B7600-B7603) | NPC |
+| B7610-B7619 | Chronicle-local hooks: feasts, seat titles, languages, caern seeds, hunters' start (Chronicle Packs Desk d1) (used B7610-B7616) | Chronicle, Storyteller |
+| B7620-B7629 | The Main PC drives the merge train again after its repair (used B7620) | tools |
+| B7630-B7649 | Dark Ages depth desk: a Road's walkers in a town (used B7630-B7649) | NPC, Actions |
+| B7650-B7659 | gate7b pins the turn conductor; derange and powder name what changed (used B7651-B7656) | tools (gates) |
+| B7660-B7709 | V20 Dark Ages full check: gaps from the rule-by-rule pass (used B7660-B7703) | Creation, Chronicle, Actions, NPC, Combat |
+| B7720-B7729 | New PC: lane 10 and its runner (used B7720-B7722) | tools |
+| B7730-B7739 | gates: apipaths money path, vehicles ram retries, powder names who deleted the gun (used B7731-B7735) | wodx-npc, tools (gates) |
+| B7750-B7759 | Improvement desk picks of 23 November 2026: Road and domain connections, the season turn, the daily PC tally (used B7750-B7755) | Actions, Creation, Sheets |
+| B7760-B7769 | Merge train speed: New PC lanes 11-13, small runners defer PR gate runs (used B7760-B7762) | tools |
+| B7770-B7779 | gates: systemrolls and gate-maps order faults, batch-create order in six more gates (used B7771-B7773) | tools (gates) |
+| B7780-B7789 | Map blueprints: every map planned as a true-size plan before its art (used B7780-B7784) | tools |
+| B7790-B7799 | Map blueprints: tier 1 hand pass, roads and rivers, the Book 1 places drawn (used B7790-B7793) | tools |
+| B7800-B7809 | Book 1 on the omnibus calendar: two years, the Rudý Hospodář, one twist a month (used B7800-B7807) | Rothenstein, Chronicle, Otherworlds |
+| B7810-B7819 | Map blueprints: valley travel map, tier 2 hand pass (used B7810-B7811) | tools |
+| B7820-B7829 | Scorecard gaps: Mockery Breed healing, creation totals for Kinain, HH2, sorcerers, mortals, Kinfolk (used B7820-B7822) | Actions, Chronicle, Creation |
+| B7830-B7839 | Scorecard gap 9: overheard talk gated, and a fix to its window (used B7831-B7839) | NPC |
+| B7840-B7849 | Revenant families in every era and their weaknesses in play (used B7840-B7848) | Creation, Actions, Chronicle, NPC |
+| B7850-B7859 | gates: gatedach8 step 5b victim back inside the swarm, detail for gatespritelife step 3 (used B7851-B7853) | tools (gates) |
+| B7860-B7909 | Splat depth build: a Dark Ages mage's household and standing (desk item mage-household) (used B7860-B7909) | Actions, Chronicle |
+| B7910-B7919 | PC runners: the New PC first for pull request gate runs (used B7911) | tools (pcq) |
+| B7920-B7959 | Splat depth build, part 2: the infernal thrall of Dark Ages: Devil's Due (desk item infernal-voss); a mage's wonders and Tass (desk item mage-wonders); the missing merits, flaws, Blessings and Curses of the Dark Ages line books (desk item fill-lists) (used B7920-B7940) | Actions, Chronicle, Storyteller, Rothenstein |
+| B7960-B7969 | Merge train and PC runner fixes for issues 2121 and 2393 (used B7960-B7961) | PC tools |
+| B7980-B7989 | gates: gatespritecheck sees the routine walk (Paperdoll pose flags keep the move) (used B7980-B7986) | Paperdoll |
+| B8000-B8009 | The New PC drives the merge train, the Main PC is its backup (used B8000) | tools |
+| B8010-B8019 | The New PC turns its merge train on (step 2 of the move) (used B8010) | tools |
+| B8020-B8029 | Merge rules: release notes of a stamped branch are read inside a train batch (used B8020-B8026) | tools (release) |
+| B8030-B8059 | Fixes from the first solo test (25 Nov): making the character, feeding, the Road, the law, travel and the design requests (used B8030-B8059) | Creation, Actions, Solo, Storyteller, Chronicle, Combat, NPC, Sheets, Interactables, Targeting, Paperdoll, Atmosphere, Senses |
+| B8060-B8089 | Rules core: one Foundry-free rules package (used B8060-B8069) | Rules, Actions, Chronicle, Creation, Interactables, Library, NPC, Otherworlds, Rothenstein, Sheets, Storyteller |
+| B8090-B8099 | Solo test desk picks: action priority, item tags, lifespan, dark interiors, teachers, time dial (used B8090-B8098) | Actions, Chronicle, Combat, Creation, Library, NPC, Senses, Solo |
+| B8100-B8109 | Sprite tokens resumed (PR 1597): new characters, NPCs and kept looks get their sprites by themselves (used B8100-B8101) | Paperdoll, PC job runner |
+| B8120-B8129 | Inventory desk picks: starting kit, NPC things at first meeting, drop and pick up with icons (used B8120-B8122) | Creation, Actions, Interactables, Sheets |
+| B8130-B8139 | Fewer merge train ejects: push guard, review-list fragments, conflicts the train settles, label on green (used B8130-B8134) | tools (git hooks, release, pcq) |
+| B8140-B8149 | Solo test fixes part 4: what fits, region lifepath, plain settings, NPC pace, 1197 clothing (used B8140-B8144) | Actions, Creation, Combat, NPC, Library, Chronicle, Senses, Sheets, Solo, Storyteller and others (setting hints) |
+| B8160-B8169 | Off-screen lives on a one-year Pass the years (used B8160-B8161) | NPC |
+| B8170-B8179 | Merge train batches of up to five (used B8170-B8172) | Repository workflow |
+| B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
+| B8190-B8219 | Status file wording follows decision A (used B8190-B8205) | tools |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -1298,7 +1417,7 @@ House rule. The Storyteller picks the ground each turn: open country, a road, to
 Reverse: GROUNDS and LIT_FROM in chase-rules.mjs.
 
 ## B913. Flat out, falls and crashes in a chase (2026-11-11)
-Going flat out is +3 difficulty, the books' "fast while losing pursuers" (V20 core printed p. 258, V20 Dark Ages printed p. 335). A motor vehicle flat out goes 30 mph past its safe speed, never past its top: the book's +1 difficulty for each 10 mph over the safe speed is taken as the same +3, not added to it (house reading). Anything else flat out is half as fast again (house rule). The books give no crash damage. A botch on a horse, a mule, a bicycle or a motorcycle throws the rider; in a car or a motorboat it is a crash; both roll as falling (V20 core printed p. 296): one die of bashing for each 10 mph, one to ten, and ten dice are lethal, as a fall of 100 feet (house reading). The Storyteller applies the damage from a button on the card. A rider who catches someone gets +1 damage die for each turn spent at speed, five at most, on the first blow (mounted combat, V20 Dark Ages printed p. 398); the card says so.
+Going flat out is +3 difficulty, the books' "fast while losing pursuers" (V20 core printed p. 258, V20 Dark Ages printed p. 335). A motor vehicle flat out goes 30 mph past its safe speed, never past its top: the book's +1 difficulty per 10 mph above the safe speed is taken as the same +3, not added to it (house reading). Anything else flat out is half as fast again (house rule). The books give no crash damage. A botch on a horse, a mule, a bicycle or a motorcycle throws the rider; in a car or a motorboat it is a crash; both roll as falling (V20 core printed p. 296): one die of bashing for each 10 mph, one to ten, and ten dice are lethal, as a fall of 100 feet (house reading). The Storyteller applies the damage from a button on the card. A rider who catches someone gets +1 damage die for each turn spent at speed, five at most, on the first blow (mounted combat, V20 Dark Ages printed p. 398); the card says so.
 
 Reverse: OVER_SAFE, crashDice and crashType in chase-rules.mjs; FLAT_OUT for the difficulty.
 
@@ -4605,7 +4724,7 @@ By default it is not kept in Russia and Central Asia from 1929 to 1990 (the Sovi
 Reverse: empty WORSHIP_HIDDEN in routine-rules.mjs.
 
 ## B3000. The wizard works out the Traits that follow from the others (2026-11-13)
-WoDX Creation 0.26.0, the next item on Ben's ranked list after the wizard. The Virtues page and the last look show a table of the derived Traits: what the book gives, what the sheet has, how it is worked out, and a Set button (or Set all). Rules per line, in WoDX's own words, from each line's creation pages in creation-totals.mjs: Humanity (or a Path) from the two moral Virtues and Willpower from Courage for V20, ghouls and revenants; a Road from the two Road Virtues for the Dark Ages; Rage by auspice, Gnosis by breed and Willpower by tribe for Garou; Arete 1, Willpower 5 and Quintessence equal to the Avatar for Mage; Willpower 5 and Quintessence 5 (or Cray + Fount) for the Dark Ages Mage; Corpus 10, Pathos 5 + Memoriam and Willpower 5 for Wraith; Willpower 4, Glamour 4 and Banality 3 for Changeling; Willpower 4 for the Dark Ages fae; Courage + Zeal for inquisitors; Willpower 3 for the imbued; Faith 3, Torment by House and the two highest Virtues for Demon; Balance, Sekhem equal to Balance and Willpower 5 for Mummy; Willpower from Hun, 5 at least, for the Kuei-jin. What the wizard cannot work out (seeming, creed, Direction, Orpheus Shades) is named as a note for the Storyteller.
+WoDX Creation 0.26.0, the next item on Ben's ranked list after the wizard. The Virtues page and the last look show a table of the derived Traits: what the book gives, what the sheet has, how it is worked out, and a Set button (or Set all). Rules per line, in WoDX's own words, from each line's creation pages in creation-totals.mjs: Humanity (or a Path) from the two moral Virtues and Willpower from Courage for V20, ghouls and revenants; a Road from the two Road Virtues for the Dark Ages; Rage by auspice, Gnosis by breed and Willpower by tribe for Garou; for Mage, Arete 1, Willpower 5 and as much Quintessence as the Avatar rating; Willpower 5 and Quintessence 5 (or Cray + Fount) for the Dark Ages Mage; Corpus 10, Pathos 5 + Memoriam and Willpower 5 for Wraith; Willpower 4, Glamour 4 and Banality 3 for Changeling; Willpower 4 for the Dark Ages fae; Courage + Zeal for inquisitors; Willpower 3 for the imbued; Faith 3, Torment by House and the two highest Virtues for Demon; Balance, Sekhem equal to Balance and Willpower 5 for Mummy; Willpower from Hun, 5 at least, for the Kuei-jin. What the wizard cannot work out (seeming, creed, Direction, Orpheus Shades) is named as a note for the Storyteller.
 
 Reverse: drop #derived from wizard.mjs; the old "Still to set by hand" line was the starting-value text.
 
@@ -4715,7 +4834,7 @@ WoDX Paperdoll 0.19.0 (face64-garou.mjs, face64-fera.mjs). Any Garou: 50 (scars 
 Reverse: Remove the imports of face64-garou.mjs and face64-fera.mjs from face64-features.mjs.
 
 ## B3044. Mage faces: 50 for any of the Awakened, 15 per Tradition, Convention and faction (2026-11-13)
-WoDX Paperdoll 0.19.0 (face64-mage.mjs). Any mage: 50 (the Avatar's glint, foci worn as charms, sigils, Paradox scars and white locks, Resonance in the air). Fifteen each for the nine Traditions of M20 (Akashic Brotherhood, Celestial Chorus, Cult of Ecstasy, Dreamspeakers, Euthanatos, Order of Hermes, Sons of Ether, Verbena, Virtual Adepts), the Hollow Ones, the five Conventions (Iteration X, New World Order, Progenitors, Syndicate, Void Engineers), Marauders, Nephandi, Orphans, and the Ahl-i-Batin and Taftani the courts already use. Most mages look like anyone else, so these are small signs, in our own words. Eye colours on a mage are drawn after the Avatar's light, so they show.
+WoDX Paperdoll 0.19.0 (face64-mage.mjs). Any mage: 50 (the Avatar's glint, foci worn as charms, sigils, Paradox scars and white locks, Resonance in the air). Fifteen each for every Tradition (nine), every Convention (five) and the other factions: the Hollow Ones, Marauders, Nephandi, Orphans, and the Ahl-i-Batin and Taftani the courts already use. The full roster is in face64-mage.mjs. Most mages look like anyone else, so these are small signs, in our own words. Eye colours on a mage are drawn after the Avatar's light, so they show.
 
 Reverse: Remove the import of face64-mage.mjs from face64-features.mjs.
 
@@ -8503,7 +8622,7 @@ WoDX NPC. The followers window lists every character the ledger binds to the mas
 Reverse: remove the ledger rows and the button from followers.mjs.
 
 ## B5102. A bond holds back the hand (2026-11-15)
-WoDX NPC and WoDX Combat. Before a bound servant attacks its master, it rolls Willpower at difficulty 8, one less if the master is cruel to it and one more if kind (V20 Dark Ages, page 343 of the pdf). Won, it must also spend a point of Willpower to strike; otherwise the attack does not happen. One drink, an unchained Thrall and Enchantment never hold a hand. The setting "Bonds hold back a blow" turns it off. The old after-the-blow warning steps aside while it is on. Desk item x4 (step one).
+WoDX NPC and WoDX Combat. Before a bound servant attacks its master, it rolls Willpower at difficulty 8, one less if the master is cruel to it and one more if kind (V20 Dark Ages, page 343 of the pdf). On a success it still pays 1 Willpower to strike; otherwise the attack does not happen. One drink, an unchained Thrall and Enchantment never hold a hand. The setting "Bonds hold back a blow" turns it off. The old after-the-blow warning steps aside while it is on. Desk item x4 (step one).
 
 Reverse: turn the setting off.
 
@@ -10257,6 +10376,26 @@ WoDX Actions. Senses, targeting and Combat read the Obfuscated condition, but Ob
 
 Reverse: remove the condition line from kindred.js and the isObfuscate map in effects.js powerPlan.
 
+## B6035. No defence for a body that cannot defend; a body held still is hit automatically (2026-11-16)
+WoDX Combat. The conditions' rules said Incapacitated, Torpor, Asleep, Staked and Completely immobilized leave no defence, and that Staked or Completely immobilized are hit automatically (V20 Dark Ages pp. 348, 350), but Combat only listed them as notes and still rolled the best defence. A real attack now rolls no defence against them (the card says why), and against Staked or Completely immobilized a failed attack roll still hits with one success.
+
+Reverse: remove the tcm lines in resolveAttack (wodx-combat main.js).
+
+## B6036. A body that has lost the turn makes no attack (2026-11-16)
+WoDX Combat. B6372 stops a player's attack for a character out cold and B6660 for one Dazed in a fight; a condition that only takes the turn away (a fomor's gas or liquid form, Dazed outside a fight) still let the player attack. A player's attack is now refused with the reason while such a condition is on; the Storyteller still may.
+
+Reverse: remove the cannotActWhy lines in noAttackWhy (wodx-combat main.js).
+
+## B6037. Blinded takes the token's sight (2026-11-16)
+WoDX Chronicle. Blinded put +2 difficulty on sight but the token went on seeing the map. The status now brings Foundry's own Blind status, so the token's vision goes dark until it ends, and WoDX Senses counts sight as gone for the looker. Blurred sight keeps only its +2 (B6373).
+
+Reverse: drop also and cannotSee from the blinded condition (conditions.mjs) and the senseEffectsOf lines in traits.mjs senses.
+
+## B6038. A spirit's Possession holds the body; Blighted marks the token (2026-11-16)
+WoDX Actions. The Possession Charm's mark and Blighted Touch's mark were read by nothing. Possessed now holds a player's token as a Possess power does (the spirit moves the body). Blighted is a WoDX condition: it shows on the token and gives +1 difficulty on social rolls while it lasts (house reading of "the worst of their nature rules").
+
+Reverse: remove the wodx-possessed lines in binds.js bindingsOn, and the blighted and possessed registerCondition calls and condition: "blighted" in charms.js.
+
 ## B6040. Places with no map are the country map's towns (2026-11-15)
 WoDX Solo card-rules.mjs cardTowns. The panel's Places with no map lists the towns of WoDX Storyteller's country map (data/country.mjs) that stand in the character's own year and have no scene set at the town itself. A town that gains a map later is gone to on that map. The list has a search box.
 
@@ -10506,6 +10645,45 @@ Reverse: remove "1589|The Croatan" from TOLD_BY_BOOK.
 WoDX Chronicle. Rage Across Australia (pdf 20 to 21) has the Wyrm's agents hold much of the colony's economy by 1830 and form the Squatters' Council, while the Bunyip withdraw inland; its War of Tears (pdf 23 to 24) is a single year of killing, told later in the book, and Past Lives (pdf 70) sets the Bunyip's last stand in 1937. The card no longer starts the war in 1830. It tells the Squattocracy instead, and the war stays the book event war-of-tears at 1899 (W20, era advancement's lost-tribe year), whose date note now names Rage Across Australia and Past Lives so the Storyteller can move it to 1937.
 
 Reverse: restore the 1830 line "The War of Tears begins" in r3/age-of-reason.txt; move war-of-tears to 1937 in data/events.mjs to follow Past Lives.
+
+## B6140. A token wears its character's drawn sprite by itself (2026-11-15, Ben's question on how WoDX picks a sprite)
+WoDX Paperdoll. A sprite drawn by the batch for a character used to reach a token only when the Storyteller picked it from the token's buttons or a macro called dress(): a token a routine brought in showed the plain picture. Now the active Storyteller's computer dresses the scene in view when it opens and when the drawn sprites are learnt, and gives a new token its character's sprite as it is made. A token that already wears another sprite (picked by hand, a Garou form) is left as it is. World setting spriteDress, on.
+Reverse: set "Tokens wear their character's drawn sprite" off, or remove onTokenMade and autoDress in sprites.mjs.
+Merged 26 Nov: main had meanwhile put drawn sprites on tokens from WoDX Paperdoll's main.mjs (B8053), so this branch keeps that one, drops its own onTokenMade, autoDress and the "Tokens wear their character's drawn sprite" setting, and keeps only the fitting of a token whose prototype carried a sprite (fitMade).
+
+## B6141. Interactables tells when work is done at a door or a thing (2026-11-15, bug found in a code check)
+WoDX Interactables. B2616 said Interactables would call wodxInteractableWorked; no module ever called it, so picking a lock, forcing a door or listening never played a move. applyAsk and the search now call it on the Storyteller's computer with the token, the option's id, the thing and the result.
+Reverse: remove the two Hooks.callAll("wodxInteractableWorked") lines in interactables main.mjs.
+Merged 17 Nov: main had meanwhile sent the same message from WoDX Interactables (B6784), so this branch leaves that module as main has it; sending it twice made each move play twice and broke the Interactables tests. Searching does not send it.
+
+## B6142. More kinds of work have a move (2026-11-15)
+WoDX Paperdoll. Striking, knocking over, tearing down or desecrating a thing plays the sprite's blow; examining a thing closely and searching a hiding place play the looking-about move, as listening already did.
+Reverse: drop the two new lines in workFor (sprite-rules.mjs).
+
+## B6143. A gate that checks what the canvas shows (2026-11-15)
+tools/gate/gatespritecheck.mjs walks four figures four ways, turns a rider with a horse, runs a real NPC routine from placing to working to walking to sitting, listens at a real door, and checks B6140, reading the frame the token shows. It saves map pictures beside its result.
+Reverse: delete the gate.
+
+## B6144. The Storyteller asks for sprites from inside the game (2026-11-15, Ben's "yes, please do")
+WoDX Paperdoll and the PC job runner. Paperdoll's settings have a "Draw sprites now" button for the Storyteller: it writes roster.json and request.json into the world's wodx-sprites folder. The PC runner (tools/pcq/sprite-draw.mjs) looks for unanswered requests in the Foundry data folders named in runner.json (spriteData: the testbed lanes 2 to 6 only; never lane 1, which is the owner's own Foundry data, and never the Live world; corrected 17 Nov at merge review), runs tools/sprites/batch.py on the roster into that folder at below-normal priority, one world at a time, and writes status.json. The game reads status.json every 20 seconds, learns the new sprites and the tokens put them on (B6140). A world whose data folder the runner does not watch (Live, hosted elsewhere) gets a note after three minutes that no drawer has answered.
+Reverse: remove spriteData from runner.json (the runner then never draws), and the spriteDraw menu in sprites.mjs.
+Changed 26 Nov (B8101): no gate lane draws any more; the solo world on the New PC does.
+
+## B6145. A sprite is never drawn tilted (2026-11-15, the seated smith on the testbed lay at a slant)
+WoDX Paperdoll. NPC routines walk tokens with autoRotate, which turns the token toward its path; the sprite then showed the turned picture, so a figure seated on its stool lay sideways at a slant and looked to be leaning back in mid-air. A sprite already shows its way by its rows, so the figure is now drawn upright whatever the token's rotation. The rotation itself stays on the token for anything that reads it. The stool the seated pose sits on is drawn in the sprite sheet; on a map seat the seat pose is used and no second stool is drawn.
+Reverse: remove upright() and its refreshToken hook in sprites.mjs.
+
+## B6146. Riders sit astride (2026-11-15, Ben: "Fix the sitting positions for mounted sprites")
+WoDX Paperdoll and the sprite drawer. The riding sheet was the standing figure with its legs pressed shorter: seen from the side the legs hung straight down, seen from the front they stayed together, so a rider looked to stand in the saddle. It is now drawn joint by joint like the other poses (wear.py ride, riding()): hips in the saddle, thighs forward and down round the barrel, shins hanging a little back, hands low on the reins, knees and feet spread either side seen from front or back, rising and settling a pixel with the gait. Coming toward the viewer, a rider astride was drawn over the horse's head; now the rider is drawn whole and the mount's picture is laid over it, so the head and chest are in front and the rider, set six drawn pixels higher on a beast (not on a bicycle or motorbike), shows head and shoulders above. Vehicle seats (benches, windows) are unchanged. The proto riding sheets are redrawn; the batch's version goes to 14, so "Draw sprites now" redraws everyone's own sprite with the new seat.
+Reverse: drop 'ride' from drawn() in proto_attacks.py and the behind/layFronts lines in mounts.mjs.
+
+## B6147. A walk on a slow screen is still a walk (2026-11-15, found by the sprite check gate)
+WoDX Paperdoll. A token that moved three squares or more between two looks was taken as set down, not walked, so it slid with no steps and kept its old facing. On a slow or busy screen (the testbed's freshly started lanes) a routine's walk covers that much between frames, so the figure crossed the map without turning. Now a long step counts as a placement only when Foundry is not walking the token.
+Reverse: drop the walking argument of step() in sprite-rules.mjs and its use in sprites.mjs.
+
+## B6148. The sprite check sees facing on a warm screen (2026-11-17, found by the sprite check gate)
+Gate only (gatespritecheck step 3). On a freshly reset lane Foundry sometimes lays an NPC routine's first walk down in one go with no animation, so the sprite never moves and has nothing to face; the check then failed although the routine arrived and the token sat. When no movement was seen, the check now helps the seated figure up (a held seat otherwise stays put wherever the token is dragged) and moves the same token three squares left with an animated step, in view, and requires it to face left on the way, then puts it back. A walk that was animated is still judged as before (it must face right toward the tavern).
+Reverse: drop the probe block in gatespritecheck step 3 and judge turned.includes("right") alone.
 
 ## B6150. A player's attack and damage hooks fire on the Storyteller's client too (2026-11-15)
 WoDX Combat. wodxAttackRolled and wodxDamageApplied fired only on the client that rolled or applied, and nearly every
@@ -11641,8 +11819,8 @@ WoDX NPC. The 0.79.1 and 0.18.2 book-check rows were read against the books' tex
 and the Avatar Storm in 1999 (M20 pdf 136, 480); the Accordance War from 1969 to December 1973 (C20 pdf 29, 38-40,
 which gives no year for the Treaty of Concord; the open war ends with the new High King at the new year); the Anarch
 Revolt from 1381 (Guide to the Anarchs has no readable text here, so it stays as cited; Anarchs Unbound pdf 12-14
-agrees on the 14th and 15th centuries). Corrected: after 1999 the war is "less obvious than before, but no less
-intense" (M20 pdf 42), so after-the-storm is Hostile (-2) both ways, not -1. Kindred of the East pdf 32 says the
+agrees on the 14th and 15th centuries). Corrected: after 1999 the war is quieter on the surface but just as
+fierce (M20 pdf 42), so after-the-storm is Hostile (-2) both ways, not -1. Kindred of the East pdf 32 says the
 Cathayans count the Kin-jin as enemies but their hatred shows as wariness and suspicion, open hostility against the
 Western clans being rare; the old row had that the wrong way round (Cathayans -2, Kin-jin -1 "rarely hostile"), so
 both are now Tense (-1), the Kin-jin's side marked as WoDX's reading. The pooled Backgrounds comment named a pack's
@@ -12238,6 +12416,16 @@ tools/gate. gatevehicles and gatemounts took the tiles from a batch create in th
 
 Reverse: revert the gate edits.
 
+## B6526. Lanes of a gates job share one list of gates, and free lanes join late (2026-11-16)
+tools/pcq, tools/lanes. A gates job took the lanes that were free when it started and split its gates into fixed shards, one per lane. Job 1704 asked for 3 lanes, found 1 free and ran about 295 gates on that one lane for hours while the other lanes sat idle once they freed. Now the runner asks run-gate for the job's gate list (run-gate --list) and writes it to logs/job<N>-queue.json. Every lane's run-gate takes the next gate from that file (--queue, tools/lanes/gate-queue.mjs, a lock file so no gate is taken twice). On each pass the runner adds free lanes to a running gates job while its list holds 2 or more gates: up to the lanes the job asked for, or every lane when no other lane job is waiting. When a lane stops on a fault, the gates it took that have no result in its report go back to the front of the list for any lane. The result comment lists each lane's part. Jobs pinned to one lane, and other kinds of job, run as before. Covered by tools/harness/pcq.test.mjs (three processes take 60 gates, each taken once).
+
+Reverse: drop the makeQueue call in start() in tools/pcq/runner.mjs; gateArgs then falls back to the shards.
+
+## B6527. Testbed lane 6 is kept for the local agents (2026-11-16)
+tools/lanes, tools/pcq. The Storyteller set lane 6 (port 30060) aside for the local agents on the PC, whose runner deploys to it and runs `run-gate --touched --lane 6` for each task. The PC runner now drives lanes 2 to 5 only (runner.json). Lane 6 carries `"reserved": "local-agents"` in lanes.json: run-gate's free-lane pick skips a reserved lane unless `--lane 6` names it, and it has autoReset off, so the nightly reset and full run leave it alone. Covered by tools/harness/lanes.test.mjs and pcq.test.mjs.
+
+Reverse: put 6 back in runner.json's lanes, and drop "reserved" and set autoReset true on lane 6 in lanes.json.
+
 ## B6530. The Beast played by the game (2026-11-15)
 WoDX Solo. When the lone player's character falls into frenzy (WoDX Actions rolls the check by itself), the seat sets flags.wodx-storyteller.standIn on it, the same flag the Storyteller's absent players use, so WoDX NPC plays its turns. With no fight on the scene it goes for its prey: an enemy in sight (a hostile token), else the nearest living being, within 40 yards (house reading of "anyone near"), and a fight starts with the frenzied on a side of their own. V20 pdf 307: the Storyteller decides how long a frenzy lasts, one scene typically; WoDX ends it when the fight is over, as the scene's end. A botched frenzy is left to WoDX Actions, which rolls it out (B4872). Willpower for control is offered to the Kindred and their ghouls only; the other lines' frenzy runs until it ends.
 
@@ -12297,6 +12485,11 @@ Reverse: set the turkish fam back to "{names.male.turkish}oğlu".
 Sámi from the List of Sámi people (Wikipedia), Khmer from Cambodian name and List of monarchs of Cambodia (Wikipedia), read 15 November 2026: 304 and 300 distinct names. Their old-age lists are still under 50 each, so they sit in RAISED_SHORT_OLD, held to 300 by the harness. Amazigh, Moro and Banyarwanda gained the rulers of the Zayyanid, Almohad, Marinid, Sulu and Maguindanao lists and the Rwandan king list, but stay under 300.
 
 Reverse: remove the added names; drop RAISED_SHORT_OLD.
+
+## B6547. Banyarwanda, Amazigh, Moro and Maya to 300 recorded names; Tuareg to 175 (2026-11-17)
+WoDX Creation. Names from Wikidata (2,511 Rwandan citizens; people of Amazigh ethnic groups; people named "X ag Y" or "X walet Y") and the English and French Wikipedia categories of Kabyle, Berber, Moro, Maranao, Maya and Tuareg people, fetched on the Main PC on 16 and 17 November 2026 (names only, in /mnt/project-files/names-sources/wikidata/). Given names and family names were split from the recorded full names; the Tuareg father names after "ag" count as men's given names. Banyarwanda, Amazigh, Moro and Maya join RAISED_SHORT_OLD, held to 300 by the harness. Tuareg stays under 300: the Wikidata query service was down during the birthplace search, and few women's names are recorded.
+
+Reverse: remove the added names; drop the four peoples from RAISED_SHORT_OLD.
 
 ## B6550. The Dominions' named cantrips are presets (2026-11-15)
 WoDX Actions. fae-da-cantrips.js holds every named cantrip of the four Dominions (Dark Ages: Fae pp. 123-162) in WoDX's own words with its page, trait, level, difficulty, successes needed and costs, and an effects-card spec that a game system reads. The common cantrips (Call the element, Sword, Mantle, Charm and the rest) are one entry per Dominion. Cantrips no system can show (cold, drowning and silence, which WoDX has no system for) are card-only and logged for review.
@@ -12391,3 +12584,4797 @@ Reverse: Put the old wording back in r3 renaissance.txt, age-of-reason.txt, vict
 WoDX Chronicle. The 1692 Salem card rests on Verbena (Revised) pdf 43, read on the PC on 13 November 2026. That book, and the other Mage Revised tradition books, are not in the cloud book text, and no other book there says more about Salem than naming the trials as a model witch-hunt (Archons and Templars). The card stays as it is; a books-find job can confirm the page.
 
 Reverse: Nothing to reverse.
+
+## B6580. Seduction from the menu needs a target and lands on them (2026-11-16)
+WoDX Actions. The three-roll seduction (V20 p. 266) from any line's menu now asks for a target and ends as Charm in "With this person" does (social.js charmDone): a win adds the charmed sway and moves the person's attitude up, a botch moves it down, and a vampire may feed (V20 pp. 259-260). With no one targeted it was a card that changed nothing.
+
+Reverse: give seduction() in modules/wodx-actions/scripts/main.js back its "no target: Attributes 2" path and drop the default onDone.
+
+## B6581. Demons and mummies heal with the clock (2026-11-16)
+WoDX Actions. Demon: The Fallen p. 248: demons heal at the human rate, aggravated at the lethal rate. Mummy (2nd edition) p. 77 gives mummies the mortal chart, and Mummy: The Resurrection's Slow Healing flaw halves "a normal person's" rate. Both lines had the healing window from B6300 but the clock never healed them.
+
+Reverse: take "demon" and "mummy" out of healPlan in modules/wodx-actions/scripts/kindred.js.
+
+## B6582. The inner voice on every line that has one (2026-11-16)
+WoDX Actions. voice-rules.js already gives the P'o (Kuei-jin, read through the beast voice), the Avatar (mages of both eras), the Mists and the Weave (fae of both eras), Spite (Orpheus) and the Torment (demons); only five menus showed the panel. profile-menus VOICED lists them all. Mummies, mortals, the Exalted, spirits and beasts have no inner adversary in their books and get none.
+
+Reverse: shorten VOICED in modules/wodx-actions/scripts/profile-menus.js.
+
+## B6583. The Veil and the Mists act on targeted witnesses (2026-11-16)
+WoDX Actions. With witnesses targeted, the Veil (Mummy: The Resurrection p. 140) and the Mists (C20 pp. 269-270) run the same witness step as a mummy or changeling seen in plain sight: reactions on the map, and who keeps it now knows. With no one targeted the table still answers for one Willpower or Banality.
+
+Reverse: drop the targeted branch at the top of veil() in mummy.js and mists() in c20.js.
+
+## B6584. Seen through, an illusion turns faint for that player (2026-11-16)
+WoDX Actions. A demon who sees through illusion (Demon: The Fallen p. 171) marks the illusion tiles on the map as seen through (flag seenThrough); those tiles draw faint for the demon's player and stay whole for everyone else, the Storyteller included.
+
+Reverse: remove the refreshTile hook and seenThroughLook in modules/wodx-actions/scripts/effects.js.
+
+## B6585. A spoken name shows its speaker (2026-11-16)
+WoDX Actions. Demon: The Fallen p. 171: one success gives a picture of the speaker, two the speaker's surroundings. With the speaker's token targeted, one success opens the speaker's picture on the demon's screen and two pan the view to them when they are on the scene shown.
+
+Reverse: remove showSpeaker from named() in modules/wodx-actions/scripts/demon.js.
+
+## B6586. An Echo holds for the scene (2026-11-16)
+WoDX Actions. Dark Ages: Fae pp. 110-111 gives each Echo level its harm as examples; the WoDX reading: levels 1 to 4 hold for the scene with the Echo condition (+1 difficulty on attacks), +1 difficulty on the fae's cantrips and Unleashing at level 1 and +2 from level 2, no Unleashing at level 4, and the Storyteller's button for 3 bashing (soaked) at level 3 and 4 lethal at level 4. Level 5 was already applied.
+
+Reverse: remove echoHold and echoDiff in modules/wodx-actions/scripts/fae-da.js.
+
+## B6587. Resisting Mind magick takes the successes off the Effect (2026-11-16)
+WoDX Actions. Mage: The Ascension 20th p. 330: a mage resists Mind magick with Willpower at 6, and each success takes one away. The countermagick window's Resist Mind mode now finds the newest casting card whose Effect uses Mind and is aimed at that mage, or the card being answered, and takes its successes off that card the way countermagick does, so the Effect is worked out again on what is left. Before this it only posted the roll.
+
+Reverse: drop mindCardOn and the counter flags from the "mind" mode of counter() in modules/wodx-actions/scripts/m20.js.
+
+## B6590. Two Nets under one status (2026-11-16)
+WoDX Otherworlds net-rules.mjs netKind. The classic timeline has the Digital Web from 1990 (Mage 20th printed pp. 466-474); the Future Darkness branch has the Cyberpunk Net from 2005, the year the cybermodem is invented (Cyberpunk 2020 pdf 182), read through World of Future Darkness. Before 2005 the branch has the Web too. Both use the Jacked in status the Net already had (B265).
+
+Reverse: make netKind return "web" always.
+
+## B6591. The ways in (2026-11-16)
+net-rules ACCESS. Web: sensory with VR gear (+1 to every difficulty, Intelligence for Strength and Wits for Dexterity), astral (Correspondence 2, Intelligence + Computer at 7, three successes; 6 with the Data Sphere), holistic (Life 4, Correspondence 2, Forces 2, extended Intelligence + Computer at 7, five successes, the body goes in), all from the M20 Web Systems chart. Deck: interface plugs (no penalty), 'trodes +1 difficulty, keyboard and screen +2 difficulty but out of reach of every anti-personnel program except Firestarter (pdf 138; the penalties are house readings of the book's -2 and -4 REF).
+
+Reverse: edit ACCESS.
+
+## B6592. Cyberpunk numbers into dots (2026-11-16)
+Program strengths, data walls and code gates halve, rounded up, into dots, as World of Future Darkness halves a system's Intelligence (3 dots for 2 CPUs). A deck's speed halves the same way and gives one extra action for each two dots. Net initiative is Wits + Computer + deck speed + a die (WoFD).
+
+Reverse: change dots() and deckActions() in net-rules.mjs.
+
+## B6593. The program list (2026-11-16)
+net-rules PROGRAMS: the core book's programs (pdf 141-145) with their memory units, each with what it does when it gets through. Controllers work the remotes they name; utilities carry no roll.
+
+Reverse: edit PROGRAMS.
+
+## B6594. Data fortresses are drawn scenes (2026-11-16)
+net.mjs drawFortress, net-rules fortress. The Fast Fortress tables (pdf 168-169), seeded: 1d6 CPUs, walls and gates d6/2 + CPUs, two file rolls a memory, 1d6 + CPUs defences, 1d6 remotes, a virtual on 5 or 6, an AI from 4 CPUs (its personality, reaction and icon rolled). The scene (folder WoDX Net) has a placeholder SVG grid, the data wall as walls, each code gate as a locked door, each piece of ICE as a token. The art is placeholder only and will be redrawn.
+
+Reverse: delete the scene; the rules stay.
+
+## B6595. Breaking in (2026-11-16)
+A program against the system is Computer + the program's dots against the system's Intelligence + the defence's dots, both at 6 plus the way in's difficulty (WoFD program test). The margin wears a gate down; at 0 its door opens on the map. Intrusion programs may set off the alarm (Hammer always, Jackhammer on 8 to 10, Worm on 9 or 10). Stealth hides the icon (shown faded) until it acts openly.
+
+Reverse: edit contest() and runProgram().
+
+## B6596. ICE acts on its own (2026-11-16)
+net-rules iceTurn, net.mjs iceRound. Each Net turn (a combat round in the fortress, or after a runner acts) every piece of ICE looks 20 squares: watchdogs raise the alarm, hounds and killers move up to five squares toward a runner and strike, the rest strike from their posts once the alarm is up. An AI follows its rolled reaction. The setting "ICE acts on its own" (default: when a lone player plays) decides whether it runs by itself; the Storyteller can always press ICE acts.
+
+Reverse: set the setting to Never.
+
+## B6597. Black ICE reaches the body (2026-11-16)
+net-rules iceHit, net.mjs applyHit. An ICE attack is Net combat (WoFD): its damage dice less Wits plus protection. Sword hurts the icon (bashing, B5821). Hellbolt is lethal and Hellhound aggravated on the body (M20: feedback programs). Brainwipe burns Intelligence that heals as lethal; Zombie and Liche as aggravated (M20 hard de-rez precedent). Stun and Glue freeze, Spazz scrambles reflexes, Jack Attack bars jacking out, Knockout knocks out, each for its rolled turns. Krash and DecKrash crash the deck, Murphy runs programs at random, Virizz slows it, Viral 15 wipes it, Flatline burns it out. Firestarter starts an Interactables fire at the body's feet. Killers de-rez a program in the deck. A Hellhound that hits waits for the next log-on.
+
+Reverse: edit iceHit() and applyHit().
+
+## B6598. What files give (2026-11-16)
+net-rules fileGives, net.mjs takeFile. Sums are months' wages of the year and land (WoDX Storyteller), so they fit any era: a transactions file moves a die times half a month's wage into the purse and gives law heat for theft; business records sell to a fence for a die times a quarter of a month's wage; grey and black operations give a secret of the fortress's owner (made if the owner has none), a database or the office mail an existing secret of someone the system knows. Each secret found is a Ledger hook, which the Lone Chronicle turns into a lead.
+
+Reverse: edit fileGives().
+
+## B6599. Remotes work the building (2026-11-16)
+net.mjs tieRemotes, workRemote. A fortress drawn for a Realspace scene ties its remotes to that scene: doors and elevators to its doors (keypad doors first), the cameras to the scene's camera mark (WoDX Chronicle: nothing is recorded while they are off), the alarm to an Interactables alarm event, the lights to its lights (every system can work its building's lights), the videoboard to a lit sign on the map, the microphone to who is there. An alarm raised in the fortress sounds in the building.
+
+Reverse: draw the fortress without a building.
+
+## B6600. Trace and the law (2026-11-16)
+Bloodhound, Pit Bull, Hellhound and a long Glue trace: the program's dots + a die against the route's trace (the regions crossed, house values) + a die. Traced, the runner takes the Traced status and WoDX Chronicle law heat for a break-in, named; Pit Bull also cuts the line. Crossing a long distance link: a die at or above its security, else cut off, Netwatch takes the code, or a bust attempt (pdf 150-151).
+
+Reverse: edit traceRunner().
+
+## B6601. Whiteout (2026-11-16)
+net.mjs whiteout. In the Web a mage's Paradox pool of 5 or more brings a Whiteout: the pool's dice at 6 (4 when Forces or Prime were thrown about, not in a war sector), the M20 severity table, the sector down for the pool's time, the lag above 10 points. The scene flashes white.
+
+Reverse: do not call it.
+
+## B6602. De-rez and icon death (2026-11-16)
+net-rules derez, iconDeath (M20 printed pp. 472-473). Soft: 1 to 3 bashing unsoaked, the icon back at the link (holistic 1 to 4 soaked and +2 difficulty for an hour or two). Hard: 2 lethal soaked at 7 (not holistic), Stamina at 7 or lose 2 Intelligence, and the runner is thrown out.
+
+Reverse: edit derez().
+
+## B6603. Players' actions run on the Storyteller's client (2026-11-16)
+net.mjs call, onNetMessage. A player jacks in, runs programs and takes files from the Net window; the active Storyteller's client does the work, checks the player owns the character, and pulls the player to the fortress.
+
+Reverse: none needed.
+
+## B6604. The Cyberpunks bloodline: Future branch from 2016 (2026-11-16)
+net-rules CYBERPUNKS_FROM, cyberpunksOpen. The bloodline is made in Night City in 2016 (World of Future Darkness p. 19, pdf 6), so it is open on the Future Darkness branch from that year only. Disciplines: Celerity, Potence, Technica. A character is a Cyberpunk when the sheet's clan or bloodline names it.
+
+Reverse: drop cyberpunksOpen and the bloodline check in technica.mjs.
+
+## B6605. Technica 1, Interface (2026-11-16)
+net-rules ACCESS.touch. A new way in on the Future Net: by touch, no plugs, no penalty. Only characters with Technica on the sheet see it (waysFor); accessFor keeps the ways everyone has.
+
+Reverse: delete ACCESS.touch.
+
+## B6606. Technica 2, Technical Touch (2026-11-16)
+technica.mjs touchRoll. On jacking in, Perception + Computer at 6; the successes are kept on the run. With no Computer, that many dice stand in for Computer on every program roll (touchComputer). House reading of the article's sense for machines.
+
+Reverse: drop touch from the run state.
+
+## B6607. Technica 3, Empower Device (2026-11-16)
+technica.mjs empower. A Willpower point clears Deck down and Deck dead: the deck runs again with no power source.
+
+Reverse: remove the Empower Device button.
+
+## B6608. Technica 4, Remote Touch (2026-11-16)
+technica.mjs remoteTouch. From Realspace, the character works the nearest keypad door, the lights, or a vehicle within 100 feet (squares worked out from the scene's grid, feet or metres). The door opens or shuts on the map, lights go out or on.
+
+Reverse: remove the Remote Touch button.
+
+## B6609. Technica 5, Spiritus ex Machina (2026-11-16)
+technica.mjs speak, net-rules machineTalk. Charisma + Computer at 6 inside a fortress. 3 successes: the system makes peace and its ICE passes the speaker by while the alarm is quiet (house reading); 4: it names its files; 5: it names its ICE as well and does not mislead.
+
+Reverse: drop parley from iceRound.
+
+## B6610. Technica 6, Ghost in the Machine (2026-11-16)
+net-rules ACCESS.ghost. A way in with no deck: the mind holds what a standard deck would, and the system's remotes obey without a roll. The body lies still.
+
+Reverse: delete ACCESS.ghost.
+
+## B6611. The Cyberpunks' weakness (2026-11-16)
+technica.mjs onPowerShown, machineUsed. Each night counts Discipline uses other than Celerity, Potence and Technica against machine uses (programs run, Technica powers). When the Discipline uses pass the machine uses, each extra use costs a Willpower point, shown on a chat card (WoFD pdf 6, counted per night as a house reading).
+
+Reverse: remove the wodxPowerShown hook in technica.mjs.
+
+## B6612. The Cyberpunks in character creation (2026-11-16)
+WoDX Creation data/vampire.mjs CLANS gains Cyberpunks (Celerity, Potence, Technica) with opens {from 2016, Future branch}; rules.mjs clanOpen and clansOpen. The Embrace window lists the clan only when it is open, and the childe gets Technica at 0 dots with the other clan Disciplines. The wizard's Discipline list puts Technica first for a Cyberpunk and leaves it out of the freebie list before then. A lifepath scene, Made in the Net, offers Computer and Contacts or Technology and Streetwise; splatsFor reads the branch.
+
+Reverse: drop the CLANS row and the lifepath scene.
+
+## B6640. Encounter cards tied to places and season (2026-11-16)
+WoDX Chronicle. Each of book one's 24 encounters keeps its map hints, months, first chapter, best chapters and the encounters it follows (data/encounters-rothenstein.mjs, from the Storyteller's placement table). While book one runs, the saga's tick offers the Storyteller a card for each one that fits where the company stands: Play, Not tonight, Never. Volume Two desk pick v1.
+
+Reverse: drop Encounters.encounterTick from the tick chain; the section and the api stay.
+
+## B6641. Offered on arrival (2026-11-16)
+WoDX Chronicle. canvasReady runs the encounters' tick too, so stepping onto a map offers what fits there. An offer is not repeated for a day while the company stays.
+
+Reverse: remove the canvasReady hook in pod.mjs.
+
+## B6642. Once only; Not tonight comes back (2026-11-16)
+WoDX Chronicle. Each encounter plays once. Not tonight puts it off a day; Never strikes it. Both can be taken back from the saga window. Volume Two desk pick v2.
+
+Reverse: none needed; the rules are in encounter-rules.mjs.
+
+## B6643. Unmet, it happens off the map (2026-11-16)
+WoDX Chronicle. An encounter's window closes when the last chapter it fits best is played (chapter 9 for those that fit any time), or when its months came round and passed. Unmet or struck, its off-map outcome happens: street talk on the signal board, saga clocks, a sight on its map through the town looks, fronts stepped or pushed, people gone from the roles, a judgement set if still open. The Storyteller can close one by hand (Passed). Volume Two desk pick v3.
+
+Reverse: drop closeOut from the tick.
+
+## B6644. The people are real NPCs (2026-11-16)
+WoDX Chronicle. Play finds the encounter's people by name or makes them (Mortal, or Vampire for Wenzel and Ilja) in the folder Rothenstein encounters, switches on a WoDX NPC ready routine (labourer, hunter, recluse and so on) with a home from the tagged places when one matches, and stands them on the company's map. Volume Two desk pick v4.
+
+Reverse: leave the people unmade; the card still names them.
+
+## B6645. A twist waits for its encounter (2026-11-16)
+WoDX Chronicle. twist-rules whyNot takes ctx.met (the encounters played) and refuses a twist whose encounter is not yet played, unless forced (Reveal anyway). Callers that do not pass the list keep the old rules. Volume Two desk pick v5.
+
+Reverse: stop passing met in pod.mjs.
+
+## B6646. Ties move the game (2026-11-16)
+WoDX Chronicle. Playing an encounter lands a front step when it is that front's next (the dam, the Church's message, the council's complaint), pushes fronts past a twist's week (the farce pushes the court), leans on a name for the contact role (Jitka), and puts Found buttons on its card for the clue carriers it holds (the courier and the ridge road, the ash, the ring, the arrow, the auditor). Volume Two desk pick v6. Pick v7 (other lines, lone player) is text in the Storyteller's volume only.
+
+Reverse: empty the ties in the data.
+
+## B6650. The reveal shows on the table (2026-11-16)
+WoDX Chronicle. Each of the 24 twists has a sight (data/twist-reveals-rothenstein.mjs): a thing given to a character on the company's map as an Item, marks on a map through the town looks, or a line heard on a map through WoDX Senses for three days of game time. The reveal card lists what happened under On the table. Volume Three desk pick x1.
+
+Reverse: stop calling Reveals.onReveal in revealTwist.
+
+## B6651. The people who know act (2026-11-16)
+WoDX Chronicle. A twist's who-knows act after its reveal: come to the company's map (made or found, with a ready routine), leave the valley (tokens off every map, routine off, gone from the roles), push or step a front, lean on a name, or start street talk. A twist with two hearts acts by the heart chosen. Volume Three desk pick x2.
+
+Reverse: empty the after lists.
+
+## B6652. No twist after chapter 9 (2026-11-16)
+WoDX Chronicle. Already a rule (twist-rules LAST_CHAPTER); recorded here for pick x3. Pick x4 (the other heart written in full) is text in the Storyteller's volume; the reveal card already names the partner twist it changes.
+
+Reverse: none.
+
+## B6653. Favours are debts (2026-11-16)
+WoDX Chronicle. Revealing twist 21 makes Vlasta owe the company, twist 23 makes Baba Yaroslava owe it, and the Reinhold judgement told as the truth makes Reinhold owe it. Each debt can be called in once, from chapter 8, from the saga window; the one who owes comes to the company's map. Hook wodxFavour. Volume Three desk pick x5.
+
+Reverse: drop the favour entries.
+
+## B6654. The three murders turn the Lower Town cold (2026-11-16)
+WoDX Chronicle. Havel, Old Vlasta and Ctibor's clerk (added to encounter 24's people) are the three murders. When one of them gets the dead status, the Storyteller gets a card asking whether it was the company's hand; the window can mark them too. At the third, every Lower Town map gets closed shutters through the town looks, every NPC with a token on one is a step cooler toward each player character (WoDX NPC attitudes), and the street talks. Hooks wodxMurder and wodxColdTown. Volume Three desk pick x5.
+
+Reverse: drop turnCold from markMurder.
+
+## B6660. Dazed loses the whole turn in a fight (2026-11-16)
+WoDX Combat. A Dazed character spends the next turn shaking it off (V20 Dark Ages p. 348), so in a running fight Dazed now counts in WoDX Actions' cannotActWhy beside being asleep or out cold. A player's attack is refused (through api.cannotAct, and through Chronicle's Dazed mark when WoDX Actions is off). Every WoDX Actions window refuses with the reason, as the B6156 and B6372 idle refusal does. The token does not move, because movement is part of the turn in a fight (VtDA20 p. 333) and the lost turn takes the move with it. The Storyteller may still attack and move. Rage's Ignore being stunned (W20 p. 144) still opens, since it is how a Garou shakes off the daze. Outside a fight there are no turns, so Dazed stays a note on the roll. A fomor's gas or liquid form, which only takes the attack away, is not refused.
+
+Reverse: drop "dazed" from LOSES_TURN in after-cost-rules.js and remove the Dazed fallback in noAttackWhy (wodx-combat main.js).
+
+## B6661. A failed stand-up holds the token for the turn (2026-11-16)
+WoDX Combat. A failed stand-up roll spends the turn's action (B6151) and leaves the character on the ground, so a player's token move is now refused for that turn in a running fight. A preUpdateToken hook (lostMoveBlock) reads the lostAction flag through rules.lostMoveWhy. It runs before the yards count and whatever the movement settings are. The Storyteller and forced moves (wodxMove false) are exempt. A Phobia bout's lost action (the flag names it in why, B6386) does not hold the move, since fleeing the thing feared is what the bout is.
+
+Reverse: remove the lostMoveBlock hook in wodx-combat main.js.
+
+## B6662. A ward stands against every line's power (2026-11-16)
+WoDX Actions. A carried ward or Magic Resistance makes magic on its bearer one harder. Magick, Gifts, cantrips, evocations and Arcanoi already read it (B6177, B6411). Now Kuei-jin Chi powers, Dark Ages Mage spells, Dark Ages Fae cantrips, Mummy Hekau, Orpheus Horrors, Hunter edges, Numina, hedge magic and Inquisitor Blessings read the same TH.targetResist(actor, ["magic"]), and the card names it. Fomor powers count it only when aimed at someone (FP.aimedAtOther: harm, a hold, sway or fear, or a drain, dull, sickness or Gnosis drain on the target). The fomor's own body, senses, summonings and movement do not. No target, or the user targeting themself, changes nothing. Countermagic, Unleashing and True Faith are not powers on a character and are left out.
+
+Reverse: remove the targetResist line and its rm.diff and rm.parts from each window (and FP.aimedAtOther); the ward then counts only for the B6177 and B6411 lines.
+
+## B6663. Conditions count on social and feeding rolls (2026-11-16)
+WoDX Actions. The registered conditions (Drained, Ravenous, Blurred sight on a sight roll...) that buildPool adds since B6157 are now added the same way to the rolls of "With this person" (social acts, Look them over and Ask about them, Lift and Plant) and to the feeder's own rolls in feedResolve (spotting and resisting a sickness, a clan's feeding law, Hunger, Kindred-blood addiction). Each is named on the card. A sight-only condition counts only when the roll needs sight (needsSight: a Perception roll). The vessel's rolls are the vessel's and are not touched. Ravenous carried both ownDiff 1 and socialDiff 1, which would now count twice on a social roll, so it keeps only ownDiff 1: one harder on every roll the waking Garou makes, social ones included, as its summary says (B6028).
+
+Reverse: drop condMods from social.js's three actionPool calls and ownRoll/cm from feedResolve, and give Ravenous socialDiff 1 again; those rolls then read only the traits and the social condition mods.
+
+## B6664. Social condition mods on rolls from the sheet (2026-11-16)
+WoDX Sheets. A roll clicked on the sheet (B6175) is social when the trait table tags it "social", which covers the Social Attributes and the social Abilities and is how WoDX Actions' social rolls tag theirs. Such a roll now adds each condition's socialDice and socialDiff (WoDX NPC's Grieving: one die fewer), with a named part on the card such as "Grieving -1 dice". Other sheet rolls are not touched by them.
+
+Reverse: drop the social flag from RR.combine (and isSocial); sheet rolls then count only ownDiff and ownDiffVision.
+
+## B6665. Aftercare reaches unlinked NPCs with no duty holder (2026-11-16)
+WoDX NPC. After a fight, an unlinked NPC whose world actor keeps no routine, or whose actor is shared by several tokens on the scene, had no one to carry the tend duty, so passers-by and placed generic NPCs got no aftercare. Now the token itself is the one tended. When its scene is in view it walks to a hospital or house of worship on that scene, as routines walk linked NPCs. With no such place there, it walks out by the scene's way in (if there is one) and is hidden while away. It comes back on the healing clock once it is no longer laid up. A passer-by fed on goes off the same way after the Daze to rest, and is back in the morning. The flag is wodx-npc.tokenAway on the token's actor. Linked NPCs and lone unlinked tokens with a routine keep their duties as before (B6173).
+
+Reverse: drop the else branches in afterFight and onFed, the comeBack call in mendTick, and awayTick from the clock hooks. Unlinked tokens with no duty holder are then left alone after a fight again.
+
+## B6666. The hunters read a left body with remains off (2026-11-16)
+WoDX Storyteller. The hunters' pressure from a found body only ran through the "Bodies left behind" house rule, which is off by default. Turning remains on with the hunters' option would also turn on that house rule's tints, stage cards and heat, and turning remains off later would break the hunters again, so hunt-follow keeps its own watch, but only while remains is off and the hunters' pressure is on. An NPC marked dead with the Kiss's drain on it becomes a left body (flag leftBody), with no tint and no stage card. The first player's character or townsman within talking distance calls bodyFound, which adds the pressure and, from 1840, sends the body to the morgue as before. While remains is on, remains.mjs alone does the finding, so nothing is counted twice. Both modules read the same finder and distance rule from remains-rules.mjs.
+
+Reverse: remove bodyLeft, bodyNear and their three hooks from hunt-follow.mjs. The hunters then learn of bodies only through the remains house rule.
+
+## B6667. A death sentence is carried out where the watch holds the culprit (2026-11-16)
+WoDX Storyteller, WoDX Chronicle. A death sentence after the watch's arrest called lawCome, but whereIs skips tokens the law took (hidden, lawTaken), so the law "did not find them" and nothing was shown. Chronicle's sentence now calls lawCome with custody. When the culprit is on no map but the watch holds them, the token is moved straight to the place of execution on its scene: a region named for the gallows or scaffold, else a place tagged as a watch-house, else a court of law, else the market. The token is shown again and loses its lawTaken mark, and the watch come to the culprit there in a "sentence" mode. An NPC yields, and a player's character gets the same Go with them or Resist card. Yielding makes no second arrest and does not hide the token again. The watch stay by the condemned until the Storyteller's Send them away, and the sentence then applies as for a found culprit.
+
+Reverse: drop custody from law-punish.mjs and lawCome. A held culprit's death sentence then finds nobody again.
+
+## B6668. Era profile switches decide in play (2026-11-16)
+WoDX Chronicle. An era profile's switches are its "rules" in data/eras.json: firearms, morality, gauntletChart and cyberware. Modules read the switch in force through api.eras.eraSwitch(key) and decide with terms.gunsOnSheet, walksRoads and cyberwareOn. Each module's own year check is kept only as the fallback, for a world without WoDX Chronicle or a profile that leaves the switch out. Quick extras, the strike-back, the archery butt, the Road of Humanity help line and cyberware in a clinic's draw follow the switch; the Gauntlet chart and Roads in the factions already did. Four of four switches are read. The card text stays as the summary.
+
+Reverse: drop eraSwitch and pass the year alone again; the helpers fall back to the old checks (guns from 1600, Humanity from 1450, cyberware by the gear's era list).
+
+## B6669. What the code does, said plainly, and a medieval gaol (2026-11-16)
+WoDX Chronicle. WoDX Atmosphere's description no longer says maps change with the year as if WoDX drew them: places that age switch a scene to later pictures the Storyteller supplies, and no map is generated in play (tools/mapgen runs outside the game). WoDX Sheets' 0.20.2 changelog line carries a correction: Show all on a dark sheet has had its own dark ground since 0.23.2. Latin Christendom's law gains a time sentence, the lord's or the town's gaol (Mage: The Dark Ages pdf p. 219: serfs jailed). It runs from the start of the Dark Medieval until prison takes over in 1780, for 1 to 2 years (a house figure, logged for review).
+
+Reverse: restore the old description and changelog line, and take "gaol" out of PUNISH, the middle tier, MARKS and the Latin row.
+
+## B6710. The hunger line waits for the character wizard (2026-11-16)
+WoDX Senses. A Kindred made by arrival starts with an empty blood pool, and the wizard rolls the starting blood (V20: one die) on its last page. The on-screen state line showed "Ravenous: no blood left" over the wizard on the player's first screen. stateEdges now skips the hunger line while the wizard window is open on that character (stateOf reads `building`), and the screen refreshes when the wizard opens or closes, so a character who finishes the wizard with no blood still shows it.
+
+Reverse: drop `building` from stateOf and the check in stateEdges.
+
+## B6711. Arrival closes Foundry's User Configuration (2026-11-16)
+WoDX Solo. Foundry opens its User Configuration window at login for a player with no character. In solo play arrival makes and assigns the character, so the window only covered the arrival window and stayed open behind the panel. Arrival closes it for the player's own user when the arrival window opens and when the token is ready. gatesolo 9f checks it.
+
+Reverse: remove closeUserConfig from arrival.mjs.
+
+## B6712. The solo walk answers the Storyteller tools question (2026-11-16)
+tools/solo/walk.mjs step 08 clicked "Storyteller tools: off" and then waited for the tools, but turning them on asks Yes or No first. The walk now answers Yes, as a player would.
+
+Reverse: remove the Yes click in step 08.
+
+## B6720. The system's own power, attack, casting and item rolls count WoDX's modifiers (2026-11-16)
+System fork. WoDX Sheets wraps only the general roll window (B6175, B6664), so a Discipline, Gift, Charm or other power,
+a weapon's attack, an Arete casting and a Wonder or Trait rolled from the system's own windows skipped every WoDX
+modifier: merits and flaws, tiredness (B6169), powers, and conditions such as Grieving's die off a social pool. The
+system's DiceRoller now asks WoDX Sheets' api (sheetRollMods) for the same parts before it reads the pool, for the
+origins power, attack, magic and item only (the general window is already counted; soak and damage are not the
+bearer's actions), puts them on the pool and difficulty (held between the lowest difficulty and 10), names them on the
+card, and spends a once-only power as the wrap does. The world setting wodx-sheets.sheetRollMods turns both off. The
+power window also passes its Ability (dice2) to the roll; it passed an abilityKey the window never sets.
+
+Reverse: take the applyWodxRollMods call out of DiceRoller (module/scripts/roll-dice.js).
+
+## B6721. Two sheet controls that did nothing (2026-11-16)
+System fork. An item dragged from one character's sheet to another (DropToActor) set flags.copyFile for a note "You got
+X from Y", but the createItem hook reassigned a const (a TypeError on every client but the giver's) and read the giver's
+id as the receiver's; the note now shows to the receiving actor's other owners. The trash button on a removable bio
+field in a PC sheet's Settings tab (data-action actorDelete) had no handler; it now removes that field, and a field the
+splat marks fixed stays.
+
+Reverse: restore the old createItem hook body; take actorDelete out of PCActorSheet's actions.
+
+## B6722. Settings and small errors (2026-11-16)
+System fork. The rule settings (ones, specialties, tens, exploding dice, lowest difficulty, eras, auto ammo, view
+permissions) were read into CONFIG once at load, so a change in the settings menus counted only after a reload; they
+are read again on every client when a worldofdarkness setting changes. The exploding dice setting's default was false,
+which no choice matches; it is "never", and a stored false still means never. RollParadox no longer reads an event that
+is not in its scope, the drag sort of powers no longer sorts on NaN for an item with no order, the initiative roll copes
+with a token whose actor is gone, the renderDialog hook takes the element or jQuery, and two English strings lose their
+dashes.
+
+Reverse: put the CONFIG reads back inline in the init hook and drop the updateSetting/createSetting hooks.
+
+## B6723. Path of the Bones can be picked on the sheet (2026-11-16)
+System fork. The English file names Path of the Bones (wod.advantages.path.bones), but the sheet's Path list
+(assets/data/sheet/bio.js) left it out, so a Giovanni or other follower could take it only as a custom name. It is in
+the list now, after Path of Blood.
+
+Reverse: take "bones" out of databio.path.
+
+## B6724. The V20 Paths of Enlightenment have rules (2026-11-16)
+WoDX Actions. The system sheet offers twelve V20 Paths besides Humanity, but WoDX's Road rules knew only the Dark Ages
+Roads: a fuzzy name match gave Path of Lilith, Metamorphosis and the Bones the Dark Ages Road of the same name, read
+Path of Blood as the Road of Yasa (its nickname Bloodbrothers), and left the other eight with no Virtues, no hierarchy
+and no event sins. data/paths-v20.json now holds each Path (nickname, bearing, Virtues, ten sins in our own words, V20
+pp. 316-340), and roadOf reads the sheet's choice there first, by its exact key (or, for a custom Path, its exact name),
+before the Dark Ages lookup; Humanity stays with the Roads data. The Path decides Conviction and Instinct, the sin
+window lists its hierarchy with a V20 page, and SIN_EVENTS has a row per Path (WoDX reading of each hierarchy). A new
+event, killFeed, is a vessel drained to death while feeding: several Paths judge that apart from other killing (Blood
+10, the Bones 8, Night 10, Paradox 7); a Road with no killFeed row counts it as a kill, as before.
+
+Reverse: drop the v20PathFor call from roadOf and the v20- rows from SIN_EVENTS; send "kill" again from the feeding kill.
+
+## B6725. A Bastet's tribe decides which tribe Gifts are its own (2026-11-16)
+WoDX Actions. The system sheet's Bastet tribes (Bagheera, Balam, Bubasti, Ceilican, Pumonca, Qualmi, Simba, Swara) were
+labels: the Learn a Gift window counted every Bastet Gift as the Bastet's own, whatever the tribe. A Gift that belongs
+to a Bastet tribe (its sub in data/gifts-fera.json) is now its own only for that tribe; a breed or Pryio Gift and every
+other Fera's groups count as before.
+
+Reverse: ownOf back to g.breed === i.feraKey in learnGift.
+
+
+## B6729. Rules that were only text get wired: the C20 kiths, the pack form Traits, the label-only selectors (2026-11-16)
+WoDX Chronicle. The kith table had a row for each core kith and one shared row each for the Thallain, Inanimae,
+Nunnehi and Dark-Kin, with vague pages and some mechanics not in the book (a Boggan's Crafts die, an Eshu's Performance
+die, a troll's soak die). It now has a row for every kith in C20: the thirteen core kiths with Arcadian and Autumn sidhe
+apart (pp. 89-113), the Thallain (pp. 371-383), the adhene (pp. 387-391), the Nunnehi (pp. 398-405), the Menehune and
+their four callings (pp. 415-417), the Inanimae (pp. 440-443) and the other kiths (pp. 447-452). Each row gives the
+birthrights and frailty in our own words, with the printed page, in the Signature window. The group rows stay for a
+custom name that only gives the group. Wired: an Attribute dot a birthright gives is a die on that Attribute's rolls
+(Piskie and Kokua Dexterity, Satyr, Fuath and Wichtel Stamina, sidhe, Ali'i and Oba Appearance two, Merfolk one, Ogre
+and Glome Strength two, Rock Giant one, Aonides Charisma two, Nümüzo'ho Strength and Stamina one each); difficulty
+birthrights and frailties (Redcap Intimidation -2 and other Social rolls +2, Sluagh Perception -1 and Social +2,
+Keremet Social +1 and Empathy +2, Paroseme Stealth +2, Surem violent rolls +1, Yunwi Tsunsdi Crafts -1); dice (Ghast
+Brawl +2, Nanehi Performance +1, Yunwi Tsunsdi Stealth +2); and Bruised levels through traits.toughness to WoDX
+Combat's health track (Rock Giants 1, Glomes 2, a troll's held oaths 1 or 2, which also give the Strength dice). A
+signature effect can now name tags it leaves out ("not"). Botch immunity, Willpower resistance rolls, Glamour costs,
+shapes and time savings stay as text with the page: the roll engine has no per-Ability botch switch (system
+roll-dice.js), and the rest are scene rulings. A Bodach's two fewer health levels is text only: WoDX Combat's
+applyBodyTotals (rules.js:587) adds Bruised levels and cannot take levels away.
+
+The same rule for the 156 form, aspect and feature Traits in the system's packs whose effect was only in the text
+(Demon apocalyptic forms, the infernal and lunar aspects, the features pack). Where the system's own bonus types carry
+the change, the Trait gets that bonus when it lands on an actor and it switches with the Trait (system
+wodx-pack-bonuses.js: Irresistable Force Strength -2, Chimerical Aura Dodge -2, Chameleon Skin Stealth -1). Attacks
+made harder against the bearer are WoDX Combat's (rules.js FORM_DEFENCES through shieldFor: Shroud of Flames +1,
+Radiant Aura +1 ranged, Mirage +2 ranged and +1 close, Alter Size +2), and a switched-on form or aspect Trait counts as
+a live effect for WoDX Combat's body plan and movement, so Claws, Teeth, Blades, Gaping Maw, Demon Weapons, Natural
+Weapons and Bonesmasher give their natural weapon (body-rules.js GROW_PATTERNS, by the Trait's name). The rest have an owner module and line in the
+audit items (natural weapons, immunities, movement, senses, auras on others, Faith costs). Of the sixteen label-only
+selectors, the books give rules for three: a Skin Dancer pays level x 7 for every Gift and learns level one only (W20
+p. 199; WoDX Actions giftTerms), and a War Wolf takes silver as aggravated (Book of the Wyrm p. 168; Chronicle
+toughness). The Corax camps and Gurahl tribes are story only in W20 Changing Breeds (Corax camps pp. 96-98, Gurahl tribes pp. 109-112 of the OCR
+text). The Mockery Breeds' Delirium immunity is already how WoDX Actions treats a Creature (garou.js deliriumCheck
+counts only humans); their Garou-rate healing is left to WoDX Combat's healing (not wired). Construct has no book in
+the texts.
+
+Reverse: restore the KITHS block from git and the troll soak line in sigSoak; drop faeBruised, trollOath, bruisedFor and
+the "not" check; drop registerPackBonuses, FORM_DEFENCES, giftTerms and mockeryOf.
+
+## B6726. No 5th-edition attribute or willpower choice (2026-11-16)
+System fork. Ben's standing rule: nothing from V5. The system's attributeSettings and fifthEditionWillpowerSetting
+offered a 5th-edition choice (Composure and Resolve, the V5 willpower rule). Both now offer only 20th edition, the
+settings menu no longer lists them, readSettingsIntoConfig sets both to "20th" whatever an old world stored, and the
+migration reads the CONFIG value.
+
+Reverse: put the "5th" choices back and read the stored settings again in readSettingsIntoConfig and migration.js.
+
+## B6727. A line werewolf's form shows on its tokens (2026-11-16)
+System fork. TokenHelper.formShift (called from the Werewolf sheet's form buttons, werewolf-actor-sheet.js:216) began
+with an early return in the upstream 7.3.2 code (it is in 60752e46, the unmodified import), left when Foundry dropped
+TokenDocument.toggleActiveEffect. It was not a WoDX decision, so there was none to find. formShift now calls showForm,
+which puts the form's icon on the actor as a status effect (wod_shapeform_form_<form>, the same family the PC sheet's
+shapeforms use), removes the old form's icon, and shows none for Homid.
+
+Reverse: put the early return back at the top of formShift.
+
+## B6728. Macro rolls through actor.api count WoDX's modifiers (2026-11-16)
+System fork. The nine actor.api methods were traced: rollAttribute, rollAbility and rollAdvantage roll through
+DiceRoller with origin general; useFeature, useCombatItem and usePower open the system's own windows (and so take
+B6720's modifiers there); getItemId, getAbility and getAdvantage read; modifyHealth writes damage. The three roll
+methods skipped every WoDX modifier (no window, so no WoDX Sheets wrap): they now mark the roll wodxDirect, and
+applyWodxRollMods counts a general roll that carries the mark. rollAbility passed the item id where the windows pass
+the Ability's key, used a fixed specialty level of 4, and a bad difficulty became undefined; it now passes the key,
+reads the world's specialityLevel, and falls back to 6.
+
+Reverse: drop the wodxDirect lines and the wodxDirect test in applyWodxRollMods.
+
+## B6730. A plain Charge moves the target's own pool (2026-11-16)
+WoDX Actions. The Charge keyword with no pool flavour wrote system.quintessence.temporary on every target, and only Mage
+sheets have that field, so 34 powers on the effects card (Theft of Vitae, Spirit Drain, Pathos Conduit, Master Flow and others) changed
+nothing on a vampire, werewolf or wraith. effects.js chargeOut now picks the target's line pool: Quintessence for a sheet
+that has it, else blood (Kindred, ghouls), Gnosis (shapechangers), Glamour (fae), Pathos (wraiths), Faith (demons), Sekhem
+(mummies), Conviction (hunters), Essence (spirits), Yang Chi (Kuei-jin, house reading, PENDING-REVIEW), Willpower for
+anyone else. The card names the pool; Undo puts the old number back.
+
+Reverse: drop chargeOut and the "quint" fallback in applyCore.
+
+## B6731. A Wraith Arcanos with no roll counts one success (2026-11-16)
+WoDX Actions. wraith.js built the effects card only for rolled arts, so 34 no-roll Arcanoi with keywords (Sever Strand,
+Materialize, Girding, Legion...) were card text only. As a Discipline or Gift with no roll already does (B3751), the art
+counts one success and its Harm readies the user. Passive arts stay off the card.
+
+Reverse: put back `a.r &&` on the wraith powerPlan call.
+
+## B6732. A Ward stands against a weapon blow (2026-11-16)
+WoDX Combat. A power's Ward (and a soak Boost) was read only by soakAndApply (a power's harm or damage entered by hand).
+soakPoolFor, the soak of every attack, riposte and parry, now adds the same powerMods soak dice and names them.
+
+Reverse: drop the powerModsOf call in soakPoolFor.
+
+## B6733. gatecharms reads the Blast's harm as Combat stores it (2026-11-16)
+Gate. WoDX Combat marks aggravated harm on a mortal as lethal (VtDA20 p. 346), so step 4 waited for aggravated levels
+that never came and failed whenever the Blast's damage roll was applied. The step reads aggravated and lethal together.
+The rule itself is era-blind (V20 p. 180 has mortals keep aggravated wounds): left for a rules pick.
+
+Reverse: read aggravated only.
+
+## B6734. A wraith whose Shadow wins Catharsis is moved by the Storyteller (2026-11-16)
+WoDX Actions. The Catharsis card said the Shadow takes control and set shadowDominant, which nothing read. binds.js now
+treats it as the Kuei-jin shadow soul is treated (B6018): each move a player makes goes to the Storyteller. The next
+Catharsis the Psyche wins clears it.
+
+Reverse: drop the shadowDominant line in bindingsOn.
+
+## B6735. gatecharms step 18 waits for the bonfire's drawing too (2026-11-16)
+Gate. A Create Fires bonfire is placed from the effects card after the Charm's own card posts, and placeArea makes the
+region first and its drawing after it; the step read the drawing the moment the region showed. It now waits for both.
+If the step still fails with drawn false, the drawing is truly missing (effects.js placeArea swallows a failed create).
+
+Reverse: wait for the region only.
+
+## B6736. gate6m sets Mage 20th rules itself (2026-11-16)
+Gate. With Consensus by era on, a clock an earlier gate left in 1450-1699 put the test mage under the Sorcerers Crusade,
+whose Paradox is cleared by meditation, so "Paradox under five fades" failed after other gates and passed alone. The
+gate turns Consensus by era off for its run and puts it back, sets lastShed with lastMagick, and the refused-Sphere step
+looks for a casting card from its own mage instead of counting every chat message.
+
+Reverse: drop the setting change and go back to the message count.
+
+## B6737. A woken fetish puts its keywords on the effects card (2026-11-16)
+WoDX Actions. Use a fetish rolled Gnosis (or spent one) and posted "It wakes." with nothing applied. A new `fetish` set
+in power-keywords-lines.js keys 32 Garou fetishes and talens by their WoDX Library wonder key, each to the keyword its
+line reads as (house readings: Wyrmflesh Ward, Nyx's Bangle and Nightshade Veil, Gaia's Breath Mend, Moon Glow and
+Devil's Deck Fortune, Harmony Flute and Partridge Wing Calm, Net of Vengeance Hold, Devilwhip Sway...). On waking,
+garou.js runs it through powerPlan as a Gift is; the Gnosis spend counts one success. The rest (weapons, which have their
+own weapon item, a bag, a disguise of nature, the Grand Klaive's chosen spirit) stay card text. A line keyword may now carry its flavour
+("fear:calm"). NPC power lookups by name skip the fetish set.
+
+Reverse: drop the fetish set and the powerPlan call in useFetish.
+
+## B6738. Summon Wisp, Malady, Corrupt Body and A Taste for Blood apply (2026-11-16)
+WoDX Actions. These four Dark Ages path powers were Storyteller notes. From their pages (V20 Dark Ages pp. 285, 300-301):
+Summon Wisp makes a light for the scene and puts a +1 difficulty trance on the first target. Malady saps the target's
+physical pools by one die per success, three at most, for a night (the book's length is the caster's Willpower in nights,
+with a nightly Willpower roll; the Storyteller lengthens it). Corrupt Body takes one die from every pool for one night, a week, a month, a season or a year by successes;
+the lowered Attribute stays the Storyteller's. A Taste for Blood is a Know on the target. lastsFor gains a ladder and a
+Boost a max.
+
+Reverse: put back S("light"), S("harm"), S("shape") and N().
+
+## B6739. A cantrip's timed result carries its keyword (2026-11-16)
+WoDX Actions. outcomesOf took out.key from its caller, and the Dark Ages cantrips and fae treasures passed none, and a
+chain of results passed the chain's (none). So 85 cantrip results and the fae treasures' timed ones were filed as
+`wodx-effect-undefined` with no numbers, and nothing read them. Each part now carries its own keyword.
+
+Reverse: drop the two lines at the top of outcomesOf.
+
+Demon factions (w9 fixes.md): verdict only-tells, a label by design. Demon: the Fallen's faction chapter gives no
+faction a system, so nothing is keyed from FACTIONS.
+
+## B6740. Story-chain state changes one at a time (2026-11-16)
+WoDX Chronicle. The setting podState (cities, story chains, the saga, book one's fronts and twists) is read, changed
+and written whole. The clock's tick (deal chains, lifepath threads, the saga's next book, the fronts) ran across many
+awaits and wrote its older copy back, so a chapter marked played, an ending picked or a book started meanwhile was lost
+(gatesaga's "3 seasons pass" and "6 sequel notes" failures after other gates). Every change now waits for the one
+before it (util podTurn, the approval queue's B5861 pattern); proposals a turn makes go out after it, because a standing
+rule may approve one on sight and that change takes its own turn. api.pod.saga.settled() waits for the tick. Test
+tools/harness/story-chain-turns.test.mjs; gate gatesaga waits for it and finds the saga's cards by their words.
+
+Reverse: drop podTurn from pod.mjs and fronts.mjs (the tick and the window's changes run side by side again).
+
+## B6741. The law heat card answers only its own buttons (2026-11-16)
+WoDX Chronicle. law-heat.mjs took every button whose action starts "wodx-law-" on every chat card, so a sentence,
+trial, election, rising or tax button also ran "Let it go" and told the Storyteller "The law lets it go." It now listens
+only on the heat card (flag lawHeat) to Make the arrest and Let it go. Test tools/harness/law-buttons.test.mjs.
+
+Reverse: put the "[data-action^='wodx-law-']" selector back.
+
+## B6742. Era cards say only what play does; no decision numbers in game text (2026-11-16)
+WoDX Chronicle. The era profiles' "switches" line is the card text when an era turns. Four claims had nothing behind
+them on main: demons as spirits (the Dark Medieval), a Banality spike (the Long Night), Masquerade erosion and Technica
+(Future Darkness; Technica comes with its own pull request and can go back into the line then). The line now names
+what the "rules" block and the dated events do. The Crippled and Branded summaries and the clock's "Players hear"
+tooltip lost their decision numbers, and the Dark Ages ghouls switch lost its "Takes effect from Phase 3" note.
+
+Reverse: restore the old strings in data/eras.json, conditions.mjs, law-punish.mjs, clock-app.mjs, house-rules.mjs.
+
+## B6743. Card-only trait rows that the book gives a number (2026-11-16)
+WoDX Chronicle. The wiki coverage pass listed 127 trait-table rows that only post a card. Each was read against the
+table and the book page. Three have a plain roll number the roll window can apply, so they now carry a tick box
+(MORE_EFFECTS_5): Friend of the Underground (V20 p. 489, -1 difficulty on rolls about the underground), Paradise Lost
+(HH2 p. 125, one die less for the scene after the failed Willpower roll) and Psychic Feedback (HH2 p. 44, one-point
+Flaw, +2 difficulty for the turn after the failed check). The card stays for the story part. The rest either have no
+number in the book (story), a number on someone else's roll, or a number that belongs to a system outside Chronicle
+(healing cost, feeding successes, waking time); those stay cards and are listed in the w3 audit items.
+Test: tools/harness/no-effect-traits.test.mjs.
+
+Reverse: remove the three B6743 lines from MORE_EFFECTS_5.
+
+## B6744. The Dark Ages ghouls switch is marked as a record only (2026-11-16)
+WoDX Chronicle. No script reads rule.ghoulsDarkAges. Creation already gives every ghoul the Dark Ages blood pool,
+Discipline cap and costs in every era (wodx-creation rules.mjs ghoulBloodMax and ghoulDisciplineCap, data/vampire.mjs
+GHOUL, V20 Dark Ages p. 399; B133 "in every era"). Wiring the switch would add an era rule nobody chose, so the switch
+stays and its hint now says it only records the rule and that off changes nothing. Nothing is deleted.
+Test: tools/harness/ghouls-dark-ages-rule.test.mjs.
+
+Reverse: restore the old hint in data/house-rules.mjs.
+
+## B6745. World-timeline dates that clashed with canon or history (2026-11-16)
+WoDX Chronicle. Event-by-event read of world-history, future-events and future-world. Fixed in the r3 sources and
+rebuilt: Horizon (1450) no longer says the Grand Convocation begins (M20 p. 30 puts it at 1457-1466); the 1859 and
+1865 house readings say the Order of Reason, not the Union or a Technocrat, before 1897 (M20 p. 27); the 1359 "Charles
+Bridge planned" line is removed, since it said the bridge was begun in 1357 and repeats the 1357 event; a doubled
+comma in 1369; the Prague fire 1541, the Ringtheater fire 1881, Brno trams 1869, the Northern Railway at Brno 1839,
+the Brno technical college 1899, the Masaryk circuit 1930, the Olomouc column on the heritage list 2000; "Victoria
+crowned" becomes "Victoria takes the throne" (crowned 1838). The 2052 Rome line now names the Free State deputies, as
+the hunter event of the same year does. The ids of the moved events change (nothing refers to them). Unsure dates are
+listed in the w3 audit summary, not changed.
+Test: tools/harness/world-history-dates.test.mjs.
+
+Reverse: revert the r3 lines and rebuild.
+
+## B6746. Coldly Logical gets a tick box (2026-11-16)
+WoDX Chronicle. The trace of every roll effect found one tag no roll makes: Coldly Logical's -1 difficulty was tied to
+"logic", so it never applied. V20 p. 484 gives -1 difficulty on rolls to sort fact from feeling, a situation the roll
+cannot see, so the effect now offers a tick box like the other situational traits. The test also checks that every roll
+effect in the table is a tick box or a tag some roll in the modules makes.
+Test: tools/harness/no-effect-traits.test.mjs.
+
+Reverse: drop the "tick" field from the coldly-logical row in data/trait-effects.mjs.
+
+## B6747. Player-side hooks answer on the owner's client (2026-11-16)
+WoDX Chronicle. wodxSocial, wodxFed and wodxGhoulFix are called with Hooks.callAll on the client that rolled or clicked,
+often a player's, and nothing relays them. Three Chronicle listeners waited for the active Storyteller, so a player's
+lift or harmful feeding never set a Golconda seeker back, and a player's "Drank from the domitor" never restarted the
+ghoul's month in the ghoul-need record. They now answer where the actor is owned; golcondaStep and the ghoul record
+already let an owner write.
+Tests: tools/harness/pod.test.mjs, tools/harness/ghoul-need.test.mjs.
+
+Reverse: put isActiveGM() back in pod.mjs onSocial and onFed and in the ghoul-need wodxGhoulFix listener.
+
+## B6748. Bulk buttons decide only what the window shows (2026-11-16)
+WoDX Chronicle. "Approve the ticked" and "Reject the ticked" decided every pending proposal except the unticked boxes,
+and the Waiting tray's "Take the recommended for all N" took every row at click time, so a proposal that arrived after
+the window was drawn was decided unseen. Both now act on the ids on screen only.
+Test: tools/harness/chronicle.test.mjs.
+
+Reverse: restore #except in approvals.mjs and the unfiltered loop in waiting.mjs #onTakeAll.
+
+## B6750. The archive of the dead waits through a hold or a time skip (2026-11-16)
+WoDX Creation. The automatic archive of the long dead (B6414) ran on the day tick even while the chronicle was quiet
+(a time skip, a hold, Light touch). A skip could carry the dead out of the world in the middle of play, and the
+skip gate's own dead test cast went with it (gateskip steps 13, 14, 16, 17 and 18). The archive now waits while
+WoDX Chronicle says the world is quiet, and settles once when the skip or Light touch ends (wodxSkipEnd,
+wodxLightTouchEnd). An archive asked for by hand still runs at once. The saga gate (gatesaga step 6) took the last
+card in chat as the sequel's opening card; book one's fronts post cards on the same ticks, so it now finds the
+card by its chapter title, and step 3 records why the vigil card was not dealt when it fails.
+
+Reverse: drop the quiet check and the two end hooks in archive.mjs; the gate change stands on its own.
+
+## B6751. An approved solo result stands as a deed and a tale (2026-11-16)
+WoDX Storyteller. A solo act marked as changing the world was queued as an approval kind with no approve or reject,
+so approving it, or the standing rule that passes it at Balanced and in the Lone Chronicle, did nothing. Approved,
+it is now a deed on the character's standing with the town (WoDX NPC standing.deed, no change of standing by
+itself) and a tale in the rumour network; turned down, it is logged as a private act. Both tell the player.
+
+Reverse: remove soloStands and the T.solo approve and reject in core.mjs; the kind goes back to a label only.
+
+## B6752. An accepted downtime starts the thing it asked for (2026-11-16)
+WoDX Storyteller. Accepting a downtime request only logged it and told the player "the Storyteller tells you what
+came of it", which nobody does in the Lone Chronicle. Study now starts a long task to learn (train) and making
+starts a craft task, named from the request; hunting, letters and travel carry a button on the player's card that
+opens the hunt roll, Letters or Out on your own. The other kinds are noted as before.
+
+Reverse: drop DOWNTIME_TASK, DOWNTIME_GO and bindDowntimeCard in between.mjs and the task in approveDowntime.
+
+## B6753. The Everyday Banality panel names the region a changeling stands in (2026-11-16)
+WoDX Actions. The count already read tagged regions (B6174), but the panel only showed the scene's tag, so a
+changeling in a tagged church on a street scene looked like it was on the street. Each changeling's line now says
+which tagged region they stand in.
+
+Reverse: drop the region words in banal-life.js panel().
+
+## B6754. Hunting on your own opens the hunt roll (2026-11-16)
+WoDX Storyteller. Out on your own with Hunt or feed only noted the hour spent. Once the act is recorded (not while
+it waits on approval), it now opens WoDX Actions' hunt roll for that character, so the feeding has a roll and a
+result on the sheet.
+
+Reverse: drop huntNext and openHunt in apps.mjs.
+
+## B6755. The haven cellar, shutters and show rooms do something in play (2026-11-16)
+WoDX Storyteller. The upgrades that give no security added only their words and their traces. The books give no
+Haven works rules (V20 pp. 262-263 has day sleep and the sun's harm, and Domain at V20 pp. 112-113 has no works), so
+these are house figures. A sealed cellar is a shade region on the haven's map that WoDX Actions' sun reads, and it
+becomes the day haven of an owner who had none. Shutters (and steel shutters) make the haven's scene indoors for
+the sun, unless it is marked outdoors, and halve the chance of a scouting rival. A show room is a region for guests
+and raises each owner's standing in the town by one (a public deed).
+
+Reverse: drop EFFECTS, effectOf and shuttered in haven-works-rules.mjs, the scout factor in probeMonth, and
+applyEffect in haven-works.mjs.
+
+## B6756. An overfed district names its dead; a lost Fetter's card starts the Harrowing (2026-11-16)
+WoDX Storyteller. "The Storyteller says who" died is replaced by a draw from the vessels fed on in the district that
+month: the most fed-on first, never a player character. A named NPC is filed among the dead through WoDX NPC's
+fates; a passer-by's token is marked dead. With no named vessel, strangers die. A Fetter that falls to nothing from
+neglect said "a Harrowing follows"; its card now has a Face the Harrowing button for the wraith's owner or the
+Storyteller, which opens WoDX Actions' Harrowing (a Fetter's).
+
+Reverse: drop pickDead and addVessel in herd-rules.mjs, buryDead and herdVessels in herds.mjs, and the harrow flag,
+the button and bindHarrowCard in upkeep.mjs.
+
+## B6757. The Lone Chronicle reaches Threads of Fate, hardship and bodies left behind (2026-11-16)
+WoDX Solo. These three are off by default and in no preset, and only a Storyteller can change Game Settings. The
+player's panel now has Chronicle options (More). The seat writes only the three settings on the OPTIONS list, only
+while the mode is on, and tells the player. Threads of Fate offers Off or On (open by itself).
+
+Reverse: drop the options entry in PANEL, OPTIONS and optionChange in solo-rules.mjs, and setOption, ask.options and
+the options action in panel.mjs.
+
+## B6758. An open threat won and a moving sermon are public deeds (2026-11-16)
+WoDX NPC (a small change in another worker's module). Before, only a rescue called standing.deed. standing.mjs now
+listens for a won "threaten" social act from WoDX Actions (listenDeeds, started in main.mjs), which lowers standing
+by one. cults.mjs preach() records a deed that raises standing by one when the sermon's roll succeeds without a
+botch. Quiet acts and lost acts are not public. The weights are house figures.
+
+Reverse: drop PUBLIC_ACTS and listenDeeds in standing.mjs, the STANDING.listenDeeds() line in main.mjs, and the deed
+after addDeed in cults.mjs preach().
+
+## B6759. An era put in force while the world is held writes to no character (2026-11-16)
+WoDX Atmosphere and WoDX NPC. gateskip's last step found existing characters changed by a skip that held the world
+and aged only its own cast. Changing the era fires wodxEraApplied, and two listeners wrote to actors without checking
+the hold: Atmosphere's aging faces (the face flag and the portraits) and NPC's year sweep of the factions. Both now
+wait while the world is held, and NPC's also waits while it is skipping. The gate's last step now lists what changed
+on each character, down to the first keys, so any writer left over can be named.
+
+Reverse: drop the isHeld check on the wodxEraApplied hook in wodx-atmosphere main.mjs, and the skipping check on the
+one in wodx-npc factions.mjs.
+
+## B6760. Hooks a player fires reach WoDX NPC on the Storyteller's client (2026-11-16)
+WoDX NPC. WoDX Actions fires wodxFed, wodxSocial and wodxPowerShown on the client that rolled. For a player character that is the player's client. WoDX NPC's listeners for these hooks act only on the active Storyteller's client: the Kiss Daze (aftercare), the vessel's fedOn memory (rivalry), loyalty drift when a master feeds on a follower (orders), and cult deeds (cults). So a player's own feeding, social win or power did nothing. The new scripts/hook-relay.mjs adds `onPlayerHook(name, fn)`, which does Hooks.on and also, on a player's client with a Storyteller online, sends the hook on the module socket (type hook.relay, documents sent as uuids). The active Storyteller's client checks that the sender owns the actor the event is about, then runs only WoDX NPC's own listeners for that hook, once, with `relayed: true` on the last argument. Other modules' listeners are not run again. If WoDX Actions later relays these hooks itself, remove this relay so that nothing runs twice.
+
+Reverse: delete scripts/hook-relay.mjs and put back `Hooks.on(...)` in aftercare.mjs, rivalry.mjs, orders.mjs and cults.mjs.
+
+## B6761. An NPC's resisting roll goes to the Storyteller only (2026-11-16)
+WoDX NPC. This follows standing rule 19 (B672). In servants.mjs restrain(), when the bonded servant has no player owner, the roll card is whispered to the Storyteller and a second open card shows what happened, with no dice. In orders.mjs balked(), the master's player gets the refusal without the Willpower pool, difficulty or faces, and the Storyteller gets the dice. Servant-rules page text no longer shows a decision number (it said "WoDX reading B2841").
+
+Reverse: drop the whisper and the second card in restrain(), and send the one dice note to tellMaster(masterId) in balked().
+
+## B6762. Nobody in a family line marries under 18 (2026-11-16)
+WoDX NPC. kin-rules LIFE gave the medieval era a marrying age of 16 to 24. That broke the age floor of 18 for anything romantic (B3211). It is now 18 to 24. Other eras already started at 18 or later.
+
+Reverse: set the medieval marry range back to [16, 24].
+
+## B6763. WoDX Voices off shows no controls (2026-11-16)
+WoDX Voices. Voices are dropped and switched off by default. While it was off, its settings, its cache menu and the Voiced and Not voiced actor-menu entries still showed and did nothing, and the ready hook still browsed the voice folder. Now "enabled" needs a reload. While it is off, the other settings are registered with config false, the menu is not registered, the context entries are hidden and nothing runs at ready. The rest of the switched-off code is left as it is.
+
+Reverse: register every setting with its own config, always register the menu, and drop the enabled checks at ready and in the context conditions.
+
+## B6764. A family member brought into play keeps the line's gender (2026-11-16)
+WoDX NPC. kin.mjs bring() made the actor with no gender at all. The new kin-rules genderFor(member, lineId) gives the member's sex from the line, or nonbinary one time in a hundred (B3503). It hashes the line and member ids, so the same member always gets the same answer. This is written to flags.wodx-creation.sex, the flag WoDX Chronicle's gender rules read. Children born in the line get their gender at birth (B6768).
+
+Reverse: drop the sex key from bring() and remove genderFor.
+
+## B6765. A player's NPC scene buttons show only while the feature is on (2026-11-16)
+WoDX NPC. A player saw the Talk, Orders and Who remembers you buttons even with talkMenu, followerOrders or memory turned off, and those buttons then did nothing. They are now shown to players only while the setting is on. The Storyteller still sees Talk and Orders. Factions stays visible to everyone, because a player can still give orders to a faction the player runs.
+
+Reverse: set the three buttons back to their previous `visible` values.
+
+## B6766. The Undo button on a settled faction boon card works (2026-11-16)
+WoDX NPC. The card for a settled faction boon has an Undo button (data-key factionBoon), but the renderChatMessageHTML gate in factions.mjs did not include factionBoon, so the click was never wired. The gate now includes it.
+
+Reverse: remove `&& !fl?.factionBoon` from the gate.
+
+## B6767. The hook relay runs each listener exactly once per event (2026-11-16)
+WoDX NPC. Checked on main 565c6d9: no other module relays wodxFed, wodxSocial or wodxPowerShown to the Storyteller. WoDX Combat's relayHook lists only wodxAttackRolled and wodxDamageApplied (B6150). WoDX Storyteller's herds sends its own req.fed request and calls feedFrom, without firing the hook again. Every relayed listener in WoDX NPC returns unless it is on the active Storyteller's client. The relay now also sends from a second Storyteller who is not the active one, whose events were lost before. In case a module starts relaying these hooks later, each listener remembers a relayed event for 5 seconds and skips a second delivery of it. The event is keyed on the hook, the actor uuids and the plain values. The Storyteller's own events are not relayed, so they never count as repeats. A harness test scans every module for places that fire or relay these hooks. It fails when a new one appears, so it can be checked.
+
+Reverse: drop eventKey/firstTime and the wrapper in onPlayerHook, and put back `game.user?.isGM` in send().
+
+## B6768. Kin children, Fates brood sheets and residents' partners keep the NPC gender rule (2026-11-16)
+WoDX NPC, WoDX Chronicle, WoDX Creation. The People generator's rule for anyone (B3503) moves to WoDX Chronicle's gender-rules as sexFromDraw(r): one draw gives the side whose names the person takes and, one time in a hundred, nonbinary. Creation's person() now calls it and gives the same result as before.
+- Kin children use it on the same draw as before, so existing lines keep their children except in that one slice. A child's gender is kept on the member and on the sheet when the child is brought into play, and genderFor prefers it.
+- A Fates brood record keeps the sex the People generator drew with its name. A record without one gets the rule from a steady draw on its id, and the sheet is made with flags.wodx-creation.sex.
+- Residents' partners keep the house reading: the same sex as the head of the house one time in ten (SAME_SEX_PARTNER 0.1). One in a hundred is now nonbinary, from the same draw. A nonbinary head's partner is female or male, half and half.
+
+Reverse: put back the inline draws in kin-rules grow(), people-rules person() and resident-rules nameHousehold, and remove the sex key in fates bring().
+
+## B6770. Archive links follow in character and item text (2026-11-16)
+WoDX Creation. Archiving an actor, or bringing one back, now relinks @UUID and @Actor links in other world actors' bio boxes and notes (appearance, background, roleplay tip, notes, gear) and in item descriptions (owned and world items), as journals already were. Before this, a link in a character's notes to an archived NPC pointed at a world actor that no longer existed. The updates carry {wodxArchive: true}.
+
+Reverse: drop the actor and item pass from relinkJournals in archive.mjs.
+
+## B6771. gatesheet1 reads ApplicationV2 elements as elements (2026-11-16)
+tools/gate. The Mortal sheet is a V2 sheet whose element is the form itself, so element[0] is its first control. The gate now takes the element when it is an HTMLElement and element[0] only for jQuery (the V1 roll dialog). This was the cause of "Cannot read properties of null (reading 'click')".
+
+Reverse: put rs.element[0] back.
+
+## B6772. gatearms looks at every new chat message, not the last few (2026-11-16)
+tools/gate. Step 4 found the gas mask card by looking at the last six messages. Each attack posts the attack card, the spray card and a fight-start card, and initiative cards can follow, so the mask card could fall out of the window. The step now records the message ids before the attack and searches every new message, attacking up to three times. Step 6 does the same.
+
+Reverse: go back to slice(-6) and slice(-8).
+
+## B6773. No decision numbers in game text (2026-11-16)
+WoDX Library, WoDX Creation. The Filthy and Bloody condition summaries and the hygiene source line carried decision numbers, and the experience chart sources in the approval queue cited decisions. They now say "House rule" or name the book page; the numbers stay in code comments.
+
+Reverse: none needed.
+
+## B6774. Search boxes on growable menus, data-fixed on book lists (2026-11-16)
+WoDX Sheets, WoDX Creation. The beginner sheet's quick-add roll menu (41 rolls), the Add coins container menu and the Feed vitae drinker menu grow with the world and get a search box. The court, origin, fellowship and order pickers on the bio tab the Pass the Years choice menu and the breed and auspice menus of the first change are fixed book lists and are marked data-fixed. tools/harness/menus-reach.test.mjs checks every select in the three modules. Every select in the three modules is now one or the other.
+
+Reverse: remove the searchBox calls and the data-fixed attributes.
+
+## B6775. A lane sign-in waits for the WoDX apis (2026-11-16)
+tools/lanes. game.ready comes before the modules that start on wodxChronicleReady have set their api. The first gate after a fresh sign-in (the run's first, and the first after each browser recycle every 15 gates) read wodx-creation's api as undefined: gate7a and gateworld in run #1704 were exactly gates 16 and 286. openGM now also waits, up to 60 seconds, until every active module in LATE_APIS has its api.
+
+Reverse: drop the second waitForFunction in browser.mjs.
+
+## B6776. Clock hooks wait while the world is held (2026-11-16)
+WoDX Creation, WoDX Library, WoDX NPC. A held world moves its clock while nothing reacts (skip.mjs). gateskip holds the world and passes 825 years for its own five characters, and still failed on main: the archive by itself took the cast's dead (fixed on its own by B6750), and player characters, kennels and NPCs elsewhere in the world changed (step 28). The kennel litters, the hygiene check, a drug's crash and a crop's harvest, and the NPC clock hooks (aftercare, carry trips, cults, births and weddings, scene ideas, memory, fetched servants, prowling, conditioning) now return first while the world is held.
+
+Reverse: remove the held() and heldClock() guards.
+
+## B6777. The lifepath's clans and bloodlines get their in-clan Disciplines (2026-11-16)
+WoDX Creation. The lifepath offers Giovanni and 23 bloodlines and legacies that had no row in the clan table, so their own Disciplines cost as out-of-clan and the wizard had nothing to suggest. Rows now follow V20 (Giovanni p. 57; the chapter 10 bloodlines pp. 397-438), V20 Dark Ages where the medieval list differs (Giovani p. 85, Gargoyles p. 83, Lamia p. 91, Nagaraja p. 95, Nictuku p. 97), and Kindred of the Ebony Kingdom for the Laibon legacies. The Rossellini are a Giovanni family and read as Giovanni. Each row opens in the years the lifepath gives it (the Lamia close in 1450, the Samedi open in 1700), and a clan name inside a longer name now finds the longest match, so a True Brujah antitribu is not read as a Brujah.
+
+Reverse: remove the rows after Baali, up to Caitiff, in data/vampire.mjs and the sort in findClan.
+
+## B6778. Creation waits for a slow Chronicle (2026-11-16)
+WoDX Creation. When the Chronicle's api was not there at ready, Creation set a 20 second timer that switched the module off. The Chronicle sets its api only after loading the era profiles, running migrations and loading the world timeline, which on a fresh world can take longer; Creation was then idle when wodxChronicleReady came, and its api never appeared (gatearchive "reading 'time'", gateapipaths "missing: wodx-creation" on a fresh lane). The timer now only gives up when the Chronicle is not enabled; a slow one is waited for.
+
+Reverse: put active = false back in the timer.
+
+## B6779. Final audit second pass (2026-11-16)
+One number for the coordinator's seven second-pass items; each is a lettered part. Every choice is also a row in docs/PENDING-REVIEW.md.
+
+**B6779a. Book numbers on prompted merits and flaws**
+WoDX Chronicle. Of the traits that only sent a card, those whose book gives a number now use it. Situational numbers are tick boxes on the roll (data/trait-effects-w6.mjs): Inferiority Complex +1 difficulty when in charge (W20 p. 382), Initiate of the Road +1 to resist frenzy and Rötschreck (V20 Dark Ages p. 426), The Company of Saints and Heroes -1 on a Social roll that leans on the connection (V20 Dark Ages p. 423), Hyperfocus +1 die an hour to three (M20 Book of Secrets p. 45). Seven flaws whose book names a Willpower roll roll it themselves at their moment (BITES_W6) with a new fail kind, tell, that whispers what the failure means. Extreme Kink (M20 Book of Secrets p. 52) has no number and had no card; it gets one. Numbers that change someone else's roll or need a field the roll engine lacks (Lack of Scent, Without a Trace, Soul of the Muse, Touch of Death, Silver Tolerance, True Love, Docile, Blessing of Atlas, Nightsight) stay cards and are listed in the audit summary. tools/harness/trait-book-numbers.test.mjs.
+
+Reverse: remove data/trait-effects-w6.mjs and its import lines in data/trait-effects.mjs and scripts/trait-bite-rules.mjs, and the f.tell branch in scripts/traits.mjs.
+
+**B6779g. gatetruthsheets step 5 and the first aid mark**
+WoDX Library, tools/gate. Step 5 passes alone and has failed in lane order. treat() takes the first of the user's targets and falls back to the medic, and the step set its target only through the drawn token (pt.object), after waiting 5 seconds for it, and never checked the target took. The step's result could not say which patient was treated. Read in the code, two inputs depend on what ran before: which scene the canvas shows and how fast it draws a new token (lanes 4 to 6 keep earlier gates' documents), and targets left in game.user.targets. The step now views its scene again if the canvas moved, waits up to 20 seconds for the token, sets the target with the layer's setTargets, waits until the patient is the one target (again before each try), and writes aimed {drawn, onScene, targets} into its result, so the next lane failure names the cause. Not run on a lane from this container. In the same path gmDo sent a Storyteller who is not the active one to onSocket, which only the active Storyteller answers, so the mark was lost; an owner now marks the patient itself. tools/harness/first-aid-mark.test.mjs.
+
+Reverse: put the old three target lines back in step 5, and the isGM line first in gmDo.
+
+**B6779d. The two parrying rows leave Gear by era**
+WoDX Library. Parry with Dagger and Parry with Sword came from the V20 Dark Ages weapon table (p. 350), where they say what a dagger or a sword in hand does when parrying: difficulty 5, or 6 with +1 to close attacks on the bearer. WoDX Combat already does exactly that from the weapon's own name (wodx-combat/scripts/rules.js PARRY_WEAPONS, read by planDefense), and nothing read the rows' parryWith flag, so as items they only told. build-gear.mjs leaves the "(parry)" rows out; gear.json has 389 items. Items already made from them in a world stay as they are (no world change). tools/harness/cyberware-fx.test.mjs.
+
+Reverse: drop the filter in build() in tools/library/build-gear.mjs and the parryWith branch's removal in withArms, and run the build.
+
+**B6779f. Spend experience reads the dots a change leaves**
+WoDX Creation. The Chrysalis, the Fall, the Second Breath and the death into a wraith wrote flags["wodx-creation"][change].toSpend (Arts and Realms; Virtues and Lore; Chi and Disciplines; Arcanoi, Backgrounds, Passions, Fetters and the Shadow's points) and nothing read them. scripts/change-points-rules.mjs maps each pool to the rows it pays for. Spend experience lists the pools left and puts a Free button on those rows, and a box on New power and New Discipline; a free dot raises the trait by one at no experience cost, skips the learning rule (the points are the change's own, as in character creation), counts the pool down and is written in the experience log. A player's free dot goes through the approval queue like any spend, and counts as small. Pools with nothing on the sheet to buy (Backgrounds, Passions, Fetters, the Shadow's points) are counted down by the Storyteller's "One set on the sheet" button. tools/harness/change-points.test.mjs.
+
+Reverse: remove change-points-rules.mjs, the fromChange paths in xp.mjs and the pool table and Free buttons in apps.mjs.
+
+**B6779h. gatefeed step 3 undoes the feeding card**
+tools/gate. Testbed #1747 on the audit branch: step 3 left the vessel at 2 lethal and 8 blood, exactly as fed, so feedUndo changed nothing. The step passed feedUndo the last chat card since the gate began; given any other card, feedUndo finds no undo in its flags and returns at once. WoDX Actions' feeding and undo code is the same on the audit branch as on main, and nothing in w6's commits listens to a feeding. The branch adds wodxFed listeners and cards from other workers (B6756 herds bury the month's dead and post the crossed card with them; B6760 and B6767 relay NPC listeners; B6783 Paperdoll), so a card after the feeding card is the likely cause. That was read in the code and not seen on a lane. The step now undoes the newest card that carries the feeding's undo and writes cardsAfter (the cards posted after it) into its result, so the next run names the card. tools/harness/gatefeed-undo.test.mjs.
+
+Reverse: put feedUndo(lastMsg()) back in step 3.
+
+**B6779e. Starting traits the books give**
+WoDX Creation. Blood pools: V20 Dark Ages p. 399 gives a ghoul 10 and one more a century, and V20 p. 501 gives ghouls and revenants a starting limit of 2, one more each century of life for a revenant and each two centuries for any other ghoul (its 800-year-old ghoul has 6). Before, every era used 10. A ghoul or revenant now takes the rule of the era it was made in (from 1837, the Victorian era, it is V20), and keeps that rule for life. Recommendation where the books are silent: a Dark Ages ghoul does not shrink to the V20 figure in the modern era, which also keeps the in-world skip test's 18 after 825 years. Starting Willpower: Bunyip 4 (W20 p. 389), Croatan 4 (p. 391), White Howlers 3 (p. 393) and Black Spiral Dancers 3 (p. 425). The Hakken have no row (W20 pp. 506-507 call them a group apart with loose ties to the Shadow Lords); house rule: the Shadow Lords' 3. Disciplines: Tlacique Obfuscate, Presence and Protean (Clanbook: Followers of Set Revised, pdf p. 54); Mla Watu Auspex, Fortitude and Necromancy; Nkulu Zao Auspex, Fortitude and Obeah (Kindred of the Ebony Kingdom pdf pp. 200, 202). Maeghar are in none of the shared books and get no row. tools/harness/book-starts.test.mjs.
+
+Reverse: drop the era argument of ghoulBloodMax and revenantStart, the four tribe keys and the Hakken alias in derived-rules.mjs, and the three CLANS rows.
+
+**B6779c. The goods that only told**
+WoDX Library, WoDX Interactables. The first pass counted 400 goods whose Use abilities only post a line (effect "note") or that have none. By kind: materials 98, containers 72, house 61, coin 40, fuel 20 (Burn), keys 20, tech 27 (Switch on 20, Call 7), travel 14, toys 21 (Play 11, Switch on 7, none 3), papers 9 (Seal 1), hygiene 7, power 4, light 5, drugs 1 (a bent spoon), medicine 1 (a condom). Of the groups that matter in play, food, drink, medicine (bar the condom) and weather clothing have no such row: each already does something. The light group gets a real effect: a glow stick is a new carried light (WoDX Interactables' glow: dim, all round, eight hours, from 1971) and a stone lamp of animal fat burns as a candle. A gas mantle and a light bulb are parts with no lamp to fit yet. The rest stay as they are, with reasons: fuel needs a hearth or campfire on the map, which no module has; a blanket's warmth needs a cold-exposure rule, which no module has; tools (a penknife, scissors), materials and power cells are inputs to crafting and charging that no module has; containers are read by the carry weight (WoDX Combat movement) and their contents; coin is money for trade; keys are story until a lock reads them; house goods, toys, tech players and phones, and papers are props. tools/harness/goods-light.test.mjs.
+
+Reverse: drop the glow row in carry-rules.mjs and the two LIGHTS changes in use-rules.mjs, and put the glow stick's switchon line back.
+
+**B6779b. The wonders with no Use buttons**
+WoDX Library. The coordinator's 87 (103 rows in the kits' lists today, 72 distinct, since the Mage kit lists 31 Garou fetishes a mage can make too) have no powers on the made item. Read in the code: a Garou fetish or talen is made as the system's Fetish item with its Gnosis as the difficulty, and WoDX Actions' Use a fetish wakes it (a Gnosis roll at that difficulty, or a Gnosis point; attuning; a talen spent), so these work as the book does; what was missing is the fetish's own effect. Three name a roll of their own and now carry it as a Use button (data/wonder-fetish-powers.mjs): the Harmony Flute's playing (Dexterity + Performance; the book gives no difficulty, so 6 by house rule; W20 p. 221), a Bane arrow's three dice of aggravated damage (W20 p. 228), and the Pipes of the Swarm's Gnosis roll at 4 (Breedbook: Ratkin pdf p. 73). The others cannot have one yet, and the audit summary lists each with its page: their numbers fall on other characters' rolls (Truth Earring, Wind Whistle), need WoDX Combat to read the item (Fang Dagger, Devilwhip, Baneklaive, Wyrmflesh), leave the number to the Storyteller (Runestones, Brush of the Ancients, Devil's Deck), or are story effects with no number. The changeling, mage, wraith and Kuei-jin rows are kinds (a chimerical weapon, a talisman, a soulforged Artifact, a Blade of Stone) whose powers are whatever the maker works into each one, so no row can hold them. tools/harness/fetish-powers.test.mjs.
+
+Reverse: remove data/wonder-fetish-powers.mjs and its import and spread in scripts/wonder-rules.mjs.
+
+## B6780. Great Blow and Overhead Cleave leave no defense for the rest of the turn (2026-11-16)
+WoDX Combat. A Great Blow bars every defense for the rest of that turn (V20 Dark Ages p. 347), and the house Overhead Cleave said the same, but nothing enforced it: the striker still dodged or parried later in the turn. The attack card now records noDefense from the maneuver (Great Blow gains the flag Cleave already had), and every defense plan except the mount's dodge (the mount defends, not the rider) is refused while that fighter has such a card this turn. The automatic defense says why.
+
+Reverse: drop noDefense from greatblow, the noDefense field in the card data, and the committedThisRound check at the top of planDefense.
+
+## B6781. A Disarm rolls damage and knocks the weapon away (2026-11-16)
+WoDX Combat. The book: roll damage normally; if the successes exceed the victim's Strength, no damage, and the weapon flies yards equal to the extra (V20 Dark Ages p. 347). Before, a Disarm rolled no damage and dropped nothing. Now the hit rolls the damage pool, compares it with Strength (rules.disarmResult), names the distance on the card, and unequips the victim's equipped melee or ranged weapon (natural weapons are never dropped). A player's disarm of a token they do not own goes through the new socket action "disarm" on the Storyteller's computer. The weapon is unequipped, not moved onto the map: dropping it as a map object is left to the Storyteller.
+
+Reverse: the disarm block after the damage roll in resolveAttack, dropWeapon, the "disarm" socket action and rules.disarmResult.
+
+## B6782. A Tackle: both roll to stay standing (2026-11-16)
+WoDX Combat. After a Tackle, each fighter rolls Dexterity + Athletics (difficulty 7), and whoever fails is knocked down (V20 Dark Ages p. 348). Before, the victim always fell and the attacker never rolled. followOn now gives the Tackle's knockdown resist 7 for both; the attack rolls each fighter's pool, puts the rolls on the card, and marks only those who fail. The +1 difficulty to all actions next turn is not applied yet (listed for the Storyteller).
+
+Reverse: followOn's tackle entry back to the plain knockdown, and the resist block in resolveAttack.
+
+## B6783. Player-made form changes and feeding play their sprite moves (2026-11-16)
+WoDX Paperdoll. wodxFormChanged (Actions, garou.js) and wodxFed (Actions main.js) fire only on the computer that acted, but Paperdoll played the moves only on the active Storyteller's computer, so a player's shift or feeding showed nothing. The handlers now play each sprite token on the acting computer when its user owns it (the Storyteller still plays every token). A vessel the player does not own does not swoon from a player's feeding.
+
+Reverse: put back the mine() guard at the top of onFed and onForm in sprites.mjs.
+
+## B6784. Interactables says when work is done (2026-11-16)
+WoDX Interactables. Paperdoll listened for wodxInteractableWorked (B2616) but nothing fired it. applyAsk, which applies every player's and the Storyteller's work on the active Storyteller's computer, now fires it with {token, action, thing, scene, result} after the noise hook.
+
+Reverse: remove the Hooks.callAll("wodxInteractableWorked") line in applyAsk.
+
+## B6785. A rider thrown by a fallen beast is Knocked down (2026-11-16)
+WoDX Interactables. beastDown set the core "prone" status, which WoDX Combat does not read, so the thrown rider never rolled to stand and lost no action. It now uses WoDX Combat's markFollow Knocked down (as Combat's own unseat does), with prone kept only when Combat is off.
+
+Reverse: put back the toggleStatusEffect("prone") line in beastDown.
+
+## B6786. Three gates give their bodies attribute totals (2026-11-16)
+Tools. gatemounted, gatevehicles and gatearms made actors with attribute value only; WoDX Combat reads total first, and the system fills totals only when it recomputes, so a pool could read 1 (a card read "Stamina 1 + Ride 2" for a rider of Stamina 5) depending on what ran before. Each body now gives its totals, as gateknockdown already did. gatemounted finds its two tiles by title (one batch comes back in any order), and gatearms finds the gas-mask card by its time and tries again on a miss, instead of looking at the last six messages.
+
+Reverse: drop the totals and the lookups in the three gates.
+
+## B6787. The close-combat rules the cards only described are applied (2026-11-16)
+WoDX Combat. Second pass of the final audit; each choice is the audit's recommended option, logged in docs/PENDING-REVIEW.md.
+- Tackle: both fighters get an offBalance flag {combat, round}; in the next round planDefense and conditionMods add +1 difficulty to their attacks and defenses (V20 Dark Ages p. 348, "+1 difficulty to all actions next turn"). rules.offBalanceNow.
+- Riposte: refused unless a card this turn shows the riposter defending successfully (card data defOk). rules.riposteReady.
+- Hold and Grapple: the held condition now lasts for the scene (lasts "grip") and a grip flag {by, kind, combat, round} goes on the victim. At the start of the victim's turn breakFree rolls resisted Strength + Brawl (difficulty 6) for both; the victim breaks free on more successes, or at once when the holder is gone, cannot act or is incapacitated. A held player cannot attack; the Storyteller may, with a log line. rules.breaksFree.
+- Clinch: a clinch flag on both fighters; while it stands the only attacks allowed are the clinch itself or a bite, and only against the partner. rules.clinchLimit.
+- The bite after a hold: a bite against the held victim by the holder is allowed and rolls as an ordinary bite (rules.biteReady); without a grip a player's manual bite is refused.
+- A stake: a stake or impale maneuver with 3 or more damage successes kills a mortal or ghoul outright ("a stake kills a mortal as the wound it is"): the levels become the whole track, lethal, and the card says the heart is pierced. A vampire is immobilized as before.
+- Refusals throw for a player and only warn for the Storyteller ("Storyteller's call").
+
+Reverse: the helpers in rules.js (gripActive, biteReady, breaksFree, clinchLimit, offBalanceNow, riposteReady, stakeKills), the gripWhy checks and the grips list in resolveAttack, breakFree and its updateCombat hook, the noAttackWhy held check, and the offBalance lines in planDefense and conditionMods.
+
+## B6788. A disarmed weapon lands on the map (2026-11-16)
+WoDX Combat and WoDX Interactables. Interactables has a loose-gear pile kind (B6087), so the weapon is not only unequipped: dropWeapon calls loose.setDown on the Storyteller's computer with a point the disarm's extra successes in yards away from the attacker along the line through the victim, and a "Knocked away" card; anyone can pick the pile up. Without Interactables, or with no token, the weapon is unequipped as in B6781. setDown takes {at, how} for this.
+
+Reverse: the Interactables branch of dropWeapon and the at/how options of setDown.
+
+## B6789. Bodies on furniture, a player's feeding, and the farmhouse fixture (2026-11-16)
+- WoDX Interactables: the restsOn flag was written but never read. Moving the tile now moves each body resting on it to its middle (bodiesFollow, active Storyteller), and deleting the tile clears the flag.
+- WoDX Combat, Actions, Paperdoll, Storyteller: wodxFed fires only on the feeding computer, so a player's feeding never reached the Storyteller-only listeners. Actions now relays it through Combat's relayHook (wodxFed is a payload-only relay); the herd listener skips the relayed copy (the player already sent its own update) and Paperdoll plays only tokens no player owns from it.
+- Tools: tools/gate/fixtures/pixel-farmhouse was redrawn from tools/pixelmap/maps/farmhouse.py; the closed shutters now sit in the window gaps instead of over the wall. Only the seven closed-window images and their key positions changed.
+- Tools: a new two-browser gate, gateplayerblows: a player's Disarm of an NPC and a Great Blow, then the NPC's attack on the striker that turn and the next.
+
+Reverse: haul.mjs restingOn, bodiesFollow and the two tile hooks; the relay line in Actions, the relayed checks in herds.mjs and sprites.mjs, wodxFed in Combat's RELAYED list; git checkout of the fixture folder; delete the gate.
+
+## B6790. Sense Wyrm reads the Otherworlds taint too (2026-11-16)
+WoDX Senses. A person whose WoDX Otherworlds corruption taint registers as Wyrm (the corruption rules' registersAsWyrm) now shows to Sense Wyrm, the same as a marked fomor. A fomor whose taint is hidden stays hidden. Before this, only the WoDX Actions fomor flag counted, so the Storyteller's approval card promised a reading that never came.
+
+Reverse: drop wyrmTainted() from the Sense Wyrm presences line in modules/wodx-senses/scripts/main.mjs.
+
+## B6791. Correspondence sight reads a way's set of destinations (2026-11-16)
+WoDX Senses. Foundry 14's Teleport Token behaviour keeps system.destinations, a set, and WoDX ways, trods, Moon Paths and twin travel regions write that. Correspondence sight now takes the first destination from the set, and falls back to the old single field. Before this, no WoDX way was ever drawn.
+
+Reverse: read b.system.destination only in modules/wodx-senses/scripts/otherworld-sight.mjs drawOther.
+
+## B6792. Fog out of doors thins the Shroud where a token stands (2026-11-16)
+WoDX Otherworlds. When WoDX Atmosphere is on and the token's scene is out of doors, the Shroud step that the night's weather gives (thick fog: -1) joins the mood-region steps in the ground under the token. It uses the same cap as before (two steps in all, Shroud 4 to 10). The weather card's house rule now does what it says. Indoors, and on nights with no fog, nothing changes.
+
+Reverse: drop the weather block from groundUnder() in modules/wodx-otherworlds/scripts/ratings.mjs.
+
+
+## B6793. The other worlds' sound switch says when nothing will play (2026-11-16)
+WoDX Otherworlds. No loop ships, and no core Foundry or free sound fits. The "Sound of the other worlds" hint now says that nothing plays until penumbra.ogg, shadowlands.ogg, dreaming.ogg or net.ogg is in the loops folder. The first time a token stands in a world whose loop is missing, its player is told once. The loops are an asset need (PENDING-REVIEW).
+
+Reverse: put back the old hint and drop the missingTold notice in modules/wodx-otherworlds/scripts/realms.mjs.
+
+## B6794. A gate for the audit's sight fixes (2026-11-16)
+Tools. gatesightfixes drives B6790 to B6792 in Foundry. A tainted person registers as Wyrm to WoDX Senses, and a clean one does not. A Teleport Token region with a set of destinations is drawn by Correspondence sight, with an outlined label naming the scene. A hand-set night of fog lowers the Shroud by one out of doors and not indoors. Steps 4 to 9 drive the later fixes: a Net burn of 2, three and a half days old, gives a point back (B6795), one Maelstrom bell strikes a selected token (B6797), Wayfare makes a trod between two scenes (B6798), an empty car driven by remote moves with its passenger (B6799), the sound switch says nothing plays (B6793), and the fog night makes a firearms roll 2 harder in WoDX Chronicle's roll effects (B6796). Only the gate's own actors are healed.
+
+Reverse: delete tools/gate/gatesightfixes.mjs.
+
+## B6795. Net burn and Net shock heal with the clock (2026-11-16)
+WoDX Otherworlds. A black program's or a hard de-rez's Intelligence loss heals one point at a time, each after V20's mortal healing time for a wound of that weight: the more points still lost, the longer the next one takes. Aggravated uses the same times. The effect carries a status, so the token shows it, and its name gives the time to the next point. Each healed point floats up from the token and is posted on a card. The Cyberpunk 2020 core says lost INT never returns; WoDX keeps the healing its cards already promised (logged in PENDING-REVIEW).
+
+Reverse: drop healBurns and its updateWorldTime hook from modules/wodx-otherworlds/scripts/net.mjs, and burnHeal from net-rules.mjs.
+
+## B6796. Tonight's weather reaches the rolls it names (2026-11-16)
+WoDX Atmosphere. The weather card's modifiers for sight at range, tracks and footing are now roll effects, given to WoDX Chronicle's roll effects (traits.addSource) when the world is ready. A roll made by a token in an outdoor scene gets the step its tags fit: a ranged attack (firearms, archery) the sight step, a Perception + Survival roll the tracks step, a Dexterity + Athletics, Ride or Drive roll the footing step. Sight on its own stays with WoDX Senses. Roll tags carry no range, so the fog step counts on every ranged attack; this is logged in PENDING-REVIEW. No other module changes. api.weather.rollEffects(actor, ctx) gives the effects.
+
+Reverse: drop the addSource call in the ready hook of modules/wodx-atmosphere/scripts/main.mjs.
+
+## B6797. The Maelstrom strikes the selected tokens (2026-11-16)
+WoDX Otherworlds. The Otherworld rolls window's Maelstrom rolls its bells' dice (Wraith 20th: 4, 6, 8, 12 or 16) at 6 against each selected token as lethal harm, soaked through WoDX Combat's soakAndApply. A Haunt shelters fully while its rating holds the bells off, then adds its rating to soak. Each token struck flashes, gets a ping, and shows the levels it took. The book names no kind of harm; lethal is logged in PENDING-REVIEW. api.realms.maelstrom(tokens, {bells, haunt}) runs it.
+
+Reverse: make the maelstrom branch of rollsDialog post the card only.
+
+## B6798. A Bridge opened and a Wayfare portal stand on the map (2026-11-16)
+WoDX Otherworlds. When the Rite of the Opened Bridge opens, or a Wayfare portal opens (a botch included), the Storyteller picks the far scene and WoDX ways makes the way between the two: a Moon Path for the Bridge, a trod for Wayfare. It is a region at each end, drawn and working like any other way. "Not on the map" makes nothing. A scene that lacks the layer gets a warning saying which one is missing.
+
+Reverse: drop the wayOnSuccess calls in rollsDialog.
+
+## B6799. A vehicle worked by remote drives on the map (2026-11-16)
+WoDX Otherworlds. The Net window has a "A vehicle drives" row: a compass way, or toward the targeted token, and up to 12 squares. The Net's vehicle remote and Technica 4's Remote Touch move the nearest WoDX Interactables vehicle by it. With someone at the wheel, that token moves and Interactables carries the vehicle and its passengers, as in its own driving. With nobody at the wheel, the tile and its passengers move and stay aboard. A ping marks where it stops. WoDX Combat's vehicles api has no movement, so this reads Interactables' mount flags (driver, riders) without changing that module.
+
+Reverse: drop steerVehicle from technica.mjs, and its calls from net.mjs workRemote and remoteTouch.
+
+Testbed follow-up (B6796, B6799, B6794). Weather in the rolls now waits for wodxChronicleReady when WoDX Chronicle's api is not up yet at Atmosphere's ready; that was why no roll saw it. A vehicle driven by remote marks its passengers' moves {wodxCarried: true}, and WoDX Interactables (a two-line change in carryAboard and its updateToken hook) treats such a move as carried, so the passenger is not set down. The gate's Net burn step used a burn too young to heal (2 points heal at 3 days a point).
+
+## B6810. Only Foundry core pictures that exist (2026-11-16)
+WoDX Actions, Combat, NPC and Library. The final audit's gateicons fetched every icons/svg picture WoDX names on the
+testbed: possession, hammer, claw, tombstone and jar are not served by Foundry 14, so those marks, items and map pins
+showed a broken picture. They use statue (Possessed, a body held still), sword (Animate Tools), pawprint (claws),
+skull (graves) and aura (imbued items). The harness test core-icons.test.mjs fails on any icons/svg name outside the
+list gateicons confirmed.
+
+Reverse: put the old names back in charms.js, fomor.js, Combat main.js, carry-aftercare.mjs and wonders-demon.mjs.
+
+## B6811. WoDX Creation always gets its api (2026-11-16)
+WoDX Creation. On a fresh testbed lane on main 565c6d9, Creation was active but had no api (gatearchive, gateapipaths
+and gatecreationload failed), while every Creation file imported cleanly. start() could be lost two ways: Creation
+gave up after 20 seconds without Chronicle and ignored a later wodxChronicleReady, and any one registration that threw
+stopped the rest and the api with them. Now a late Chronicle still starts it, each registration is guarded, and the
+api lists what failed in startErrors (gatecreationload shows them).
+
+Reverse: restore start() in modules/wodx-creation/scripts/main.mjs from before B6811.
+
+## B6812. A fight's once-a-turn use is not pruned by the letter of its id (2026-11-16)
+WoDX Actions. limit-rules prune() read a use's period from the first letter of its key, but a use filed in a fight is
+keyed "<combat id>:<round>", so a fight whose id began with s, n, d, w, m or l had its once-a-turn uses compared with a
+scene, night or other key and dropped before the next check: Vengeance of Samiel could strike twice in one turn. The
+period is now read from the whole key's shape, and a fight's key is kept for its own round. Found by the final audit's
+second sweep (worker a). limits.test.mjs covers eight id letters.
+
+Reverse: put back the one-letter lookup in prune().
+
+## B6813. Rothenstein's people keep rounds of 1200 (2026-11-16)
+WoDX Chronicle. Book one's encounters and reveals gave Sergeant Volker the "police" round and the clerks and Ctibor
+the "clerk" round, both WoDX NPC presets that start in 1850 (presetsFor(1200) leaves them out), so in a book that runs
+from 1200 they kept a police station, office hours and a coffee house. Volker now keeps the night watch, the clerks
+the servant's round and Ctibor the merchant's. encounters.test.mjs fails on any Rothenstein preset outside
+presetsFor(1200). Found by the final audit's second sweep (worker a).
+
+Reverse: put "police" and "clerk" back in encounters-rothenstein.mjs and twist-reveals-rothenstein.mjs.
+
+## B6814. Mages before 1197 take the Dark Ages fellowships (2026-11-16)
+WoDX Actions. mage-da-rules isDarkAgesEra knew only the Dark Ages and the Long Night, so in the seven prologue eras
+(mythic age to the Premyslid duchy, 10,000 BCE to 1196) a mage with no fellowship flag got the M20 Sphere window and
+its coincidental or vulgar split, while Consensus (consensus-rules ageFor) already read those years as the Dark Ages
+and hunters there use Dark Ages: Inquisitor. No Mage book covers them; the nearest is Dark Ages: Mage, so they take it.
+An actor's own flag (system m20) still wins. era-coverage.test.mjs checks four of the eras. Dark Ages: Fae
+(fae-da-rules isDarkAgesEra) has the same two-era list and is left to its own audit. Found by the final audit's second
+sweep (worker a).
+
+Reverse: drop PROLOGUE from isDarkAgesEra.
+
+## B6815. Each health track counts its own damage (2026-11-16)
+System (module/scripts/health.js). calculateHealth kept the damage still to place in three counters shared by the whole module and awaited between boxes, so two sheets drawing their health at the same moment took each other's damage (a character with six lethal showed one box and no wound penalty). The counters now live inside each call. The system version is not bumped here; the next system release note carries it.
+
+Reverse: put the three module-level counters and calculateStatus back.
+
+## B6816. A stack in Possessions weighs its whole count (2026-11-16)
+WoDX Library (weight.mjs). viewOf read a stack's count only from "(n)" in its name or system.quantity, while WoDX Sheets keeps a Possessions stack's count in flags["wodx-sheets"].qty (stacks, splits, a harvest), so a stack of ten weighed as one. The flag is read after the name's count.
+
+Reverse: drop the flag from viewOf's count.
+
+## B6817. Faces read a picked clan, tribe or Tradition by name (2026-11-16)
+WoDX Paperdoll (face64.mjs groupText). The sheet keeps a list pick as its key (wod.bio.mage.hermes, wod.bio.werewolf.getoffenris), and the face features know their groups by name, so a Hermetic, Choristers', Ecstatic, Dreamspeaker, Virtual Adept, Void Engineer or Get of Fenris face never rolled its group's features. A wod. key is localized before matching; typed custom names pass as they are.
+
+Reverse: push the raw values again.
+
+## B6818. A metis Ratkin's Crinos reads the stored breed key (2026-11-16)
+System (module/scripts/totals.js). The Ratkin Crinos table has its own row for metis, but it compared the breed with "Metis" while the sheet's breed list stores the key wod.bio.breedname.metis, so every Ratkin got the homid and rodens row. Both spellings now match.
+
+Reverse: compare with "Metis" only.
+
+## B6819. A wraith's ritual item no longer breaks the power sort (2026-11-16)
+System (module/scripts/item-helpers.js). _sortArcanois puts a ritual into the Arcanoi rituallist, but _createArcanoiStructure never made that list, so every sheet render of an actor with Arcanoi and a ritual item left a rejected promise (a TypeError on push). The list is now made with the others.
+
+Reverse: drop the rituallist line from _createArcanoiStructure.
+
+## B6850. A standing, scoped Blessing, and shifts on attacks against the bearer (2026-11-16)
+WoDX Actions and WoDX Combat. A fortune result may carry tags (the rolls it reaches) and once: false (it is not spent).
+Its effect keeps a key of its own (wodx-effect-fortune:<name>:<tags>), so several stand together. Tags defend,
+defend-ranged and defend-close stand on attacks against the bearer instead: power-mods defendFrom, read by WoDX Combat's
+attack pool for the target.
+
+Reverse: drop the tags/once lines in timedData, the isFortune key match and the Combat defend call.
+
+## B6851. The apocalyptic form's powers apply (2026-11-16)
+WoDX Actions. FORM_SPECS gives each form power its effect for the scene, read from its line (DtF pp. 175-216): easier
+rolls, harder blows at the demon, ten-die Wards for immunities (house figure), sight, Rise for Wings, a Mend a turn's
+worth for Regeneration, the auras on those around. FORM_WEAPONS puts claws, horns, a maw and bile on the sheet as
+aggravated weapons while the form lasts. FORM_STORY lists the rest with why (no roll reads them, or a reaction the
+Storyteller rolls). The Intuition roll tag is new in WoDX Chronicle.
+
+Reverse: drop the formResults call in demon.js form() and the weapons in applyForm.
+
+## B6852. Every evocation applies (2026-11-16)
+WoDX Actions. The evocations whose spec was the card or the Storyteller's call each take their keyword's own result
+(SPEC_FIX, DtF pp. 176-213). Fuel and Roil the Earth already reached the ground by name; the inventory now counts a
+power whose name reaches the world as applying. Coherent Light, Possess Plant and Unlife have summoning specs; Possess
+Animals and Command the Dead each-turn rolls.
+
+Reverse: drop SPEC_FIX and the three summon specs.
+
+## B6853. A passive power picked from the menu turns on (2026-11-16)
+WoDX Actions. powerOutcomes refused a passive keyword set, so Heightened Senses, Majesty, Survivor and 30 more were card
+text. Picked from the menu, a passive power now applies with no roll and one success, for its keyword's time, as a
+no-roll power does (B3751).
+
+Reverse: put back the kw.passive refusal in powerOutcomes and the !p.passive gate in kindred.js.
+
+Mortals and aggravated damage: no change. V20 pp. 292-293 has mortals take aggravated damage as lethal too, so the
+first pass's recommendation (lethal only in Dark Ages eras) was wrong.
+
+## B6854. A spell that tells the caster something gives the Know, Sense or Speak result (2026-11-16)
+WoDX Actions. A note spec on know, sense or speak (mage-da-effects.js outcomesOf) now gives that keyword's own result
+(a secret found, a detection sense on the token, talk opened: B5788-B5790), at the spell's successes, instead of a line
+of text.
+
+Reverse: drop the LEARN branch in outcomesOf's note case.
+
+## B6855. The Dark Ages paths and Disciplines that only told apply, or say why not (2026-11-16)
+WoDX Actions. Each path power on the Storyteller's list was read from its V20 Dark Ages page and given its keyword in
+PATH_EFFECTS (path-effects.js); three Discipline powers outside the paths (Soul's Breath, Song of the Blooded, Cry That
+Slays the Light) take a spec there too. Five with no system in the book are listed in PATH_STORY with their page. A
+power with a path spec posts its effects card when it has no roll (one success).
+
+Reverse: restore the st specs, drop PATH_STORY and the PATH_EFFECTS[p.id] test in kindred.js.
+
+## B6856. A Storyteller's spec that names a working keyword gives that keyword's result (2026-11-16)
+WoDX Actions. outcomesOf's default case: when the spec's keyword has a table result (its tier is not the Storyteller's,
+and it is not Free Effects or Time), the result is that keyword's own, routed by its tier, so a queue keyword still
+waits for the Storyteller's yes. Keywords that work on someone else (harm, hold, fear, trip, sway, possess, bind, banish)
+land on the target when the spec names no one.
+
+Reverse: drop the keyword branch in outcomesOf's default case.
+
+## B6857. Dark Ages rotes and cantrips, Kuei-jin arts, Horrors and Totem Gift apply, or say why not (2026-11-16)
+WoDX Actions. Each was read from its page and given a keyword spec: Eternal Slumber a Hold (incapacitated, until the
+waking condition), Horse Bringer and Totem Gift a summoning (with summon specs), Solomonic Commanding a Sway, Switch a
+Move, Curse Shifting a Banish; Hush and Silent Brethren a standing curse of 10 on rolls tagged voice for an hour a
+success (house figure: the book says the tongue will not work); Master Flow Yang Chi up and Yin Chi down a success,
+Meditation of the Still Blood one Willpower (two on three successes: a new steps option on the pool spec), the
+Semblances and Opening a Spirit Gate a crossing, Cleave the Demon the loose soul as a summoned spirit, Yoke the Demon
+a Sense; Forebode the Know result, Inhabit the Possess result. Six with no table effect are listed with the page:
+DA_STORY (The Incorruptible Water, The Hollow Hill), CANTRIP_STORY (Cow the Bitter Wind, Embrace the Night's Chill,
+Salmon's Breath) and ART_STORY (Time Dilation).
+
+Reverse: restore the S() and N() specs, drop the story lists and the steps option.
+
+## B6858. Hedge magic, Numina, True Faith, Changing Breeds Gifts and pact gifts apply, or say why not (2026-11-16)
+WoDX Actions. Read from HH2 pp. 72-84, Sorcerer pp. 82-84 (the other four hedge paths from the summaries already in hunter-rules.js), W20 Changing Breeds and DtF p. 253. A hedge curse is a
+standing curse on all the victim's rolls (the book leaves the situation to the Storyteller) at +1, +2, +3, +3, +4,
+with a Sap of 1 and 2 dice at levels four and five, for the HH2 p. 73 ladder (a ladder step may now be any timed
+kind). Healing 2 is a painless effect: it sets the sheet's ignoring-pain flag as an Active Effect change for 10 minutes
+a success. Astral Projection 2 and 4 cross, 3 manifests, 5 veils; Cyberkinesis 1 and 3 Know, 2, 4 and 5 Work. The six
+hedge paths that gave a line of text give their keyword's own result at the aspect level. True Faith: Faith 0 is
+the window's own resist sum; Faith 2 and 5 are a new Their presence choice (a Sense; at 5 a Fear rousing the Beast at
+difficulty 9 on each vampire); Faith 3 and 4 are a reader in applyCore (faithShields): a Sway, Possess or Illusion (and
+a Fear at Dark Ages Faith 4, any Faith 3 in HH2) applied to a faithful mortal or hunter is stopped. A demon's Faith is
+not True Faith. Five Changing Breeds Gifts take a keyword (Waken a Banish of the power holding the sleeper, Emperor's
+Clothes a Disarm, Hyperattenuation a Sense, Enter Sea's Soul a crossing, Uproot a Work); seven are story with the
+page. The dawn offering already reaches the demon's Faith; the other five pact gifts change the thrall's sheet by hand.
+
+Reverse: restore the note specs and drop faithShields, faithPresence, painless and the story fields.
+
+## B6880. A second PC runs its own job runner and test lane (2026-11-16)
+PC job queue and testbed lanes. The second PC (DESKTOP-S6NV3Q9: 2 cores, 16 GB, no NVIDIA card) runs a runner of its own beside the main PC's, on lane 7 (port 30070, C:\WoDX). lanes.json gains "hosts" (paths per PC) and a "host" field on a lane; each PC sees only its own lanes, and every other machine sees the main PC's. runner.<hostname>.json replaces runner.json's keys on that PC: its own status issue ("PC runner status (second PC)"), its own alert titles, no book or Trove lookups (those files are on the main PC) and no stale-PR sweep. The runner scripts use C:\WoDX\pcq when there is no D:\WoDX\pcq. Ben asked for it on 2026-11-16 to take gate runs off the main PC, whose card is busy with pictures and local models.
+
+Lane setup there copies Config and packages from C:\WoDX\lane1-copy (a copy of lane 1's, made on the main PC) instead of lane 1 ("setupFrom").
+
+Reverse: delete runner.desktop-s6nv3q9.json and lane 7; the main runner then works as before.
+
+## B6881. Two runners share one queue by claim comments (2026-11-16)
+PC job queue. Before starting a job a runner posts "Claim [host:<name>]", waits four seconds and reads the comments; the earliest claim since the job was last queued again wins, and the other runner leaves that job for ten minutes. The "Started" comment names the PC, and a runner that restarts requeues only the jobs it started itself (an untagged start is the main PC's). A job that names a lane on the other PC is left to that PC's runner. Book and Trove lookups have no lane and only the main runner takes them.
+
+Reverse: take claim() out of the main loop; with one runner nothing else changes.
+
+## B6882. The second PC is the watchdog (2026-11-16)
+PC job queue. Every five minutes the second PC's runner checks that https://wodx.online answers (an alert issue after three failures in a row, closed when it answers again) and that the main runner's status issue moved in the last 20 minutes (an alert when it has not). The GitHub heartbeat workflow runs only every few hours, so this catches a stopped main runner or a sleeping main PC much sooner. The main runner keeps its own graphics card heat check (B6520).
+
+Reverse: remove "watch" from runner.desktop-s6nv3q9.json.
+
+## B6883. Lane setup skips a package kind the source does not have (2026-11-16)
+Testbed lanes. `lanes.mjs setup` copied Data/modules and Data/systems from lane 1 and stopped with ENOENT when the source had no Data/systems folder. The second PC's lane1-copy carries no systems (worldofdarkness comes from the repo), so lane 7's first setup (job #1806) failed there. A missing folder is now treated as empty.
+
+Reverse: restore the plain readdirSync; then create the empty folder on the source instead.
+
+## B6885. A lane on another PC takes no gate jobs until its setup finishes (2026-11-17)
+PC job queue. The runner treated a lane as healthy once its world folder existed and the server answered. Lane 7 on the second PC answered with Foundry's licence screen, so gate job #1816 was claimed there and could not run a gate. A lane that names a host now counts as not set up until `lanes.mjs accept` has written its clean fingerprint (clean.json), so only a setup-lane job can use it. The main PC's lanes have no host field and are unchanged.
+
+Reverse: drop the clean.json line from healthCheck in tools/pcq/runner.mjs.
+
+## B6886. Two-browser gate jobs use the lane's url (2026-11-17)
+PC job queue. The runner started gate-two.mjs with a fixed https://localhost:<port>. Lane 7 on the second PC serves plain http (B6884), so job #1844 stopped at once with ERR_SSL_PROTOCOL_ERROR. The runner now passes laneUrl(lane), which is the lane's url from lanes.json and falls back to https://localhost:<port> as before.
+
+Reverse: put the fixed https address back at the gate-two call in tools/pcq/runner.mjs.
+
+## B6887. Lane 7 takes only small named-gate jobs (2026-11-17)
+PC job queue. The Laptop (2 cores, no graphics card) took touched-gates job #1849 on lane 7 alone. At about 16 minutes a gate on one lane that is a run of many hours, and it held every job queued behind it. Lane 7 now has "maxGates": 10 in lanes.json, and `laneRefuses` in tools/lanes/lib.mjs says why a job does not fit. A gates job that is touched, every-gate, queue-based or longer than 10 gates is refused. submit.mjs stops such a job named on lane 7. The Laptop runner fails such a job if it names lane 7, and otherwise leaves it for the Main PC's lanes. Two-browser, setup and reset jobs are unchanged. docs/ROUTING.md says so.
+
+Reverse: drop "maxGates" from lane 7 in tools/lanes/lanes.json (the checks then do nothing), or remove the laneRefuses calls.
+
+## B6890. A mage's Mind Sphere reads a hidden loyalty (2026-11-16)
+WoDX NPC (trust-rules.mjs). The Mind sense for a hidden loyalty is named "Mind 1 (...)", so senseHeld looked for a power called "mind 1", while trust.mjs keeps a mage's Sphere as powers.mind. No mage ever held the sense, and Look over fell back to plain Empathy. The power name now drops its rank before matching, and the difficulty is the Effect's rank plus 3 (M20, coincidental magick) instead of the mage's whole Sphere.
+
+Reverse: put back the plain split in POWER_OF and the Sphere-rating difficulty.
+
+## B6895. Rules at a glance give the magick difficulty by the highest Sphere (2026-11-16)
+WoDX Storyteller (glance-rules.mjs paradox). The Magick and Paradox lines read "difficulty Arete level + N", but M20 sets the difficulty of an effect by the highest Sphere it uses, as the mage rules in the system already do (m20-rules.js). The lines now read "highest Sphere used + N".
+
+Reverse: put "Arete level" back in the paradox lines.
+
+## B6896. A map event that finishes an objective counts as the night's success (2026-11-16)
+WoDX Solo (director-rules.mjs nightDeeds). The success tick looked only for a ledger history line starting "Marked", which the Ledger writes when the Storyteller marks an entry by hand. An objective finished by a map event is kept with a history line starting "Done:", so it never counted. Both lines now count; a single step done still does not.
+
+Reverse: match only "Marked" again.
+
+## B6897. A Moravian home feels a European plague or famine (2026-11-16)
+WoDX Storyteller (market-news-rules.mjs worldNewsFor). The world timeline files almost every plague and famine under Europe (EU), while a Moravian home's part of the world is MO, so the market news for plague and famine almost never fired in the default chronicle. A MO home now also takes EU plagues and famines; a war still moves the markets only when it is fought in Moravia.
+
+Reverse: require the event's region to equal the home's part again.
+
+## B6899. An audit says "everything" only when the coverage check passes (2026-11-16)
+tools/audit/coverage.mjs lists every module script and system file (git ls-files) and fails unless each has an item with a real verdict, named by its full path in `file` or `where`. A file named only by its bare file name, or only marked not-checked, stays open. Test: tools/harness/audit-coverage.test.mjs.
+
+Reverse: delete the tool and its test.
+
+## B6900. The Storyteller keeps up to sixty rituals again (2026-11-16)
+WoDX Actions (effects-rules.js keepRitual). keepRitual ran keepRote, which cuts every list to ROTES_MAX (40), and only then cut to RITUALS_MAX (60), so a Storyteller's list of saved rituals stopped at forty and the forty-first dropped the last name. keepRote now takes the cap as an argument, and keepRitual passes RITUALS_MAX.
+
+Reverse: give keepRote back its fixed ROTES_MAX cut and have keepRitual call keepRote(list, r).slice(0, RITUALS_MAX).
+
+## B6901. A ticked area costs successes only when a keyword can be one (2026-11-16)
+WoDX Actions (effects-rules.js spend, effects.js). needFor adds the area's two successes only when a keyword can take an area (harm, ward, fortune, veil, hold, fear, trip), but spend took them off whenever the area box was ticked, so a mage who ticked it with a mend Effect lost two successes of strength for an area the outcome never makes. spend now takes the keywords and makes the same check; the Effect window passes them. Called without keywords, spend works as before.
+
+Reverse: drop the keywords argument from spend and from the call in effects.js.
+
+## B6902. A tanegashima is read as a matchlock (2026-11-16)
+WoDX Combat (powder-rules.js). The hand-cannon pattern also caught "tanegashima", so the matchlock pattern's own tanegashima entry could never match, and a Japanese matchlock was labelled a hand cannon. Tanegashima is left to the matchlock pattern. The two locks misfire and lose their match the same way, so only the label changes in play.
+
+Reverse: put "tanegashima(?! flint)" back in the hand-cannon pattern.
+
+## B6903. The coverage check can take every tracked file (2026-11-16)
+`node tools/audit/coverage.mjs <dir> --all` checks every file git tracks, not only scripts. tools/audit/assets.mjs gives each image, sound and font a verdict (well formed, and named by code by path or by its stem).
+
+Reverse: drop the --all flag and the asset script.
+
+## B6904. Per-kind audit checks; one harness test finds its card by what it says (2026-11-16)
+tools/audit/kinds.mjs gives packs, language files, data, templates, styles, tools, docs and other files a verdict by a test fitted to the kind, and says in each item what it did not check. phase6.test.mjs's initiative test read the newest chat card, which under load could be another listener's; it now finds the initiative card by its text.
+
+Reverse: delete kinds.mjs; put msgs.at(-1) back in the test.
+
+## B6905. A seat titled with "an" names its bloc (2026-11-16)
+WoDX NPC (politics-rules.mjs gather). When a gathering fills a clan seat, the card line turns the seat's title into the bloc's, replacing a closing "a clan" with "the Brujah". The pattern matched only "a", so the Nagah nest's Voice of an auspice, the Ratkin nest's Voice of an aspect and the council of faith's Councillor for an order were seated under the bare title ("Kali becomes Voice of an auspice."). It now matches "a" or "an".
+
+Reverse: match " a " only.
+
+## B6906. The settings check on load sends only what changed (2026-11-16)
+System (module/migration.js updates). Each time the Storyteller loads the world with no version change, updates() rewrites the visibility, roll and initiative settings of every classic actor, WoDX NPCs among them (they are Mortal actors), and sent the whole actor back with its items and effects, changed or not: one full write per NPC per load. It now sends only the changed system values, worked out by systemChanges (wodx-save.js, the same as the after-save recompute), and nothing for an actor already right. The system version is not bumped here; the next system release note carries it.
+
+Reverse: send actorData whole again with actor.update(actorData).
+
+## B6907. The system manifest names its licence file as it is (2026-11-16)
+System (system.json). The manifest's license field named LICENSE.txt, a file the system has never had (upstream 7.3.2 ships it as LICENSE, with no extension), so the path led nowhere. It now names LICENSE. The system version is not bumped here; the next system release note carries it.
+
+Reverse: set license back to "LICENSE.txt".
+
+## B6908. The round-two desk is rebuilt from the file its script writes (2026-11-16)
+docs/research/era-timelines/README.md. The stage-two rebuild line joined head2.html and tail2.html with desk-data-2026-11-12h1.json, but house-events-2026-11-12.py writes desk-data-2026-11-12h2.json (both rounds, each card with its round), and tail2.html reads that round field, so the line built the desk from an older file the script no longer writes. It now names desk-data-2026-11-12h2.json.
+
+Reverse: name desk-data-2026-11-12h1.json in the stage-two rebuild line again.
+
+B6910. Final audit clean-up, approved by the owner on 16 Nov 16:31Z. Deleted 38 files that nothing loads or reads: 4 system fonts (University Roman, two Wild West faces, Minion Pro), 7 button icons and 5 dice images, 2 stray graphics (chat-background.jpg, "parchment - kopia.png"), 2 werewolf item icons, 7 mapgen sample plans, 3 Photoshop sources for the Exalted banner, the empty upstream packs/abilities LevelDB folder (system.json declares no pack there), 2 unused upstream templates (stats_essence.html, bio-sheet.hbs), the empty root package-lock.json, the round-one desk data desk-data-2026-11-12h1.json, a .gitignore that repeated the root one, and tools/sprites/tools.py (no script imports it). Before deleting, every name was searched in the repo, and every pack document (system and modules, tables and logs) was read for image paths: none named any of the 38.
+effect: the files are gone from the system download and the repo (about 2 MB less in the system).
+visible: nothing; no sheet, pack or page used them.
+
+B6911. The Croatan at 1589 and the Bunyip holding out after the War of Tears were written into timeline-approved-2026-11-11.json by hand, so rerunning deconflict.py undid both. Both are now rulings in deconflict.py, and a rerun gives the committed file (the two cards gain their ruling notes). The r3 events file was rebuilt with r3/build.py and r3/desk.py: the output matches the committed files byte for byte, so it is current and no ids change.
+effect: deconflict.py and its output agree again; the daily timeline check reads the same events.
+visible: nothing in game.
+
+B6912. The daily timeline check rewrote the day's report from scratch, so a second run the same day wiped the notes read by hand under their own heading. It now keeps everything from the first "## " heading on. A findings check joins the coverage check: `node tools/audit/findings.mjs <audit dir> [--rulings picks.json]` fails while any finding marked broken, only-tells or dead has neither a fix commit on main, nor (for a dead file) its deletion, nor a ruling from the review desk. A fix note without a commit closes nothing.
+effect: an audit can only report "everything fixed" when findings.mjs exits 0; the harness tests the rules for open and closed.
+visible: none, a tool for whoever runs the audit.
+
+B6913. Five gates failed in the full gate run on the final-audit branch. A remote-driven vehicle now moves its passengers straight to the new spot (no walls, no animation), as WoDX Interactables moves riders. The gates were brought up to date:
+- gatefae: the C20 kith table gives a Night Hag and a Glome their own rows, and a Boggan no Crafts die (C20 p. 89), so step 3 checks a Piskie's Dexterity die.
+- gatesightfixes: Foundry 14 keeps an effect's change value as a number, so the comparison is made as text, and the passenger starts aboard.
+- gatefinalw2: the Shadow's control is cleared the way WoDX Actions clears it.
+- gaterituals: the soak is read from what WoDX Combat's attack returns.
+- gatetable: the chandelier step puts its token back under the chandelier and reports where it was.
+effect: a passenger of a vehicle driven by remote moves with it and stays aboard.
+visible: the passenger's token moves with the vehicle on the map.
+
+B6920. No Angst from Pandemonium in the Labyrinth (owner's ruling on the Final Audit Desk, 16 Nov: follow the book). Wraith 20th p. 204: each 1 rolled feeds the Shadow one temporary Angst on Pandemonium in Stygia and the Tempest, and says the Shadow never gains Angst from Pandemonium in the Labyrinth. `realmAngst` in WoDX Actions gave it for the Labyrinth too; it now gives it only for the Tempest or Stygia realm, and the card's reason line says so. Harness phase6c (the realm Angst case), gate gate6c step "Pandemonium in the Labyrinth gives no Angst".
+effect: a Pandemonium roll in the Labyrinth adds no Angst to the sheet and its card shows no Angst line; in the Tempest each 1 still adds a point.
+visible: none, Angst is a sheet track and a card line; nothing on the map changes.
+
+Reverse: put `|| realm === "labyrinth"` back in realmAngst.
+
+B6921. Lunge and Hook and Pull are real effects in WoDX Combat (owner's ruling on the Final Audit Desk, 16 Nov: apply them in Combat). Both are house maneuvers (no book page), and their cards only told the table what should happen. Now the attack sets a mark that Combat reads, in a started fight only. Lunge: the attacker gets the `overextended` flag {combat, round} on any lunge, hit or miss, and their defence plans add +1 difficulty in that round and the next (the card said "until the next turn"; the ruling asked for the next turn, so both are covered). Hook and Pull: when damage gets through soak, the target gets the `hooked` flag, and on the next round a player's drag of that token is refused (the same block as a failed stand-up, B6661) with "Cannot move" over the token; the Storyteller's computer posts an "is off balance" card and floats "Hooked: no move" when that fighter's turn opens. The hook's old "or +1 difficulty on the next action, Storyteller's choice" is dropped in favour of the lost move the ruling names. The Storyteller may still move the token. Rules: rules.js `houseAfter`, `overextendedNow`, `hookedNow`, `hookedMoveWhy`. Harness lunge-hook.test.mjs, gate gatelungehook.
+effect: defence after a lunge is one harder for two rounds; a hooked player's token cannot move on its next turn, and a card says so.
+visible: "Hooked: no move" floats over the token at its turn and "Cannot move" on a refused drag; the defence line names the lunge.
+
+Reverse: remove the houseAfter block in rollAttack, the overextended line in planDefense, the hooked branch in lostMoveBlock and the hooked updateCombat hook.
+
+B6922. A Bodach's two fewer health levels apply in WoDX Combat (owner's ruling on the Final Audit Desk, 16 Nov: apply them in Combat). C20 p. 373, Deadly Exposure: both health tracks lose two levels, without naming which. The KITHS row for Bodachs gets `fewer: 2`; Chronicle's `faeFewer` and `fewerFor` read it and `traits.toughness` returns it as `fewer`, beside the Bruised levels of B6729. WoDX Combat takes the levels off in the order Hurt, Injured, Wounded, Mauled, Bruised, Crippled (`R.fewerCuts`): a WoDX choice, since the book gives none, that keeps the first wound penalty-free and the Crippled and Incapacitated steps where players expect them. It is laid over the system's recompute (the wodxActorTotals hook, marked `wodxFewer` per level), at prepare time once, and in Combat's own track. Changelings have one set of level totals for normal and chimerical damage, so both tracks lose the same two. Harness bodach-health.test.mjs, gate gateonlytells step 7.
+effect: a Bodach's track is five levels: Bruised, Wounded, Mauled, Crippled, Incapacitated.
+visible: the sheet's health track shows two fewer boxes, and the token's wound state follows it.
+
+Reverse: drop `fewer: 2` from the Bodach row; the rest reads nothing then.
+
+B6923. The trap, hazard and stock hooks have listeners (owner's ruling on the Final Audit Desk, 16 Nov: wire each to a card or effect). `wodxInteractablesTrap`, `wodxInteractablesHazard` and `wodxStockDrawn` fired with no listener; docs/HOOKS.md listed them as extension points ("a trap went off", "a hazard went off", "a container tile and the stock lines it just drew"). Trap and hazard already post their own cards, so their listeners add what the cards only told: the snare's "held until breaking free" and the live wire's "held by the current" now put WoDX Chronicle's Held condition (V20 Dark Ages p. 348: attacks on them gain two dice) on the token, remembered by the tile's uuid, and any change to the tile that no longer holds them (break free, cut free, pull free, power off, reset, Undo) lifts it. Every trap and hazard floats a short word over the token on the Storyteller's screen. Stock draws on the clock gave no sign at all, so their listener gathers the draws of a moment (a dawn restocks many containers at once) into one card whispered to the Storyteller, a line per container with what came in. New files hook-listeners.mjs (Foundry side) and hook-rules.mjs (pure). docs/HOOKS.md moves the three to the Heard table. Harness interactables-hooks.test.mjs (and hooks.test.mjs), gate gateixhooks.
+effect: Held on a snared or wired token, with its two dice for attackers; a stock card for the Storyteller.
+visible: the Held icon on the token, the floated word, the card in chat.
+
+Reverse: remove setupHookListeners() from main.mjs and move the three hooks back under Extension points.
+
+B6924. Roll effects can say a roll cannot botch, and a Boggan's Crafts uses it (owner's ruling on the Final Audit Desk, 16 Nov: teach rolls a no-botch effect and use it here). C20 p. 89, Craftwork: a Boggan's Crafts roll never botches. A trait-table effect or a signature row effect may now carry `noBotch: true`; effectsFor and sigRollEffects pass it on, sumEffects returns `noBotch: true` (only when set, so other sums keep their shape) and a part "<name>: cannot botch" for the card. The roll pipeline reads it in three places: WoDX Actions' roll window (buildPool keeps it, rollPool gets canBotch false), WoDX Sheets' sheetRollMods (combine keeps it), and the system's DiceRoller (wodxNoBotch: from the mods applyWodxRollMods took for a power, attack, casting or item roll, else asked of sheetRollMods for the general window; soak and damage left alone), which then rolls with canBotch false and prints its own "no botch possible" line. With botching off the system also stops 1s from taking successes away, as it does for its other no-botch rolls. The Boggan KITHS row gets `effects: [{tags: ["crafts"], noBotch: true}]` (no dice: the book gives none). System 7.3.2-wodx.18. Harness no-botch.test.mjs, gate gatefae step 3.
+effect: a Boggan's Crafts roll never comes out a botch, and the card says so.
+visible: none, a roll's result and card line.
+
+Reverse: drop the Boggan row's effects; the noBotch plumbing then does nothing.
+
+B6925. A Tzimisce's nights without native soil halve the rolls (owner's ruling on the Final Audit Desk, 16 Nov: wire the halving into rolls). V20 p. 71 (pdf 79): each night spent without the soil limits every dice pool to half, cumulatively, down to a single die, until a full day's rest on it. The halving was only a card and a skipped `halve: true` effect. Now the soil effect carries `halve: n`, the nights in a row without it past the row's grace (`soilHalvings`; the Old Clan's house night of grace stays), sigRollEffects passes it on, and sumEffects returns `halve` (the largest count) with a card part. Pools are halved after every other die is added, rounded down (the book gives no rounding; the old card already said rounded down), never under one die, and a pool of none stays none (`halvePool`, the same in Chronicle, Actions and the system). Read in WoDX Actions' roll window (buildPool), WoDX Sheets' sheetRollMods (combine keeps it) and the system's DiceRoller (wodxHalveRoll: from the mods a power, attack, casting or item roll took, else asked for the general window). Soak and damage rolls, and WoDX Combat's own attack and defence pools, are not halved yet: Combat sums trait dice and difficulty only. The night card now says the halving deepens each night and that the rolls do it. System 7.3.2-wodx.18. Harness soil-halving.test.mjs (and signatures.test.mjs, which had the halving left out), gate gatesigs step 10.
+effect: after one night without soil a Tzimisce's eight-die roll is four dice, after two nights two, and so on to one.
+visible: none, the roll's dice and card line.
+
+Reverse: make sigRollEffects skip `halve` again.
+
+## B6930. The Dark Ages ghouls switch is deleted (2026-11-16)
+WoDX Chronicle. The owner's ruling on the desk (ghoul-switch): delete the setting. rule.ghoulsDarkAges had no reader;
+Creation gives every ghoul the Dark Ages blood pool, Discipline cap and costs in every era (standing rule, B133, B6744).
+The switch is gone from data/house-rules.mjs and the Storyteller guide's table. A world that saved the old key is safe:
+Foundry keeps an unregistered stored setting unread, and util rule() reads an unknown key as off without throwing.
+Test: tools/harness/ghouls-dark-ages-rule.test.mjs.
+effect: the House rules window and the Chronicle Rules journal no longer list the ghoul switch; ghouls are unchanged.
+visible: none, a settings row goes away and nothing on the map changes.
+
+Reverse: restore the ghoulsDarkAges switch in data/house-rules.mjs (B6744 text).
+
+## B6931. Each faith has its founding year (2026-11-16)
+WoDX Chronicle. The owner's ruling on the desk (faith-eras): give each faith its founding year. faith-rules.mjs FAITHS
+gives each faith a founded year and a source note from history: the Western and Eastern churches 33 (Pentecost,
+c. 30 to 33), Islam 622 (the Hijra, year 1 of the Muslim count), the Jewish year 1000 BC (the kingdom of Israel), the
+Hindu year 1500 BC (the Vedic age), the southern Buddhist year 250 BC (Mahinda's mission to Sri Lanka), the Tibetan
+year 779 (Samye), the Chinese lunar year 104 BC (the Taichu calendar). Before that year a land keeps a count of its
+own (faithFor), a scene's or the chronicle's pick answers as a count of their own (church faithOf, faithDay), the
+other faiths' days leave it out, and a character cannot count by it (countOf; the Clock's list leaves it out). An
+unknown year (none or 0) counts as founded, so callers that cannot read the clock keep their old answer. The region
+rows themselves (when a land took a faith, such as Russia in 988) are not changed.
+Test: tools/harness/faith-founding.test.mjs. Gate: gateworld step "no faith before its founding".
+effect: a scene in Egypt before 622 hears its holy days as a count of its own, not the Muslim year; the Clock's own-count list offers only faiths founded by the year.
+visible: the Clock's holy-day line and own-count list show the change.
+
+Reverse: drop founded and the faithFounded/faithIn calls.
+
+## B6932. The Lyon burning of 2039 is one Future Darkness event (2026-11-16)
+WoDX Chronicle. The owner's ruling on the desk (date-lyon): merge into one event. wofd-2039-3 (Hunter: Catholic Europe)
+and wofd-2039-5 (Hunter: Lyon) both told the burning of the Lyon freehold and the Merciful walking out. The draft
+docs/research/wofd/timeline-2026-11-10k.js now holds one event, wofd-2039-3, with both texts joined (the mortal
+children and the split of the imbued); future-events.mjs is rebuilt with node tools/wofd/build-future-events.mjs.
+Nothing referred to wofd-2039-5. The build takes --out, and a harness test checks the shipped file is the build.
+The branch history card of the fire (r3/future-darkness.txt, kind F) and the changeling line's reading (kind W) are
+other views of the same night and stay.
+Test: tools/harness/future-lyon.test.mjs.
+effect: on the Future Darkness branch, 2039 posts one Lyon card, not two.
+visible: the World turns card for 2039 shows the Lyon burning once.
+
+Reverse: restore the Hunter · Lyon event in the k draft and rebuild.
+
+## B6933. A rising put down gives its leaders law heat (2026-11-16)
+WoDX Chronicle. The owner's ruling on the desk (rising-heat): yes, the leaders gain heat. When the Storyteller presses
+"It is put down" on a rising's card (law-regime.mjs), the new card asks who led it, with a button for each player
+character and one for the selected tokens. Each one named gains a new deed, "leading a rising" (law-heat-rules GRAVITY
+rising 5, a house figure above a killing's 4), through law-heat addDeed in the rising's own region, as a named culprit
+before many witnesses, so a leader is Wanted at once in any age and the warrant card and the watch follow as for any
+crime. addDeed takes a region and a place name for deeds told by their land rather than a scene.
+Test: tools/harness/rising-heat.test.mjs. Gate: gatelawsys step "a rising put down gives its leader heat".
+effect: a named leader of a put-down rising is Wanted in that land, with the warrant card, and the watch comes.
+visible: the put-down card shows a button per leader; the Wanted card follows, and with WoDX Storyteller the watch's tokens come for the leader.
+
+Reverse: restore the one-line put-down card and drop GRAVITY.rising.
+
+## B6934. Net burn never heals; Net shock still does (2026-11-16)
+WoDX Otherworlds. The owner's ruling on the desk (house-netburn): follow the book, Net burn never heals. The Cyberpunk
+2020 core says Intelligence a Brainwipe-class black program takes cannot be regained (pdf p. 143). Net shock is a
+different rule from a different book: a hard de-rez costs two points of a Mental Attribute that heal like lethal
+damage (M20 printed p. 474), so B6795's clock keeps healing it. net-rules.mjs marks Brainwipe, Zombie and Liche
+permanent and iceHit's mind hit carries permanent instead of heals; net.mjs burnEffect writes "Net burn: N
+Intelligence lost for good" with the flag permanent and the token status, the hit line says it never heals, and
+healBurns skips it. A Net burn saved while B6795 healed it is renamed and marked permanent the first time the clock
+sees it, with its points kept. docs/PENDING-REVIEW.md's row is marked ruled.
+Test: tools/harness/net-burn.test.mjs (and net.test.mjs's zombie row). Gate: gatesightfixes step 4 "Net burn is for
+good, Net shock heals".
+effect: a black program's Intelligence loss stays on the sheet for good; a hard de-rez's loss comes back on the clock.
+visible: the Net burn effect keeps its token icon and reads "lost for good"; a Net shock's icon goes when it heals.
+
+Reverse: give the three programs heals again and drop the permanent branches in net.mjs.
+
+## B6935. The C20 and Dark Ages fae rule exports are used in play (2026-11-16)
+WoDX Actions, WoDX Creation. The owner's ruling on the desk (fae-da-exports): wire them into play. Wired:
+- c20-rules PRIMARY: cantripPlan finds the primary Realms from it.
+- c20-rules ownMists and OWN_MISTS: the Banality card says the Mists close in, with the seven kinds for the
+  Storyteller to pick, once Banality points pass the Glamour rating (C20 pp. 270-271).
+- c20-rules musingTime: the Epiphany window gains "Know the Dreamer first", Perception + Kenning at 8, and the card
+  says how long the changeling must spend with the Dreamer (C20 p. 262).
+- c20-rules startingTempers: Creation's derived traits for a changeling take Willpower, Glamour and Banality from it.
+- fae-da-rules cantripCap: cantripProblems takes the caps from it; havocStep: the havoc card's Weaving button lowers
+  the havoc by it.
+Not wired, nothing in play fits yet: fae-da-rules newEchoPool and newEchoOutcome (no flow shows a fae's mien to
+mortals), forgeCheck and baptismClears (oaths are typed on the sheet; there is no forging or baptism action),
+driftSigns (spoiled casts and changes of nature are not tracked), soaksLethal (WoDX Combat's soak does not ask Actions
+about the mien), xpCost (WoDX Creation's own experience tables price the Dark Ages fae), faeBlood and mindShield
+(feeding and Dominate in the vampire line do not read the target's fae traits). Each needs a new action or a
+cross-module hook, listed in the Final Audit Desk worker B summary.
+Test: tools/harness/faeexp-wiring.test.mjs.
+effect: the Banality and Epiphany cards carry the Mists and Musing lines; Creation's changeling Tempers follow the Actions rule.
+visible: the new lines show on the cards.
+
+Reverse: restore the inline versions in c20.js, fae-da.js, c20-rules.js, fae-da-rules.js and derived-rules.mjs.
+
+B6940. Owner's desk ruling: delete the two upstream system scripts nothing loads. import-helpers.js was imported by nothing. spec-select.js was called on every legacy sheet render, but it only acts on inputs marked data-koptions, and no template has one, so the call did nothing; the import and the call are gone from mortal-actor-sheet.js.
+effect: two dead files no longer ship with the system; sheets render as before.
+visible: none, the removed code never changed a sheet.
+
+B6941. Owner's desk ruling: code comments no longer use the owner's first name; they say "the owner" (239 comment and docstring lines in 171 files). Runtime strings and the test patterns that check the name stays out of play text are unchanged.
+effect: none in play; comments only.
+visible: none, comments are not shown.
+
+B6942. Book check of Dark Ages: Fae (Weep): Weep heals two bashing or one lethal level for each success and never aggravated harm. Immortal Tears is Weep with an aggravated level for every two successes, so it now keeps Weep's heal and adds the aggravated heal, instead of replacing one with the other. Weep's own heal now mends two bashing levels for a success, and the heal step in effects.js spends successes that way.
+effect: casting Weep or Immortal Tears heals the target's health track by these amounts when the effect is applied.
+visible: the effects card lists the Weep heal, and for Immortal Tears a second line for the aggravated heal; the target's health boxes clear.
+
+B6943. Book check of Archons and Templars: the first elected justicars date from a secret conclave near Vienna in 1504, so the timeline event "Justicars named" in 1690 is gone and "First justicars elected" stands at 1504. The Maastricht event now says the treaty is signed in 1992 and comes into force in November 1993. The r3 events file, the desk data and the Chronicle world history are rebuilt from the text files, which also brings in the dates fixed in B6740-B6748 that the events file had not picked up.
+effect: the Chronicle's world history fires the justicar event in 1504, not 1690.
+visible: the Storyteller sees the 1504 event in the world news when the chronicle passes it.
+
+B6944. An item made with its own picture keeps it: the system's item set-up gave every new armor, weapon, power, fetish and other item its type icon even when the item came with a picture of its own. Now the type icon goes only on an item with no picture or Foundry's plain bag.
+effect: items made from WoDX data or compendiums keep their art on the sheet and in the items list.
+visible: the item's own picture shows on the sheet.
+
+B6945. WoDX NPC reads WoDX Combat's lost action: an NPC that failed to stand up, or lost its action to a derangement's bout, no longer takes its turn. Its turn card says it cannot act and why, and no plan is made (gate7b step "a lost action").
+effect: the NPC's turn is skipped while the lostAction flag holds for this round.
+visible: the Storyteller's turn card reads "cannot act (failed to stand up)".
+
+B6946. Owner's ruling, by the book: Archons and Templars dates the anarch Tyler's attack on Hardestadt to about 1335, the earliest dated blow of the Anarch Revolt, so the timeline has "Tyler strikes at Hardestadt" in 1335. The 1381 Peasants' Revolt keeps its hidden reading, now that the revolt is decades old by then and flares in England.
+effect: the Chronicle's world history fires the anarch event in 1335.
+visible: the Storyteller sees the 1335 event in the world news when the chronicle passes it.
+
+B6947. Owner's desk rulings: the eight example macro files nothing loaded are gone (modules/wodx-actions/macros, three; modules/wodx-combat/macros, five), since the real macros are made in code with the same commands. The system's item update step that never ran (it read a type an update does not carry, so trait caps were never applied) is deleted with its three helpers.
+effect: none in play: the removed code and files never ran.
+visible: none.
+
+B6948. Owner's desk ruling: the chronicle's opening year is saved (Chronicle setting openingYear) by the Start a chronicle wizard, even when the clock is left unset, and by the Chronicle Clock's opening date. Before the clock is set, WoDX NPC's feud law reads that year instead of the calendar's 1197 (gatestanding step 5b).
+effect: feud law and its settlements follow the chronicle's own year before the clock is set.
+visible: the feud card's law line matches the chronicle's opening year.
+
+B6949. Book check of Dark Ages: Inquisitor from the new OCR (pdf 148-151): attributes 6/4/3, abilities 11/7/4, Backgrounds 5, Virtues 7, 21 bonus points and every bonus point cost stand as built. The Holy Art's cost (5 a dot) and starting Piety (Conscience + Self-Control) were missing and are added to the creation table.
+effect: the creation totals check lists the Holy Art among the costed Traits, and the starting rules name Piety.
+visible: the Inquisitor creation card shows the Holy Art cost and the Piety starting rule.
+
+B6950. A line skin that takes longer than the four-second wait (gateskinsplit, Creature, on a PC running four lanes) is kept: the sheet stops waiting, the file still counts as loaded when it lands, and a second sheet of that line does not insert it again. gateskinsplit step 2 waits for the file before it reads the paper.
+effect: a line sheet opened on a busy machine wears its line's skin once the file arrives.
+visible: the sheet's paper appears a moment late instead of not at all.
+
+B6951. Two-browser gates (a "player" phase run by tools/harness/gate-two.mjs) are left out of the lane map: gatedebtsmarks, gateplayerload, gatetruthwalk, gateplayerblows, gatenpcrelay and gatetruthrelay ran only their setup on a lane and printed its ids with no result. gate-map.mjs skips any gate with a "player" phase, and gate-map-extra.json names the six.
+effect: none, a test tool change; the lane run no longer prints setup ids as if they were results.
+visible: none, the lane report only.
+
+B6952. The lane runner: sign-in waits up to 180 s (was 60 s) for the WoDX apis and names any module still without one on the next gate's line; a gate that ran no step (0/0) or gave no tally counts as failed; the gate file's own import is tried once more after a pause. In run 1774 the first gate after each new browser (gatefirstnight, gatelearning, gateregions, gateworldways, gatenightwork) found WoDX Creation without its api or the hand without its tools.
+effect: none, a test tool change.
+visible: none, the lane report only.
+
+B6953. gatecharms step 17 waits for the flood's drawing as step 18 waits for the bonfire's (the drawing is made just after the region); gateautoactions step 9 waits for the purifying mark to clear as well as the Scourge (it is cleared just after).
+effect: none, gate timing only.
+visible: none, gate timing only.
+
+B6954. gatesightfixes step 7 places the passenger in squares, as the kit counts them: 1000 squares put the token at the scene's edge, and the vehicle's move then clamped it.
+effect: none, gate only.
+visible: none, gate only.
+
+B6955. The night's work and the crossover referee join the Storyteller's hand through a helper that retries every two seconds for up to five minutes (hand-tool.mjs), not once after two seconds.
+effect: the two tools are in the Storyteller's hand after a slow start.
+visible: The night's work and The crossover referee show in the hand.
+
+B6956. gateworldways step 5 loads the People tables before drawing; gatelearning names a failure before its first step instead of reporting 0/0.
+effect: none, gate only.
+visible: none, gate only.
+
+B6957. gateresidents counts its eleven steps (2b and 5b were not counted, so a clean run read 11/10 and failed the lane) and names failed steps.
+effect: none, gate only.
+visible: none, gate only.
+
+B6958. gatemarketgoods steps 2 and 3 and gateupkeep step 7 report more of what they saw (where the price thinks the scene is, the hunting extra and herd), so their order-dependent misses on a shared lane can be traced.
+effect: none, gate detail only.
+visible: none, gate detail only.
+
+B6960. The lane runner looks for the WoDX apis again before each gate, not only at sign-in: it waits up to 120 s for WoDX Chronicle, Creation, NPC, Storyteller, Otherworlds and Interactables, and a module still without its api is named on that gate's line ("no api before this gate"). In run 1779 gate7a, gate7b1, gatehandworlds and gateresidents failed on WoDX Creation with no api well inside a lane, where the sign-in note could not show it; nothing merged since run 1774 changes how Creation starts or builds its api.
+effect: none, a test tool change; a lane whose world lost a module's api says so instead of failing the gate's first step.
+visible: none, the lane report only.
+
+B6961. gate6k step "semektet" counts only a Hekau card ("works Hekau") as a cast, not every chat message posted in the 1.5 s it waits: another module's card in that moment (a stock card, a turn card) failed the step although no spell was worked.
+effect: none, gate only.
+visible: none, gate only.
+
+B6970. A PC job can ask for diagnostics with `"diag": true`. run-gate.mjs --diag writes, under each failing gate in the job's report, the browser console errors and warnings since the last gate (since sign-in for the first, so a module that failed to start shows its error) and every failing step in full (up to 12,000 characters each, where the runner's comment shows 700). gate-two.mjs --diag prints both browsers' console errors and warnings from page load on, and the full failing steps, as [diag] lines the runner adds to its comment. Asked for by the owner on 16 Nov to find why eight gates fail on main (gate7a, gatehandworlds, gatestates2, gateresidents, gate7d, gateplayerload, gateplayerblows, gatetruthrelay). Without the flag nothing changes.
+effect: none, tooling only; game code and gates are unchanged.
+visible: none, only the PC job reports gain lines.
+
+B6971. lanes.mjs accept and run-gate's first world check now read the world once start-up has stopped saving settings: tools/lanes/lib.mjs settledFingerprint probes every 2 seconds and returns once the settings digest has held for 10 seconds (at most 90). A GM sign-in keeps writing world settings for some seconds after ready (the Chronicle start level 1.5 s after ready, events fired, the Storyteller signal board, Token Magic and FXMaster migrations). A snapshot taken at once caught some of them, so the next sign-in read them as drift and no gate ran: jobs 1801 and 1809 on 16 Nov stopped on every lane, even after a reset (drift files: wodx-chronicle autoApprove, automationBase, automationLevel, eventsFired; wodx-storyteller signalBoard; tokenmagic migration).
+effect: none, tooling only; the game is unchanged.
+visible: none, gates jobs on a fresh lane run instead of stopping on drift.
+
+## B6980. submit.mjs takes the host lanes from lanes.json (2026-11-17)
+PC job queue. `tools/pcq/submit.mjs` used to accept only the main runner's lanes (2 to 5) from runner.json, so a job
+for lane 7 (the Laptop) or lane 8 (the Secondary PC) had to be written by hand. It now also accepts every lane in
+tools/lanes/lanes.json that has a `host`. A reserved lane (lane 6, the local agents') and lane 1 are never accepted.
+Each runner still claims only the jobs for its own lanes.
+
+Reverse: read only runner.json's lanes again in submit.mjs.
+
+B6972. gatetruthrelay's fighter now has Stamina 3 with its total set too (issue 1815; the Stamina change came from an outside agent on handoff/cline-1815, PR 1829). Since B6660 a Dazed player loses the turn in a started fight, and the fighter (Stamina 1) was Dazed by the 2-level burn of the bearer's sheath, so its pistol shot and punch were refused and steps c, d, 4 and 5 failed. Raising only the value was not enough: Actor.create does not work out an attribute's total, and WoDX Combat reads the total for the Dazed threshold, so the total is set as well.
+effect: none, a gate change only; play is unchanged.
+visible: none, only the gate's test fighter changes.
+
+## B6990. A set-down relayed to the Storyteller carries where it lands and why (2026-11-17)
+WoDX Interactables. `setDown` on a player's client sends `at` (a point on the map) and `how` (the cause) with the socket message, and the Storyteller's handler passes them on, so a knock-away from a player lands where it was sent with the Knocked away card. `how` is cut to 300 characters. Test: tools/harness/loose-knocked.test.mjs (fails before the fix, passes after). Issue 1814.
+
+Reverse: drop `at` and `how` from the message in loose.mjs.
+
+## B6991. gate7d sets the faction standing rule aside while it tests the queue (2026-11-17)
+Tools. Since B4860 a world starts at Balanced, which approves small `wodx-npc.faction` results on sight, so step 4 (a faction turn in Suggest) found nothing in the queue. The step now removes that one standing rule, runs, and puts it back; step 10 puts the whole autoApprove setting back too. Same pattern as gate-interact step 7. Issue 1824.
+
+Reverse: remove the set-aside in gate7d step 4.
+
+## B6992. The gate runner says when the page reloaded, and waits through a reload (2026-11-17)
+Tools. WoDX Creation was seen without its api partway through long lane runs (runs 1774, 1779, and gatestates2 in 1789) while the same gates pass on a freshly reset lane (job 1817). The runner's wait for the apis before each gate treated a page reload as "apis present", so a gate could start on a page whose late modules had not started yet. Now `waitApis` waits for the new page and keeps waiting; each page load is counted, and a gate's line says "[page reloaded before this gate]" or "[page reloaded during this gate]"; with --diag, a failing gate also writes the api state of each WoDX module (with Creation's start-up errors) and any module script that failed to load. Test: tools/harness/lanes.test.mjs "B6992".
+
+Reverse: restore the single waitForFunction in waitApis and drop the load counter.
+
+## B6993. A PC job's comment lists every gate's line first (2026-11-17)
+Tools. Job 1837 (217 gates with --diag) lost 200 gate lines to the 60,000-character comment cap, because console dumps came first. The comment now starts with a digest from `gateDigest` (jobs.mjs): how many gates passed, then each one that did not, cut to 400 characters. The full lane text follows as before. Test: tools/harness/pcq.test.mjs "B6993".
+
+Reverse: drop gateDigest from the comment body in runner.mjs.
+
+## B6994. Queue gates start from Hands on (2026-11-17)
+Tools. New worlds start at Balanced (B4860), where many approval kinds pass on their own and NPC, fight and routine settings run on Auto. Six gates that check results waiting in the queue were written for a Hands on start and failed on main the same way on a reset lane (jobs 1886 and 1887): gate7d, gate7e, gate8b, gatetime, gateupkeep, gateautomation. `handsOnStart()` in tools/gate/kit.mjs moves to Hands on before the gate reads what it keeps, and afterwards puts the level back and deletes the two level cards. Each of the six gates wraps its body with it. The game's start level is not changed. Issue 1824.
+
+Reverse: remove handsOnStart from kit.mjs and the wrapper from the six gates.
+
+## B7000. CI enforces the merge rules (2026-11-17)
+Repository workflow. The checking rules lived only in thread instructions, so a pull request could merge without
+them and nobody would know. `tools/release/merge-rules.mjs` now checks three of them on every pull request, in a
+"merge rules" job whose result feeds the required "checks" result: a release note for every changed module (with
+effect: and visible: for minor and major notes), a passing gate result for the touched gates on the code as it is,
+and a review verdict for every changed file. Changes are measured from the merge base with main, with version
+stamps and the files merge-stamp writes left out. Notes are read from the branch's history, because merge-stamp
+removes them before the merge. Pull requests whose every commit is the owner's own (authored by the owner's
+account, no Claude or agent trailer) are reported and never blocked.
+
+Reverse: drop the merge-rules job from .github/workflows/checks.yml and from the needs of the checks job.
+
+## B7001. Per-file review records (2026-11-17)
+Repository workflow. A branch records a verdict for each changed file in docs/reviews/<branch>.jsonl with
+`tools/release/review.mjs`, with a hash of the file as reviewed (version strings ignored) and a line on how it was
+checked. Only lines the pull request adds count. A file changed after its review shows as unreviewed again. A glob
+may cover data and images, never a script. Only working (or dead, for a deleted file) can merge.
+
+Reverse: drop rule 3 from merge-rules.mjs.
+
+## B7002. The PC runner sets the wodx/gates status (2026-11-17)
+PC job queue. A gates job with touched: true or all: true sets the `wodx/gates` commit status on the one commit its
+lanes ran (none when lanes ran different commits, the shared queue was listed from another commit, or a lane fault
+left no result), linking the job issue, then starts the branch's failed pull request checks again (waiting up to an
+hour for a run still going). A gate the recheck finds failing on main too passes the status and is named in it, so
+an old fault on main does not hold every pull request. Jobs may now name handoff/ branches, so HOLD pull requests
+can be gated. A gate result counts for the merge rules while the branch's module, system and gate files are the same
+as on the gated commit.
+
+Reverse: drop gateStatus from runner.mjs and gateStatusFor from jobs.mjs.
+
+## B7003. merge-stamp --check runs the merge rules (2026-11-17)
+Release tooling. `merge-stamp.mjs --check` prints the merge rules' report and fails on a broken note or review rule
+(and on the gate rule when a GITHUB_TOKEN lets it read the result). A minor or major note with no effect: line now
+blocks the merge instead of warning.
+
+Reverse: remove the merge-rules block from the --check branch of merge-stamp.mjs.
+
+## B7004. A tool registry and routing rules every thread reads first (2026-11-17)
+Repository workflow. Threads did not know what each PC had, so they fell back to doing work themselves. docs/TOOLS.md
+lists each machine (Main PC, Secondary PC, Laptop, the cloud container), its tools, what each is good for and how a
+thread reaches it (PC job queue, local-agent queue, PC helper threads). docs/ROUTING.md gives each kind of work a
+default home: mechanical edits to the local-agent queue, gates to the PC runner, OCR and conversions to the PCs, art
+to ComfyUI. docs/WORKFLOW.md section 0 tells every thread to read both before it starts.
+
+Reverse: delete the two files and section 0.
+
+## B7005. A soft merge-rules warning for work done by hand (2026-11-17)
+Repository workflow. The merge rules print a note, never a failure, when a thread's pull request changes files that
+the routes block in docs/ROUTING.md sends to a machine (name lists, images, audio) and no commit came from a local
+agent. `routed-by-hand: <reason>` in a commit message or release note answers it. The owner's own work gets none.
+
+Reverse: drop routeWarnings from merge-rules.mjs.
+
+## B7006. Waiting for the PC gates shows as pending, not failed (2026-11-17)
+Repository workflow, from the owner's pick on the decisions desk. A pull request whose only unmet rule was a gate
+result still to come failed the merge rules job, which sent a failure mail on every push. The job now posts its result
+as the `wodx/merge-rules` commit status on the head: pending while only the gate result is missing (no failed gate
+on the branch), success when every rule holds (or the work is the owner's own), failure for anything else. A pending
+wait no longer fails the job; a broken rule still does. Main requires `wodx/merge-rules` as well as `checks`, so a
+pending pull request cannot merge. When its gate result lands, the PC runner runs the merge rules job again by name
+(with the checks job after it), since a passed job is not one that "rerun failed jobs" would pick up.
+
+Reverse: drop --post-status from the merge rules step in checks.yml and wodx/merge-rules from main's required
+checks; put rerun-failed-jobs back alone in rerunFor (runner.mjs).
+
+## B7010. Gates queue themselves on every pull request (2026-11-17)
+Repository workflow. Threads queued gates by hand and then watched the issue. `.github/workflows/pc-gates.yml` now
+runs on every owner pull request from a claude/ branch, on a self-hosted GitHub runner on the Secondary PC (labels
+self-hosted and wodx-gate, two instances at below-normal priority). `tools/pcq/pr-gates.mjs` opens the pc-job issue
+with the owner's sign-in on the PC (the PC runner only takes the owner's jobs) for the touched gates on the exact
+head commit. The PC runner posts the result as the wodx/gates status (B7000), so this workflow never writes it.
+
+It queues nothing for a hold or handoff pull request, a change that needs no gate, a head whose module, system and
+gate files match an earlier commit that already passed (version stamps ignored), or a commit already queued. A queued
+job for an older commit of the same pull request that has not started is closed as superseded.
+
+## B7011. Lock-down of the self-hosted runner (2026-11-17)
+The repository is public, so the runner refuses anything but its own workflow. Three layers: the workflow's `if:`
+(owner, this repository, claude/ branch); a job-started hook installed outside the repository
+(D:\WoDX\gh-runner\job-started.ps1, record copy in tools/pcq/gh-runner/) that fails any job from another repository,
+another workflow file, a fork, pull_request_target or any other event before a step runs; and the repository setting
+that holds every outside contributor's workflow run for approval. Outside pull requests are also closed by
+outside-guard.yml (B3030). A harness test fails if any other workflow names the self-hosted labels.
+
+## B7020. Nightly full gate run on the Secondary PC (2026-11-17)
+Repository workflow. Gates now run in two tiers: each pull request gets only its touched gates (B7010), and every
+night at 05:00 UTC `tools/pcq/nightly-gates.mjs` queues every gate on lane 8 for main's current commit. It takes the
+GPU guard first, so it waits while the book OCR or a model job holds the card, and skips the night (with a summary
+issue saying so) if it has not got the card by 13:00 UTC. When the job ends it opens a summary issue labelled
+nightly-gates with the result. The run is a health signal for main, not a merge pass: the PC runner posts wodx/gates
+on main's commit as for any all-gates job, and a gate failing there reads as a failure, which the summary flags.
+
+## B7021. The Secondary PC's runner runs below normal priority (2026-11-17)
+`run-runner.ps1` reads an optional "priority" from `runner.<host>.json` and sets it on itself before starting the
+runner, so every gate, Foundry server and browser it starts inherits it. Only `runner.benjamin-pc.json` sets it
+(BelowNormal), so the book OCR and other work on that PC keep the CPU; the other PCs are unchanged.
+
+## B7060. The known-faults gate list is withdrawn before it ships (2026-11-22)
+Merge rules. On 17 November Ben picked "listed known faults only": a gate failing on main too would pass a pull
+request's `wodx/gates` status only while it was in a known-faults list with an open issue. The pull request carrying it
+waited, and in the meantime the owner's later rules settled the other way: B7441 (18 November, an order fault does not
+hold a pull request) and B7521 (19 November, "the owner's settled rule that a fault main has too does not hold a pull
+request"). When the branch was brought up to date on 22 November, the list was left out so the two rules do not
+fight: `gateStatusFor` stays as main has it, and tools/pcq/known-faults.json is not added. Logged in
+docs/PENDING-REVIEW.md.
+
+Reverse: add the list back (tools/pcq/known-faults.json, a `known.has(g)` test in gateStatusFor, the harness test that
+pins its names), which would hold a pull request for any fault main has that is not listed.
+
+## B7061. The test-gaps report refuses a run with no coverage report (2026-11-17)
+docs/TEST-GAPS.md said 0 files loaded and 0% coverage for every module, while 128 harness files load WoDX Actions
+alone: the run had died or timed out before printing its coverage report, and tools/harness/test-gaps.mjs wrote zeros
+anyway. It now exits with an error and leaves the file as it was when no coverage row comes back.
+
+Reverse: remove the empty-report check in test-gaps.mjs.
+
+## B7062. Demon keyword short names for form powers are not counted as powers with no rules (2026-11-17)
+The powers inventory listed "Chameleon" and "Conjure" from the Demon keyword list as two powers with nothing to apply.
+They are the short names of the apocalyptic form powers Chameleon Skin (DtF p. 207) and Conjure from Nothing (DtF
+p. 215), which the inventory already counts with the forms. tools/powers/inventory.mjs now matches the keyword list
+against the form powers too, and the ceiling of powers with nothing in tools/harness/powers-inventory.test.mjs drops
+from 2 to 0.
+
+Reverse: match the keyword list against evocations only and set MOST_NOTHING back to 2.
+
+## B7063. gateplayerload says what each client's fired list is made from (2026-11-17)
+gateplayerload fails on main (issue 1797): the People tables give no name at step b, and at step e the player's client
+counts 15 fired events while the Storyteller's counted 0. Steps b and e now record, on each client, the saved fired
+list's length (or null when it was never saved), whether the large tables are in, how many events are listed, the
+world hold and whether the People tables are in, so the next two-browser run shows which side is wrong. No rule
+changed.
+
+Reverse: drop firedSource() and the extra details in tools/gate/gateplayerload.mjs.
+
+## B7064. A scorecard of what each line has, rerun before each release (2026-11-17)
+"Every line, every era" had no single place that showed how far each line had come. tools/release/scorecard.mjs
+writes docs/SCORECARD.md from the repository: for each of the nine game lines, its Creation books, how many of its
+powers apply (tools/powers/inventory.mjs), how many gates name it, and optionally the final audit's wiki coverage;
+then the dated World of Darkness events in the world timeline by line and era. It reads only; nothing in play
+changes. The first run shows the Burning Times (1450 to 1600) with one event or none of its own for six lines.
+
+Reverse: delete tools/release/scorecard.mjs, its test and docs/SCORECARD.md.
+
+## B7065. Catechumen and Wreathed in Shadows do what the book says (2026-11-17)
+WoDX Actions. The powers inventory counted these two Dark Ages: Inquisitor Blessings as card text only. Catechumen
+(Wisdom, p. 181): once a story, a Willpower point and a Conviction point negate a botch on a roll with a Virtue. The
+Blessing and Virtue roll windows in hunter.js show a box for it while the inquisitor knows it and has not used it this
+story (the world's story id, or "first"); a ticked box on a botch spends both points, clears the botch and records the
+story in flags.wodx-actions.inquisitor.catechumenStory, which the box reads. Wreathed in Shadows (Zeal, p. 184): the
+prayer window shows a box when the inquisitor knows it and has a Flock; prayer with the Flock then adds the Flock's
+rating to Conviction at once as well as the roll's successes, and this gain may pass Piety (capped at 10). The card
+says the Flock is wrung out for other inquisitors that day; nothing tracks other inquisitors' Flocks, so the
+Storyteller rules on that. The inventory reads each Blessing's `applied` field, so the ceiling in tools/harness/powers-inventory.test.mjs of powers
+that are card text only with no story use drops from 2 to 0. Gate: tools/gate/gateinqblessings.mjs.
+
+Reverse: drop catechumen()/catechumenBox() and the wreathed box in hunter.js, remove `applied` from cat-w and ws-z in
+inq-blessings.js, and set CARD_ONLY_NO_STORY_MOST back to 2.
+
+## B7066. Six V20 merits and flaws that were only a card change play (2026-11-17)
+WoDX Actions. Of the 162 V20 merits and flaws in the trait table, 61 had nothing but a Storyteller card at their
+moment. A first batch with a fixed number in the book is now read by the rules (trait-hooks.js): Slow Healing (p. 483)
+in the Spend Blood window, the rising heal (planHealing and risingHeal take a perLevel cost) and New Night, where a
+committed aggravated level heals only once five days have passed (flags aggHealing and aggDue); Early Riser (p. 480)
+in the day sleep's waking hour, as though the rating were 10 (the daytime pool cap keeps the real rating); Permanent
+Wound (p. 483) marks lethal up to the Wounded level (four levels) on rising, before the rising heal; Disease Carrier
+(p. 483) spends one blood point on rising, or the card says the signs show; and Aura Perception (debts-marks.js
+auraNote) now reads a Kindred aura as pale (V20 p. 136), or as a living person's with Deceptive Aura (p. 493), and
+hides the black veins with Hidden Diablerie (p. 493). The Storyteller cards for these traits stay, since Disease
+Carrier's contagion and the rest of each trait are still the Storyteller's call. Dulled Bite, Precocious and Nine Lives
+are next. Gate: tools/gate/gatev20bodyflaws.mjs; harness: tools/harness/v20-body-flaws.test.mjs.
+
+Reverse: drop the B7066 helpers in trait-hooks.js and their callers in main.js, daysleep.js, kindred.js and
+debts-marks.js, and the perLevel option of planHealing and risingHeal.
+
+## B7067. Decision numbers come only from a block the branch claimed (2026-11-17)
+Merge rules, rule 4. A branch wrote B7020-B7029 straight into docs/DECISIONS.md while the claim registry had given
+B7020-B7049 to another thread, which then had to move to B7080-B7109. `tools/release/merge-rules.mjs` now reads the
+decision fragments the branch added (also once the stamp has removed them) and the lines it added to DECISIONS.md.
+It fails a fragment with no `block:` or `thread:` line, a section numbered outside its block, a block that overlaps
+numbers already on main (a block merged once may add new numbers later, never reuse one), and any B number added to
+DECISIONS.md outside the branch's block. CI has no copy of the claim registry, so there the thread line and main are
+what it checks; a run in a thread reads `/mnt/project-files/registry/decision-blocks.json` (or `WODX_REGISTRY`) and
+also fails a block that is not claimed, is claimed by another thread, or overlaps another claim. `claim.mjs` prints
+the front matter to paste, and docs/WORKFLOW.md section 6 lists the rule. Merges before 17 November that wrote
+DECISIONS.md by hand would fail it; they are history and are not checked again.
+
+Reverse: drop `rules.decisions` from evaluate() in merge-rules.mjs.
+
+## B7080. A V20 Path's bearing is read from the Path's row (2026-11-17)
+WoDX Actions. paths-v20.json gives each Path a bearing {name, covers, tags, wounded} and the file the V20 p. 310 steps
+(bearingSteps: 10 is -2 difficulty, 9-8 -1, 7-4 none, 3-2 +1, 1 +2). kindred-rules.js pathBearing() counts it on its own
+when the roll's tags meet the Path's (willpower, stealth, seduce, intimidation, manipulation, leadership) or, for Lilith,
+when the roller takes a wound penalty; Paths whose bearing no roll tag can tell (Caine, Honorable Accord, Night, Typhon)
+count when the player ticks the box. Humanity and the Dark Ages Roads keep the plain aura box. The Seduction window
+counts a Path's bearing only when it is the Cathari's. Tag choices are a WoDX reading of each Path's bearing line.
+
+Reverse: drop the bearing fields from paths-v20.json; pathBearing then returns null and the aura box works as before.
+
+## B7081. Two more names for V20 Paths (2026-11-17)
+WoDX Actions. "Path of Death and the Soul" is an alias of the Path of the Bones (V20 p. 320 says the two work the same).
+The Path of Harmony (V20 p. 326, the Feral Heart's older form) is a variant row with Conscience and Instinct; the book
+gives it no hierarchy, so it keeps the Feral Heart's sins and sin events (WoDX reading).
+
+Reverse: remove the aliases field and the harmony row.
+
+## B7082. W20 pack totems are a data table (2026-11-17)
+WoDX Actions. data/rules/werewolf/totems-w20.json holds the 19 totems of W20 pp. 373-377 and Sable (p. 509) and
+Minotaur (p. 514), each with its cost, page, Individual Traits, Pack Traits, Willpower pool, ban, and the tribes it
+favors or will not take, in our own words. totem-rules.js reads the rows; its problems() is the guard the harness runs.
+The sheet's Pack Totem field names the totem; a flag wodx-actions.rules.totem picks a row by key instead. Packmates are
+the shapeshifters with the same Pack Name (WoDX reading: the sheet has no pack list).
+
+Reverse: delete the table; totemOf() then returns null and nothing changes on any roll.
+
+## B7083. What a totem does to a roll (2026-11-17)
+WoDX Actions. An Attribute dot a totem gives counts as a die on that Attribute's rolls, as WoDX does for kith
+birthrights (WoDX reading: the sheet dot would be lost when the totem goes). Roll effects use the trait table's grammar;
+the ones the roll cannot tell (Thunder's name invoked, Unicorn's blow against a Garou, Uktena among other tribes, Rat's
+bite, Stag's long run) are ticks on the roll window. A broken ban turns every benefit off for the whole pack.
+
+## B7084. Accepting the pack, Renown, and Pack Traits (2026-11-17)
+WoDX Actions. Each packmate accepts the totem once in the totem window; the Renown it grants is paid then (Bear's loss
+stops at the temporary Honor there is). Later positive awards of the cut Renown shrink by the totem's amount, never
+below 0. A Pack Trait (W20 p. 372) is held by one packmate at a time until the scene ends; the claim names the scene
+and lapses when another scene is viewed (WoDX reading of "the scene").
+
+## B7085. The totem's Willpower (2026-11-17)
+WoDX Actions. The pool is tracked on each packmate's flag as how much was spent; what is left is the size less the most
+any packmate's flag shows. Drawing a point gives the packmate one temporary Willpower, up to the permanent rating
+(WoDX reading: the book lets the pack spend it as its own). A new story empties the count. Wendigo adds five Rage past
+the rating at the start of each story (W20 p. 374).
+
+## B7086. Gift dice from the totem (2026-11-17)
+WoDX Actions. Cockroach, Owl and Unicorn give three dice to a Gift of the kinds the book names; the Gift window shows a
+box for the packmate who holds that Pack Trait, ticked when the Gift is one of those kinds (WoDX reading: Gifts carry
+no kind field to test).
+
+## B7087. The ban and the Rite of Contrition (2026-11-17)
+WoDX Actions. The Storyteller marks the ban broken in the totem window: every packmate's flag gets banned and every
+Pack Trait is let go. "Rite of Contrition done" clears it (W20 p. 372). The Uktena soak in the Umbra, the Umbral notes,
+Coyote's avatars and Minotaur's teaching stay as text on the window, for the Storyteller.
+
+Reverse (B7083-B7087): remove the totem hooks in garou.js and main.js; the table stays and nothing reads it.
+
+## B7088. The rest of the Garou fetishes and talens get keywords (2026-11-17)
+WoDX Actions. power-keywords-lines.js gives the 16 W20 core and Breedbook fetishes and talens left out by B6737 their
+effect keywords (house readings of each item's line). The weapons (Dsiah, Fang Dagger, Klaive, Grand Klaive,
+Ironhammer, Jarlhammer, Sun Whip, Blade of the Kings), Magpie's Swag, the Puda and the Wind Snorkel stay text: their
+weapon or gear item does the rest. tools/harness/fetish-keys.test.mjs keeps every Garou wonder keyed or listed.
+
+## B7089. The V20 core Thaumaturgy paths are complete (2026-11-17)
+WoDX Actions. disciplines-v20.json gains the powers V20 pp. 213-230 give that a V20 sheet could not reach: the Path of
+Blood's levels 1, 4 and 5 and Elemental Mastery's 2 to 5 (the Dark Ages rows of the same names sit under Potestas
+Vitae and Potestas Elementorum, which a V20 sheet does not name), Movement of the Mind and the Lure of Flames as one row
+a level (the book gives a chart, not named powers; the rows carry the chart's weight or fire), Weather Control's Fog
+and Storm, and Technomancy's Encrypt/Decrypt. The Lure of Flames' level 1 is the Candle and Palm of Flame is level 2
+(V20 p. 218); the old row had Palm of Flame at 1. Each row has effect keywords; tools/harness/v20-thaumaturgy.test.mjs
+checks every path has all five levels.
+
+## B7090. Sheet names for Thaumaturgy paths (2026-11-17)
+WoDX Actions. The V20 name of the Path of Decay is Hands of Destruction (V20 p. 217); the rows' heading carries both,
+so either name on a sheet finds them. kindred-rules.js discMatches() also reads a sheet entry that writes the sorcery
+in front ("Thaumaturgy: Hands of Destruction") by the path's own name.
+
+## B7091. The V20 bloodline Disciplines a sheet could not reach (2026-11-17)
+WoDX Actions. disciplines-v20.json gains levels 1 to 5 of Melpominee, Obeah, Sanguinus, Thanatosis and Visceratika
+(V20 pp. 453-477), in our own words with their pools, costs and durations. Elder levels (6 and up) are left out, as for
+every other V20 Discipline here. Daimoinon, Mytherceria, Temporis, Spiritus, Bardo and Valeren already come from the
+Dark Ages library by Discipline name. Group use (Melpominee's singers together, the Blood Brothers' circle) is in each
+row's text for the Storyteller: no roll window knows who else is singing or who is in the circle.
+
+## B7092. Lore of the Clans combination Disciplines as one table (2026-11-17)
+WoDX Actions. The combination Disciplines of V20 Lore of the Clans (82, from the Assamite to the Caitiff appendix,
+pp. 28-271) live in data/rules/vampire/combinations-lotc.json, one row each in the disciplines-v20.json shape plus
+`needs` (desk r6): every Discipline and level the power asks for. powersFor offers a row only when each need is met on
+the sheet, and lists it at the lowest needed level under "Combination (...)". A sorcery need ("Necromancy 3",
+"Thaumaturgy 4") is met by the sorcery itself or by any of its paths at that rating, never by an unrelated Discipline;
+a need that names a path (Blood Sight's Path of Blood) takes that path only. Text is our own, with the page; long tables
+(Under the Skin, Soul Decoration, Days of Passions Past) are folded into the row's text, and difficulties that hang on
+a choice or a target's trait the window cannot see stay "var" for the Storyteller. The power named "Do As I Say, Not
+As I Say" keeps its book name, the only run the overlap check reports.
+
+## B7093. Movement of the Mind is fought every turn (2026-11-17)
+WoDX Actions. A living thing held by Movement of the Mind (V20 p. 220) rolls Willpower on each of its turns in a fight,
+at the caster's Willpower, and breaks free on a success. turn-rules.js gains the row and a "caster:<trait>" difficulty
+that turns.js reads from the caster's sheet. The powers bounds check now finds no each-turn text left unworked.
+The Lure of Flames' Inferno (V20 p. 218) is a fire in the world: world-effects.js lists it as a blaze, so the ground it
+burns harms whoever stands in it, like every other power that sets a place on fire.
+## B7110. Fae blood and soak in the mien read the Dark Ages: Fae rules (2026-11-17)
+WoDX Actions. The feeding card adds `faeBlood` for a vampire who drinks a Dark Ages fae (its Court's gift and price, twice over for the firstborn, nothing from the inanimae; Dark Ages: Fae p. 181), next to the fae-blood high it already had. `faeSoak`, which WoDX Combat reads, now calls `soaksLethal` (p. 104) instead of repeating it.
+
+Reverse: remove the faeBlood note in feedResolve; put back the inline mien test in faeSoak.
+
+## B7111. Dominate fails on a fae with Day or Night at least the power's level (2026-11-17)
+WoDX Actions. Using a Dominate power on a Dark Ages fae whose Day or Night is at least the power's level posts that it slides off and stops there (`mindShield`, p. 181). House reading: only Dominate counts as "and like powers" until a desk says which others do.
+
+Reverse: remove the check after the vozhd check in kindred.js.
+
+## B7112. The warning signs are counted from play (2026-11-17)
+WoDX Actions. A botched cantrip is kept as spoiled magic (the last five, a week counts); an Echo that bites harder than the one before it within thirty days counts as "Echoes bite differently" (a house reading); the imbalance comes from Mists and Weaving. `driftSigns` (p. 103) shows them in the Mists window and whispers a warning once a day when there are more than two. An overnight change of nature is read from a `changedNature` flag for the Storyteller to set.
+
+Reverse: remove drift() and its two callers in fae-da.js.
+
+## B7113. Mortals who see the mien may bring a new Echo (2026-11-17)
+WoDX Actions. The Mists window has "Mortals saw the mien": how many, and whether they saw a cantrip or an Unleashing (awry or not). It rolls `newEchoPool` (p. 114) and adds `newEchoOutcome`'s new Echoes to the sheet for the Storyteller to name. After Enhance the mien this scene, every Lesser Feature counts as a Greater one.
+
+Reverse: remove the "seen" use from the Mists window.
+
+## B7114. The oath window forges oaths and records a baptism (2026-11-17)
+WoDX Actions. The oath window (daOath) keeps an oath as before, forges a new one when `forgeCheck` allows it (kind, rating, Gramarye, Weaving equal to the rating spent, pp. 107-109), and on a baptism keeps only the Gold Oaths (`baptismClears`, p. 108).
+
+Reverse: put back the keep-only oath window.
+
+## B7120. A difficulty past 10 needs one more success a point (2026-11-17)
+WoDX Chronicle's shared count (terms.mjs successes) rolls a difficulty past 10 at 10 and takes one success off for each point past it: three hits at difficulty 12 make one success, and one hit makes a failure, never a botch. M20 pdf 504 puts it this way for magick, and V20 pdf 166 does the same for Dominate; no V20 page found gives a general ceiling, so this is the house reading for every roll. Before, every roll was cut to 10 without a word, so stacked conditions, weather and wounds stopped counting there. Rollers that hold the difficulty at 10 themselves pass the count on (`over`), and the card says "2 more successes needed (difficulty 12, past 10)". WoDX Combat's attack log cited VtDA20 p. 323 for "above 10 the action is impossible", which is the trying-again rule; it now says how many more successes are needed. Ben's pick st1 on the weekly review desk.
+
+Reverse: make overTen in terms.mjs return 0.
+
+## B7121. Trying again after a failure gets harder (2026-11-17)
+WoDX Actions remembers a failed simple or teamwork roll per character, task (the preset, or the Attribute and Ability) and target, for the scene. The next try at the same thing is +1 difficulty a failure, named on the card ("Retry (third try) +2 diff"), and once that brings the difficulty to 10 the Action window says it cannot be attempted now (V20 Dark Ages pdf 324; Demon: The Fallen pdf 223; Hunter: The Reckoning pdf 172). Extended rolls (which already allow repeated attempts) and resisted rolls (won or lost outright) are left out, as the books say. A success, a new scene, or the Storyteller's Clear failed tries button (the Scene row of every line's menu) starts it again. The Retries box in the window still works, and the higher of the two counts. World setting "Trying again gets harder" (on). Ben's pick ac1.
+
+Reverse: switch the setting off.
+
+## B7130. Gear weight counts on dry land (2026-11-17)
+WoDX Combat reads the gear's weight (WoDX Library) against what Strength and Potence lift (WoDX Interactables' chart) on land as well as in water. Past half the lift, +1 difficulty to dodge and to stealth; past all of it, half speed as well. A burden set by hand on the token HUD's weight button wins over the weight (a heavy load counts as past half, all they can lift as past the lift, a pack as nothing on land), and "By what they carry" goes back to the weight. Flyers, riders, swimmers and a mist or spirit are left out; worn armor still counts only by its own Dexterity penalty. A house rule: the books give Strength a lifting limit and no pace for a load. Ben's pick mc1 on the weekly review desk.
+
+Reverse: make landLoad in movement-rules.js return steps 0.
+
+## B7131. A teacher has to be willing, and may ask a price (2026-11-17)
+WoDX Creation's learning (teachersFor and the Where is it learned window) asks WoDX NPC how the teacher regards the student. Welcome or Honoured, or trust of 2 or more, teaches freely; Hostile or Hunted, or trust of -2 or less, refuses; anything between asks a price, which is written to WoDX Storyteller's Ledger as the student's debt when the study begins: a guild fee or a season's service before 1500, a tutor's wage or work before 1900, tuition or a favour before 2030, a contract after; between two Kindred it is a boon (minor, major from the fourth dot). A teacher whose token stands in another town (WoDX Storyteller's markets) needs a trip there first. A character a player runs always teaches. The Storyteller sees every teacher open, marked "the Storyteller overrides", and the Storyteller's own "a teacher the Storyteller finds" picks a willing one first. House rule (V20 pdf 131 expects a mentor who teaches; the books give no price). Ben's pick mc2.
+
+Reverse: make willingness in learn-rules.mjs return will "teach" and trip "".
+
+## B7132. The oracle's odds move with the night, and its edges turn it (2026-11-17)
+WoDX Solo's oracle asks what a yes would mean for the character (good news, bad news or neither) and reads the director's temper for the night. Under pressure a yes that is bad news, or neither, is a step likelier and good news a step less likely; on a rest it goes the other way; a steady night changes nothing. The odds stop at Almost certain and Hardly, and the card names the shift. A 10 or a 1 at any odds puts the question on WoDX Storyteller's signal board as a hook and weaves a Threads of Fate storyline, which always waits in the approval queue (a forced weave is never opened straight away), so the year's own cards bring the unexpected. After Mythic Game Master Emulator's Chaos Factor; a house rule. Ben's pick so1.
+
+Reverse: make shiftOdds in world-rules.mjs return the odds unchanged and turnsTheNight return false.
+
+## B7134. WoDX Voices is shelved (2026-11-17)
+Voices was shelved for good on 13 November (keep everything, delete nothing). tools/lanes/gate-map-extra.json now names it under "shelved": no gate covers it, a change to it runs none, gatevoices is out of the lane list, and the other gates drop it from their modules. tools/audit/coverage.mjs leaves its files out of an audit's scope, so a done claim needs no verdict for them, and the line-by-line review skips it. docs/MODULES.md marks it shelved. Its code, its harness test and the module stay; fix it only if it stops the world from loading. Ben's pick st2.
+
+Reverse: take wodx-voices off the "shelved" list and gatevoices off notGates.
+
+## B7140. One feature registry in the repo (2026-11-17)
+Ben's pick o1 on the Finish-Line Desk. registry/features/<module>.json (plus system.json) holds one row per thing a player or the Storyteller uses, with its files, steps, open work, faults, art ids and pull requests. docs/FEATURES.md is written from it by tools/registry/registry.mjs summary --write, and a harness test fails when the two differ. Every module starts unseeded with no rows except one worked example (combat.knockdown-stand); seeding is Phase 2.
+
+Reverse: delete registry/features/ and tools/registry/, and the registry parts of merge-rules.mjs.
+
+## B7141. Done means verified, step by step (2026-11-17)
+Pick o2. A row's status is the last step reached with every earlier step reached: built, wired (a reader, file:symbol, that must be found in the file), shown (what players see, or none with a reason), gated (a gate file and step), book (a page ref, or none with a reason), verified (by and how, set by a session other than the builder). An open fault takes a verified row back to book.
+
+Reverse: change STEPS and status() in tools/registry/registry.mjs.
+
+## B7142. Rows own files; faults and deferred work live on rows (2026-11-17)
+Picks o1 and o5. A row's files (paths, folders or globs) are what it owns; ownerOf() and `registry.mjs owner <file>` find a file's rows. The solo world's Report a problem converter files each fault on the owning row's faults list, or in registry/features/_inbox.json with a module guess when no row owns it. Deferred findings (the final audit's rulings and tells, the Master Plan's open lists) become open or deferred entries on rows during seeding.
+
+Reverse: drop faults and the inbox from the README and rowProblems().
+
+## B7143. A tool grades how strongly each gate step proves its feature (2026-11-17)
+Pick o4. tools/registry/strength.mjs reads each gate step (and the gate's own helpers it calls, one level) and grades it effect (a real trigger, a number, token, sheet or canvas checked), marker (a real trigger, only a flag, condition, card or message checked), direct-call (the module's own function called, or a hook fired by hand) or none. A gated row must point at an effect step. On 17 November: 322 gate files, 2,740 steps (429 effect, 94 marker, 2,216 direct-call, 1 none); 126 gate files have an effect step, 196 do not and form tools/registry/strength-baseline.json, which may only shrink. Against the 84 hand grades of the 15 November done-claims audit that name one gate step, the grader agrees on 65; it is stricter than the hand grades on effect (9 of 11 hand-graded effect steps call the module's function directly). It reads code, so it is a heuristic: where it is wrong about a step, fix the grader in the same pull request rather than the row.
+
+Reverse: delete strength.mjs and its baseline; drop the strength argument in registry.mjs check.
+
+## B7144. Merge rule 4: the registry follows the code (2026-11-17)
+Pick o3 (Ben: take the recommendation). In a seeded module, every changed script file must be owned by a row, an owning row must change on the branch (or a commit says registry: no change <reason>), and rows in changed registry files must pass the check. Modules not yet seeded get one warning line, so CI only warns until each module is seeded; seeding a module switches the rule on for it.
+
+Reverse: remove registryRule from evaluate() in tools/release/merge-rules.mjs.
+
+## B7145. Decision numbers may not clash (2026-11-17)
+Finish-Line Desk o6. Three clashes in one week (B7004 and B7010, B7012 renumbered to B7020, PR 1853 merged with no stamp). A decision fragment added on a branch fails rule 1 when one of its section numbers is already in main's docs/DECISIONS.md, or used twice on the branch.
+
+Reverse: drop decisionClashes from rule 1 in merge-rules.mjs.
+
+## B7146. The ratchet: half-built work may not grow (2026-11-17)
+Pick o7. Half-built is a row that is built but not gated, or has an open fault. In a module seeded at both the merge base and the head, a pull request that raises the module's half-built count fails rule 4 unless a commit cites Ben's go-ahead with ratchet-override: <link>.
+
+Reverse: remove the ratchet block from registryRule().
+
+## B7147. Art by id (2026-11-17)
+Pick w7. Code loads portraits, sprites and objects by the ids in the art thread's tables (registry/art-assets/ in the shared folder), so the locked style swaps in without code changes. Rows list the ids they use in art; registry.mjs check checks them when the tables are reachable (not in CI, which cannot see the shared folder).
+
+Reverse: drop the art field from the README and rowProblems().
+
+## B7148. Status lives in the registry; the Master Plan links it (2026-11-17)
+Pick o9. docs/FEATURES.md is generated; docs/WORKFLOW.md section 8 says audits, the Monday review and handoffs start from registry.mjs changed --since <last check> and point at row ids.
+
+Reverse: remove section 8 and docs/FEATURES.md.
+
+## B7149. PC upkeep is frozen and owned by one helper (2026-11-17)
+Pick w4. docs/ROUTING.md: no new machines, lanes, runners, status pushes or PC tools until the registry is seeded and the core verified. The merge rules warn (never block) when a branch changes tools/pcq/ or tools/lanes/ without upkeep: <reason> in a commit message.
+
+Reverse: remove upkeepWarnings from merge-rules.mjs and the section in ROUTING.md.
+
+## B7160. Report a problem, in the solo world (2026-11-17)
+WoDX Solo. Finish-Line Desk w1, with the owner's note: testing goes through the solo world, where the owner plays most nights. While The Lone Chronicle is on, the player's panel (under More) and the Storyteller's Settings sidebar have Report a problem. A short form asks what happened, what was expected and the kind of problem (broke, rule wrong, looks wrong, missing, other). The report adds what the client saw: the build label and commit, the scene, the character, the game date, the last 20 console errors (caught from the moment the module loads), the last five chat card titles and the open windows. The form is a tool window, so its wording is plain and out of the fiction.
+
+Reverse: remove report.mjs and report-rules.mjs, the PANEL entry and installReport.
+
+## B7161. Frozen test builds (release candidates) for the solo world (2026-11-17)
+tools/release/rc.mjs. A release candidate is one commit of main named rc-YYYY-MM-DD. `rc.mjs deploy` refuses while anything listens on the world's port, refuses the Live world and any commit not on main, backs up the world, the WoDX modules and the system, copies the system and every wodx- module from the commit (git archive), stamps release.json with the label (stamp.mjs --label), and checks each copied file's MD5 against the commit. Live is unchanged: its releases still follow LIVE-RELEASE-CHECKLIST.md and need the owner's go-ahead. docs/SOLO-TESTING.md describes the flow.
+
+Reverse: delete rc.mjs and SOLO-TESTING.md; stamps without a label read as before.
+
+## B7162. Where reports go: a journal entry, a file on the PC, a fault in the registry (2026-11-17)
+WoDX Solo, tools/solo. The seat saves each report as a journal entry in the Reported problems folder, readable by the reporter, with the whole report on flags.wodx-solo.report, and sends Hooks "wodxSoloReported". A player's report made with no Storyteller connected waits on the player's own user flag (wodx-solo.pending), and the next Storyteller to connect saves it. tools/solo/seat.mjs --reports <folder> writes each saved report to <folder>/<id>.json and marks the entry exported. tools/solo/reports.mjs export does the same for a running world, and reports.mjs file files them in the feature registry in the registry thread's format: a fault on the row whose files the errors come from (the registry's ownerOf; the row named by most errors), else in registry/features/_inbox.json with a module guess. Errors, cards, windows and module versions stay in the exported file. It also prints the morning digest's line.
+
+Reverse: drop the --reports option and reports.mjs; the journal entries stay.
+
+## B7163. Collecting once a day, inside the morning routine (2026-11-17)
+No new routine. The PC helper copies the seat's report files to /mnt/project-files/solo-reports/ (or runs reports.mjs export), and a thread files them on a branch with reports.mjs file and opens a pull request. The digest line goes into the morning digest.
+
+Reverse: stop collecting; reports stay in the world's journal.
+
+## B7170. Chronicle canon (2026-11-17)
+Finish-Line Desk o6 (Ben: canon in Chronicle, with the guard). modules/wodx-chronicle/data/canon/index.mjs holds each shared date once, with the book pages it was checked against, and canon("<id>") reads it (an unknown id throws). tools/harness/canon.test.mjs scans modules/ and system/ (not the Encyclopaedia's book index or language files): a hand-typed year in the same clause as a canon name fails when it lies outside the canon span, and the copies that agree sit on tools/harness/canon-copies.json, which may only shrink. First batch, six facts: camarilla-founded 1435, first-conclave 1486, convention-of-thorns 1493, anarch-revolt 1335 to 1493, second-anarch-revolt 1944, black-death 1347 to 1351. The Sabbat has no single founding night in the books (Lore of the Clans pdf 232: it formed some time after Thorns), so it waits.
+
+Reverse: delete data/canon/, the test and its list, and put the typed years back.
+
+## B7171. The Anarch Revolt runs 1335 to 1493 (2026-11-17)
+WoDX had three spans: 1381 to 1493 (story chain), 1394 to 1493 (NPC fates danger) and 1381 to 1492 (rivalries). No book gives 1381 or 1394. The V20 books give no starting year (Anarchs Unbound pdf 13: the stage is set by the 14th century, the war consumes the 15th); Revised Archons pdf 32 dates Tyler's first blow against Hardestadt to about 1335. The Revolt runs until the Convention of Thorns in October 1493, so 1493 is still a Revolt year for rivalries.
+
+Reverse: set anarch-revolt's from to 1381 in the canon file.
+
+## B7172. The Camarilla was founded in 1435, not 1486 (2026-11-17)
+The Storyteller's Renaissance primer said the Camarilla forms in 1486. Lore of the Clans pdf 251 (V20) and Archons pdf 32 give 1435; 1486 is the first Conclave. Fixed, and the primer reads both dates from the canon.
+
+Reverse: none needed (a fix).
+
+## B7173. The Black Death is 1347 to 1351 everywhere (2026-11-17)
+Changeling 2nd edition pdf 55 and Wraith 20th pdf 99. The Chronicle story chain ran to 1353 and the Creation lifepath band ran 1348 to 1352; both read the canon now, and the bands either side move with it. Local dates inside the span (Rothenstein's 1348 arrival) stay as they are.
+
+Reverse: set black-death's span in the canon file.
+
+## B7174. The Second Anarch Revolt is 1944 (2026-11-17)
+V20 pdf 52 says 1944; Anarchs Unbound pdf 20 says 1943. V20 comes first.
+
+Reverse: set second-anarch-revolt to 1943.
+
+## B7177. A battle or saga step lands on a town once (2026-11-17)
+WoDX Storyteller. Found by gatetowns failing late in job 1898. onBattle and onSaga saved the "seen" mark only after landing the change, so a second call during the landing sacked the town again (600, 522, 455 people). Both now hold the town and key in a landing set from the check until the save.
+
+Reverse: none needed (a fix).
+
+## B7180. A renamed decision fragment no longer clashes with itself (2026-11-17)
+Fix to B7145. branchDecisions() read every fragment ever added on a branch, including ones renamed away, so PR 1836's B7010.md (renumbered to B7110.md after PR 1835 took B7010) still claimed B7010. A fragment gone by the head now counts only when the commit that removed it also wrote docs/DECISIONS.md, which is what merge-stamp does. Regression test in tools/harness/registry.test.mjs.
+
+Reverse: drop the stamped check in branchDecisions().
+
+## B7181. Gates put back the flags they change (2026-11-17)
+Finish-Line Desk w3. PR 1896's gate run (job 1898) had three gates that pass alone and fail late in a long run (gate7b, gatehunters, gatetowns). The runner put settings back and deleted new documents, but flags a gate set on the shared actors, scenes, tokens, journal entries, items and users stayed for every later gate (gate7b's NPC weighs its own ground and territory before it flees). On lanes reset every night, run-gate.mjs now reads those flags before each gate and puts back what changed (tools/lanes/lib.mjs flagPlan; a changed key is unset, then set back whole). The gate's line says how many documents had flags put back. Failures still block; nothing is skipped. The PC runner runs tools from its own main checkout, so this lands before the gates of PR 1896 run again.
+
+Reverse: drop flagsBefore and the put-back block in run-gate.mjs.
+
+## B7190. Gates jobs reset the lane first (2026-11-17)
+Finish-Line Desk w3. PR 1848's job 1910 ran 268 gates on lane 8 and failed 15. Every one passed on the recheck. gate-maps failed as the second gate of the run, so this was not order inside the run. The lane started from whatever the last job left, because the runner reset a lane before a gates job only when the job said "reset": true, and CI's pr-gates never did. The recheck always reset first, so "passes alone" mixed up a dirty lane with gate order. Gates jobs now reset each lane before they run, like gate-two jobs do (jobs.mjs resetsFirst). "reset": false, or submit.mjs --no-reset, skips the reset for a quick hand-picked run. Order effects that remain after this are real leaks between gates. Test: tools/harness/pcq.test.mjs "B7190".
+
+Reverse: in runner.mjs, use `job.reset || job.kind === "gate-two"` again.
+
+## B7191. Gate 7b1 builds its own arena (2026-11-17)
+Finish-Line Desk w3. In job 1914, with every lane reset first (B7190), gate7b passed and gate7b1 right after it failed every step ("tokens: []", then `sc` undefined). Since B6050, gate 7b deletes its arena when it ends, so 7b1, which only read 7b's arena, found nothing. It passed alone only because an old arena is still in the lane's known-good snapshot. gate7b.mjs now exports `cast` and `arena`. When no arena is there, gate 7b1 builds one the same way and deletes it, with its fights, at the end. Test: tools/harness/gate7b1-arena.test.mjs, which fails on the old gate.
+
+Reverse: take the madeArena lines out of gate7b1.mjs and the two exports out of gate7b.mjs.
+
+## B7192. Gates put back the sheets they change (2026-11-17)
+Finish-Line Desk w3, after B7181 (flags) and B7190 (reset first). In job 1914, gateadaptive read the tension as "frenzy" before it did anything, and gatearms found a clip already empty. The runner put back settings, flags and new world documents, but not a shared actor's own data. On lanes reset every night, run-gate.mjs now also reads each actor's and item's system data, each actor's effects and its embedded item ids before a gate. After the gate it puts back what changed: system data replaced whole, new effects and items deleted, removed or edited effects restored (tools/lanes/lib.mjs sheetPlan, READ_SHEETS, PUT_SHEETS_BACK). The gate's line says how many documents had sheets put back. Unlinked token data on scenes is not covered yet. Tests: tools/harness/lanes.test.mjs "B7192".
+
+Reverse: drop sheetsBefore and the sheets put-back block in run-gate.mjs.
+
+## B7193. Gates take back what they place on shared scenes (2026-11-17)
+Finish-Line Desk w3, after B7192. Cleaning up leftover documents covered world documents only. A region, token, wall, tile, drawing, light, sound or note that a gate placed on a scene already there before it stayed for every later gate. In PR 1836's job 1922, gateduties put a cult's worship night at a chapel region on another scene, not at its own chapel. On lanes reset every night, run-gate.mjs now also records each scene's placed documents before a gate and deletes any added since (tools/lanes/lib.mjs sheetPlan dropKids). Test: tools/harness/lanes.test.mjs "B7193".
+
+Reverse: drop the kids part of READ_SHEETS and sheetPlan.
+
+## B7194. Lane tools update in place (2026-11-17)
+Finish-Line Desk w3. The runner updated only by exiting, and only when no job was running. After waiting 10 minutes to drain (B6353), it took jobs again and waited for an idle moment. On 17 Nov the Main PC ran ad006f90 from 09:26 to past 13:30 UTC, so job 1926 ran without B7192 (no "sheets put back") and B7193. When main changes only tools/lanes or tools/harness/gate-two.mjs, and not the runner's own code in tools/pcq, the runner now moves its checkout to main in place. Each job spawns run-gate.mjs and lanes.mjs afresh, so the next job uses the new tools. A change to tools/pcq still exits and restarts as before. Test: tools/harness/pcq.test.mjs "B7194".
+
+Reverse: drop the in-place block in updateDue and make MY_SHA const again.
+
+## B7200. Effects-module migration markers no longer count as lane drift (2026-11-17)
+Testbed lanes. On 16 and 17 November the PC runner hit exit 4 (drift found, no gate run) 83 times, and each one cost a lane reset and a retry. The drift blocks in the lane logs show why: every one of the 34 since job 1810 was the single setting fxmaster.parameterRangeMigrationVersion "added", and the earlier ones were the same kind of marker (fxmaster.parameterRangePassiveMigrationVersion, fxmaster.directionConventionPassiveMigrationVersion, tokenmagic.migration). FXMaster and Token Magic write these once per world a little after a GM signs in, too late for the clean fingerprint the reset takes, so the next sign-in by run-gate saw them as new. The lane's known-good copy predates them, so every reset brought the problem back. The four keys join ignoreSettings in tools/lanes/lanes.json, beside fxmaster.legacyCleanupVersion, which was already there for the same reason. They are markers of a migration already done, not world state a gate reads.
+
+Reverse: take the four keys out of ignoreSettings in tools/lanes/lanes.json.
+
+## B7201. A hung lane fails in minutes and is reset (2026-11-17)
+Testbed lanes and PC job queue. A gate could hold a lane for its whole 15-minute limit plus 3 more, and a lane whose Foundry had hung failed every gate after it the same way, up to a job limit of 15 hours. Four changes. (1) run-gate.mjs runs a hang watch (tools/lanes/hang-watch.mjs) beside each gate: every 30 seconds it asks the lane's status page and the signed-in page for an answer, and four misses in a row (about two minutes) end the run with exit 5, a lane fault. The gate in hand gets no result line, so the shared queue gives it back. A lane that will not sign in again between gates is a lane fault the same way; before, it failed the job as if a gate had failed. (2) The PC runner ends a run-gate that prints nothing for longer than the longest gate limit plus 11 minutes (26 minutes today), for the case where run-gate itself freezes. (3) One lane's share of a gates job stops at jobCeilingMinutes in runner.json (default 240; a full suite takes 50 to 80 minutes), down from 900. (4) lanes.mjs stop now ends a lane's Foundry that holds its port but no longer answers (only the process in server.pid, and only when it is this lane's own Foundry), and forces it when it does not end, so the reset that follows a lane fault never copies over an open database. A lane fault is reset and retried once, as before (B4100).
+
+Reverse: run run-gate with --hang-checks 0, set stallMinutes to 0 and jobCeilingMinutes to 900 in tools/pcq/runner.json, and drop the hung branch in stop() in tools/lanes/lanes.mjs.
+
+## B7202. The merge train: pull requests merge one at a time (2026-11-17)
+PC job queue and merging. Every merge to main left the other open pull requests behind. The hourly sweep (B4110) then merged main into each of them, each push started a full gate run again (150 to 300 gates, 50 to 80 minutes), and by the time one passed main had moved again; on 17 November 8 of 14 open pull requests had conflicts. Ben approved a merge train. A thread whose pull request meets the rules it can meet by itself labels it `merge-train` and stops pushing. The Main PC's runner (tools/pcq/train.mjs, every 3 minutes, "train": true only in runner.json) takes the front of the line, oldest label first. It marks a draft ready, merges main in and runs merge-stamp in its own worktree, and pushes with a lease on the head it saw, so a thread's own push wins. pc-gates.yml then gates the new head, and the runner takes that gate job before the rest of the queue. The runner merges when `checks` and `wodx/merge-rules` are green. A conflict, a red result or no result within 3 hours takes the pull request out with a comment, and the line moves on. The others are not brought up to date or gated again while they wait. The sweep no longer merges main into open pull requests; it still starts CI where none ran. The train uses a merge, not a rebase, because the repository never rewrites a pushed branch.
+
+Reverse: set "train": false in tools/pcq/runner.json and "sweepUpdates": true to bring back the hourly update; threads go back to merging by hand (docs/WORKFLOW.md, section 6, keeps the old steps).
+
+## B7203. The merge train waits for the fresh gate run (2026-11-17)
+PC job queue. The train's first run put PR 1880 out two minutes after it pushed: the merge rules on the new head failed only on the gate rule, because an earlier gate failure on the branch still counts until the fresh run (job 1943) reports. When the merge rules say exactly "Not ready: gate result" and the head's own wodx/gates is not a failure, the train now waits; the runner reruns the merge rules job when the gate result lands. A failed fresh run, another broken rule, or no gate result within trainMaxHours still puts the pull request out.
+
+The same first runs showed a second gap: merging main in changes the files the branch shares with main, so their review hashes stop matching and the merge rules fail "file review" (PR 1836), though the branch's own change is untouched. After the merge the train now compares, for each file whose verdict matched the old head, what the branch adds and removes before and after; when that is the same it writes the verdict again for the file as it is now, saying it was carried over by the train and keeping the earlier "how" (carryReviews). A file whose own change differs, as after a conflict resolved by hand, keeps its stale verdict and goes back to its thread.
+
+Reverse: remove the B7203 branch in decide() and the carryReviews call in prepare() in tools/pcq/train.mjs.
+
+## B7204. A lane's own Foundry is found by its port when server.pid is stale (2026-11-17)
+Testbed lanes. After the Main PC runner restarted at 13:44Z on 17 November, lanes 3 and 5 were up but their server.pid named no live process, so every deploy there stopped with "Lane N is up, but not by a server this tool started" and job 1943 failed in 0 minutes. lanes.mjs stop now asks Windows which process listens on the lane's port and takes it over (writing server.pid again) only when that process is node and its command line names this lane's data folder and port, the same test that already guards every kill. Any other process on the port still stops the command with the old message, so nothing but the lane's own Foundry is ever ended.
+
+Reverse: remove lanePidByPort and its call in stop() in tools/lanes/lanes.mjs.
+
+## B7205. Gate runs for an old commit of a pull request are dropped or stopped (2026-11-17)
+PC job queue. pr-gates.mjs already closed a queued gates job when a newer commit of its pull request arrived, but skipped one that was running. On 17 November job 1932 ran on lane 2 for more than an hour for an old head of PR 1848, after the runner restart queued it again, while job 1949 gated the new head; its result could not be used and it kept the runner from updating. The runner now looks up the pull request named in a gates job title ("[PR #n sha]") before it starts the job and every three minutes while it runs. When the pull request has moved on to another commit, merged or closed, a waiting job is closed as not planned without running, and a running one has its shared gate queue emptied, so each lane ends after the gate it is on; the job is then closed as stopped with no gate status posted. A failed lookup never drops a job. Gates are never killed mid-run, so no lane is left in a broken state.
+
+Reverse: remove tools/pcq/stale.mjs, staleJob, drop and stopStale and their calls in tools/pcq/runner.mjs, and stop() with its check in putBack in tools/lanes/gate-queue.mjs.
+
+## B7206. A running PC job can be cancelled from its issue (2026-11-17)
+PC job queue. On 17 November job 1932 kept lane 2 busy after its issue was closed by hand: the runner never looked at the issue again, and only killing the gate process on the PC (which needs an explicit OK) freed the lane. The runner now keeps the child processes of each job, known by the job's log name, and every poll checks its running jobs. A job whose issue carries the label pc-cancel, or whose issue reads as closed when fetched on its own (the list alone can lag), is cancelled: its shared gate queue is stopped, its process trees are ended, each lane it used is reset, nothing is retried or rechecked, and the issue gets a "Cancelled" comment with no result or gate status and is closed as not planned. A waiting job labelled pc-cancel is closed without running. A job the runner is already finishing is never cancelled.
+
+Reverse: remove the cancel block (procs, halted, running, cancelJob, cancelCheck and their calls) from tools/pcq/runner.mjs, jobOfLog from tools/pcq/stale.mjs, and LABEL.cancel from tools/pcq/jobs.mjs.
+
+## B7207. runner-hold takes no new jobs and keeps everything else running (2026-11-17)
+PC job queue. On 17 November a runner-off file was put on the Main PC at about 14:35Z to keep the lanes free for an art render. While a job still ran, runner-off made the main loop sleep and skip every pass, so the status issue, the sweep, the merge train, self updates and job cancels all stopped for half an hour and the runner looked hung. A new file, runner-hold, in the runner folder only stops job pickup and stops running jobs taking more lanes; every other pass goes on, and the status issue shows a HOLD line. runner-off keeps its meaning (stop once idle) and now updates the status issue while it waits.
+
+Reverse: remove the holding check and its two uses and the note argument of status() in tools/pcq/runner.mjs, and the status call in the runner-off branch.
+
+## B7208. The merge train reads a red checks job that waits only on the gate result as pending (2026-11-17)
+PC job queue. B7203 let the train wait when wodx/merge-rules failed only on the gate rule, but that wait was checked after the checks job. When the merge rules fail, so does the "merge rules" job, and with it the "checks" job that sums up every job. So at 15:34Z on 17 November the train put PR 1848 out on its fresh head while gate job 1960 was queued, with 4,123 tests run and none failed. The train now reads every job's newest run. When the only failed jobs are "checks" and "merge rules", and the merge rules say only "Not ready: gate result", it waits for the gate run, still within the three-hour limit. Any other failed job still puts the pull request out.
+
+Reverse: remove othersFailed and the otherChecksFailed field in tools/pcq/train.mjs, and move the checks failure test back above the gate wait in decide().
+
+## B7209. A gate job is dropped as stale only on a pull request read just now (2026-11-17)
+PC job queue. B7205 kept each pull request it looked up for two minutes. A gate job queued within two minutes of a push was then checked against the head from before the push, so on 17 November jobs 1967 (PR 1880), 1969 (PR 1836) and 1970 (PR 1963) were dropped as "moved on" to their own older commit, and the merge train had no gate runs. The cached pull request is still used to say a job is current, but before a job is dropped or stopped, the runner reads the pull request again and drops only on that fresh answer.
+
+Reverse: in tools/pcq/runner.mjs staleJob, return staleWhy on the cached pull request again.
+
+## B7211. gateupkeep step 7 counts the region's hunters (2026-11-17)
+Gates. A place's hunting difficulty is its heat plus the stage of the region's hunters, capped at 3 (hunters.mjs `rulesHuntExtra`). The gate expected the heat alone (2), and when the testbed's region is watched by hunters it reads 3 (job 1926; job 1974 read 2, so the region's pressure differs from run to run). Step 7 now expects the smaller of 3 and 2 plus `hunters.stageDiff` for the scene, and records the hunters' share.
+
+Reverse: put `h.extra === 2` back in step 7 of tools/gate/gateupkeep.mjs.
+
+## B7212. gatecorruption starts from Hands on (2026-11-17)
+Gates. New worlds start at Balanced (B4860), where a Gauntlet drift is approved on sight (automation-rules QUEUE, "wodx-otherworlds.drift": "auto"). Step 4 looks for the drift waiting in the queue, so it failed whenever the world sat at Balanced ("4. applied {}" in jobs 1926 and 1974; it passed alone in the 1974 recheck, so the level the lane starts at varies). The gate now starts from Hands on with `handsOnStart` from tools/gate/kit.mjs (B6994) and puts the level back after, like gate7d, gate7e, gate8b, gateautomation, gatetime and gateupkeep.
+
+Reverse: drop the `handsOnStart` wrapper from tools/gate/gatecorruption.mjs.
+
+## B7220. A lane test of a branch's gate tools is a queued job (2026-11-17)
+PC job queue, the owner's go-ahead on 17 November ("Go ahead with one"). The runner only ever ran main's gate tools, so a test of a branch that changes them (PR 1937's hang watch) was started by hand outside the queue. The runner could not see it waiting, and running gate jobs took every lane that came free (growJobs grows to every lane when no lane job waits), so the test waited from 15:37Z to 17:37Z without a lane. A gates job may now say `"branchTools": true` (`submit.mjs --branch-tools`): the runner runs that ref's own tools/lanes/run-gate.mjs from its worktree, on one lane, with no recheck. It needs a branch or commit ref and named gates, so it never sets the wodx/gates status. Queued at prio 1, it takes the next lane that frees, and while it waits the running gates jobs grow no further. Running jobs are not stopped or slowed, and no lane is kept spare (the owner did not want big runs slowed).
+
+Reverse: drop the branchTools case in tools/pcq/jobs.mjs validate, and the branchTools branches in runner.mjs makeQueue and laneWork.
+
+## B7230. run-gate puts the page back after each gate, not only the world (2026-11-17)
+Testbed lanes. Settings, flags, sheets and leftover documents were already put back after each gate (B3086, B7181, B7192, B7193), but all the gates on a lane run in one page, so anything a gate left in the page itself carried on into the gates after it. Job 1979 (PR 1836) had 7 gates fail that pass alone and touch nothing of that pull request: gategadgets, gatehuntpowder, gatesprites, gatespritelife, gatestillmarks, gatetruthsheets and gatevoices. While a gate runs, run-gate now notes every hook (Hooks.on, Hooks.once) and interval the gate's own file registers, and removes the ones still there when it ends. A hook a module registers while a gate calls into it is the module's and stays (`gateCaller` in tools/lanes/lib.mjs looks past the wrappers and Foundry's own frames to the caller). It also restores the functions gates swap (the dice's randomUniform, the notices, the scrolling text, ChatMessage.create, game.time.advance) and takes off a property laid over game.user (a player's isGM). The gate's line says what was put back, for example "2 hook(s) the gate left removed (createChatMessage)", so the gate that leaks can be fixed.
+
+Reverse: remove the wrappers and `pageBack` from the page function in tools/lanes/run-gate.mjs, and `pageNote` from its line.
+
+## B7240. Lane 9 runs in a cloud thread's own Linux box (2026-11-17)
+tools/lanes/cloud-lane.mjs sets up Foundry 14.369 headless in the thread's box and runs gates there through run-gate.mjs, so a thread need not wait for a PC lane. lanes.json gains a "cloud" host whose paths sit under the box's home folder; PCs never see lane 9. Ben chose "Make it routine" after the trial (gateplains 28/28, setup about 2 minutes, 3.1 GB RAM).
+
+Reverse: delete cloud-lane.mjs, the "cloud" host and lane 9 from lanes.json.
+
+## B7241. Node 24 from npm and the proxy for Node's fetch (2026-11-17)
+Foundry 14 refuses Node below 24 and cloud boxes ship Node 22, so setup unpacks npm's node-linux-x64 build. Node's fetch ignores the cloud proxy unless NODE_USE_ENV_PROXY=1, without which the licence sign fails.
+
+Reverse: drop both once cloud boxes ship Node 24 with the proxy on by default.
+
+## B7242. The Foundry zip and signed licence live in the private shared folder (2026-11-17)
+Ben's timed download link lasts minutes, so the zip and license.json (signed for the box's host name) are kept in /mnt/project-files/private/cloud-foundry, never in the public repo. EULA item 2 and the FAQ allow a second instance while nobody but the licence owner can get past its login; lane 9 listens only inside the box.
+
+Reverse: delete that folder; each cloud setup then needs a fresh link and the key from Ben.
+
+## B7243. Lane 9's world is the repo's world.json (2026-11-17)
+The PC known-good world cannot reach the cloud from a thread. Lane 9 starts from the repo's world.json with the WoDX modules on and a Gamemaster Test account. Gates needing the PC world's scenes, actors or other modules stay on PC lanes.
+
+Reverse: copy a known-good world into ~/foundry/known-good when one can reach the cloud, and use lanes.mjs reset.
+
+## B7250. gatevoices step 5 counts only what happened while it ran (2026-11-17)
+Gates. The WoDX Voices api keeps its counters (renders, hits, plays, fallbacks) and the engine and voice server states in memory for the whole page. gatetruthnpc step 6 switches Voices on with the browser engine and speaks a line, so the fallback counter goes to 1; putting its settings back points the engine at the voice server again, which is not running, so the server state reads "error". gatevoices ran after it on lane 3 in job 1979 and failed step 5 ("server":"error", "fallbacks":1), and passed alone. Step 5 now reads the counters and both states against where they stood when gatevoices started: no counter may grow, and each state must be off or unchanged. When an earlier gate had used Voices, the step's detail says so and shows the starting values. A run on a fresh lane checks exactly what it did before.
+
+Reverse: put back the strict `engine === "off" && server === "off"` and zero counters in step 5 of tools/gate/gatevoices.mjs.
+
+## B7260. Events placed in Moravia are Moravia's news (2026-11-17)
+WoDX Chronicle data. The world timeline (docs/research/era-timelines/r3) filed every Moravian event before 1839 under
+Europe (EU), and only later ones under Moravia (MO). The rules that hear home news (the War market news, the Legends
+book) read MO, so the Mongols in Moravia (1241), the Hussites (1424), the Swedes at Olomouc (1642, 1650), Brno (1645,
+1742), Olomouc (1758), the Tatar raid (1663), Austerlitz (1805) and the rest never counted as home news. Every line
+whose place is Moravia, the Moravian Karst, Olomouc, Brno, Znojmo, Jihlava, Opava, Ostrava or Austerlitz is now MO
+(55 lines, 27 of them in the eight classic eras built into the game; the rest are prologue eras). A homeland elsewhere in Europe no longer hears
+these on its cards, as it already did not hear the MO events after 1839. A harness test keeps every Moravian place on MO.
+
+Reverse: set those lines' region back to EU in the r3 files and run node tools/timeline/build-world-history.mjs.
+
+## B7261. A siege in Moravia is war at home (2026-11-17)
+WoDX Storyteller, market-news-rules.mjs worldNewsFor. A world event tagged siege in Moravia, when Moravia is home,
+brings the War preset, as a war does. The besieged town is rarely the home market, so the Siege preset (nothing comes in
+through the gates) stays for the book events and the battles that name the town. House rule.
+
+Reverse: drop the siege test in worldNewsFor.
+
+## B7262. War at home shows smoke over the towns (2026-11-17)
+WoDX Storyteller, town-look-rules.mjs eventLookFor. Show, don't tell: when a world timeline war or siege in Moravia
+fires and Moravia is home, every town scene and the scene being played gets a faint smoke wash for three days, "smoke on
+the horizon from burning villages". The hidden story never shows. House rule.
+
+Reverse: remove HOME_WAR_LOOK from eventLookFor.
+
+## B7263. A dated event taken back takes its sky with it (2026-11-17)
+WoDX Storyteller, town-looks.mjs hideEvent. Setting the clock back before an event ended its market news (already) but
+left the Black Death's pall or the war smoke on the scenes. wodxEventUndone now ends the looks made for that event.
+
+Reverse: remove the wodxEventUndone hook in setupTownLooks.
+
+## B7264. Gate gatedatedplay: dated events and the Ledger on the real clock (2026-11-17)
+Tools. gateevents and gateledger hold the world and call the checks by hand, so they never proved the updateWorldTime
+path that play takes. gatedatedplay releases the world and moves the clock with game.time.advance: the Mongols in
+Moravia fire once with one card, the smoke shows, the War market news card's own Apply button raises the gate market's
+food to 1.5 and short and quiets the crowd, setting the clock back undoes all of it, and a Ledger debt comes due once.
+It puts the clock, the hold, the fired list, the Ledger and the markets back.
+
+Reverse: delete tools/gate/gatedatedplay.mjs.
+
+## B7265. The second page and the archive are gated through their own buttons (2026-11-18)
+WoDX tools, tools/gate/gateplaypage.mjs. gatesheet5 and gatearchive call the modules' functions. The new gate opens a
+Dark Ages vampire's sheet and checks its second page, gives it a sword and checks the Combat block while the sheet is
+open, clicks the sword's row (its sheet opens), presses Feed on the page's row of actions and its window's Feed button
+(the blood pool rises by the 2 asked), ticks a test dead in the archive window and presses "Archive the ticked", presses
+"Bring back", and lets the released clock archive a test dead fifteen years gone. Characters the gate did not make are
+never ticked, and the clock step runs only when no one else is due.
+
+Reverse: delete tools/gate/gateplaypage.mjs and its registry rows' gated steps.
+
+## B7266. Languages in chat are gated in two browsers, typed into the chat box (2026-11-18)
+WoDX tools, tools/gate/gateplaylang.mjs, run by tools/harness/gate-two.mjs. Each line is typed into Foundry's own chat
+box and sent with Enter; the player reads the Storyteller's lines in their own chat log and presses "Try for the gist".
+A two-browser gate is not run by a gates job: queue it with submit.mjs gate-two gateplaylang.
+
+Reverse: delete tools/gate/gateplaylang.mjs.
+
+## B7267. A player speaks only the languages their characters know (2026-11-18)
+WoDX Chronicle, languages.mjs. "/in Latin ..." from a player whose characters have no Latin sends nothing, and Speaking
+set to such a language is not kept; a warning says why in both cases. The Storyteller speaks anything. Before, the
+Speaking list offered a player only their own languages, but any typed name was kept, and "/in" took any common
+language. House rule (the languages list is WoDX's table aid, B3162).
+
+Reverse: drop mayUse() from the chatMessage hook, the Speaking box's change handler and preCreateChatMessage.
+
+## B7268. "/in" is read from the text typed (2026-11-18)
+WoDX Chronicle, languages.mjs typedText(). Foundry 14's chat box is a ProseMirror editor and sends HTML
+("<p>/in Polish ...</p>"), so "/in" never matched and Foundry refused the line as an unknown command. The hook now reads
+the text typed, as Foundry's own command parser does; markup typed into the box does not reach the line.
+
+Reverse: pass the message to parseInCommand as it comes.
+
+## B7269. With Speaking set, a typed line is sent in character (2026-11-18)
+WoDX Chronicle, languages.mjs chatMessage hook. Foundry 14 sends a plain line out of character, without a speaker,
+unless the chat mode is In Character, so preCreateChatMessage never saw a speaking character and no typed line carried
+its language. When Speaking is set and a character speaks (a controlled token or the user's character), the hook sends
+the line itself, in character, in that language. A line with no character to speak it, or one starting with "/", is
+left to Foundry.
+
+Reverse: remove the Speaking branch from the chatMessage hook.
+
+## B7270. "Try for the gist" answers a click on any copy of the line (2026-11-18)
+WoDX Chronicle, languages.mjs. The button carries the line, the character and the languages, and one listener on the
+page reads a click on it, so a copy of the line (Foundry 14's chat notifications, a popped-out log) works as the log's
+own line does. The gate's first runs saw no card after the click; with this and a longer wait for the roll it passed
+three runs in a row. Which of the two fixed it was not isolated.
+
+Reverse: put the per-button click listener back.
+
+## B7271. Gates that release the clock settle the night's work before putting settings back (2026-11-18)
+WoDX tools, gatedatedplay and gateplaypage. The released clock's night's work closes up to 30 seconds after it starts,
+so a fixed wait put the settings back too early and left the lane changed. Both gates now hold the world again, close
+the open work through the night's-work api's settle(), wait until the written settings stop changing, then put them back.
+
+Reverse: go back to a fixed 5 second wait.
+
+## B7290. The laptop watches the PC job system and only reports (2026-11-18)
+Ben asked for the laptop (DESKTOP-S6NV3Q9) to be used to keep everything in line. tools/pcq/watcher.mjs runs every 5 minutes from the scheduled task "WoDX PC watcher at logon" (tools/pcq/install-watcher.ps1, loop in run-watcher.ps1), below normal priority, on battery too. It reads only GitHub (the pc-status branch files, the runner status issues, pc-job issues, the merge train line, pc-alert issues) and the laptop's own process list. It never starts or stops a process, restarts OCR or art, or touches a lane, a world, a job or another tool's alert. It is taken as a fix to how the PCs are watched under the PC upkeep freeze, with no new lane or runner (logged in docs/PENDING-REVIEW.md). Its checks are fixed rules, not a local model: the laptop's i5-8210Y would sit at full load for each model call and slow lane 7.
+
+Reverse: put a file named watcher-off in C:\WoDX\pcq, delete the scheduled task, and remove watcher.mjs, run-watcher.ps1 and install-watcher.ps1.
+
+## B7291. One report issue, one alert issue, both found by title (2026-11-18)
+The issue "PC watcher report" (label pc-watch) is rewritten every cycle. A problem must show on two cycles in a row before the one issue "PC watcher alert" (label pc-alert) opens. That issue gets a comment when the list changes and closes when everything clears. Both are found by title, never kept only in memory, so a restart does not open a second one. The runners' own alerts lose track of their issue when they restart (#1952 to #1957 stayed open after the Main PC came back), and the watcher lists such alerts instead of closing them. GitHub sends Ben no notice for issues his own account opens, so on Ben's pick (option 1, 18 November 2026) a thread with GitHub access reads the open "PC watcher alert" issue and passes it on. Phone push through ntfy.sh was offered and not taken.
+
+Reverse: change REPORT_TITLE, ALERT_TITLE or LIMITS.confirmCycles in tools/pcq/watcher.mjs.
+
+## B7292. Limits (2026-11-18)
+A status file older than 15 minutes means the PC's status push is quiet. A status issue older than 20 minutes means the runner is quiet. Both quiet together reads as the PC being off, asleep or rebooting. A quiet status push alone is a note up to 30 minutes and a problem after that. A job running or waiting over 6 hours is a problem, and so is the same merge-train front for over 3.5 hours (the train gives up at 3). Lane and graphics card readings are trusted only from a fresh status file.
+
+Reverse: change LIMITS in tools/pcq/watcher.mjs.
+
+## B7293. The heartbeat checks every status issue and the watcher report (2026-11-18)
+.github/workflows/pc-heartbeat.yml read only the newest open pc-status issue (per_page=1). With three PCs that was the Secondary PC's issue, so it never saw the Main PC go quiet. It now checks each pc-status issue and the pc-watch report by title. The Main PC keeps the old alert title "PC runner alert: the runner is silent", and the others get "Heartbeat alert: <title> is silent".
+
+Reverse: restore the per_page=1 query in pc-heartbeat.yml.
+
+## B7294. ComfyUI and book OCR are not visible yet (2026-11-18)
+Neither publishes a status the laptop can read, so the report says so plainly and shows only the Main PC's graphics card load and GPU guard. Covering them needs each PC's status-push.mjs to add a few fields (for ComfyUI the queue length and when the last image finished; for OCR the last page done and whether it is waiting for memory or gave up). That change goes through the PC helper on each machine, not this branch.
+
+Reverse: nothing to reverse; it is a gap left open.
+
+## B7295. Lanes are judged one at a time, and lane 6 is skipped (2026-11-18)
+The first live hour showed the Main PC's lane 6 down every cycle (it is kept for the paused local agents) and lanes 2 and 8 down for a cycle while their jobs reset them. A key for the whole set of down lanes changed whenever one lane came and went, so a lane that stayed down would never confirm. Each lane now has its own key, lane 6 is skipped, and a lane must be down three cycles in a row (about 15 minutes) before it reaches the alert.
+
+Reverse: empty IGNORE_LANES or set laneConfirmCycles to 2 in tools/pcq/watcher.mjs.
+
+## B7296. Renders and OCR report into the status files (2026-11-18)
+Ben asked for both PCs to report to the watcher. tools/pcq/status-push.mjs (now kept in the repository; each PC runs a copy from <home>\gpu-tools) adds two optional fields. comfy (set PC_COMFY_URL) holds whether ComfyUI answers, how many prompts run and wait, and minutes since the last one finished. ocr (set PC_OCR_MATCH, PC_OCR_OUT, PC_OCR_LOG) holds the worker count, minutes since the newest output file, and whether the log's last lines say it waits for memory or gave up. Only counts, minutes and booleans leave the PC, because the branch is public. The watcher flags renders with work queued but nothing finished for 30 minutes, OCR workers with no new output for 60 minutes, and an OCR run that gave up. Waiting for memory on its own is a note.
+
+Reverse: unset the PC_COMFY_URL and PC_OCR_* settings on the PC; the watcher then says it cannot see them.
+
+## B7297. ComfyUI off counts only while a render runs (2026-11-18)
+The Main PC's render batch starts ComfyUI and stops it when the batch ends, so ComfyUI not answering between renders is normal (the Main PC helper, 18 November 2026). The watcher now raises it as a problem only when a GPU job holds the guard, meaning a render should be running, and ComfyUI does not answer. Otherwise the report notes that ComfyUI is off and no render is running.
+
+Reverse: in tools/pcq/watcher.mjs, drop the jobHeld test so ComfyUI down is always a problem, or always a note.
+
+## B7300. Cloud setup loads the PC known-good world and modules from the private folder (2026-11-18)
+cloud-lane.mjs setup joins testbed/testbed-known-good.zip.partNN and modules/cloud-foundry-modules.zip.partNN from /mnt/project-files/private/cloud-foundry, checks each against its SHA256 file, and uses the PC world as lane 9's known-good copy and world and the PC lane's other modules in its Data folder. The joined zips stay in the box (the shared folder caps files at 20 MiB). Without the parts, setup falls back to the repo's world.json (B7243). A cloud fail stays a hint: gate6b's werewolf form step fails on lane 9 with this world and 28 of its 30 modules while it passes on a PC lane.
+
+Reverse: drop fromParts and its two calls; lane 9 goes back to the world.json world.
+
+## B7310. Each failing gate is rechecked alone, and no verdict rests on one run (2026-11-18)
+Repository workflow. The recheck that says whose a failing gate is (B4610) reset the lane once and then ran every
+failing gate, up to 12, in one run-gate call, so the "alone" run was not alone, and one bad draw of a flaky gate
+became "NEW with this change" (job 2006: gate7b shared its rerun with four other gates; job 2013 then passed it alone
+15/15). Now each gate runs in its own run-gate call on a freshly reset lane. A pass alone settles it ("passes alone").
+A failure alone is run once more, and a pass then reads "flaky". Two failures alone go to main the same way, where
+one pass is confirmed by a second run before the gate is called NEW. All runs on the branch's commit come before the
+runs on main, so the lane is deployed twice at most, and the whole recheck stops taking runs after 120 minutes; a
+gate it did not finish says so. tools/pcq/jobs.mjs recheckStep holds the rules and the harness tests them.
+
+Reverse: put the old recheck() body back (one runOn for all failing gates, recheckVerdicts).
+
+## B7311. gatetruthactions step 6 keeps the fight to itself and logs who moved it (2026-11-18)
+Gates. Step 6 (the frenzy check held turn by turn) failed after other gates in jobs 1944, 2006 and 2014, and passed alone. Each time the hold read 1 turn left right after the first roll, where it should read 2. The hold only goes down on the bearer's own turn (beastTurn), so one extra turn of the bearer ran before the step looked. The step moves the turns by hand, so for the step the turn conductor is set to off and WoDX NPC is off on the gate's scene (the other fighter is an NPC, and a world at Balanced runs NPC turns by itself); both are put back after the step. The step's detail now carries a log of every turn move and every change to the hold, each with the first frames of the code that made it, so a failure names what moved the fight. Not yet run in Foundry.
+
+Reverse: take the conductor and scene mode lines, the hooks and the log out of step 6 in tools/gate/gatetruthactions.mjs.
+
+## B7312. gate7b's Auto steps say what the NPC read (2026-11-18)
+Gates. "Auto: the NPC moves round the wall" failed after other gates in jobs 1944 and 2006 with the runner choosing to flee ("faces what it fears": a guard fears the supernatural once it shows), and "a lost action" failed in 2006 with a plan card instead of "cannot act". The same lane order passed and failed in job 1944, so the cause is state left in the world, not the order alone. The two steps' detail now names whose turn it was when the NPC acted, the runner's fears, whether the hero reads as obvious (its effects and WoDX NPC flags), the enemies as the runner saw them and its top options, and the card's token against the fighter's. No pass condition changed. On this branch the detail showed, in job 2016, the hero "Ada (6d, wraith)" read as obvious, so the guard fled. Two tries at choosing the hero instead (jobs 2021 and 2024) failed other steps, and the same code passed in jobs 2017 and 2018, so the hero is not the only thing that varies; those tries were taken back out. gate7b was the first gate after the lane's reset in all three failing runs, and also in job 2013, which passed; in 2017 and 2018 it came after other gates.
+
+Reverse: take turnOf, whyRun and the added detail fields out of tools/gate/gate7b.mjs.
+
+## B7321. gate7b's Auto step names what stops the flight (2026-11-18)
+Gates. "Auto: the NPC moves round the wall" fails on some runs and passes on others with the same code (jobs 2026 and 2027). The result files of two passing runs (jobs 2027 and 2028, saved to registry/gate7b-results/) show the same cast as the failing runs: the hero is "Ada (6d, wraith)", the runner is "Brawling Villager (Template)", and the runner flees in the passing runs too ("Brawling Villager (Template) flees."). So the hero and the choice to flee are not what varies, as B7312 first read it: in a failing run the flight finds no cell to run to ("has nowhere to run", a path of one square). The step's detail now also names the runner's movement as WoDX Combat reads it (movementFor), its statuses, its cell and the tokens within three squares. No pass condition changed. Not yet run in Foundry.
+
+Reverse: take move, conditions, cell and near out of whyRun in tools/gate/gate7b.mjs.
+
+## B7322. gatelimits gives the fomor's Stamina as the roll reads it (2026-11-18)
+Gates. "13. a fomor's Numbing" failed on some full runs and passed when run again (job 2030 and others). In the failing run all four tries rolled "Stamina + Medicine : 1 dice", though the gate sets Stamina 5. The Numbing roll reads the stored Stamina total (attr in wodx-actions main.js), and the system works the total out again after an update only when its settings flag asks for it (wod-actor-base.js _onUpdate), so the total could stay at 1. With one die at difficulty 6, four failed tries in a row happen about one run in sixteen, which fits a failure that comes and goes. The gate now sets the total with the value, as other gates do (gate6g, gate6i, gate6j), and the step's detail shows the Stamina it read. Not yet run in Foundry.
+
+Reverse: take total: 5 and the stamina detail out of step 13 in tools/gate/gatelimits.mjs.
+
+## B7323. gateduties names the places when the worship lands elsewhere (2026-11-18)
+Gates. "2. a night of worship at the chapel" failed on some full runs (job 2030): the worship duty pointed at a region that was not the chapel. The cult takes the first region on the scene that has a place kind (tagged in wodx-npc cults.mjs), and this scene also has a haven. The step's detail now lists the scene's regions in the order the cult reads them, so the next failure shows which place came first and why. No pass condition changed. Not yet run in Foundry.
+
+Reverse: take chapel and regions out of the step 2 detail in tools/gate/gateduties.mjs.
+
+## B7330. runner-off no longer skips the cancel pass (2026-11-18)
+Repository workflow. A runner with runner-off waits for its running jobs to end before it stops, but that wait skipped
+the cancel pass, so a job labelled pc-cancel, or whose issue was closed, ran to the end anyway: job 2031 ran on a stale
+commit of PR 1995 for half an hour after its pc-cancel label, until it was stopped by hand. The wait now lists the open
+job issues and runs the cancel pass each time round. runner-hold (B7207) already did.
+
+Reverse: drop the cancelCheck line from the runner-off block in runner.mjs.
+
+## B7331. A push cancels the gate jobs of the pull request's older commits (2026-11-18)
+In the week to 18 November 21 of 71 pull request gate jobs were for a commit the pull request had moved past before
+the run ended, and the 10 that ran held lanes for about 10.7 lane-hours (about 7% of all lane time). Half came from
+the merge train's own merge-main and stamp pushes, half from threads pushing mid-run. pc-gates.yml runs on every push,
+so tools/pcq/pr-gates.mjs now closes that pull request's unstarted jobs for older commits (as before) and also labels
+its running ones pc-cancel, so the runner ends them within a minute. It does this before any other check, so a push
+that needs no new gates still frees the lane.
+
+Reverse: drop the stale.cancel loop in pr-gates.mjs.
+
+## B7332. A push from outside the train takes a pull request out of it (2026-11-18)
+Threads add merge-train and stop pushing, but PR 1995 got a thread push while labelled, which made its gate run stale.
+When a pull request labelled merge-train gets a push whose new commits are not all the train's own (its merge of main,
+its carried reviews, and a stamp it made), pr-gates.mjs takes the label off with a comment saying why, before the train
+can gate or merge that code. The train now marks its merge and its stamp commits with a Merge-Train: yes trailer so a
+stamp-only train push is known as its own; its older commits are known by their (merge train) wording. A rewritten
+branch (not a fast-forward) also counts as an outside push.
+
+Reverse: drop the merge-train block in pr-gates.mjs and the trailers in train.mjs.
+
+## B7340. Free lanes join a running job unless a waiting job could use them (2026-11-18)
+Repository workflow. growJobs() let a running gates job take only its own lane count while any lane job waited, even
+a job pinned to a lane that was busy or to another PC's lane. On 18 November #2022 ran 309 gates on lane 2 alone from
+06:26 to 08:50Z while #2020 waited for lane 2 and lanes 3 to 5 sat idle. Now only a waiting job that could start on a
+lane free now holds the running job back. A job that arrives later waits for a lane of the running job to free.
+
+Reverse: pass the old test (any waiting lane job) to growJobs again.
+
+## B7341. A runner restart no longer throws away the run in progress (2026-11-18)
+When the runner restarted while a gates job ran, the job ran again from the start: 20 runs and 22.9 lane-hours lost
+from 14 to 18 November (#1993, #1994 and #1997 each lost 101 minutes at 02:04Z on 18 Nov). Now, on restart, the
+result lines of the gates that passed are kept with the job's commit, and when it starts again on the same commit only
+the gates it had not passed run: the queue, gates a lane took and did not finish, and gates that failed (so they are
+rechecked as usual). The kept lines go into the result and the wodx/gates status as their own part. A different
+commit, or fewer than two gates left, starts from the beginning as before.
+
+Reverse: drop saveResume and the resume branch in makeQueue.
+
+## B7342. The recheck keeps each gate's runs on main (2026-11-18)
+The recheck proved the same main failures again and again: 276 "fails on main too" verdicts in a week, gateautomation
+20 times, gate7d 19, gatetime 17, each at least three lone runs on a freshly reset lane. A gate's settled runs on a
+main commit (one failure, or two runs) are now kept in <home>/recheck-main-cache.json (newest 20 main commits, per PC,
+since lanes differ) and reused by later rechecks on that main commit; the verdict says so.
+
+Reverse: drop mainCache and its two uses in recheck().
+
+## B7350. One file holds the priority order every process reads (2026-11-18)
+Repository workflow. Six orderings were in use and none read the others: the 1 to 5 job number with hourly aging,
+the merge train's front-first rule, the GPU guard's class order, the OCR loop's free-memory wait, hand-placed hold
+files, and the coordinator's judgment for threads. On 18 November a stale train job took lane 8 from the OCR, the
+OCR waited about 14 hours behind gate lanes, and the train's own pushes stranded running gate jobs. The owner picked
+every rule on the Process Priority Desk (all as recommended). registry/priorities.json now holds the ranks (R0 never
+wait, R1 train front, R2 unblock, R3 pull request gates, R4 health runs, R5 side work), each PC's lead job and memory
+budget, planned hold windows, the train clock, the nightly rule, the GPU class order and the thread order.
+tools/pcq/prio.mjs reads it (check, rank, classOf, sortQueue, mayKeep, activeWindow, trainClockRuns, ask, claims)
+and changes nothing by itself; docs/PRIORITIES.md explains it. The runner, train, nightly run, GPU guard and PC loops
+are wired to it in later pull requests.
+
+Reverse: delete registry/priorities.json, tools/pcq/prio.mjs, tools/harness/prio.test.mjs and docs/PRIORITIES.md.
+
+## B7351. A lower job gives way at the next gate, and aging stays inside a rank (2026-11-18)
+Repository workflow. A higher rank never ends a running job: the lower one stops taking gates from its shared list
+and its unfinished gates go back to the queue as the same job (preempt.mode gate-boundary). B6490's hourly step stays,
+but a job only climbs inside its own rank (aging.withinRankOnly), so a nightly run never passes a pull request's gates.
+
+Reverse: set preempt.mode to job-end and aging.withinRankOnly to false in registry/priorities.json.
+
+## B7352. Each PC can have one lead job with a memory budget (2026-11-18)
+Repository workflow. The Secondary PC's lead is the book OCR until it is finished (12.5 GB: the vision model server's private bytes, measured 18 November; with the page file at 3 GB, lane 8 gets little until it is raised). The
+Main PC has no lead; an art render there runs inside an 8 GB budget, an untested estimate to remeasure after the 64 GB
+install. A lead or budgeted batch asks `prio.mjs ask --class ocr|art --claim`; the claim file tells the runner how
+much memory to keep free of lanes. Claims of dead processes are ignored.
+
+Reverse: set the pcs entries' lead to null and budgets to {}.
+
+## B7353. The train clock stops while lanes are held, off or in a planned window (2026-11-18)
+Repository workflow. Under runner-hold the train still counted its 3 hours (read from train.mjs and the runner; not
+seen to happen), so a long hold would put the front pull request out. train.clockStopsWhen lists hold, off and window;
+trainClockRuns() answers it. Planned hardware work goes in windows.planned, and from 30 minutes before it the PC takes
+no new jobs. The owner's evenings at the PCs change nothing.
+
+Reverse: empty train.clockStopsWhen in registry/priorities.json.
+
+## B7354. One nightly full run, at the lowest lane rank (2026-11-18)
+Repository workflow. Two nightly full runs exist: tools/pcq/nightly-gates.mjs on the Secondary PC through the job
+queue, and the older tools/lanes/nightly.mjs, started by the Main PC's lane-reset.cmd outside the queue, where the
+runner cannot see it. The queued one stays at R4 and is skipped when main's gate inputs match the last full pass; the
+older one is retired if the Main PC shows it still runs.
+
+Reverse: drop the nightly entry from registry/priorities.json.
+
+## B7355. Threads start in one order (2026-11-18)
+Repository workflow. At most three threads at once, started in this order: gate and runner fixes and other blockers;
+dated deadlines; the core (V20 Dark Ages Vampire in Rothenstein, Book 1 first for story); the Master Plan order; art
+and maps; studies, reviews and desks. The coordinator reads it from the threads list.
+
+Reverse: drop the threads list from registry/priorities.json.
+
+## B7356. prio.mjs is allowed under the PC upkeep freeze (2026-11-18)
+Repository workflow. ROUTING.md froze new PC tools on 17 November. The owner allowed tools/pcq/prio.mjs as an exception
+on the desk (pick p9), because it is the one reader every PC tool shares.
+
+Reverse: nothing to reverse beyond B7350.
+
+## B7380. The recheck gets the lane's stop check passed in (2026-11-18)
+Repository workflow. B7310 moved the recheck loop into recheck() and called stopped() there, but stopped is defined
+inside laneWork, so from 12:25Z on 18 November every gates job with a failing gate ended that lane with "Runner error
+on lane N: stopped is not defined" and no result (#2042, #2043, lane 3 of #2044). The recheck now lives in tools/pcq/recheck.mjs and takes the lane's stopped check and the runner's helpers as
+arguments; tools/harness/recheck.test.mjs runs it end to end with stand-in lanes (NEW after two runs a side, flaky,
+and a cancelled job), so a name it uses but does not have fails in the harness, not on the PCs.
+
+Reverse: none; the earlier form fails.
+
+## B7390. A push made with the label off does not take a pull request out of the train (2026-11-18)
+Repository workflow. B7332 takes a pull request out of the merge train when a push from outside the train lands
+while it is labelled, but it read the label at the time the workflow ran, not at the time of the push. PR 1880's
+thread did what the rule asks: took the label off, merged main, pushed at 15:37, labelled it again at 15:37:41, and was
+ejected at 15:37:55. The guard now compares the newest merge-train labelled event with the push time (the pull
+request's updated_at in the push's own event, or the newest pushed commit's time), and only a push at or after the
+label went on counts.
+
+Reverse: drop the labelledBefore test from the guard in pr-gates.mjs.
+
+## B7420. An urgent pull request goes to the front of the merge train (2026-11-18)
+Repository workflow. PR 2055 fixed the runner's gate recheck and sat green for about 15 minutes on 18 November with
+nobody told it needed a merge. A pull request labelled `urgent` as well as `merge-train` now goes to the front of the
+line at the runner's next step (tools/pcq/train.mjs line()), with urgent ones in label order among themselves. The
+pull request it passes waits and is brought up to date again on its turn; its running gate job is not stopped. The
+label name matches registry/priorities.json `urgentLabel` (rank R2).
+
+Reverse: remove the urgent sort in line().
+
+## B7421. The laptop watcher reports green pull requests that nothing merges (2026-11-18)
+Repository workflow. watcher.mjs reads each open pull request's newest `checks` run and `wodx/merge-rules` status.
+Green on both for over 15 minutes and outside the merge train, or green at the train front without a merge: a problem
+on the "PC watcher alert" issue at once. Green and waiting behind the front: a note. Titles starting HOLD are left out.
+The watcher still only reports and never merges.
+
+Reverse: drop greenPrs() from the snapshot.
+
+## B7422. Fixes to the runner or the train merge from their cloud thread (2026-11-18)
+Repository workflow, Ben's plan of 18 November. A cloud thread can merge through the GitHub tools (tested on #2060,
+scratch branches only); a PC's Claude session cannot without the owner's words there. A fix the train is stuck without
+merges from the cloud thread that made it, after the thread reads the head's `checks` and `wodx/merge-rules` as green
+itself and merges with expectedHeadSha. The owner's account has the Repository admin bypass for pull requests, so GitHub
+may accept a merge on red checks: the thread never relies on GitHub refusing. If the merge is refused, the thread tells
+the owner at once with a push notification. docs/WORKFLOW.md section 6 no longer says nobody can bypass the ruleset.
+
+Reverse: drop the section 6 rule; runner fixes then wait for the owner's merge.
+
+## B7430. A merge-main push by the train no longer counts as from outside (2026-11-18)
+Repository workflow. B7332 lists every commit in the compare from the old head to the new one, and a train push that
+merges main in brings main's own commits into that list. None of them is the train's, so isTrainPush read the push as
+from outside and took the pull request off the train: PR 2051 at 15:55Z on 18 November, "29 commit(s) pushed from
+outside the train", when the push held only the train's merge, review carry-over and stamp. Every pull request behind
+main would be put out the same way at the front. pr-gates.mjs now also reads the compare from the old head to main and
+leaves out the commits main already has (addedByPush) before it asks isTrainPush. A thread's own commit, or a thread's
+own merge of main, still counts as from outside.
+
+Reverse: pass cmp.commits' messages to isTrainPush directly again in tools/pcq/pr-gates.mjs.
+
+## B7440. Each gate's seconds go in the run report (2026-11-18)
+Repository workflow. The 18 November gate payoff check (63 PR gate runs, about 94 lane-hours) could not name the slow
+gates: run reports give each gate's result but not its time, so only an average of about 24 lane-seconds a gate was
+known. run-gate.mjs now times each gate (sign-in, the run and the put-back) and ends each lane's report with one
+indented line, `  TIMES gate6b=12 gate6c=8 ...`, which the runner posts with the rest of the report. The line is
+indented so no report parser (gate lines start at the line start) reads it as a gate; a lane that bails still writes
+the times it has. `node tools/pcq/gate-times.mjs <report> [...]` lists the gates slowest first. Nothing else changes:
+no gate result, status or merge rule reads the line. This is step 0 of the four cuts chosen on 18 November; the next
+nightly full run gives the first real table of gate times.
+
+Reverse: drop the TIMES line in run-gate.mjs; gate-times.mjs then finds none.
+
+## B7441. A gate that passes alone twice does not hold a pull request (2026-11-18)
+Repository workflow, the owner's choice (18 November, step 1). Of 44 PR gate runs that failed on gates, 22 failed only
+on gates that also failed on main or passed when run alone: faults of the gate run, not of the change. The recheck
+now runs a gate that passed alone once more: two passes read "order fault: passes alone twice" (it fails only after
+other gates), a pass and a fail read "flaky". An order fault no longer turns wodx/gates red; the status names it
+("order faults: ...") for the gate cleanup, beside the failing-on-main ones it already named. A flaky gate, a NEW
+failure or a gate that fails alone twice still holds the pull request.
+Reverse: remove the order set in gateStatusFor; recheckStep's second lone run can stay.
+
+## B7445. The merge train batches up to three green pull requests into one pull request (2026-11-18)
+Repository workflow, the owner's choice ("one batch PR for the stack", 16:06Z). Each train merge used to bring the
+front up to date, stamp it and gate it alone, so the line moved one gate run at a time. When the front needs main and a
+stamp anyway and up to two pull requests behind it are green on their own heads and change none of its files, the
+train merges their heads, unchanged, onto main in claude/merge-train-batch, carries their file reviews, stamps once and
+opens a batch pull request; that is gated once by pc-gates.yml and merged when its checks and merge rules are green,
+which puts every member's head on main. A red batch is closed and the next takes half as many (down to the front alone),
+so the one at fault leaves the train with its own reason. GitHub marking each member merged when its head reaches main
+was not tested on this repository before this change; when it does not, the train says so on the member.
+Reverse: set "trainBatch": 1 in runner.json (or remove the batch block in train.mjs step()).
+
+## B7446. A branch-tools lane test finds playwright, and a run that stops says why (2026-11-18)
+Repository workflow. A branch-tools job (B7220) runs the branch's run-gate.mjs from its worktree, and browser.mjs
+loads playwright from that worktree's tools/harness, which has no node_modules; both such jobs ever run (#2062 on
+lane 7, #2068 on Main lane 3, 18 November) stopped at sign-in with exit 1 and only "exit 1" in the report. The runner
+now gives that run NODE_PATH pointing at its own clone's tools/harness/node_modules, and run-gate writes the error that
+ended a run into its report as well as to the console.
+Reverse: drop the env option on the branchTools run and the report line in run-gate's catch.
+
+## B7447. Gates a lane finished before a fault keep their result lines (2026-11-18)
+Repository workflow. On a shared gate queue, a lane that faults is reset and runs again with a fresh report; the gates it
+had finished were not put back on the queue (right), but their lines were dropped from the job's result, so a failure
+among them was lost too. PR 1880's run #2076 queued 309 gates and reported 281: lane 4 ran the first 20 and lane 5 eight
+more before each faulted (lane 4's report starts 26 minutes after the job, lane 5's retry found the queue empty). The
+runner now puts the earlier report in front of the new one (jobs.mjs withEarlier), and a failure in it fails the lane.
+Reverse: drop withEarlier in laneWork; the retry's report alone counts again.
+
+## B7442. After a merge of main, a pull request reruns only what main touched and what failed (2026-11-18)
+Repository workflow, the owner's choice (step 2). 33 of 63 PR gate runs on 17 and 18 November were for heads that
+differed from the last run only by a merge of main, a stamp or carried reviews, and each ran the whole list again.
+pr-gates.mjs now reads the last finished touched job of the pull request; when no gate input the branch itself
+changed since that job's commit (a file counts as the branch's own when it differs at the head from both that commit
+and main, version stamps ignored), it queues a touched job with "since": that commit. run-gate runs the gates of what
+changed since then (--touched --base) plus every gate that did not pass in that job. Its status reads "touched since
+<sha>". A lane fault, a cut comment or a job it cannot read means the whole list runs, as before.
+Reverse: drop sinceRun in pr-gates.mjs; jobs with "since" then stop being queued.
+
+## B7443. The nightly run names the merges behind a new failure, and skips when nothing changed (2026-11-18)
+Repository workflow, the owner's choice (step 4). The full run every night on main is the net for what the smaller PR
+runs leave out. When a gate that passed on the last nightly run fails, the summary names the pull requests merged in
+between, and a fix or revert of the one at fault goes to the front of the merge train. When main's modules, system,
+gates and lane tools are the same as at the last nightly result, the run is skipped with a summary issue that says
+so; --force runs it anyway.
+Reverse: remove the skip block and the blame line in nightly-gates.mjs.
+
+## B7444. Pull requests run tier 1: the changed modules' own gates and nine cross-module gates (2026-11-18)
+Repository workflow, the owner's choice (step 3). A gate counted as covering a module whenever its file named it, so
+a one-file Chronicle change ran 306 of 309 gates and the median PR run took 268. Each gate is now also FOR the
+modules its header comment names (gate-map.mjs gateOwners; with none named, the covered module its source names
+most; gate-map-extra.json "owners" sets them by hand; `gate-map.mjs --owners` lists them). run-gate --touched runs
+tier 1: the gates for each module whose own files changed (every gate for a system change), every changed gate, and
+the nine cross-module gates (gate-interact, gateapipaths and the seven gatetruth gates) when any module changed.
+Replayed on the 15 pull requests gated on 17 and 18 November: 2,501 gate runs become 1,049 (58% fewer). Modules that
+only load or require a changed one are left to the cross-module gates and the nightly full run, so a break between
+modules can reach main and show the next night (B7443 names the merge). --wide keeps the older list. This narrows the
+integration check on each push; the full suite with every module deployed still runs every night on main.
+Reverse: make run-gate --touched use the --wide branch again.
+
+## B7448. The PC runner orders its queue by rank and holds in planned windows (2026-11-18)
+Repository workflow, the owner's picks on the Process Priority Desk (p1, p6, p7). The runner sorted every waiting job
+by its 1-5 number less one per hour waited, so an old nightly or hand job could go before a pull request's gates. It
+now reads registry/priorities.json each loop (prio.mjs, B7350) and starts jobs by rank first: the train front's gate
+job, then unblocking work (urgent pull requests, branch-tools lane tests), then pull request gates, then health runs,
+with aging only inside a rank. A job can carry its class: pr-gates.mjs writes "urgent" for a pull request labelled
+urgent, nightly-gates.mjs "health". From holdMinutesBefore ahead of a planned window for its PC to the window's end
+the runner takes no new jobs, as with runner-hold, and says so on its status issue. A file that does not read or check
+leaves the older order, logged once.
+Reverse: call order(queue, openNums) without the prio options in runner.mjs and drop the window check.
+
+## B7449. The merge train's front clock stops while its runner holds (2026-11-18)
+Repository workflow, the owner's pick p5. The front's 3-hour limit counted wall time, so a runner on hold or in a
+planned window ran the clock out and the pull request was put out of the train for no fault of its own. The train now
+adds up only the time between steps when the clock ran at both (prio.mjs trainClockRuns: no runner-hold, no window)
+and the steps were less than 15 minutes apart, so a runner that was off or restarting adds nothing. A batch pull
+request (B7445) keeps the same clock.
+Reverse: set frontFor back to Date.now() - state.since in train.mjs (and b.since for a batch).
+
+## B7460. lane-reset.cmd no longer starts the older nightly full run (2026-11-18)
+Repository workflow. Desk pick p6 keeps one nightly full run, tools/pcq/nightly-gates.mjs, an all-gates PC job. The
+Main PC's daily "WoDX lane reset" task still started tools/lanes/nightly.mjs from the last line of
+lane-reset.cmd, outside the queue, so two full runs could share the lanes. A nightly-off file stood in for the fix
+from 18 November. lane-reset.cmd now resets the autoReset lanes, starts the runner and stops. nightly.mjs is kept and
+still runs by hand. A harness check fails if lane-reset.cmd starts it again. nightly-gates.mjs still pins lane 8, which is held for the
+book OCR, so until its health-rank wiring lands a full run of main needs an all-gates PC job queued by hand.
+
+Reverse: put `node tools\lanes\nightly.mjs >> "%LOG%" 2>&1 & exit /b` back as the last line of tools/lanes/lane-reset.cmd.
+
+## B7461. The Main PC RAM install is a planned window (2026-11-18)
+Repository workflow. registry/priorities.json windows.planned gets its first row: the Main PC, 00:30Z to 03:00Z on
+19 November, for the RAM install and memory test (owner's times, 18 November). prio.mjs window and ask hold the PC
+from 30 minutes before. Nothing reads the file for this yet, so a runner-hold set on the PC does the holding tonight.
+The ask tests now pass a fixed time, so a planned window in the file cannot change their answer.
+
+Reverse: empty windows.planned in registry/priorities.json.
+
+## B7470. The house-door step waits for the convened record, not only the token (2026-11-18)
+Testing gates. Step 3 of gatetruthstoryteller walks a convened character back through a Way and checks that the
+convened record now names the scene it reached (B6166). travel() in WoDX Storyteller makes the token on the new scene
+first and writes the record afterwards, behind any other write in the Storyteller's settings queue. The step read the
+record the moment the token landed, so on a slower lane it could still name the old scene: job #2084 on lane 7 (18
+November) failed this way twice on main, with the token back and the record naming the inn abroad. The step now waits
+up to 10 seconds for the record as well and reports lateMs, how long the record took after the token. A record that
+still names the old scene after 10 seconds fails as before, so a real fault in the game code still shows. The cause
+is the most likely reading of the failure, not yet proven: the next run's lateMs confirms or rules it out.
+
+Reverse: read the record straight after the token lands again in tools/gate/gatetruthstoryteller.mjs step 3.
+
+## B7480. One GitHub issue per bug, closed by the fixing PR (2026-11-18)
+Docs only (docs/WORKFLOW.md section 8, registry/features/README.md). Until now bugs lived in PR descriptions,
+BUILD-LOG.md, nightly gate issues and thread handoff notes, and nothing tracked a bug that a thread found but did not
+fix. Each such bug now gets one issue labelled `bug`. The fixing PR says `Fixes #N`; when only a later run on main can
+prove the fix, it says `Refs #N` and the issue closes after that run. A registry fault entry carries `"issue": N`
+(registry.mjs check already accepts extra fields). Ben approved this on 18 November 2026, to start once Book 1 was
+finished. The open backlog (the nightly 2026-11-18 failures, #1843, gatetruthstoryteller, gategadgets and the final
+audit's open items) was filed the same day.
+
+Reverse: remove the bullet from section 8 and the `issue` field note; the issues stay as a record.
+
+## B7490. A chronicle is a module of its own (2026-11-18)
+Chronicle Packs Desk a1, a2 (Ben, 18 Nov 2026). Everything written for one story lives in a WoDX module with
+chronicle.mjs at its root: MANIFEST (id, title, town, homeland, opening, span, eras, lines, world, live worlds, books,
+first book, marks) and PACK (the data the story engines read). WoDX Rothenstein is the first. With it off, the game
+has no Rothenstein in it.
+
+Reverse: move modules/wodx-rothenstein/data back to wodx-chronicle/data and wodx-storyteller/data and import them
+directly again.
+
+## B7491. The story engines read the chronicle in play (2026-11-18)
+Desk a3, a4. WoDX Chronicle's chronicle-data.mjs holds live bindings (SAGA, FRONTS, TWISTS, REVEALS, ENCOUNTERS and
+the rest) that a chronicle module fills with registerChronicle. Several may register; one is in play (the first,
+or useChronicle(id)). With none, every list is empty and the saga, fronts, twists, reveals and encounters stay idle.
+The first book, the saga key prefix and the encounters' last chapter come from the pack, so nothing in the engines is
+read at load time. The builder lists the recipes of the chronicles that registered and falls back to the chronicle in
+play's, never to Rothenstein by name.
+
+Reverse: import the data files in the rules files again.
+
+## B7492. Saved state and words stay as they were (2026-11-18)
+Desk f1, f2. Keys, the podState.saga shape, the saga key prefix (saga:rothenstein:), the actor folder "Rothenstein
+encounters", "The Rothenstein saga" on cards and the podCity default all come out the same for Rothenstein, now read
+from the pack (SAGA.where, MANIFEST.town). The setting podSaga is now named "The chronicle's saga over the years".
+The judgement card's answer word and the cold place after the murders come from the chronicle's data (answer, COLD.place).
+
+Reverse: write the Rothenstein words back into pod.mjs, fronts.mjs, reveals.mjs and encounters.mjs.
+
+## B7493. A guard keeps a chronicle's words out of shared code (2026-11-18)
+Desk e1. tools/harness/chronicle-guard.test.mjs counts each chronicle's marks (whole words) in every other module;
+the mentions there today are in chronicle-guard-baseline.json, which may only shrink. A new mention fails the harness.
+
+Reverse: delete the guard and its baseline.
+
+## B7500. The Secondary PC drives the merge train while the Main PC is down (2026-11-19)
+tools/pcq/runner.benjamin-pc.json has `train: true` and tools/pcq/runner.json has `train: false`. The Main PC went
+down with a hardware fault on 18 November, and its runner was the only one driving the train (B7202), so labelled pull
+requests stopped merging. Ben asked for the Secondary PC to stand in. It gates on lane 8 only, its one Foundry lane,
+and keeps its memory floor (`minFreeRamGB` 3 on 16 GB). runner.json goes to `false` at the same time, so the Main PC
+cannot drive the train as well when it comes back: two drivers would both push merge-main commits to the same front.
+The Laptop already has `train: false`. The train keeps its state in `<home>/train-state.json` on each PC, so the
+Secondary PC starts its own and reads the line afresh from the labels.
+
+Reverse: set `train` back to `true` in runner.json and to `false` in runner.benjamin-pc.json once the Main PC is up.
+
+## B7510. The GPU guard reads gpu.order from registry/priorities.json (2026-11-18)
+Repository workflow. Desk pick p10 puts the GPU class order (art, ocr, local, other) in registry/priorities.json. The
+guard the PCs run, D:\WoDX\pcq\gpu-tools\gpuguard.mjs, came from pull request 1834's branch and was never in the repo,
+and its order (art, local, other) was written into the file. tools/pcq/gpuguard.mjs is now that same guard (the
+Secondary PC's live copy of 18 November, byte for byte apart from line endings) with the order read from the priority
+file, a built-in fallback to the same order when the file is missing, an ocr class, and unknown classes last.
+nightly-gates.mjs already looks for tools/pcq/gpuguard.mjs before the PC copy, so once a PC's clone has it the nightly
+run uses it. The lock folder does not change on the Secondary PC: GPU_GUARD_DIR is set there to D:\WoDX\pcq\gpu-guard, and
+its runner clone (D:\WoDX\pcq\repo) would give the same folder by default. On a PC without GPU_GUARD_DIR the default
+depends on where the clone sits (untested on the Main PC). The book OCR still asks as class other; moving it to ocr is a one-word change in
+vl-loop.ps1 on the PC. The status page from pull request 1834 is not part of this.
+
+Reverse: delete tools/pcq/gpuguard.mjs and tools/harness/gpuguard.test.mjs; nightly-gates.mjs falls back to the PC copy.
+
+## B7520. Merge rules read the branch's notes with full history (2026-11-19)
+Repository workflow, bug #2124. The merge rules list the release notes and decision fragments a branch added with
+git log over base..head. Plain git log simplifies history at merges: once a stamp has removed the notes, a later merge
+of main whose changes/ folder matches main's side is followed down that side only, and the commits that added the
+notes drop out. PR 1848 then failed "release note" with all seven notes on the branch. Both calls now pass
+--full-history, and a test builds the stamp and the second merge in a scratch repository.
+Reverse: drop --full-history from branchNotes and branchDecisions in tools/release/merge-rules.mjs.
+
+## B7521. A flaky gate is rechecked on main (2026-11-19)
+Repository workflow, bug #2135, under the owner's settled rule that a fault main has too does not hold a pull request.
+The recheck called a gate flaky when it passed once and failed once alone, and stopped there, so wodx/gates went red
+for a fault main may share. Each full run drew a different flaky gate, and train pull requests bounced again and again
+(PR 1880 on gateduties, PR 2132 on gatespritelife and gatetruthnpc, 19 November 2026). A flaky gate now goes to main as
+a failure alone does: a failure there reads "fails on main too" and does not hold the pull request; two passes alone
+on main leave it flaky, and it still holds. Main's runs are kept per main commit (B7342), so the cost falls on the
+first pull request each day.
+Reverse: return the flaky verdict straight away in recheckStep (tools/pcq/jobs.mjs), without the main runs.
+
+## B7530. A cult worships at a place of worship first (2026-11-19)
+WoDX NPC. When a cult serves its founder, the night of worship goes to the scene's first region tagged as a place of worship (church, chapel, cathedral, abbey, monastery, temple, shrine, mosque or synagogue), and only then to the first tagged place. Foundry does not keep a scene's regions in a set order, so the old "first tagged region" rule sent the worship to a haven on some loads, which made gateduties step 2 fail at random (gate runs #2114 and #2131 on PR 1880, both "flaky" alone). The rule is `worshipPlace` in cult-rules.mjs.
+
+Reverse: in cults.mjs `tagged`, take the first region with a place kind again, and drop `worshipPlace` and `WORSHIP_KINDS`.
+
+## B7540. A recheck deploys in full before each side's first run (2026-11-20)
+PC runner (tools/pcq/recheck.mjs). Each recheck run resets the lane's world and then deploys with --if-changed. That check leaves out compendium pack files (lib.mjs isPackDb). So the branch's first run, which comes straight after the full run on the same code, never redeployed, and whatever the full run left in the deployed packages stayed. Main's first run, on other code, always got a full deploy. Twice a gate failed alone on the branch and passed on main (gatearms on run #2151, gatemarketgoods on #2158), then passed alone on the same head soon after. The NEW verdict held each pull request for another full gate run on the one PC lane. Now the first run on each side deploys in full, and later runs keep --if-changed. A reset that exits non-zero is logged, where before it went unnoticed. This costs one more deploy per recheck. It removes the one known difference between the sides; that it was the cause is not yet proven (bug #2163).
+
+Reverse: give runOne back its plain --if-changed deploy.
+
+## B7550. The watcher reads the merge train from the runner that drives it (2026-11-20)
+tools/pcq/watcher.mjs took the "Merge train:" line only from the Main PC's status issue. Since B7500 the Secondary PC
+drives the train, so once the Main PC died the watcher kept reporting its last line: #1848 "at the front" for 28 hours
+after #1848 had merged, blamed on the silent Main PC. The new trainSource() takes the line from whichever runner's
+status issue shows one, preferring a live runner and then the freshest stamp, so a dead PC's last line never stands
+for the train. The stuck-train and green-front problems name the PC that drives the train when it goes silent, and the
+report says which runner the train line came from.
+
+Reverse: read `parseTrain(status.main?.body)` again in assess() and drop trainSource().
+
+## B7560. A lane can run a second testbed world, picked with --world (2026-11-20)
+Chronicle Packs Desk c2 and e2 (Ben, 18 Nov 2026). tools/lanes/lanes.json "worlds" lists other testbed worlds; the
+first is clean (wodx-clean). lanes.mjs reset, snapshot, accept, start, deploy and setup, and run-gate.mjs, take
+--world clean (or WODX_WORLD=clean). That world has its own known-good copy (the default copy's folder plus -clean)
+and its own clean fingerprint (clean-clean.json), so the two worlds never mix. With no --world everything works on
+rothenstein-wodx as before. A world whose id names Live is refused.
+
+Reverse: remove "worlds" from lanes.json and selectWorld from lib.mjs; the lanes fall back to rothenstein-wodx.
+
+## B7561. The clean world is made from the template, with no chronicle (2026-11-20)
+lanes.mjs setup-clean --lane N copies worlds/wodx-template/world.json in as wodx-clean (flags.wodx.clean), signs in
+as its first Gamemaster to add Gamemaster Test and Player Test, turns on every WoDX module except the chronicle
+modules (any module with a chronicle.mjs at its root, so no chronicle is named in the tool) plus the default world's
+other modules (read from the lane's clean fingerprint), runs Start a chronicle once with its own defaults (1197, the
+default homeland), checks no chronicle is on or in play, takes the known-good copy and the clean fingerprint, and
+starts the lane on rothenstein-wodx again. Tried on cloud lane 9 on 20 Nov 2026: about 3 minutes, 44 modules on.
+
+Reverse: delete the wodx-clean world folder and its known-good copy (generated test data, backed up first).
+
+## B7562. gatecleanworld proves the shared game runs with no chronicle (2026-11-20)
+tools/gate/gatecleanworld.mjs runs in wodx-clean only (it refuses a world without flags.wodx.clean). It reads each
+installed chronicle module's marks, Threads of Fate card keys, world event ids, scene presets and factions from that
+module's chronicle.mjs, then checks: none is on, registered or in play and the engines hold no story; the saga window
+names no chronicle and a week of game time brings no saga, front, twist, reveal or encounter card; the deck, the
+world events (Future Darkness branch on), the faction window and Otherworld tagging hold none of a chronicle's
+content; no document carries a chronicle flag and no name, chat card or journal page holds a mark. It puts back what
+it changed and the clock. It is in gate-map-extra.json notGates: in rothenstein-wodx a chronicle is in play on purpose.
+First run on lane 9: 8 of 9; the saga window's hint still named the chronicle module (wodx-chronicle pod.mjs, in
+the guard baseline). B7566 takes that text out in the same pull request.
+
+Reverse: delete the gate and its notGates entry.
+
+## B7563. The clean smoke set (2026-11-20)
+gate-map-extra.json "clean" lists the gates that run in wodx-clean: gatecleanworld, plus shared gates that must also
+pass with no chronicle in play. run-gate.mjs --world clean --clean-set runs them. On lane 9 on 20 Nov 2026,
+gatethreads 9/9, gateoworld 7/7 and gatepod 10/10 passed in wodx-clean as they are, so they are in the set. gate7d
+(reads the chronicle's starting factions), gatebuilder (wants the chronicle's recipe) and gateevents (refuses any
+world but rothenstein-wodx) still insist on Rothenstein; they join once they check the chronicle in play and pass as
+"no chronicle" in wodx-clean. The set joins the nightly run (after the full main run, on one lane) once
+gatecleanworld passes on main, so the nightly result starts green.
+
+Reverse: empty the list.
+
+## B7564. One Live-world list (2026-11-20)
+Chronicle Packs Desk d4. WoDX Chronicle's scripts/live-worlds.mjs holds LIVE_WORLDS and isLiveWorld(world). It starts
+with rothenstein-live, so the guard holds with every chronicle module off, and registerChronicle adds the chronicle's
+manifest `live` list. Actions (effects), Sheets (anachronism), Creation (first night), Storyteller (hand, recipe
+rules, builder), Solo (never worlds) and Chronicle (automation seeding) read it instead of a copy each; the solo,
+recipe and automation names (NEVER_WORLDS, FORBIDDEN_WORLDS, NEVER_SEED) are the same array. A world with
+flags.wodx.liveWorld still counts.
+
+Reverse: put a ["rothenstein-live"] list back in each file.
+
+## B7565. Shared rules read the chronicle in play, not its names (2026-11-20)
+Solo's landing takes the town from the chronicle in play's manifest: landingNames(town) tries a market, a scene named
+for the town, a lower town, then any scene naming the town; the plain night scene and the arrival window are named
+for the town, or "By night: the way in" and "Who comes in out of the night?" with none. Laying Ways makes a gate where
+a scene matching one of the recipe's castle anchors meets one that does not (exitKind's castles option), instead of
+a castle name typed in way-rules.mjs.
+
+Reverse: put the town and castle names back in solo-rules.mjs and way-rules.mjs.
+
+## B7566. Words that named the first chronicle (2026-11-20)
+The saga setting's hint, the story window's empty-state line, one failure line, the curfew hint, the builder's saga
+note and the characters step's label say "the chronicle" or nothing, and comments say what they mean in general. The
+chronicle guard's baseline falls from 70 mentions in 37 files to 10 in 2: two Future Darkness metaplot events
+(future-events.mjs, 2044 and 2058) that name the town inside a wider Moravian event, and WoDX Otherworlds' tests of
+the chronicle's own preset. The two events wait for the owner (docs/PENDING-REVIEW.md): they are house metaplot.
+
+Reverse: restore the old words.
+
+## B7570. Closing a chronicle puts its saga state away under its own id (2026-11-20)
+WoDX Chronicle. Close this chronicle (Ben's pick c1, 18 Nov 2026) moves podState.saga and the chronicle's running saga books into podState.closed[<chronicle id>] and adds the chronicle to the world setting chroniclesClosed. chronicle-data.mjs settleInPlay() then takes it out of play, so every story engine reads empty data; a closed chronicle never goes back into play when its module registers again. Nothing is deleted. The close is one piece of the night's work. Open it again, or the night's work taking the close back, takes it off the list, and the active Storyteller's client then brings the put-away state back (close-rules.mjs reopenState), refusing only when another chronicle's saga has started since.
+
+Reverse: drop close-rules.mjs, the chroniclesClosed setting and settleInPlay; a closed world's state stays readable in podState.closed.
+
+## B7571. A book's end asks "next book or close here" (2026-11-20)
+WoDX Chronicle. Ben's pick c3: when a saga book's last step falls due and a later book exists, podState.saga.after[<book>] = "ask" and the approval queue gets one entry (type podSagaEnd, key saga-end:<book>): approve carries on (the next book comes when the year fits, as before), reject closes the chronicle. While it waits no later book is offered or passed (saga-rules waitsAtEnd). After the last book a card offers the close alone. The reject only closes while that book still waits, so a stale entry or a gate's tidy-up of the queue never closes a chronicle. A standing auto-approve rule for the type carries on, the safe default.
+
+Reverse: remove the T_SAGA_END handler and the `after` field; books are offered by year alone again.
+
+## B7572. The world events and the Threads of Fate deck follow the chronicle in play (2026-11-20)
+WoDX Chronicle, WoDX Storyteller. A change of the chronicle in play fires the hook wodxChronicleInPlay {id, was}. The world events table's cache key now holds the chronicle in play, and its own events load again when a chronicle comes into play after the tables loaded; the Threads of Fate deck forgets its cards and loads again. Before this, a chronicle taken out of play mid-session kept its events and cards until a reload.
+
+Reverse: drop the hook listeners; the cache key change is harmless to keep.
+
+## B7573. Carry to a new chronicle writes a carry file (2026-11-20)
+WoDX Storyteller. Ben's pick c2 (a fresh world from the WoDX template with the chronicle's module off). The tool Carry to a new chronicle lists the world's characters (player characters ticked) and items, and writes Data/wodx-carry/<world>-<time>.json (also a download). Each document keeps its sheet whole and its held items; it loses the chronicle mark, the builder's mark and an opening goal, its folder, and its owners (kept by player name); faction seats are named on the card as staying behind, since factions live in the old world's list. flags.wodx-storyteller.carried records where it came from, and a line goes at the top of a character's notes or an item's description.
+
+Reverse: remove carry-rules.mjs, carry-app.mjs and the token tool.
+
+## B7574. Start a chronicle reads a carry file (2026-11-20)
+WoDX Storyteller. Start a chronicle has a box "Characters from an earlier chronicle". After the setup runs, the file is read in: each document is made once in the folder Carried across (found again by carried.sourceId and world, so a second read makes no copies), owned again by the players of the same name.
+
+Reverse: remove the box and the readCarry call in setup.mjs.
+
+## B7575. gatechronicleclose (2026-11-20)
+tools/gate/gatechronicleclose.mjs, in a testbed world with a chronicle in play: the book-end question, close, a quiet week, no cards or events, Open it again, and a carry file written and read back. It approves (never rejects) any book-end entry it leaves, and puts back every setting it changed.
+
+Reverse: delete the gate.
+
+## B7580. Settings are put back a second time after a short settle (2026-11-18)
+Repository workflow. After each gate run-gate puts back the settings the gate changed and removes the ones it added,
+then puts the clock, the active scene and the pause back. Those last steps set off hooks that can write a setting
+after the pass: gatebattle left wodx-chronicle.nightWork added, so the next run on that lane stopped with drift
+(exit 4), seen on cloud lane 9 and reproduced on lane 8 (gatebattle twice: the second run refused). run-gate now
+waits 3 seconds after the pause is back and runs the settings pass once more. On lane 8 gatebattle then passed twice
+back to back with no drift, and gate6b after it. nightWork was not added to ignoreSettings, so a real nightWork fault
+still shows. First written as B7320; that block went to gate7b on main, so the number moved.
+
+Reverse: drop the second settingsPass call and its wait in run-gate.mjs.
+
+## B7590. The train retires a merged pull request's gate jobs (2026-11-18)
+Repository workflow. The train merged PR 2085 at 22:37:08Z on an earlier gate pass, and two seconds later its queued
+gate job #2111 started 123 gates on lane 2 for the merged head: the runner's pull request cache (two minutes old)
+still read the pull request as open. Now, when the train merges a pull request (alone or as a batch), it closes that
+pull request's queued gate jobs unrun and labels a running one pc-cancel, with a comment. The runner also reads the
+pull request again just before it starts a lane job, so a merge a moment ago stops the start. First written as B7400,
+a number in another thread's claimed block, so it moved.
+
+Reverse: drop the retireJobs calls in train.mjs and the fresh staleJob read before a start in runner.mjs.
+
+## B7600. A land's own talk lines are region data (2026-11-21)
+WoDX NPC. Ben's pick d3 (18 Nov 2026): small talk and coin follow the homeland region, not Moravia. The shared stock talk (stock-talk.mjs, stock-talk-more.mjs) and the house grammar named Moravian places, a Bohemian saint and a Moravian drink in every world. Those lines move to data/region-talk.mjs under the WoDX Chronicle region id (moravia), in the same shape as the stock tables, and the shared pools get place-free lines in their stead (the river, the capital, the high road, by all the saints, some brandy). A region's lines join the shared pools and never replace them: generator rules carry a region test and one less boost, so they score level and pool; the plain stock paths add the region's lines to the tables. A harness test fails if a shared line names one of these places again.
+
+Reverse: put the moved lines back in the stock tables and drop region-talk.mjs and region-talk-rules.mjs.
+
+## B7601. The region talk is in: the scene's own, else the homeland (2026-11-21)
+WoDX NPC. talk.mjs reads WoDX Chronicle world.here(scene): the scene's region flag, else the chronicle's homeland, as passers-by and money already do. The talk facts gain region (the region id), so a Storyteller's grammar journal can test region too. A chronicle set in Moravia hears what it did before.
+
+Reverse: stop passing the region facts in stockCtx and genLine.
+
+## B7602. Small change in the money of the region here (2026-11-21)
+WoDX NPC. The house grammar's #coin# took Moravian coin by year everywhere. Where the region is not Moravia and WoDX Storyteller's money rules are there, #coin# names the two smallest units of that region's money in that year (moneyFor), plural: farthings and pence in England in 1600. Moravia keeps the hand-picked rows (denars, groschen and heller, kreuzer, heller and kronen, korun), which read better than the money table's smallest units, so Rothenstein's lines do not change; where the region is not known the same rows stand.
+
+Reverse: drop the boosted {coinSmall} rule from house.mjs coin.
+
+## B7603. A land's saint and drink are region symbols (2026-11-21)
+WoDX NPC. The oath "by Saint Wenceslas" (medieval) and "some slivovice" (nineteenth and twentieth centuries) are Moravian. They are symbol rules in region-talk.mjs with the region test, holding the shared words as well, so in Moravia the choice is as before and elsewhere it is the shared words ("by all the saints", "some brandy").
+
+Reverse: put the two words back in house.mjs and drop the symbols entry.
+
+## B7610. A chronicle's own place is manifest.local (2026-11-21)
+WoDX Chronicle. Ben's pick d1 (18 Nov 2026): general hooks that the chronicle fills, so shared systems name no town of their own. A chronicle pack may hold manifest.local with five optional parts: feasts, titles, languages, caerns and hunters. chronicle-local-rules.mjs (pure) cleans the block and answers the shared systems; bad rows are dropped, never thrown on, and a chronicle with no block changes nothing. The Rothenstein pack fills none of them yet: its Old Grove caern, the Richter seat, the Old Tongue, St Aegidius and the Kupala fires, and the hunters at Rumours are the Book 1 rebuild's to add (registry/book1-rebuild-plan-2026-11-18.md step 4), which Ben has paused.
+
+Reverse: drop chronicle-local-rules.mjs and the reads of it below.
+
+## B7611. The town's own holy days and customs (2026-11-21)
+WoDX Chronicle. local.feasts: [{month, day, name, custom, revel}]. A plain row is a holy day (church-rules feastOn's extra rows, as the Storyteller's feasts setting gives). custom: a local custom kept on the day: churchDay names it with the day (custom, day) but it is no holy day, so no day off and no change to the fast. revel: the name makes a night of revel (busy streets, curfew at midnight, hunting in town 1 easier), as the church's own revels do. They are kept where the scene keeps the homeland's year (church.on, region equal to the homeland), not in a scene far from home; the Storyteller's feasts setting still applies everywhere, and WoDX NPC's routines (church.extra) take the holy days too. Customs are read by the Western church year only; another faith's year takes the holy days alone.
+
+Reverse: drop the customs and revels options from churchDay and the chronicle rows from church.mjs.
+
+## B7612. A town's seats by its own names (2026-11-21)
+WoDX Storyteller. local.titles: [{kind, rank, title, from, to}] rename a seat of an institution kind (rank 0 to 4, 4 the top seat) in the chronicle's own town: the town whose market is called manifest.town. reconcile keeps the rows on that town's institutions (inst.titles) and clears them elsewhere, and instRanks shows them in their years over the kind's ladder; every caller of the ladder in institutions.mjs and monthTurn uses instRanks. Other towns keep the shared names.
+
+Reverse: drop titles from normInst and reconcile, and call ranksOf again.
+
+## B7613. A chronicle's own languages (2026-11-21)
+WoDX Chronicle. local.languages: [{name, closedIn, intent, sounds}] join the shared lists in the Languages window, the chat language box and /in. sounds: syllables for the made-up words a reader who lacks it sees (scramble's own sounds). intent: a hearer who lacks the language gets its sense without a roll: the words stay strange and a line under them reads "The meaning reaches you without the words", and no gist roll is offered. This is a table aid like the rest of languages in chat: the words are still in the message's data.
+
+Reverse: drop the chronicle names from allNames and the sense line from renderLanguage.
+
+## B7614. A language no one can learn in a book (2026-11-21)
+WoDX Chronicle. closedIn lists saga book keys; the book in play is the one whose years hold the current year (SAGA.books from and to). While it runs, a player cannot add the language to a character's list (one already there stays); the Storyteller still can, for a character born to it.
+
+Reverse: drop the closedAdded check from setLanguages.
+
+## B7615. A chronicle's caerns go on the register once (2026-11-21)
+WoDX Storyteller. local.caerns: [{key, name, scene, level, type, totem, sept, tribes}]. When the world is ready and when a scene is made, the active Storyteller's client puts each caern on the register of places of power once its scene (the first whose name matches the pattern) is in the world, at its level (so its Gauntlet follows the register: level 3 or 4 is Gauntlet 3, W20 pdf p. 313), held, with the id chr:<chronicle>:<key>. The register keeps the ids it has seeded, so one the Storyteller removes stays removed. The scene's own Otherworld ratings stay the chronicle's scene presets (scenePresets).
+
+Reverse: drop seedChronicleCaerns and the seeded list from the register.
+
+## B7616. The hunters' start (2026-11-21)
+WoDX Storyteller. local.hunters: {stage, region}. At the first hunters' turn in a world with the chronicle in play, the region (else the homeland) starts at the least pressure of that stage (hunters-rules STAGES), as if the talk began now; from then on it cools and grows like any region. Done once a chronicle (the hunters' state keeps started), and never over a region that already has a record. A house reading: the books set no starting pressure.
+
+Reverse: drop applyStart and its call at the head of turn().
+
+## B7620. The Main PC drives the merge train again (2026-11-22)
+tools/pcq/runner.json has `train: true` again and tools/pcq/runner.benjamin-pc.json has `train: false`. This reverses
+B7500. The Main PC came back from its repair on 22 November with 64 GB of RAM, and Ben asked for the work moved to the
+Secondary PC to come home. Only one runner may drive the train (B7202). The Secondary PC was powered off for its own
+RAM install before this change merged, so the two never drove at the same time. When it comes back it reads the new
+runner.benjamin-pc.json and runs lane 8 gate jobs only. The Main PC starts its own train state from the labels; its
+old train-state.json from 18 November points at #1848, which has since merged, and the train retires a merged front
+(B7400).
+
+Reverse: set `train` back to `false` in runner.json and to `true` in runner.benjamin-pc.json (B7500's setup).
+
+## B7630. The Path of the Devil and the Path of Screams (2026-11-22)
+WoDX Actions (data/roads-daw.json, kindred-rules.js pathNames and pathByName). V20 Dark Ages names the Road of Sin's Paths Pleasure, the Devil and Screams (pp. 135-136). WoDX had the Path of the Devil as the "Path of Rebellion" (the book heads its ethics and chart "Rebellion"), and the Path of Screams with no chart, beside a "Path of Damnation" that is the Path of Screams' own chart ("Additional Ethics of Damnation", p. 137). The Devil now has its book name, with "Path of Rebellion" kept as an alias; Screams has the Damnation chart, with "Path of Damnation" as an alias, and the separate Damnation entry is gone. A character whose Road flag or sheet names an old name still finds the Path. Desk item 1, picked by Ben 20 Nov 2026 ("Do it now").
+
+Reverse: restore the Path of Rebellion and Path of Damnation entries in roads-daw.json and drop the aliases.
+
+## B7631. A Path's own sins join its Road's chart (2026-11-22)
+WoDX Actions (kindred-rules.js hierarchyOf, roads-daw.json sinsAt). Nine Paths print only a few sins of their own in V20 Dark Ages: the Hunter, Journeys and Liberation (p. 119), Breath, Community and Illumination (pp. 123-125), Thorns, Veils and Making (p. 131). The book says a Path shares most of its Road's ethics (p. 114) and that a level may hold more than one sin, so WoDX adds the Path's sin to the Road's at that level ("the Path's sin; or the Road's sin") and leaves the other levels as the Road has them. The wording is WoDX's summary, not the book's. Logged in docs/PENDING-REVIEW.md: a Path's sin could instead replace the Road's at that level.
+
+Reverse: hierarchyOf returns the Road's sins for a Path without a full chart, as before.
+
+## B7632. A Path's own Virtues (2026-11-22)
+WoDX Actions (kindred-rules.js roadVirtues, kindred.js Road dialog). Three Paths give Virtues that differ from their Road's: the Path of Journeys, Conviction and Self-Control (p. 118, the Road of the Beast has Instinct); the Path of Chivalry, Conscience and Self-Control (p. 126, the Road of Kings has Conviction); the Path of the Devil, Conviction and Self-Control (p. 136, the Road of Sin has Instinct). Sin, frenzy and Rötschreck rolls and the Road dialog now use the Path's. Every other Path's Virtues match its Road in the book and are left unset.
+
+Reverse: remove the virtues fields from those three Paths in roads-daw.json.
+
+## B7633. Sins from play on every Dark Ages Road (2026-11-22)
+WoDX Actions (kindred-rules.js SIN_EVENTS, rollSinEvent, starvedTonight; kindred.js sinPrompt, hungryAtDawn, the Discipline window and the Prestation ledger; main.js the action window, feeding and hunting) and WoDX Creation (change-of-state.mjs embrace). A sin prompt used to fire on four things only (a killing, a vessel drained to death, frenzy and diablerie). Seven more events now go to the sin card, each at the level of the hierarchy line that names the act on that Road or Path (V20 Dark Ages pp. 115-140): a lie (the Credibility and Fast-Talk presets, or Manipulation + Subterfuge): the Path of Christ 8, the Prophet 8 (cheating), the Watchful Gods 9, Chivalry 9 (dishonour), Yasa 8; a theft that worked (lockpicking, sleight of hand, Dexterity + Larceny): Humanity 7, Community 4, Christ 9 (greed), Derech Chaim 7 (the community's laws), the Prophet 8, Chivalry 9, Daena 9 (the law); a boon refused in the Prestation ledger: Kings, Chivalry, Devaraja and Daena 2, the Prophet 7, the Eightfold Wheel 4, the Watchful Gods 7; drinking from a person without leave: the Path of Christ 6, with a "gave leave" box in the feeding windows of that Path only; a night gone hungry, asked at dawn: the Beast 1, Metamorphosis 6, Sin, Pleasure and the Devil 3, Screams 7; Dominate or Presence that worked on a mortal: the Path of Breath 10. A Road with no line for an act asks nothing. The card names the line and offers the Degeneration roll; it never rolls by itself. Desk item 2, picked by Ben 20 Nov 2026 ("All Roads").
+
+Reverse: drop the new keys from SIN_EVENTS; the call sites then find no level and ask nothing.
+
+## B7634. The Embrace counts as the killing (2026-11-22)
+WoDX Actions (kindred-rules.js sinForEvent) and WoDX Creation. No Dark Ages hierarchy names the Embrace itself, and the mortal dies of it, so where a Road has no "embrace" row the killing's level counts (a vessel drained to death, else a killing): Humanity 3, the Path of Christ 4, Kings 6. A Road that counts no killing (the Beast) asks nothing. House reading, logged in docs/PENDING-REVIEW.md.
+
+Reverse: remove the embrace line from sinForEvent.
+
+## B7635. When a night counts as gone hungry (2026-11-22)
+WoDX Actions (kindred-rules.js starvedTonight, main.js feedResolve). At dawn a vampire counts as starving when the blood stands under the hunger line (7 minus Self-Control, or Instinct on an Instinct Road, V20 Dark Ages p. 357) and the last drink was more than 16 hours ago (the longest Moravian winter night). Feeding now keeps the time of the last drink on the character (flag lastFed). House reading, logged in docs/PENDING-REVIEW.md.
+
+Reverse: drop the starve call from dawn.
+
+## B7636. The boon scale is a house rule in the Dark Ages (2026-11-22)
+WoDX Actions (kindred-rules.js BOONS, kindred.js Prestation journal). The boons ledger called its scale (trivial, minor, major, blood, life) "prestation, V20 Dark Ages". Neither V20 Dark Ages nor V20 has the word "prestation" or that scale in its text (searched 20 and 22 Nov 2026); it is the later Camarilla's custom. The ledger stays as it is in every era, now labelled a WoDX house rule for the Dark Ages. Desk item 5, recommended option ("Fix the citation now; do the duties together with item 4"), taken under the keep-working rule while Ben had not picked. Logged in docs/PENDING-REVIEW.md.
+
+Reverse: restore the old comment and journal line.
+
+## B7637. The Keeper and the Chamberlain in the Dark Ages court (2026-11-22)
+WoDX NPC (politics-rules.mjs dark-ages-court). V20 Dark Ages describes a Dark Medieval domain's offices (pdf 30-33): the Prince, the Keeper who keeps the city's Elysia, the Chamberlain who stands between the Prince and everyone else, the Sheriff, Harpies, Scourges and free lances, and the elders who meet openly or in secret. WoDX's court had the Prince, Seneschal, Sheriff, Scourge, Herald and Harpy, with the Keeper only in the Camarilla court from 1435. The Chamberlain and the Keeper of Elysium join as appointed seats, "violence in Elysium" joins the court's law, and the court's note names the elders' meetings (no second gathering is modelled). Desk item 4, the part of its recommended option that needs no new window.
+
+Reverse: remove the two offices, the charge and the note's last two sentences.
+
+## B7638. A poacher leaves signs in a player's domain (2026-11-22)
+WoDX NPC (poach-rules.mjs, factions.mjs hunt). V20 Dark Ages p. 180 makes Domain a feeding ground the court upholds, with security dots that cut both ways, and the Second Tradition (p. 28) makes hunting there without leave a wrong. WoDX already marked an NPC's hunt in another faction's place as a trespass at +security. Now, when an NPC (not a player's character) feeds in a place held by a faction with a player's character in it, a card goes to the Storyteller and the holder's players with three signs (the fed-on vessel, a thinner herd, a trail), and the district's herd pool gives one. The signs are WoDX's own. Desk item 6, recommended option "Do it", taken under the keep-working rule while Ben had not picked; Ben said on 22 Nov to go on with the planned items. Logged in docs/PENDING-REVIEW.md.
+
+Reverse: remove the poachCard call in factions.mjs hunt().
+
+## B7639. Tracking the poacher (2026-11-22)
+WoDX NPC (poach-rules.mjs trackDiff, trackPool; factions.mjs trackPoacher). The card has a Track button for each of the holder's characters, once per card: Perception + Investigation (Survival in the wilds) at 6, less a dot each for the domain's security, to no less than 3 (the security rule, V20 Dark Ages p. 180; the pool and the base 6 are WoDX readings). A success names the poacher and its faction; a failure loses the trail; a botch follows the wrong trail and lets the poacher know someone is looking.
+
+Reverse: remove the button and trackPoacher.
+
+## B7640. A found poacher goes to the court (2026-11-22)
+WoDX NPC (poach-rules.mjs brokenLaw; factions.mjs onPoachTracked). The result names the court law broken: the holder's polity's own law of hunting in another's fief or domain (the Dark Ages court has "hunting in another's fief"), else the Tradition of Domain. On the Storyteller's side the holder's faction thinks a step worse of the poacher's (through the approval queue) and the tracker's History page records it. No court case is opened by itself: bringing it before the Prince is played at the table.
+
+Reverse: remove onPoachTracked and its createChatMessage hook.
+
+## B7641. A Discipline worked shows on the token (2026-11-22)
+WoDX Actions (discipline-looks.js, effects.js). When a power is rolled through its window (WoDX Actions' wodxPowerShown), the worker's tokens on the scene are marked for six seconds and WoDX Chronicle's token looks draw it: Presence's warm aura, Dominate's red eyes, Animalism's earthy glow, Celerity's blur, Potence's flush, Fortitude's stone sheen, Obtenebration's shadow, Protean's red eyes, Vicissitude's moving flesh, and the rest of the seventeen Disciplines the Dark Ages clans start with. Colours, glows and the six seconds are WoDX's own (show, don't tell). Desk item 7, recommended option "All thirteen Disciplines" (the desk's count; the clans' list holds seventeen), taken under the keep-working rule while Ben had not picked; Ben said on 22 Nov to go on with the planned items. Logged in docs/PENDING-REVIEW.md. The same looks serve V20 Disciplines in later eras.
+
+Reverse: remove the wodx-actions.disciplines token look and the wodxPowerShown handler in effects.js.
+
+## B7642. Who sees a Discipline (2026-11-22)
+WoDX Actions (discipline-looks.js visibleTo). Powers worked in the open are seen by every viewer. Auspex works inside the senses, so only the one who works it and the Storyteller see its look. Obfuscate shows nothing at all, since a look would undo it (its unseen state is drawn elsewhere already, as WoDX Paperdoll's unseen veil).
+
+Reverse: set every Discipline's seen to "all".
+
+## B7643. A power family can have its own look (2026-11-22)
+WoDX Actions (discipline-looks.js families). Within a Discipline a power family may differ: Presence's Dread Gaze is a dark red, Majesty a wide gold; Dominate's Possession deeper; Obtenebration's Arms of Ahriman and Tenebrous Form wider and darker; Thaumaturgy's Lure of Flames a fire's orange; Animalism's summonings wider. A shape change (Protean's forms, Earth Meld) is not drawn here and waits for the Storyteller.
+
+Reverse: empty the families lists.
+
+## B7644. Ranks and Mentors on a Road (2026-11-22)
+WoDX Actions (road-faith-rules.js, road-faith.js), WoDX Creation (actor-data.mjs). A vampire's Road shows its rank: Initiate at one to three dots, Adherent at four to seven, Paragon at eight or more (V20 Dark Ages pp. 111-112). The Road window names a Mentor, from a sheet in the world or by name and dots. A Mentor on the same Road with more dots takes one experience point off the next Road dot per dot between them, to no less than half the cost (p. 111); WoDX Creation prices the dot so, and shows why. The book's own example prices the sixth dot at 12 where its table (current rating x 2, p. 183) gives 10; WoDX keeps the table. Desk item 3, recommended option "Do all of it", taken under the keep-working rule while the desk had no pick; logged in docs/PENDING-REVIEW.md.
+
+Reverse: drop the roadDotPrice call in actor-data.mjs; the window can stay as a record.
+
+## B7645. Moments of Truth (2026-11-22)
+WoDX Actions (road-faith.js, main.js sin and frenzy), WoDX Creation (xp.mjs). A Moment of Truth is open for the story it happens in (the End of story button starts a new one). A level 1 to 3 sin resisted in the Sin window, and a frenzy that risks no Road dot on the character's Road, open one by themselves; study with a Mentor for as many months as the Road's dots opens one from the Road window; penance and a story event are the Storyteller's to open (p. 115). A Road dot bought while one is open costs half, after the Mentor's share, rounded down, to no less than 1, and spends it. The Storyteller sees the Road books' own prompts for the character's Road in the window (Road of Kings, Heaven, Sin, the Beast and Humanity, 2nd edition Dark Ages; WoDX summaries with PDF pages).
+
+Reverse: remove the openTruth calls in main.js and the truth part of roadDotCost.
+
+## B7646. Apostates and Excommunicates (2026-11-22)
+WoDX Actions (road-faith.js, main.js road and sin). The Storyteller may name a character an Apostate (one who changed Roads, or is known to have broken the Road's level 1 precept), and a change of Road names one by itself (p. 112). An Excommunicate is put out by one Paragon if an Initiate, three if an Adherent; a Paragon cannot be. While on the Road still, the Sin window rolls Conscience or Conviction at +2 and the Road aura's penalties are doubled wherever the aura is ticked (p. 112).
+
+Reverse: drop the status from road() in main.js and the +2 in sin().
+
+## B7647. Changing Roads, guided (2026-11-22)
+WoDX Actions (road-faith.js). The Road window begins a change and shows its steps: a Mentor on the new Road; each Virtue the new Road does not share brought to one dot by sinning; the old Road brought to one dot by sinning; a Moment of Truth for the change (the Storyteller's). Then the window rolls the extended Willpower roll a point at a time: permanent Willpower at 10 less the Virtues left, ten successes; a botch costs another point; running out first drops the old Road to 0 and the Beast has the character. Done, the new Road is walked at one free dot and the character is an Apostate to the old (p. 112). WoDX keeps the roll's difficulty between 2 and 10, and counts a roll with no successes as a failed one.
+
+Reverse: remove the change acts from the window; Road and Path (setRoad) still sets a Road by hand.
+
+## B7648. A Path of the same Road (2026-11-22)
+WoDX Actions (road-faith.js). Taking a Path of the Road walked asks only a Moment of Truth and the same roll for five successes; a failed roll costs a Road dot, a botch two, and running out of Willpower ends the attempt without the Beast (p. 114).
+
+Reverse: as B7647.
+
+## B7649. A Road's walkers in a town are its local group (2026-11-22)
+WoDX NPC (road-flock-rules.mjs, factions.mjs gatherFlock), WoDX Actions (road-faith.js). From the Road window the Storyteller gathers the vampires on a character's Road who stand in the scene, or belong to a faction holding it, into the Road's local group: a secret Kindred faction holding the scene, run on the Storyteller's orders so it makes no moves by itself. It takes the name and shape the book gives the Road (V20 Dark Ages, each Road's Organization, pp. 116-141): the Luminaries' court of oaths under a Lord, the Faithful's congregation, the Apostates' pack under whoever holds the lead, the Sinners' school under a praeceptor, a Black Church with no head, and the rest. The head is the member highest on the Road; two walkers make a group. Gathering again replaces it with who is there now. Members see their group in the Road window. Desk item 3, part 2, recommended option "Do all of it"; logged in docs/PENDING-REVIEW.md.
+
+Reverse: remove the gatherFlock choice from the Road window; the groups already made stay as ordinary factions.
+
+## B7651. gate7b runs with the turn conductor off (2026-11-22)
+Gates. In the full run on main (job 2241) gate7b failed "a lost action: the fighter that failed to stand does not act": the turn the gate had just moved to the fighter was the runner's when the NPC acted (want false, lost flag set). The gate moves turns itself and makes NPCs act with takeTurn. The turn conductor (WoDX Combat) skips a combatant that cannot act, and the lost-action flag the step sets is one of its reasons, so with the conductor on, the fighter's turn ends by itself. The world's default is off, and the gate passed alone twice. The gate now turns the conductor off for its run and puts it back after, as gatetruthactions does for its fight (B7310), and records the level it found (conductorAtStart, and in the step's detail). That a leftover conductor level is what other gates leave is not yet proven: the next failing run's detail says. Not yet run in Foundry.
+
+Reverse: take run's conductor wrapper and the conductor detail out of tools/gate/gate7b.mjs.
+
+## B7652. gatederange names what made the roll harder (2026-11-22)
+Gates. "2. a bout makes the next roll harder" failed in job 2241 with the Persuade check 3 harder, not 2 (6 then 9), and passed alone twice. The step's detail now gives both cards' words, how far the clock moved, and the roll effects on the actor. No pass condition changed. Not yet run in Foundry.
+
+Reverse: take beforeCard, afterCard, clockMoved and effects out of step 2 in tools/gate/gatederange.mjs.
+
+## B7653. gatehuntpowder names what the musketeer holds (2026-11-22)
+Gates. "7. black powder" failed in job 2241: after the reload the gun was no longer on the new actor (nine items, the gun not among them), so the match could not be lit. The step's detail now lists the items the actor holds, the gun's id and whether the actor is the world's copy. No pass condition changed. Not yet run in Foundry.
+
+Reverse: take held, gunId and linked out of step 7 in tools/gate/gatehuntpowder.mjs.
+
+## B7654. gatemarketgoods shows the Kyoto scene's stored place (2026-11-22)
+Gates. "2. Kyoto: brought from far off" failed in job 2241: the scene made with the place region japan read as Moravia (here moravia, abroad false), so the good was priced as the land's own. The region a scene stands in comes from its stored place flag (regionHere in wodx-chronicle place.mjs), else the homeland. The step's detail now shows the place flag as stored and whether the scene is still there. No pass condition changed. Not yet run in Foundry.
+
+Reverse: take placeFlag and sceneThere out of whereNow in tools/gate/gatemarketgoods.mjs.
+
+## B7655. gateaftercare names where the tending went (2026-11-22)
+Gates. "2. a shared NPC's token is tended as itself" failed in job 2241: the token's tend duty pointed at a region that was not the gate's hospital, and the token stayed where it stood. The step's detail now names that region, its scene, whether it is the gate's own scene and its place kind. No pass condition changed. Not yet run in Foundry.
+
+Reverse: take went and hospital out of the step 2 detail in tools/gate/gateaftercare.mjs.
+
+## B7656. gate7b picks a hero a mortal does not flee on sight (2026-11-22)
+Gates. On PR 2283's own run (job 2286) gate7b failed "Auto: the NPC moves round the wall on its turn": the runner (guard template, fears the supernatural) fled at once and had nowhere to run, because the hero the gate picked, the world's first player-owned actor, was a wraith, and wraiths are plainly inhuman to the NPC rules. The step is about the way round the wall, so the gate now picks the first player-owned actor that is not plainly inhuman (no wraith or spirit kind, no obvious power, no obvious flag), and falls back to the first one only when there is none. gate7b1 shares this cast. Not yet run in Foundry.
+
+Reverse: put back `game.actors.find(a => a.hasPlayerOwner && a.type !== "Group")` as the hero in cast() in tools/gate/gate7b.mjs.
+
+## B7660. A Nosferatu's Appearance is 0 and cannot be raised (2026-11-22)
+WoDX Creation (rules.mjs lockedAtZero, actor-data.mjs attributeLock, wizard.mjs, change-of-state.mjs, main.mjs). The full rule-by-rule check of V20 Dark Ages found the Nosferatu weakness unenforced: the book starts every Nosferatu at zero dots in Appearance, which cannot be raised (V20 Dark Ages p. 55). Now the Embrace sets it to 0, giving a sheet the clan takes its Appearance to 0, the creation wizard and the experience spend refuse a dot, and a sheet edit that raises it is put back. The Monstrous Flaw holds Appearance at 0 the same way (p. 421). Desk item fc-verify, the owner's pick "Verify now".
+
+Reverse: remove appearanceZero from the Nosferatu row in data/vampire.mjs and the updateActor hook in main.mjs.
+
+## B7661. Six bloodlines and the Ahrimanes, with the rules that set them apart (2026-11-22)
+WoDX Creation (data/vampire.mjs, actor-data.mjs, change-of-state.mjs), WoDX Chronicle (data/signatures.mjs), WoDX Actions (kindred-rules.js bloodlinePowerDiff, kindred.js, feeding-rules.js). The full check found seven bloodlines of V20 Dark Ages missing from the clan list: the Bonsam (p. 76), the Children of Osiris (p. 78), the Danava (p. 79), the Impundulu (p. 86), the Ramanga (p. 98), the Salubri watchers (p. 104) and the Valkyrjer of the Ahrimanes (p. 70). Each now has its Disciplines, its signature card and its weakness where a system can read it: a Child of Osiris cannot Embrace (p. 78) and prices the origin clan's Disciplines with Bardo; a Valkyrje's blood makes no ghoul and no bond (p. 71); a Ramanga's Presence and Aizina are one harder on another unless a piece of the victim is held (p. 98), with a box for it in the Use a Discipline window; an Impundulu's palate is a feeding rule (p. 87). The Ahrimanes close after 1492. The gate caught the new +1 being added to a frozen shared result when nothing resisted; the roll now works on a copy. Desk items fc-bloodlines ("Add all six") and the Ahrimanes date. Two house readings in PENDING-REVIEW.
+
+Reverse: remove the seven rows from CLANS and BLOODLINES, bloodlinePowerDiff and its call, the piece box, the impundulu feeding rule, the noEmbrace and noBondNoGhoul checks.
+
+## B7662. Flight, the lesser paths, Genius Loci, three Necromancy rituals and the Gargoyle Rituals (2026-11-22)
+WoDX Actions (data/disciplines-daw.json, path-effects.js, power-keywords.js, book-rituals.js, kindred-rules.js gargoyleRitual, kindred.js). The full check found these V20 Dark Ages powers absent: Flight, the Gargoyle Discipline (p. 221, five levels of gliding and flying with load); the four lesser paths of Thaumaturgy, Creatio Ignis, Iter Pernix, Potestas Motus and Potestas Tempestatum (pp. 297-299; the check first listed two, and the page check found four); the koldunic Genius Loci (p. 278); and the Necromancy rituals Bastone del Diavolo (p. 294), Treasures of Hades and Orphic Sojourn (p. 296). Each lesser path keeps one rule for all its levels, shown in the window and on the card. Creatio Ignis puts its aggravated levels on the effects card (asked first), Potestas Tempestatum the weather, Genius Loci a sense. The Gargoyle Rituals sidebar (p. 309) marks Donning the Mask of Shadows, Mirror of Second Sight, Firewalker, Heart of Stone and Stone Slumber; a Gargoyle with one enchanted in wakes it from the Cast a ritual window for one blood, with no roll, for the scene. Desk item fc-powers ("Add all").
+
+Reverse: remove the 30 rows and rules.lesser from disciplines-daw.json, their PATH_EFFECTS and keywords, the three rituals, the gargoyle marks and the enchanted box.
+
+## B7663. Auspex overstimulation and sudden revelations (2026-11-22)
+WoDX Actions (kindred-rules.js overstimulation, revelationDiff; kindred.js). The two Auspex rules of V20 Dark Ages pp. 194-195 had no system. Every Auspex card now carries two buttons: "Overstimulated?" rolls Willpower at 4 plus the stimulus's strength, and on a failure puts Overstimulated (-2 dice on anything but the stimulus) on the token for 10 minus Willpower turns, at least one; "Sudden revelation" lets the Storyteller roll the Auspex dots in secret at 4 to 9 and note the glimpse, whispered to the Storyteller. Desk item fc-powers ("Add all").
+
+Reverse: remove the two buttons and their handlers, overstimulate and suddenRevelation.
+
+## B7664. The 23 combination Disciplines of V20 Dark Ages (2026-11-22)
+WoDX Actions (data/rules/vampire/combinations-v20da.json, kindred.js loadData and the Use a Discipline window). V20 Dark Ages pp. 312-317 give 23 combination Disciplines, from Arsenal of Flesh and Bone to True Love's Face; WoDX had none of them (its 82 combinations are V20 Lore of the Clans, B7092). They now join the Dark Ages library in the B7092 shape: a row is offered when the sheet meets every Discipline and level it needs, its keywords go to the effects card, and the window shows the book's experience cost. Glare of Lies takes any Valeren; the Salubri powers name their branch. The book's rule that a combination with Dominate cannot reach a lower Generation is in Aura of Inescapable Truth's text. As with B7092, the power is offered once the dots are there and the Storyteller takes the experience: a house reading in PENDING-REVIEW. Desk item fc-combos ("Add all 23").
+
+Reverse: delete combinations-v20da.json and its loadData merge.
+
+## B7665. The 80 Merits and Flaws of V20 Dark Ages, checked one by one (2026-11-22)
+WoDX Chronicle (data/trait-lines.mjs DA_MERITS_FLAWS, daTable, eleven new rows; trait-effects.mjs SHOWS; trait-effects-more.mjs), WoDX Creation (wizard-rules.mjs meritOptions, lifepath.mjs), WoDX Actions (kindred-rules.js flawPowerDiff, kindred.js), WoDX Targeting (tags for the B7662 powers). Each of the 80 Merits and Flaws of V20 Dark Ages pp. 420-427 was matched to a WoDX row. Eleven had none and are added: Unclean, Impaired Sense, Ethical Prohibition, Debt of Gratitude, Apostate, Marked for Death, Outspoken Heretic, Nameless, Unlucky, Thirteenth Generation and Harbinger of the Abyss. Rivalry and Oathbreaker were held only as Mage rows and now reach vampires and ghouls. Four Dark Ages costs differ from V20 and now follow the book in the Dark Ages: Child 4, Lucky 1 to 5, Unbondable 3, Can't Cross Running Water 4. A Dark Ages vampire's creation (the wizard and the lifepath) now offers these 80, at these costs, and no V20-only rows. Effects where a system can read them: Impaired Sense +3 on that sense's rolls, Marked for Death -1 die on a Mental roll the Storyteller names, Outspoken Heretic up to +3 with the devout, Harbinger of the Abyss -2 on Intimidation and the frost and unease others sense, Unclean's sores to the eye, and Thirteenth Generation +1 on every Discipline roll; the rest are cards. Desk item fc-merits ("Add the ten and check all 80"; the check found eleven, plus the two Mage-only rows).
+
+Reverse: drop daTable from meritOptions and lifepath, and the eleven rows.
+
+## B7666. The staked vampire withers (2026-11-23)
+WoDX Actions (kindred-rules.js stakedNight, witheredMayRise; main.js newNight and torpor). V20 Dark Ages p. 354: a staked vampire still spends blood at the usual rate, and once the blood is gone the body dries and withers, and by the seventh day it mummifies into torpor. WoDX's New Night skipped no one for a stake and had no withering. New Night now spends a staked vampire's one blood point; with none, it marks one health level instead; at the seventh marked level it puts the vampire in torpor marked withered, and Rise refuses until blood has healed the body back to Injured (three or fewer levels). The Storyteller's Wake still works. The levels are lethal: a house reading in PENDING-REVIEW. Desk item fc-staked.
+
+Reverse: remove the staked block in newNight, the withered check in torpor, and the two rules.
+
+## B7667. Becoming Mortal (2026-11-23)
+WoDX Creation (states.mjs becomeMortal, becomeMortalDialog; states-rules.mjs mortalAgain, MORTAL_CATALYSTS; the api). V20 Dark Ages pp. 359-360 tell of Cainites who became mortal again, through slaying the sire, true love or an unselfish sacrifice, and leave the truth to the Storyteller. WoDX had no way to do it. The Storyteller's Becoming mortal window, in the shape of the other changes of state, makes a Mortal sheet from the vampire's: Attributes, Abilities, Virtues, Willpower and story stay, the Road's rating becomes Humanity, Disciplines are removed, and the vampire sheet is kept in its own folder with the tokens moved over. The catalyst and a note go on the card and in the chronology. What carries over is a house reading in PENDING-REVIEW. Desk item fc-staked.
+
+Reverse: remove becomeMortal, becomeMortalDialog, mortalAgain and their api entries.
+
+## B7668. Fixes to the B7662 powers the full test run caught (2026-11-23)
+WoDX Actions (path-effects.js, book-rituals.js, turn-rules.js, turns.js). The full harness run found three faults in the B7662 powers that the targeted tests had missed. Iter Pernix and Potestas Motus only showed a card; they now carry the Move keyword, on the caster and on a target. Treasures of Hades was tagged a summoning with nothing to summon; it pulls a relic, so it is a Make. Two book rules act each turn and had no system: High Winds (p. 298) now has everyone within 30 yards of the caster roll Dexterity at 6 on the caster's turn or be knocked down, through a new area roll in the each-turn rules; Levitation (p. 297) lets an unwilling one lifted roll Willpower each turn against the caster's Willpower and break free, in the shape of B7093. The 30 yards is a house reading in PENDING-REVIEW. Desk item fc-powers ("Add all").
+
+Reverse: put N("move") back on the two paths and "summon" on the ritual, and remove the high winds and levitation records and areaRolls.
+
+## B7669. The Roads of Appendix B: Blood, the Abyss, Paradox, the Code of Samiel, Set and the Path of Apep (2026-11-23)
+WoDX Actions (data/roads-daw.json, kindred-rules.js roadFor and SIN_EVENTS, kindred.js), WoDX NPC (road-flock-rules.mjs), WoDX Creation (data/advance.mjs). V20 Dark Ages Appendix B, Apocrypha of the Clans, gives full hierarchies for six Roads that WoDX lacked: the Assamite Road of Blood (p. 432; aura Resolve, on Willpower rolls; Conviction and Self-Control), the Lasombra Road of the Abyss (p. 442), the Ravnos Road of Paradox (p. 445; aura Confidence; Conviction and Self-Control), the Salubri warriors' Code of Samiel with its Ethics of Vindication (pp. 447-448; Conscience and Self-Control), and the Setite Road of Set with its heretical Path of Apep (p. 449). Each is now a Road in the Road window, with its hierarchy in WoDX's own words, its sins from play where a hierarchy line names the act (frenzy on the Road of Blood, feeding kills on Paradox, lies on the Code), a local group for the town factions, and a V20 Path to become in later eras. The book gives no aura or Virtues for some: the Abyss takes the Road of Sin's, the Code of Samiel the Road of Heaven's aura, the Road of Set the Virtues of V20's Path of Typhon and the Road of Heaven's aura, the Path of Apep Conviction and Instinct; each is marked as a house reading in the window and in PENDING-REVIEW. Finding a Road by name now tries an exact name first, so "Road of Blood" is no longer read as the Road of Yasa (Bloodbrothers). Desk item fc-apocrypha.
+
+Reverse: remove the six entries from roads-daw.json, SIN_EVENTS, FLOCKS and ROAD_TO_PATH, and the exact-name pass in roadFor.
+
+## B7670. The Setite castes: Warriors of Glycon and Witches of Echidna (2026-11-23)
+WoDX Creation (data/vampire.mjs), WoDX Chronicle (data/signatures.mjs), WoDX Actions (kindred-rules.js isEchidna, isGlycon, echidnaVisage; main.js changeBlood, beastRoll, endScene; kindred.js glyconCheck; profile-menus.js). V20 Dark Ages p. 450 gives two Setite castes with their own Disciplines and weaknesses; the full check listed the Warriors' roll as "the Setite conversion roll". Both are now lines in creation and on the signature card. A Witch of Echidna's frenzy check also rolls Self-Control at the same difficulty; failing either, or any frenzy check for a Witch with Instinct, puts on Echidna's Visage, Appearance 0 for the scene. A Witch who uses or takes in blood in a scene loses one point more when it ends, unless the blood fed Thaumaturgy or a ritual. A Warrior of Glycon's "Power within reach" in the menu rolls Willpower at 6, and the card says a surrender must be taken. Echidna takes one point per scene, not one per spend: the book's example (two spent, three lost) fits both, a house reading in PENDING-REVIEW. Desk item fc-apocrypha.
+
+Reverse: remove the two rows, their signature rows, the Echidna steps in changeBlood, beastRoll and endScene, and glyconCheck.
+
+## B7671. The Malkavian Orders' Rites of Enigmas and Ecstasy (2026-11-23)
+WoDX Actions (kindred-rules.js MALK_RITES, malkRiteDiscDiff; kindred.js malkRite and Use a Discipline; profile-menus.js). V20 Dark Ages p. 444 gives the two Orders of Mystery a rite each, an hour and a Willpower point for the night. "Rite of the Orders (Malkavian)" in the menu rolls it: the Rite of Enigmas, Perception + Enigmas at 8, sets the main Derangement aside, adds three dice to Enigmas and makes Auspex and Dementation one harder; the Rite of Ecstasy makes them one easier and forbids Willpower against a Derangement. The night's rite shows on the token and the Use a Discipline card names its step. The book names no difficulty for the Ecstasy roll; WoDX uses 6, a house reading in PENDING-REVIEW. The Derangement and Enigmas parts are on the card for the Storyteller. Desk item fc-apocrypha.
+
+Reverse: remove MALK_RITES, malkRiteDiscDiff, malkRite and the menu entry.
+
+## B7672. Demons of V20 Dark Ages: the eight Charms, Exorcism and the three sample demons (2026-11-23)
+WoDX Actions (spirit-charms.js demon group, SAMPLE_DEMONS, demonActorData; charms.js answer, teleport, reap, harvest, wish, dpossess, exorcise, sampleDemon; power-mods.js standingOf; summon-specs.js and summon-rules.js "rage" count; effects.js; profile-menus.js, theme-rules.js, main.js), WoDX Combat (main.js: an immunity stops its harm). V20 Dark Ages pp. 400-402 make a demon a spirit of Hell with Willpower, Rage, Gnosis and Essence, the same four traits the W20 spirit Charms window already plays, so the demon Charms join it as a "Demon Charms" group. Answer (10 Essence) brings the demon beside a targeted caller, unbound. Immunity to Fire is always on: fire harm from a blow or a power does nothing (a Fallen's evocation of that name is untouched, since it is a power item and not a Charm). Teleportation costs one Essence and works only below a third of the full pool. Reap Essence gives the demon the target's Willpower left. Harvest Soul kills a mortal, gives Willpower + Perception + Intelligence + Wits + unspent experience as Essence, and marks the soul held. Wish costs 20, or 10 under a contract, and records the wish for the Storyteller to add. Summon Hellhounds (5 Essence) calls one hound for each dot of Rage. A demon's Possession (5 Essence) makes a mortal or vampire roll Willpower against the demon's Gnosis. Exorcism, in the mortal, hunter, ghoul and vampire menus, rolls Intelligence + Occult at 6 against the demon's Essence, one Essence a success, and at none it is driven out of any body it rides and kept from the place for a hundred years. The full check said four sample demons; the book has three (the Scapegoat, the Man at the Crossroads, the Horror), and the Storyteller can make each one. Damage to a demon fills its health levels, as the settled health-tracks ruling has it for every spirit.
+
+Reverse: remove the demon group and its helpers, the six charms.js cases, exorcise and sampleDemon, standingOf and the immune checks in WoDX Combat, the Hellhounds spec and the "rage" count.
+
+## B7673. Ghouls: frenzy only at five points, regrowing lost parts, and the clan's weakness in a human ghoul (2026-11-23)
+WoDX Actions (hunter-rules.js GHOUL_DA, REGROW, ghoulFrenzy, regrowOutcome; main.js frenzy; hunter.js ghoulBlood), WoDX Creation (animal-ghoul-rules.mjs HUMAN_MARKS, humanMark; animal-blood.mjs syncMark). V20 Dark Ages p. 400, read in every era: a ghoul with fewer than five points of vitae cannot frenzy, and with five or more resists two lower. A lost part grows back for 1, 2 or 3 blood by size, a Willpower point and Stamina at 8; a botch loses it for good. The lost part comes off the lasting changes record when it grows back. A human ghoul with five points now shows the domitor's clan weakness as a mark, as animal ghouls already did, in WoDX's own words from the clan pages; Brujah blood makes the ghoul's frenzy two harder. The sheet keeps one blood pool, so blood held stands for the domitor's points (house reading).
+
+Reverse: remove GHOUL_DA, REGROW and the helpers, the ghoul step in frenzy, the regrow option, HUMAN_MARKS and the human branch in syncMark.
+
+## B7674. The people of the book: the Storyteller characters of V20 Dark Ages as sheets (2026-11-23)
+WoDX Creation (data/vtda-people.mjs PEOPLE, GROUPS; book-people-rules.mjs planOf; book-people.mjs makeBookPerson, bookPeopleDialog; apps.mjs "People of the book"; API bookPeople). V20 Dark Ages pp. 383-396: the 23 mortals of the uncommon people, the nobility, the Church and the vampire hunters, and the three examples of the Faithful (Brother Martin, Marisa, the Saint of the Vine), with the book's Attributes, Abilities, Backgrounds, Willpower, Road, Virtues and True Faith. Each sheet carries a one-line description in WoDX's own words and the page. Book Abilities the sheet has go on the sheet (Crafts is the system's craft); the Dark Ages Secondary Abilities (Archery, Commerce, Hearth Wisdom, Legerdemain, Ride, Seneschal, Theology) become Secondary Ability items. Marisa is 13 in the book; WoDX makes the foundling a grown helper of the orphanage (the age floor).
+
+Reverse: remove vtda-people.mjs, book-people-rules.mjs, book-people.mjs, the button and the API entry.
+
+## B7675. Holy Artifacts: their True Faith in the holder's hands (2026-11-23)
+WoDX Actions (hunter-rules.js ARTIFACT_DA, HOLY_ARTIFACTS, artifactOf, faithWithArtifact; hunter.js faithOf, holyNote, holyArtifact, makeArtifact; menus and API holyArtifact, makeArtifact, faithOf). V20 Dark Ages pp. 394-395: an item flagged wodx-actions.holyArtifact (1 to 5) adds its dots to the holder's True Faith, to ten at most, and gives them to someone with none; nothing while the Storyteller marks the holder as straying from the light (flag artifactStrayed). With several, the highest counts. The Storyteller's tool makes the book's three (the Wedding Band of Raquel, the Pacifist's Ji, the Lost Yoni) or one of their own; the book says they cannot be made by hand, so the tool is the Storyteller's word that one has arisen.
+
+Reverse: remove the rules, the artifact step in faithOf, the tool and its menu rows.
+
+## B7676. Ghosts of V20 Dark Ages: Passion as blood, manifesting, Deathsight and Lifesight (2026-11-23)
+WoDX Actions (ghost-da-rules.js, ghost-da.js; main.js blood and changeBlood read Pathos for a flagged ghost; profile-menus.js MENUS.ghostDA; theme-rules.js; API ghostManifest, ghostSight, sampleGhost, ghosts). p. 403: a Wraith sheet flagged wodx-actions.daGhost spends Passion (the sheet's Pathos) as blood for its Disciplines, which work across the Shroud without manifesting; a point of Passion manifests it for one turn (the sample's Strength 3 while manifested); Deathsight and Lifesight are rolls with what the ghost sees. The book names a roll for Deathsight and no pool: Perception + Awareness at 6 (house). Lifesight is the aura reading of Auspex: Perception + Empathy at 8. The Masked Trickster comes from the Storyteller's tool, with Thaumaturgy's Creatio Ignis and Potestas Motus as V20's Lure of Flames and Movement of the Mind.
+
+Reverse: remove the two files, the Pathos branch in blood and changeBlood, the menu and the API rows.
+
+## B7677. Animal swarms (2026-11-23)
+WoDX Combat (swarm-rules.js, swarm.js; main.js applyDamage, the attack path, soakAndApply and rollInitiative). p. 399: a swarm is one token (a Creature flagged wodx-combat.swarm) from the book's chart. On its turn in a fight it rolls its damage at 6 against everyone whose token stands inside its token (4 against someone it has overrun); a dodge at 8 (the card's button) takes successes off and keeps full speed; three or more before soak knock the victim down and overrun them. Harm to it: no soak, a weapon at most one level a turn, fire and area harm in full; dispersed at its health (token hidden), wiped out at two more. It acts on the chart's Initiative. Small bugs bite bashing (the book's small, harmless insects); the rest lethal.
+
+Reverse: remove the two files and the swarm branches in main.js.
+
+## B7678. The spider (2026-11-23)
+WoDX Combat (swarm-rules.js SPIDER_DA, VENOM, spiderBite; swarm.js spider), WoDX Actions (menu row spiderOn). p. 399: Perception + Alertness at 7 to notice a spider; unnoticed, it bites; a poisonous bite does 1 to 3 lethal (the Storyteller picks) and takes 1 die off every roll for the scene, after Poison on p. 360. The book points to p. 301 for the poison; the poison rules are on p. 360.
+
+Reverse: remove the spider rules, the tool and the menu row.
+
+
+## B7679. The manor's aspects (2026-11-23)
+WoDX Actions (domain-da-rules.js, domain-da.js; menu "Domain and manor"). V20 Dark Ages Companion pp. 108-109: the Domain Background's dots split among Area (at least 1), Defense, Prosperity and Secret Ways, kept on the holder (flag wodx-actions.domainDA). The window refuses more aspect dots than the Domain has and says how many are left to place.
+
+Reverse: remove domain-da.js, domain-da-rules.js, the menu rows and the API rows.
+
+## B7680. The people of a domain (2026-11-23)
+WoDX Actions (domain-da-rules.js POPULACE, SETTLEMENTS, RETINUE, STAFF). pp. 110-112: the sheet's Herd stands for the Populace (households, people, square miles, levies from the table); a settlement's rating is held only while the Populace is large enough, and gives Resources and Influence of its own; Servants give a travelling retinue; staff (armigers, clergy, seneschals and the rest) have pools of 4 plus their dots, less one for each person past the first, ten at most.
+
+Reverse: as B7679.
+
+## B7681. Fealty (2026-11-23)
+WoDX Actions (domain-da.js swear, endOath, the "WoDX Fealty" journal; menu "Fealty (GM)"). p. 106: the vassal offers two dots for each dot the liege anchors (reputation may stand in, five at most); a liege lends at most half of a Background. Swearing raises the vassal's Background by the Anchor (pooled, ten at most); a liege who cuts a vassal off takes it back and loses a dot of that Background; a vassal who breaks the oath has broken their word (the Roads that count it ask).
+
+Reverse: remove the fealty functions and the journal.
+
+## B7682. Domain events (2026-11-23)
+WoDX Actions (domain-da-rules.js EVENTS, domain-da.js domainEvent, the updateWorldTime tick; menu "Domain event (GM)"). pp. 113-115: the ten events, chosen or rolled; each moves the Background or aspect it names for a season (91 days on the world clock) unless the book says it lasts until resolved or while the visitors stay; the Servants rebuild after a disaster as many dots as their own; an itinerant court needs Servants equal to the overlord's Status or Influence and hires the rest for 1 Resources. When the event ends the dots go back.
+
+Reverse: remove the events and the tick.
+
+## B7683. Maturation (2026-11-23)
+WoDX Actions (domain-da-rules.js maturationCost). p. 105: the next dot of a domain Background costs twice its current rating in experience (2 for the first), halved with Prosperity where the book allows it.
+
+Reverse: remove maturationCost.
+
+## B7684. What a domain does on rolls (2026-11-23)
+WoDX Actions (power-mods.js domainOf), WoDX Chronicle (trait-rules.mjs roll tags commerce and seneschal). pp. 109, 112: Prosperity takes its dots off the difficulty of the holder's Commerce rolls; Servants take theirs off Seneschal and Leadership rolls; Secret Ways take theirs off Stealth rolls in the scene marked as the manor. An event that moves an aspect moves the shift with it.
+
+Reverse: remove domainOf from effectsOf and the two roll tags.
+
+## B7685. Maturation points for the years (2026-11-23)
+WoDX Creation (maturation-rules.mjs, maturation.mjs, advance-rules.mjs, advance.mjs), WoDX Chronicle (house rule yearsMaturation, on). Dark Ages: Vampire (2002) pp. 166-167 and the Dark Ages Storytellers Companion (2002) pp. 71-72: Pass the Years gives a Dark Ages Cainite maturation points by the years (a point a year for 5, a point each 5 to 30, each 10 to 130, then each 20 and 25 and 30) and by how they were spent (active, in danger at half again, seclusion at half, research and practice with a point a decade for Knowledges or physical traits, torpor only with Willpower 7, Perception 4 and 500 years). For that character it stands in for the house experience for the years and the Background fade. Off, the house experience comes back.
+
+Reverse: switch yearsMaturation off, or remove adv.maturation from propose.
+
+## B7686. The Willpower roll each century (2026-11-23)
+WoDX Creation (maturation-rules.mjs risksAndRewards). DASC p. 72: each century (or the downtime when shorter) rolls Willpower at the activity's difficulty; successes add points, a botch costs a die of points (never in seclusion), and in danger no success costs a die too. Ordinary, research and practice years keep at least a point a century.
+
+Reverse: drop the roll from mature().
+
+## B7687. Background upkeep and Tempting Fate (2026-11-23)
+WoDX Creation (maturation-rules.mjs payUpkeep, temptingFate). DASC p. 73: each Background but Generation costs a point a century (two in seclusion, research or torpor), the highest rated paid first; one left unpaid loses a dot. A pooled anchor rated 6 or more costs double (p. 74). In danger each Background rolls Willpower at 7: a botch loses a dot, a failure bars raising it, a success lets it be raised at +1 difficulty.
+
+Reverse: drop upkeep and Tempting Fate from mature().
+
+## B7688. Spending maturation points (2026-11-23)
+WoDX Creation (maturation-rules.mjs costOf, mayBuy; maturation.mjs MaturationApp), WoDX Actions (Kindred menu "Maturation"). DAV p. 166, DASC p. 73: points buy only traits already held, a dot a trait a century at most. Attributes 5 (10 once the Cainite's age passes Willpower times 100), Abilities 2, Disciplines 3 plus a point each two centuries past the second and 1 more out of clan (a sorcerer's dot also raises a path), Virtues 2, Road 1 below Willpower else 2, Willpower 2. Points from research and practice pay only for their kind; torpor's pay mental traits at three quarters.
+
+Reverse: remove the window and the menu entry; the points stay on the sheet's flag.
+
+## B7689. Raising Backgrounds in downtime (2026-11-23)
+WoDX Creation (maturation-rules.mjs raiseBackground). DASC pp. 74-75: a Background already held may be raised with a roll of its rating at the book's difficulty (Allies 7, Contacts 6, Domain 7, Herd 6, Influence 8, Mentor 7, Resources 8, Retainers 6, Status 8), +1 for each attempt after the first, +1 after Tempting Fate, +1 for a big pooled anchor; one success adds a dot and more add more; a botch loses a dot. Generation and new Backgrounds are refused; none can be raised after seclusion, research or torpor.
+
+Reverse: remove the Background rows from the window.
+
+## B7690. The Road of Night (2026-11-23)
+WoDX Actions (roads-daw.json night, kindred-rules.js roadFor), WoDX NPC (road-flock-rules.mjs night), WoDX Creation (ROAD_TO_PATH night). Dark Ages Storytellers Companion (2002) pp. 28-30: Via Noctis, the Redeemers, with its aura (Guilt, on rolls to draw out secrets or stir remorse), Virtues (Conviction and Self-Control), ten sins in WoDX's own words, its parish led by the Father or Mother above, and the Path of Heavenly Abode, which walks the Road's hierarchy. Leaving the Dark Ages it becomes the Path of Night. No sin from play: its killing sin turns on a confession play does not record. Road names now match exactly, a path's and then a Road's, before any partial match, so the Road of Heaven is not read as the Path of Heavenly Abode.
+
+Reverse: remove the night entries.
+
+## B7691. Elder Cainites at creation (2026-11-23)
+WoDX Creation (creation-totals.mjs daelder, derived-rules.mjs). Dark Ages Storytellers Companion (2002) printed p. 76, on Dark Ages: Vampire (2002)'s steps and bonus point costs: Attributes 10/7/5, Abilities 20/12/8, 10 Disciplines (half at least of the clan), 15 Backgrounds, 7 Virtues, 30 bonus points; the Road less 2 for the years (1 more each 150 years active past 300, for 15 more bonus points each), blood pool two dice, Generation from ninth. The line is a choice in the creation wizard.
+
+Reverse: remove the daelder line.
+
+## B7692. The Sleep of Ages (2026-11-23)
+WoDX Creation (maturation-rules.mjs sleepOfAges, maturation.mjs). Dark Ages Storytellers Companion (2002) pp. 75-76: a Cainite past 500 years who spends a downtime awake rolls the Road at 8 for a point of Willpower; each success holds off torpor a decade more, a failure means voluntary torpor, a botch torpor and a Derangement. The card says which and the Maturation window shows it; the Storyteller puts the character to sleep. Also from p. 75's example: one Background roll each 50 years of the downtime carries no penalty, the +1 starting after those.
+
+Reverse: drop the roll from mature().
+
+## B7693. The Thirst of Caine (2026-11-23)
+WoDX Creation (maturation-rules.mjs thirstTriggers, thirstRoll), WoDX Chronicle (house rule yearsThirstOfCaine, off). DASC pp. 76-77, the book's systematic option: once a downtime of a century or more, Willpower at the number of triggers (2 at least); the sheet supplies Road 3 or less, the Road of the Beast, Metamorphosis or Blood, 500 years active and a Nature outside Architect, Caregiver, Cavalier and Martyr; the Storyteller adds the rest in the flag thirstTriggers. A failure leaves them craving Cainite vitae, a second failure or any botch needing it.
+
+Reverse: switch yearsThirstOfCaine off.
+
+## B7694. The Dark Ages Companion's maneuvers (2026-11-23)
+WoDX Combat (rules.js DA2002, da2002Why, da2002After, chokeTurn; main.js setting companion2002Maneuvers, on). Dark Ages Companion (2002) pp. 34-36, optional rules there: Choke Hold (difficulty 7, held by the throat, a health level a turn after the first that cannot be soaked, death after Stamina turns at Incapacitated, broken by a resisted Strength roll; Cainites only silenced), Gobbet Rend (8, Potence 2 or claws; damage not all soaked tears away a blood point), Joint Break (8, Strength + 2, Brawl 4 and Strength 2; any damage breaks the limb), Neck Snap (9, Strength + 3, two actions, Brawl 2 and Strength 2; the victim soaks with Strength too; any level through kills a mortal, paralyses a Cainite until healed, drops a fast healer to Incapacitated) and Tendon Slice (blades with Melee 4 and Dexterity 2, or fangs and claws with Brawl 4; two levels cut a wrist or an ankle). A player is stopped short of a prerequisite; the Storyteller is told. The harm suggestions leave these out.
+
+Reverse: switch companion2002Maneuvers off.
+
+## B7695. The Storytellers Companion's supporting characters (2026-11-23)
+WoDX Creation (data/dasc-templates.mjs, supporting-cast-rules.mjs, supporting-cast.mjs; a "Supporting characters" button on the Creation panel). Dark Ages Storytellers Companion (2002) chapter 4, pdf pp. 58-61 (printed pp. 57-60): the twenty templates (seven everyday mortals, six notable mortals, two ghouls, five Cainites) with the book's numbers, and the table of experienced and exceptional versions (dots added to Attributes, Abilities, Backgrounds and Disciplines; Cainites at the 10th or 8th Generation; a ghoul's Disciplines in Potence, a Cainite's in clan Disciplines). The book leaves the placing of the added dots to the Storyteller; WoDX adds one dot a pass to each trait the template already has, highest first, up to 5. The 2002 Abilities are read for V20 Dark Ages: Dodge as Athletics, Larceny as Legerdemain, Herbalism as Medicine; Linguistics stays as a Secondary Knowledge. The Road is the two moral Virtues added; a Cainite rolls one die of blood. Four book names become gender-neutral on the sheet (Craftsperson, Levy Archer, Wise One, Mercenary Foot Soldier), with the book's name in the notes.
+
+Reverse: remove the button and the three files.
+
+## B7696. Demonic pacts, infernal investments and the Supplicium (2026-11-23)
+WoDX Actions (infernal-rules.js, infernal.js; "Infernal pacts" for the Storyteller and "Breathe flame" in the Kindred menus), WoDX Combat (body-rules.js infernalClaws, infernalBarbs, infernalLimb), WoDX Creation (change-of-state.mjs giveVitae). Dark Ages Companion (2002) ch. 7, pp. 165-166 and 175-177, checked against the page images. A pact is rated 1 (Malice) to 10 (Soul Pact) by the service; its rating is points spent on investments: Armor 1 (a soak die against bashing and lethal each time, a point of Appearance every third), Claws 1 (+1 retractable), Flame 3 (three aggravated levels, dodged against Dexterity + Occult, +1 level for 2 more points), Flight 3 (wings, +1 barbed), Limbs 2, Poison 1 (+1 sacs); Attributes at the new level + 2, Abilities + 1, Disciplines + 3, one level a pact; a single power at its level + 1; Dark Thaumaturgy at the new level; a year of life a point; a possessed servant 1, a bound demon 2. Each pact, each purchase and each new level of Dark Thaumaturgy whispers a Supplicium card: the demon prevailing takes a Road point with no remorse roll, at 0 the character walks the Via Diabolis at 1 (WoDX: Road of Sin, Path of the Devil); on it a fall to 0 calls the last Supplicium (lost: the soul is taken and the demon has the body; won: back to 1). Whoever drinks the infernalist's poisoned blood soaks five levels for each point. Everything is kept in the flag wodx-actions.infernal.
+
+Reverse: remove the two menu entries, the three body features and the poison check.
+
+## B7697. Dark Thaumaturgy, Maleficia and Striga (2026-11-23)
+WoDX Actions (data/disciplines-daw.json, path-effects.js, book-rituals.js, kindred-rules.js darkBotchCost and darkNotes, kindred.js, infernal-rules.js DARK_PATHS and DARK_DISCIPLINES, infernal.js). Dark Ages Companion (2002) pp. 105-111, checked against the page images. The first full check named only the paths; the pages hold four paths (Rego Venalis, Video Nefas, Rego Dolor, Rego Manes), eleven rituals and two Disciplines (Maleficia, Striga). Each of the 30 powers is a library row with book "DAC 2002", its printed page, the roll the book names and a short summary in WoDX's words, and an effect spec on the effects card cited to the Companion. Path powers take one blood and a Willpower roll at level + 3; a botch takes a permanent Willpower point off the sheet (p. 105). Rego Manes is five rows, one for each rank of demon it calls; summonings, the shadow servant and Barrenness stay the Storyteller's. The rituals join the Dark Ages ritual set with a book of their own, which the ritual cards cite. The Infernal pacts window offers the four paths and the two Disciplines by name.
+
+Reverse: remove the 30 rows and rules.dark, the 30 effect specs, the 11 rituals, the two helpers and the two option lists.
+
+## B7698. The Dark Ages Companion's demons (2026-11-23)
+WoDX Creation (data/dac-demons.mjs, dac-demons-rules.mjs, dac-demons.mjs; "Demons" in the Storyteller's creation window; API dacDemons). Dark Ages Companion (2002) ch. 7, printed pp. 180-185, checked against the page images. Ten stat blocks: Kaiser, the Huntsman, Spite, the Star Daemon, Belteroth, the Black Monk, Jenny Green Teeth, Gergimoth, the Familiar and the Custodes. Each is made as a Creature with blood and Disciplines (as WoDX makes a vozhd), its Dark Thaumaturgy and Thaumaturgy paths as path items, the 2002 Abilities read in V20 Dark Ages terms (Dodge is Athletics, Larceny is Legerdemain, Acting and Music are Performance), and the book's health levels on the sheet's seven slots with the book's penalties. The attack, the page and WoDX's own description go in the notes. The 2002 path names are read as V20 Dark Ages names them (Rego Elementum is Potestas Elementorum, Rego Motus is Potestas Motus, Cre Ignem is Creatio Ignis, Rego Tempestas is Potestas Tempestatum); Rego Terram keeps its name.
+
+Reverse: remove the three files, the window button and the API entry.
+
+## B7699. The Dark Ages Companion's elder powers (2026-11-23)
+WoDX Actions (data/disciplines-daw.json, power-keywords.js). Dark Ages Companion (2002) ch. 4, printed pp. 78-104, read from the page images. 53 elder powers that V20 Dark Ages does not hold, across Animalism, Auspex, Celerity, Chimerstry, Daimoinon, Dementation, Dominate, Fortitude, Mortis, Obfuscate, Obtenebration, Potence, Presence, Protean, Quietus, Serpentis, Vicissitude, Abombwe, Ogham and Valeren. Each is a library row with elder true, book "DAC 2002", its printed page, the roll the book names where it names one, and a short summary in WoDX's words; each has effect keywords. Celerity, Fortitude and Potence alternates say they are taken instead of the next dot (pp. 79, 83, 88). Left out as the same power under V20 Dark Ages: Diabolic Lure and Infernal Servitor (Lure Diabolik, Demonic Servitor), Prison of the Mind, Blood Awakening, the 2002 Abombwe, Ogham and Valeren levels 1-5, Safe Passage, Aversion and Purification. Deimos (pp. 100-101) is left out: V20 Dark Ages gives the Lamia the Path of the Twilight Garden, which holds the same powers. Obtenebration 8 is named "Night Shades (servants)" so it is not mistaken for V20 Dark Ages' Obtenebration 4.
+
+Reverse: remove the 53 rows and their keywords.
+
+## B7700. The Dark Ages Companion's Thaumaturgy paths (2026-11-23)
+WoDX Actions (data/disciplines-daw.json, path-effects.js). Dark Ages Companion (2002) pp. 92-96: Thaumaturgical Alchemy, the Way of the Levinbolt, Prey on the Soul's Fear and the Path of Warding, five levels each. They use the book's path system: one blood and a Willpower roll at level + 3 (Glyph of Enlightenment at 7 and Secure the Sacred Domain at 8, as their pages say). Each row carries book "DAC 2002", and its effect spec cites "Dark Ages Companion (2002)". The Levinbolt's strikes are dice the target may dodge, so their harm waits for the Storyteller.
+
+Reverse: remove the 20 rows and the 20 effect specs.
+
+## B7701. The V20 Dark Ages Companion's Roads and Paths (2026-11-23)
+WoDX Actions (data/roads-daw.json, kindred.js). V20 Dark Ages Companion pp. 20, 70 and 83-84, read from the book text. The Path of the Pure (the Katharoi's Path of the Road of Heaven, p. 20: its own ten sins, the Road's aura, Virtues and ethics), the Path of the Archangel (a Path of the Road of Heaven with an aura of Melancholia, p. 70), and the Road of Zarathustra as the book's two Roads (pp. 83-84): the Road of Angra Mainyu (the Path of Apep's chart with three rungs replaced, Conviction and Self-Control, an aura of Corruption) and the Road of Ahura Mazda (the Road of Humanity's chart with three sins added, Conviction and Self-Control, an aura of Goodness). The Road window now shows a Path's own aura and book where it has one. The Guides of Frashokereti's extra sin (a sidebar on p. 85) is left out: it is one cult's variant, not a Road.
+Reverse: remove the four entries and the two lines in kindred.js.
+
+## B7702. The V20 Dark Ages Companion's monsters (2026-11-23)
+WoDX Creation (data/v20dac-monsters.mjs, dac-demons-rules.mjs, dac-demons.mjs, main.mjs). V20 Dark Ages Companion pp. 35, 48, 66 and 97, from the book text: the Black Dog, the Fossegrim, the Kallikantzaros and the Pishacha, made from the Demons window into a folder of their own. The book gives them no health levels and no attack, so they keep the sheet's seven levels and fight with Brawl; Equivalent Disciplines are made as Disciplines, and the limits on them (only some powers, only on holy days) are in the notes with each one's Road rating and rules.
+Reverse: remove the data file, the ALL list and the monster lines in the plan and the window.
+
+## B7703. The Zoroastrian rituals (2026-11-23)
+WoDX Actions (book-rituals.js). V20 Dark Ages Companion pp. 85-86: Guardian's Gaze, Vengeance of Angra Mainyu, Tower of Silence, Yasna's Protection and Padyab, in the Cast a ritual window as a group of their own, in WoDX's words.
+Reverse: remove the five rows.
+
+## B7720. The New PC runs lane 10 with its own runner (2026-11-23)
+The New PC (NEW_PC_LEBRUN, an HP OMEN 35L with 12 cores, 64 GB and an RTX 5080) gets lane 10 on port 30100 under
+D:\WoDX, set up the same way as lane 8 (B6990): host paths in tools/lanes/lanes.json and runner settings in
+tools/pcq/runner.new_pc_lebrun.json. Port 30100 is the next free one after lane 9's 30090. Its Foundry is the Node
+build at D:\WoDX\Foundry\main.mjs, because that is the copy the cloud lane kit holds (B7242); the licence was signed
+on this PC by the owner. The lane's known-good world and add-on modules came from the same kit (B7300), so its
+other modules are the kit's 28, not the Main PC lane 1's full list. It drives no merge train and runs no stale-PR sweep:
+the Main PC keeps both, and moving the Main PC's roles here waits until after the owner's solo test. `minFreeRamGB` is
+4 rather than 3 because this PC has more memory to spare.
+
+Reverse: remove lane 10 and the new_pc_lebrun host from lanes.json and delete runner.new_pc_lebrun.json.
+
+## B7721. The gate runner installer takes a name (2026-11-23)
+tools/pcq/gh-runner/install.ps1 gets `-Prefix` (default benjamin-pc-gate, so the Secondary PC is unchanged), and the New
+PC's two runners are new-pc-gate-1 and new-pc-gate-2. Same labels, same job-started hook.
+
+Reverse: drop the parameter and the New PC's runners.
+
+## B7722. The solo world lives on the New PC (2026-11-23)
+The solo world (rothenstein-solo, D:\WoDX\FoundryData-solo, port 30010) is set up on the New PC at the same paths
+docs/SOLO-TESTING.md gives, so rc.mjs, walk.mjs, seat.mjs and the Jobs B and C texts work there unchanged. Its world is
+the 17 November known-good Rothenstein world with the old test items cleared, as on the Main PC before. No lane uses
+port 30010 (jobs.mjs refuses it).
+
+Reverse: run the solo world from the Main PC again.
+
+## B7731. Small talk reads the money rules where the Storyteller keeps them (2026-11-23)
+WoDX NPC. The nightly full run on main (job 2312) failed gateapipaths: talk.mjs read the Storyteller's money rules at api.money.rules.moneyFor, but they sit at api.upkeep.money.rules.moneyFor (as kindred.js, pod.mjs and law-punish.mjs read them). So moneyFor was always missing and talk about a region with its own money fell back to the plain words, never its coins (B7601, B7602). It now reads the right path. Not yet run in Foundry.
+
+Reverse: put back `api?.money?.rules?.moneyFor` in placeFacts in modules/wodx-npc/scripts/talk.mjs.
+
+## B7732. gatevehicles: each ram try is the driver's first action (2026-11-23)
+Gates. "8. a real ram" failed in job 2312 (it passes alone twice). The step rams up to 8 times until a blow lands. Each quick attack outside a fight opens one (the blow stands as the opening of an ambush), so from the second try on the attack counted as the driver's second, third and later action that turn: by the last try "attack 7, -4 dice, +4 difficulty", difficulty past 10. The step now ends the fight on its own scene before each try after the first, and its detail names the fight it found at the start and how many it ended. The pass condition is unchanged. Not yet run in Foundry.
+
+Reverse: take fightBefore, cleared and the combat delete before each try out of step 8 in tools/gate/gatevehicles.mjs.
+
+## B7733. gatehuntpowder names what took the gun (2026-11-23)
+Gates. "7. black powder" failed in job 2312 as in job 2241: after the reload the gun was no longer on the actor. The recheck found it flaky alone too. The detail the PC runner prints is cut short, and the list of held items started with the nine traits the system gives every new mortal, so the cut came before the answer. The step now records every item the actor loses while it reloads and lights the match (id, name, user, delete options, when, and a short stack) and lists only the non-trait items held. The pass condition is unchanged. Not yet run in Foundry.
+
+Reverse: take the deleteItem hook, lost and the trait filter out of step 7 in tools/gate/gatehuntpowder.mjs.
+
+## B7734. gatehuntpowder takes the gun by its type (2026-11-23)
+Gates. The record from B7733 named the cause on its first run (job 2322): the item the step called the gun was "a lead musket ball", which the reload spends. The step made the gun, the ball and the powder horn in one batch and took the first one made as the gun, but a batch create does not keep its order (kit rule 1), so on some runs the gun was the ball. It now takes the Ranged Weapon from what was made. The pass condition is unchanged. Not yet run in Foundry.
+
+Reverse: put back `const [gun] = await gunman.createEmbeddedDocuments(...)` in step 7 of tools/gate/gatehuntpowder.mjs.
+
+## B7735. The api-paths fixture follows the money path fix (2026-11-23)
+Gates. gateapipaths walks the paths listed in tools/gate/fixtures/api-paths.json, and that list is made from the code by tools/audit/api-paths.mjs. Job 2322 still listed the old talk.mjs path because the list had not been made again after B7731. It is made again here (`node tools/audit/api-paths.mjs --write`): the old path is gone, and a few line numbers in talk.mjs moved by one. Not yet run in Foundry.
+
+Reverse: run the audit again after reversing B7731.
+
+## B7750. An oath of fealty proposes a Road of Kings Moment of Truth (2026-11-23)
+WoDX Actions. When a liege or a vassal who walks the Road of Kings swears an oath in the Fealty window, a Moment of Truth (the story event catalyst, V20 Dark Ages p. 115) is proposed to the Storyteller's approval queue, citing the Road of Kings book (PDF p. 62). It opens only when approved, and not when one is already open this story. Picked on the improvement desk (item 2026-11-23-mc3).
+
+Reverse: drop the proposeTruth call in domain-da.js swear().
+
+## B7751. A Road Mentor has to be willing (2026-11-23)
+WoDX Actions and WoDX Creation. Naming a character as Mentor in the Road window reads the same willingness as a teacher (B7131): welcomed or trusted, they teach; neither friend nor foe, they ask a price written to the Ledger; hostile or distrustful, or in another town, they refuse unless the Storyteller names them anyway. A Mentor typed by name is noted as the Storyteller's to confirm. House rule, as B7131. Desk item 2026-11-23-mc1.
+
+Reverse: drop the terms check in road-faith.js act("mentor").
+
+## B7752. Domain events reach the hunt (2026-11-23)
+WoDX Actions. Populace events already move the sheet's Herd, which the hunting window reads; the window now names them. An event that takes the manor's Area (a siege, a disaster) lowers the Domain dots the hunt counts by as much, while it runs. Desk item 2026-11-23-mc2.
+
+Reverse: drop huntFromDomain from the Hunt window.
+
+## B7753. The domain's season turn (2026-11-23)
+WoDX Actions. Every 91 days of world time (V20 Dark Ages Companion p. 113: an event lasts a season), each character with Domain 1 or more turns the season: a d10 of 1 to 5 brings no event (house rule), 6 to 10 rolls on the table, and the event goes to the approval queue; the Storyteller's card names the maturation price of the next Domain dot (p. 105). The first look at a domain only marks the season. From 1800 the card names the events in later words (tourists, crime, a takeover), with the same systems. Desk item 2026-11-23-im1.
+
+Reverse: drop the seasonTurn call in tick().
+
+## B7754. The Road and the domain on the sheet (2026-11-23)
+WoDX Sheets. A short read-only strip at the top of the Bio tab shows the Road, its rank, the Mentor and an open Moment of Truth, and the domain's aspects, running events, liege and vassals. Each part opens its own window in WoDX Actions. Desk item 2026-11-23-im2.
+
+Reverse: drop standingStrip from the sheet's render.
+
+## B7755. The daily PC tally (2026-11-23)
+PC tools. status-push.mjs also adds each five-minute sample to registry/pc-status/daily/(pc)-(date).json on the pc-status branch: runner up minutes, each lane's up and busy minutes (busy needs PC_LANES_JSON), GPU busy minutes and minutes held by the GPU guard by class, ComfyUI renders finished and OCR working minutes. Only counts and minutes, as the rest of the public status file. Picked on 17 November (us2) and again on 23 November (us2b).
+
+Reverse: drop the daily write in cycle().
+
+## B7760. The New PC drives lanes 10 to 13 (2026-11-23)
+Measured from the 54 gates jobs that finished between 19 and 23 November (their TIMES lines): a gate takes a median of
+13 s and an average of 16 s on the New PC's lane 10, against 25 s median (31 s average) on a Main PC lane with four
+running and 21 s on the Secondary PC. A train front's run of about 220 gates took 46 minutes on the Main PC's four lanes
+(job 2320) and 129 on the Secondary PC's one (job 2310). The New PC ran one lane with 47 GB of memory free, while a busy
+lane uses about 2.4 to 4.2 GB (registry/ram-baseline-2026-11-17.md) and about one core of its twelve. So it gets three
+more lanes, 11 to 13 on ports 30110 to 30130 (the next free ones after lane 10's 30100, and 30000 plus ten times the id
+as status-push.mjs expects), with data folders D:\WoDX\FoundryData-lane11 to -lane13, set up from the same known-good
+world as lane 10 with a setup-lane job each. A gates job's lanes share one queue only within one runner, so a run that
+starts on the New PC takes all four of its lanes. The watcher now expects lanes 10 to 13 on the New PC. Four, not more,
+until a run on all four shows how much each lane slows the others (four lanes on the Main PC ran each gate 16 to 21%
+slower than one or two did, 17 November).
+
+Reverse: take lanes 11 to 13 out of lanes.json, runner.new_pc_lebrun.json and watcher.mjs's PCS list.
+
+## B7761. A small runner leaves pull request gate runs to bigger ones for ten minutes (2026-11-23)
+Any runner that is free claims a queued gates job, so a pull request's whole-branch run (touched or every gate) could go
+to a runner with a single lane while one with four sat free a minute later; that is how job 2310 took 129 minutes. A
+runner whose settings hold prGatesDeferMinutes leaves such a job for that many minutes after its issue was opened, then
+takes it if nobody has (deferToBigger in tools/pcq/jobs.mjs). The Secondary PC (one lane) has 10; the Main PC and the
+New PC have none and take the job at once. A job named to a lane, a hand-picked gate list and a job that is not a pull
+request's are never held. The merge train still merges one pull request at a time.
+
+Reverse: remove prGatesDeferMinutes from runner.benjamin-pc.json (the check in runner.mjs then does nothing).
+
+## B7762. Lanes of one PC take turns writing a known-good copy (2026-11-23)
+On the New PC, setup-clean jobs #2346 to #2348 (lanes 11 to 13) each wrote the shared clean copy
+D:\WoDX\testbed-known-good-clean within 10 seconds of each other. It checked out whole that time, but two mirrored
+copies into one folder at once can leave a mix of both. lanes.mjs setup-clean and snapshot now write the known-good
+folder under a write lock (withKnownGoodWrite in tools/lanes/lib.mjs): a file beside the folder (<folder>.lock.json, so
+a mirrored copy never deletes it) naming the process and what it does. A second writer waits for it, up to 30 minutes.
+setup and reset, which copy from the folder, wait while a writer holds it. A lock whose process has ended, or that is
+older than 30 minutes, is cleared. The lock is per PC, as each PC has its own known-good folders.
+
+Reverse: drop the withKnownGoodWrite and waitKnownGood calls in lanes.mjs.
+
+## B7771. gatesystemrolls takes its two powers by name (2026-11-23)
+Gates. Job 2330 (PR 2321) failed steps 2, 3 and 4, which pass alone twice. The detail showed the powers swapped: the step meant for Manipulation + Intimidation (5 dice) rolled 3 dice with attribute 2 and ability 1, which is the Strength + Brawl power, and the Strength + Brawl step rolled 4 dice with attribute 3 and ability 2. The gate made both powers in one batch and took them by place, but a batch create does not keep its order (kit rule 1). It now takes each power by its name. The pass conditions are unchanged. Not yet run in Foundry.
+
+Reverse: put back `const [command, blow] = await vamp.createEmbeddedDocuments(...)` in tools/gate/gatesystemrolls.mjs.
+
+## B7772. gate-maps looks for the alarm's note in every message since the hour passed (2026-11-23)
+Gates. Job 2330 failed step 5 ("an hour later the alarm dies down"): the place was wary and the lamp out, but the note was not found. The step looked only at the last five chat messages. An hour passing lets other modules post their own cards, so after other gates the note can sit further back. The step now looks at every message made since it moved the clock, and its detail counts them and shows the last four. The pass condition is otherwise unchanged. The cause is a likely reading, not yet proven: the new detail will show it. Not yet run in Foundry.
+
+Reverse: put back `game.messages.contents.slice(-5)` in step 5 of tools/gate/gate-maps.mjs and drop posted and last from its detail.
+
+## B7773. Six more gates match a batch create back to its data by name (2026-11-23)
+Gates. The same order fault as B7734 and B7771 sat in six more gates, each taking two or more documents from one batch create by place: gatearms (the revolver and its cartridges, step 7; gatearms has an open flake, issue 2155), gatecarrynpc and gatecarryaftercare (the home and watch-house regions; gatecarrynpc step 9 is flaky alone), gatecyber (two optics), gategadgets (seeds, match, candle, watch) and gatecook (crowbar and saw). Each now makes them through a small madeInOrder helper that matches the results back to the data by name with the kit's inOrder. Batch creates of tokens and sounds, which have no names, are left as they are. The pass conditions are unchanged. Not yet run in Foundry.
+
+Reverse: replace `madeInOrder(X, type, data)` with `X.createEmbeddedDocuments(type, data)` in those six gates and drop the helper and the inOrder import.
+
+## B7780. Maps are planned as blueprints first (2026-11-23)
+tools/blueprint. Object art is paused, so every map is laid out now as a blueprint: one JSON plan per map
+(format wodx-blueprint 1) with its size in 5 ft squares, walls, doors, windows, roofed buildings, rooms, an object slot
+at true size for each piece of furniture, the Foundry lights, the exits and one row per era stage. catalogue.json
+holds every slot's object with its real size in feet and whether an approved picture exists, so a map never waits
+on art and art drops into the slots once approved. Seeds come from the testbed scene export, tools/pixelmap
+outputs or tools/mapgen sidecars; blueprint.py draws and checks them.
+
+Reverse: drop tools/blueprint; the maps keep their scenes and drawers.
+
+## B7781. One plan for a building, inside and out (2026-11-23)
+A building players walk into (the 16 private quarters and 14 workplaces of tier 3) has one plan. Its place on the
+open-world map and its close-up scene are drawn from that plan, so the two cannot disagree. Each tier 3 plan names
+the open-world map it stands on (`on`).
+
+Reverse: keep the close-up scenes as separate plans and drop `on`.
+
+## B7782. The order maps are drawn in (2026-11-23)
+By the first slice: tier 1 the first nights of Book 1 (14 maps), tier 2 the rest of Book 1 (10), tier 3 the
+buildings (31), tier 4 places Book 1 names that have no map yet (8), tier 5 the old 30 by 20 scenes the open-world
+maps replaced (no plan), tier 6 the wider world and pattern maps (held). inventory.json is the list.
+
+Reverse: reorder the tiers in inventory.json.
+
+## B7783. Later eras and the wider world wait for the slice, and come from mapgen (2026-11-23)
+Every plan carries the era stages from dark-ages to future-darkness (the eras.json profile ids), but only the Dark
+Medieval stage is drawn until the first slice passes (design doc section 14, step 5). Later stages are drawn as
+changes to the same plan, after the age-by-age rules of tools/mapgen/eras.py. Pattern maps for other regions and
+years come from tools/mapgen, whose sidecars seed a plan the same way.
+
+Reverse: draw later stages or tier 6 now by hand.
+
+## B7784. A building of unknown use starts as a home (2026-11-23)
+When a roofed building on a seeded map has no note saying what it is, it gets the home kit (hearth, bed, table,
+chest, bench, shelf, cask) and a line in the plan's `open` list. Every kit slot is marked auto, for the hand pass to
+move or replace.
+
+Reverse: leave such buildings empty until named.
+
+## B7790. The Book 1 places with no map are drawn from the book plan (2026-11-23)
+tools/blueprint/plans/rothenstein. Seven tier 4 places get a hand-drawn blueprint from the Book 1 plan's places
+section: the Red Field and the dark field, the High Fold and the warm spring, Radek's Hollow and the Ivy Cave, the
+Lower Mill and Otto's Dam, Dolany's burnt farm and the old well, the High Pass, and the first field with the far
+shrine. Where the book is silent (which map a road joins, how many monks keep the shrine), the plan takes a working
+guess and lists it in its `open` list.
+
+Reverse: delete the seven plans; the inventory keeps them as to draw.
+
+## B7791. Roads, rivers and fields are part of a blueprint (2026-11-23)
+A plan's `ground` list holds roads, tracks, paths, brooks, rivers and field areas as centre lines with a width, or
+closed outlines. Plans seeded from a tools/pixelmap drawer read them from its `land.ground()` call; the open-world
+maps drawn as AI images get theirs traced from the scene images.
+
+Reverse: drop the `ground` key; drawings lose the road and water bands.
+
+## B7792. An open-air map may rely on scene darkness alone (2026-11-23)
+A map with no fire or lamp in the book (a ruin, a slope, a hollow at night) sets `env.outdoor` and its darkness
+instead of inventing a light source. `check` still fails a walled map that has neither.
+
+Reverse: require at least one light on every walled map again.
+
+## B7793. The valley travel map waits for the scene images (2026-11-23)
+The to-scale valley map (night rides half again as long as day rides) is drawn once the scene images are traced, so
+each place sits where its own map puts it. It stays in tier 4 as to draw.
+
+Reverse: draw it now from the book's distances alone.
+
+## B7800. Book 1 follows the final omnibus: two years, new names, the doors of ruling 27 (2026-11-23)
+WoDX Rothenstein. Book 1 runs from St Aegidius' day, 1 Sep 1200, to Martinmas 1202 at the first snow, one act a year
+(ruling 17), with interludes for the two winters, the double feast of 1201 and the summers, and a thaw epilogue at
+Easter 1203 (ruling 19). Chapter days: I 1 Sep 1200, II 15 Sep, III 10 Oct, IV 16 Apr 1201, V 23 Jun (St John's Eve),
+VI 29 Sep, VII 11 Nov, VIII 17 Mar 1202 (mid-Lent), IX 29 Sep, X 11 Nov 1202. Every chapter still waits until it is
+played. The thing is the Rudý Hospodář under the red hill (ruling 21); the 906 binding takes the Words, the Ground and
+the Price and is half made (ruling 2), replacing "one life a generation". The ending texts follow the omnibus (take
+means catching it). The other lines' doors follow ruling 27: Silver Fang kin and an active caern, Old Vlasta, no fae
+freehold, Adelheid and the churchyard (the Ashfield leaves no dead). The lamp-bearer is Vojtek (ruling 3); the rite
+stands on the dark field; Ludovic writes from the first night and the diocese answers at VI; the hunter's line runs to
+the bishop's Lent inquiry and Thibault; the sire's clue names the Black Hand's silence and the Prague sibling; reveal
+texts for twists 1, 5, 8, 11 and 13 follow the lore desk (ruling 25). Encounters re-fit: the auditor in the first
+winter, the smoke and the winter pack from first frost to the thaw, the harvest game in the first autumn. Internal
+keys (husbandman, seal, c1 to c10) are unchanged, so saved worlds keep their state. Front pace is unchanged: each
+step still waits for its chapter, which spreads the fronts over the two years.
+
+Reverse: restore modules/wodx-rothenstein/data/saga.mjs, fronts.mjs, reveals.mjs, encounters.mjs from before this branch.
+
+## B7801. A book may start in the year the book before it ends (2026-11-23)
+WoDX Chronicle. The saga check used to refuse any book whose first year was the last year of the one before. Book 1's
+epilogue now falls in spring 1203 and the next book opens in November 1203, so the check allows the same year when the
+new book's first step comes after the old book's last.
+
+Reverse: put back `b.from <= lastTo` in saga-rules.mjs validate.
+
+## B7802. One twist a month, from the chronicle's own twist gap (2026-11-23)
+WoDX Chronicle and WoDX Rothenstein. Ruling 17 sets about one twist a month over Book 1's two years. The twist engine
+now reads a gap of its own (a pack's twists.GAP, falling back to its WEEK), so fronts keep their weekly twist hold.
+Rothenstein sets 30 days. The window and the twist card say "a month". Twist 13 (the hunter in Hungary) may come from
+chapter VIII, where the omnibus has the elder's emissary arrive.
+
+Reverse: drop GAP from the Rothenstein pack (the engine falls back to a week) and set twist 13 back to c9.
+
+## B7803. The valley's powers follow the omnibus cast (2026-11-23)
+WoDX Rothenstein and WoDX NPC. Kasimir leaves Konrad's cult for the court, where Ottilie, Sieglinde and Zdenka are
+sworn too (their sheets and ruling 24). The notes for the court, the cult, Marta, Radu, the council and the hunters
+follow rulings 21 to 27 (the steward a ghoul, the cult's winter growth, Marta's elders, Radu the koldun, the six
+council seats, the Cistercian preacher and Thibault). Two powers join: the margrave's officers (Ctibor) and the
+Grove's kin (Silver Fangs, an active caern). The Grove's kin have no leader on the map, so WoDX NPC's name finder
+now returns no one for an empty name instead of the first actor.
+
+Reverse: restore modules/wodx-rothenstein/data/factions.mjs and the two lines in findActor.
+
+## B7804. The valley's own days, seat, tongue, caern, hunters and two clocks (2026-11-23)
+WoDX Rothenstein. The pack fills manifest.local (the B7610 hooks) from ruling 27: St Aegidius on 1 Sep (the parish
+feast and a night of revel), St Wenceslas on 28 Sep, and the Kupala fires on St John's Eve as a village custom; the
+council's top seat is the Richter until the old town law ends in 1849; the Old Tongue cannot be learned in Book 1
+and hearers get the intent without a roll; the Old Grove is an active caern (level 3, Gauntlet 3) of Silver Fang
+kin; the hunters of Moravia open at Rumours. Two saga clocks follow ruling 27: the Guests grow (six segments, moved
+by the cult's galleries, miners and town steps) and Graff's road east (four, moved by the council's letter,
+mercenaries, burned ledger and escape). A seventh clue holds the true name, Črnomir (ruling 25), and the Weavers'
+Guild is led by an unnamed guild warden, with Lenka as a member. Calls: the Richter title end year (1849), the caern
+level (3, the lowest with Gauntlet 3), the clock sizes and which steps move them.
+
+Reverse: drop MANIFEST.local, the two clocks and their moves, the name clue and the warden.
+
+## B7805. A second prologue, the Long Watch (2026-11-23)
+WoDX Rothenstein. A prologue book from 908 to 1196 under the premyslid-duchy era plays the omnibus's flashbacks
+(rulings 9, 16, 20 and 23): the Hollow Man set at Altenhof (about 1070), the keep raised with blood in its
+foundations and the Charter sworn (about 1100), the first silver strike (about 1150), Altenhof's fire as a Price
+(about 1170, on St John's Eve), the physician's Embrace (1194) and the singing under the mine (1196). Prologue books
+are picked by year, so Book 1's dates do not move, and its steps move no long clock, so a world that skips it starts
+Book 1 as before. Calls: the strike's year (the omnibus says only "since the first strike") and the exact days.
+
+Reverse: drop the long-watch book from modules/wodx-rothenstein/data/saga.mjs.
+
+## B7806. The builder's cast step, and the Book 1 cast in the Rothenstein recipe (2026-11-23)
+WoDX Storyteller and WoDX Rothenstein. Step 6 of the plan, world data, is done through the builder instead of by hand
+in a testbed, so no world is edited outside a build and every change can be taken back. A new phase 1 step, the cast,
+runs after the carry: it makes each person in recipe.cast.people that no Storyteller character's name matches, and
+writes recipe.cast.sheets (a Road as the sheet's custom Road, as Marta's already is, and the ghoul variant). Undo
+deletes only what it made and restores each sheet's old values. The Rothenstein recipe lists the ten people the 14 Nov
+carry export lacks (Vojtek, the steward as a ghoul, Ruy of Toledo, the Cistercian preacher, Dalibor, old Bořek, Vesna,
+Matej, Dietrich, Ctibor's clerk) and the Roads of ruling 27 that are not Humanity (Kings for Bogdan, Mircea and
+Sieglinde; Metamorphosis for Konrad; the Beast for Kasimir; Heaven for Marta). Kasimir's anchor faction is now the
+court. Calls: Humanity sheets are left on the system's own Humanity; Radu, Ottilie, Zdenka and Wenzel keep it.
+
+Reverse: drop the cast step from recipe-rules.mjs and builder.mjs, and recipe.cast from the Rothenstein recipe.
+
+## B7807. The Ashfield clock sets the Ashfield's Wyrm taint (2026-11-24)
+WoDX Chronicle, WoDX Otherworlds and WoDX Rothenstein. Ruling 27 makes the Ashfield the taint's one source, and until
+now its saga clock only counted. A chronicle pack can now tie a place to one of its long clocks in manifest.local.taints
+({clock, scene, per, max}). WoDX Otherworlds reads it whenever the saga's clocks change, the chronicle in play changes or
+a scene is made, and moves the matching scene's Wyrm corruption by what the clock moved since last time (per levels a
+segment, up to max). It keeps what the clock gave in the place's own flag, so a Rite of Cleansing, the Storyteller's
+edit or the weekly turn still count, and taking the clock back takes its levels back (never below clean). It works with
+wyrmCorruption off, since the clock is the story and not the spread. The scene's sickly cast and the Penumbra's Wyrm
+lines follow at once. Rothenstein ties the Ashfield clock (8) to the Ashfield scene, one level a field, so a full
+clock is foul (8) and the clock alone never makes a Hellhole. Calls: one level a segment and a cap of 8; a Live world
+is left alone until its owner turns it on there.
+
+Reverse: drop taints from the Rothenstein manifest; followClocks and its hooks from corruption.mjs.
+
+## B7810. The valley travel map sets the distances between places (2026-11-23)
+tools/blueprint/plans/rothenstein/valley.json, square 250 m. Every Rothenstein map is placed at a real distance from
+the Lower Town market, joined by the roads its own exits name. The book fixes only two things, and both hold:
+Altenhof is half a night's walk from the Lower Town (about 10 km, four hours on foot by night), and the red hill rises
+east of the town. The red hill sits to the north-east so both the East Road (its foot) and the Forest Road (its north
+flank) reach it. The High Pass lies north of the Mountain Trail, as that scene's label says. Each leg carries its
+length and its time on foot and on horseback by day and by night, from the road speeds of road-rules.mjs, with night
+half again as long. A ride from Kranzfels to Altenhof and back takes about five and a half hours by night.
+
+Reverse: move a place in valley.json and recompute its legs.
+
+## B7811. Tier 2 maps are named and furnished from their scene images (2026-11-23)
+The mining camp, the Mountain Trail, the Riverside Quay, the West Gate, the player camp and the Silver Adit get
+their buildings named from the scene images' own labels, a use for each, and the outdoor pieces the images show:
+ore-washing troughs, the players' wagons on the Common, the tinker's camp, the quay crates, the ore cart and pit props
+in the adit. Two kits join the uses: a guard hall and a tannery. Plain cottages keep the home kit, still marked auto
+for a person to check.
+
+Reverse: reseed the six plans with seed_all.py.
+
+## B7820. Mockery Breeds regenerate as Garou do; five more builds get creation totals (2026-11-23)
+WoDX Actions, Chronicle and Creation. The 23 November systems scorecard (registry/systems-scorecard-2026-11-23.md in the
+shared folder) found two rules gaps no thread held. First, #2096: W20 Book of the Wyrm gives each of its five Mockery
+Breeds the Garou's healing (War Wolves p. 167, Anurana p. 168, Samsa p. 170, Kerasi p. 172, Yeren p. 174), but only the
+War Wolf's silver was in play. Each round of a fight, garou.js regenRound now reads a Creature sheet's Mockery Breed
+through the Chronicle traits api (mockeryOf, now on the api) and regenerates it as a metis would, in every form, since a
+Creature sheet keeps no breed or form; the card names the breed and the page. Second, the creation check had no figures
+for The Hunters Hunted II hunters, plain mortals, Sorcerer Revised sorcerers, W20 Kinfolk or C20 Kinain. Each is now a
+line in creation-totals.mjs, read from the private text dumps on the pages cited, with research notes in
+docs/research/creation-totals, its derived Traits (Willpower, Humanity, Glamour, Banality) in derived-rules.mjs, and
+Numina counted from a sheet's numina Powers.
+
+Reverse: remove MOCKERY_REGEN and mockeryRegeneration from garou-rules.js and the mock branch from regenRound; remove
+the five entries from TOTALS and their cases from derivedTraits.
+
+## B7821. A Mortal sheet's variant picks its book; Changing Breeds read W20 for now (2026-11-23)
+WoDX Creation. defaultLine sent every Mortal sheet but a ghoul to Hunter: The Reckoning, whose figures are for the
+imbued, and a Changing Breed sheet to V20's vampire figures. Now ghoul, kinfolk, sorcerer and orpheus open on their own
+books; outside the Dark Ages true faith opens on HH2 and any other Mortal on the plain mortal's figures (HH2 without
+Numina, since no V20 book gives a mortal template); in the Dark Ages a plain mortal keeps the Inquisitor's figures, so
+the Rothenstein build is unchanged. A Changing Breed opens on W20 (Dark Ages: Werewolf in the Dark Ages) until W20
+Changing Breeds is in the text dumps and checked. Logged in docs/PENDING-REVIEW.md.
+
+Reverse: restore the old Mortal case and drop the Changing Breed case in defaultLine.
+
+## B7822. Kinain and sorcerers: what the books leave out (2026-11-23)
+WoDX Creation. C20 gives Kinain their Glamour (2 at most, 1 back a chapter), Banality 3, 1 Art dot, 2 Realm dots and
+the Backgrounds they may not take, but no Attribute, Ability, Background, Willpower or freebie figures; WoDX takes the
+changeling's and leaves Willpower to the Storyteller. No 20th-anniversary sorcerer book is in the dumps, so sorcerers
+follow Sorcerer Revised; its "equal for all" option (Mage figures) is not the default. Logged in docs/PENDING-REVIEW.md.
+
+Reverse: edit the kinain and sorcerer entries in creation-totals.mjs.
+
+## B7831. Changing Breeds start with their own book's Rage, Gnosis and Willpower (2026-11-24)
+WoDX Creation. B7821 left a Changing Breed sheet on W20's Garou figures because W20 Changing Breeds was not in the text
+dumps. It is now (the private OCR dump, item-ocr/w20cb.txt). W20 Changing Breeds gives each Breed its own starting Rage,
+Gnosis and Willpower: by aspect, auspice, path, tribe or breed, or one figure for every member. These are now
+FERA_STARTS in derived-rules.mjs, picked by the sheet's Breed (system.changingbreed), with the page cited. The book
+gives no other creation figures of its own, so Attributes, Abilities, Backgrounds, Gifts and freebies stay W20's.
+Ananasi and Nuwisha have no Rage. The Corax note names Raven's Gifts. The Mokole have no starting Rage in the book, so
+the row asks for the Storyteller. A Garou keeps the Garou tables. A Changing Breed in the Dark Ages uses the same figures, since DA:W gives only the
+Garou's (a house rule, in docs/PENDING-REVIEW.md).
+
+Reverse: remove FERA_STARTS, feraOf and the fera branch of the w20 case in derivedTraits.
+
+## B7832. Orpheus Stains are listed and called up at will (2026-11-26)
+WoDX Actions. The powers scorecard counted ten Orpheus powers, the ten Horrors; the twenty Stains of the core book
+(pp. 195-199) were only a name on the sheet. orpheus-stains.js lists them, each with its page, what shows, what it
+gives and what it costs, in short and in our own words. Call up a Stain (the Orpheus menu, and the Stains row and
+button on the sheet) follows p. 195: Spite 4 or more, Spite points tapped, a die a point at difficulty 7, a miss adds
+a Spite point and a botch two, and the Stain shows for a turn a point. While it shows, its Ward, Boost or Blessing goes
+on the effects card where the dice read it (a Boost held to named rolls is new in power-mods.js: Chameleon Skin's
+three Stealth dice), its night sight on the token, and its natural weapon on the sheet (Claws, Hawk's Beak, Dagger
+Tongue), taken off when the turns run out. Stains whose gain no roll can read (Leper, Martyred, Gossamer Webs and the
+like) are the Storyteller's from the card. House readings: Bristling Hide's one die of lethal is one lethal level,
+soaked as usual; Carapace's soak die from behind, Man-o'-War's halved bashing and Withered's extra bashing dice stay on
+the card; Dagger Tongue is a reaching Brawl attack.
+
+Reverse: remove orpheus-stains.js, the stain window in orpheus.js, orphStain and the stainEnd reverter in main.js, the
+menu and sheet entries, and the tagged Boost in power-mods.js.
+
+## B7833. A Spectre's Thorns and Horrors are listed and used (2026-11-26)
+WoDX Actions. Orpheus gives Spectres their own arsenal (pp. 267-269), and WoDX had none of it. orpheus-spectres.js
+lists the five Thorns (Carapace, Claws, Envelop, Maw, Tentacles) and the eight Spectral Horrors (Chill, Flicker, Flit,
+Hive-Mind, Immolate, Manifest, Rend, Virus), each with its page and a line for each amount of Spite, in short and in
+our own words. A Spectre's Horror or Thorn (the Orpheus menu) follows p. 267: a Spectre taps its Spite rating and never
+spends it; in a scene it taps no more than its rating, and each Willpower point spent buys three more. A Thorn a roll
+reads goes on the sheet: Carapace as armour by kind (Hide 1, Scales 3, Chitin 5), Claws as Strength + 1 lethal, Maw as
+Strength + 2 lethal. Chill puts bashing harm on the effects card for each one near, a level a Spite; Immolate burns
+whoever touches it for one level more than the Spite tapped (the book's example) and makes its own Stealth harder, for
+the scene. House readings: Chill's area is the Spectre's permanent Willpower in yards, soaked as usual; Flicker, Flit,
+Hive-Mind, Manifest, Rend, Virus, Envelop and Tentacles are the Storyteller's from the card, since no roll knows who
+aims at whom across the Shroud; Immolate's Stealth difficulty is the Spectre's own.
+
+Reverse: remove orpheus-spectres.js, the spectre window in orpheus.js, orphSpectre in main.js and the menu entry.
+
+## B7834. The creed books' edges join the core 35 (2026-11-26)
+WoDX Actions. Hunter: The Reckoning's core book gives 35 edges; the eight creed books (Hunter Book: Avenger, Defender,
+Hermit, Innocent, Judge, Martyr, Redeemer, Wayward) give five more each, and WoDX had none of them. reckoning-rules.js
+now lists 39 more, read from the page images, each with its path, level, roll, difficulty, Conviction cost, book and
+page, in short and in our own words. They show in Use an edge like the core ones, and their card names the creed book
+and page. The Hermit and Wayward books give the Vision creeds their own paths, Hermit and Deviance; a hunter of another
+creed needs Vision 4 to learn them, as the books say. Each new edge has keywords for the effects card.
+House readings: the scan of Hunter Book: Innocent has no printed p. 81, so Innocence's fifth edge and the end of Bond
+are missing: Bond is listed from what p. 80 gives, and Innocence stops at four creed-book edges until the page is read.
+The Wayward scan crops its printed page numbers, so its edges cite the PDF page. The Hermit and Wayward creeds' starting
+Conviction is not set (only their paths are added); the Creed list keeps its seven. Fool's Luck is at difficulty 8 and
+Imprison's difficulty is the creature's Stamina + 3, as the pages give; the derangement other creeds take for each
+Hermit or Deviance edge is the Storyteller's from the card. Spiral's whirlwind is worked each turn (lethal levels equal to the successes to everyone within a yard and a half a success, soaked as usual); its Stamina roll to stay standing is on the card. Each new edge has a target tag for the aim panel.
+
+Reverse: remove the rows with a book (the ninth field) from EDGES, the hermit and deviance PATHS and EDGE_BOOKS in
+reckoning-rules.js, and their entries in power-keywords-lines.js.
+
+## B7835. Twelve more gates join the clean smoke set (2026-11-26)
+Tools. The clean smoke set (gate-map-extra.json "clean", run in wodx-clean after the nightly) held seven gates, so most
+features were proven only in rothenstein-wodx, where a chronicle is in play. Twelve gates that make their own scene,
+actors and cards were run in the clean world on cloud lane 9 and all passed: gatealarmbell, gatemakeresidents,
+gategatheringgift, gatefactionend, gatesummontime, gatesecondsight, gatearchetypehours, gateprowlmark,
+gatekeepanachronism, gatekinbring, gatestainclaws, gatespectrethorn (about 20 minutes together). They join the set.
+
+Reverse: take the twelve names out of "clean" in tools/lanes/gate-map-extra.json.
+
+## B7836. The core book's rotes are ready in the Cast window (2026-11-26)
+WoDX Actions. Mage 20th listed only its nine Spheres at five levels; the rotes, Adjustments and Procedures of Chapter
+Ten, Part VIII (pp. 601-611) were missing. m20-rotes.js lists all 17, in short and in our own words, each with the
+least Spheres it needs (Data as Correspondence, Dimensional Science as Spirit), the Spheres a mage may add, whether the
+book usually rules it coincidental or vulgar, and its page. In the Cast window, A rote now offers them after the
+caster's own saved rotes, only those the caster's Spheres allow; picking one fills in its Spheres, keywords and kind
+and shows what it does with its page. Saving it under a name keeps it as the caster's own.
+House readings: each rote's keywords are the nearest of the Cast window's (Talons is Shape, Right-Click is Know,
+Golden Gunman is Hasten, the Bullet-Catch is a Ward). What they cannot hold stays in the rote's text for the
+Storyteller: the hacking rolls Black Card allows, Hot-Shotting's lower difficulty, the Bullet-Catch's dodge against
+gunfire, the Dimension Bomb's Gauntlet difficulty, and every limit on the Vampiric Lawn Chair. Hot-Shotting and the
+Dimension Bomb have no near keyword and are Free Effects. How Do You DO That? is not in the book text, so its rotes
+wait.
+
+Reverse: remove m20-rotes.js, the bookRotes line in m20.js's cast and the rote note in effects.js's fieldset and wire.
+
+## B7837. How Do You DO That?'s named feats join the book rotes (2026-11-26)
+WoDX Actions. How Do You DO That? (the M20 guide to Effects) names many feats and techniques but has few rotes as such.
+m20-rotes.js now lists 96 of its named feats beside the core book's 17, in short and in our own words, each with the
+least Spheres the book gives, the options, coincidental or vulgar as the book usually rules, and its page: elemental
+tricks (Blackout!, Shooting Around Corners, the Storm-Cocoon), Energy-Work, perception, the martial arts (the
+Chi-Fire Punch, the Delayed-Death Touch, the Neo), travel, necromancy, wards, time and influence. The Cast window offers
+them as "Name (HDYDT p. N)" when the caster's Spheres allow, the same way as the core book's.
+House readings: a feat the book gives with several Sphere paths is listed under its lowest or most usual one, with the
+others under options. Headings that are rules, not feats (successes needed, paradox, resistance), are left out, and so
+are the feats the book leaves wholly to other books or charts (Ghost-Calling, the Location Portal, Moving Mountains,
+the Psychic Ward, Binding Oaths, Losing My Religion). Each feat's keywords are the nearest of the Cast window's; a feat
+with none is a Free Effect the Storyteller works from its text.
+
+Reverse: remove HD_ROTES and ALL_ROTES from m20-rotes.js and point bookRotes and roteOf back at ROTES.
+
+## B7838. A Ledger debt, boon or oath come due shows Due on both characters' sheets (2026-11-26)
+WoDX NPC and WoDX Sheets. Until now a dated Ledger entry coming due showed only as a whispered card to the
+Storyteller, so the troupe saw nothing change. An open debt, boon or oath the Ledger has announced as come due now
+marks its tie, and the Relationships tab of both people shows a small Due badge beside the other's name. Players
+see it as well as the Storyteller (the tie itself was already shown to them). Marking the entry kept, paid or broken,
+or moving its date on, takes the badge away. A change to the Ledger redraws the open sheets of the people it names.
+House reading: the badge is shown to the troupe, not only the Storyteller, because a debt everyone at the table knows
+is due is a story hook (show, don't tell); the card stays whispered.
+
+Reverse: drop the due flag from the Ledger edges in ties-rules.mjs (edges) and the wodx-tie-due span in
+extras-html.mjs (relationsHtml). For a Storyteller-only badge, show the span only when gm is true.
+
+## B7839. Cancel in the Overheard talk window leaves the scene as it was (2026-11-26)
+WoDX NPC. Pressing Cancel or closing the scene's Overheard talk window used to save the scene with overheard talk
+switched off, because the window's answer for Cancel is the button's name, not the form (#2618). Now Cancel and close
+change nothing. The new gate gateoverheardwalk drives the real trigger: a character's token walks up to two NPCs,
+first behind a wall that stops sound (nothing heard), then round its end (the exchange comes to the chat as an
+Overheard whisper, the window lists it as heard by that character, and Cancel leaves the switch on).
+
+Reverse: restore the old check `if ( !res || res.action === "cancel" ) return null;` in overheard.mjs open().
+
+## B7840. Revenant families in every era (2026-11-23)
+WoDX Creation, revenant-rules.mjs. Twenty family lines, each with the years it lives in the chronicle and the reason. The eight V20 Dark Ages families (pp. 453-454: Basarab, Bratovich, Danislav, Grimaldi, Obertus, Szantovich, Vlaszy, Khavi) and the Krevcheski of Dark Ages: Vampire p. 289 use their Dark Ages write-up before 1837; the twelve V20 Ghouls and Revenants families take over from 1837, and those with no Dark Ages write-up use it in every year. The three "other families" of Ghouls and Revenants p. 113 (Marijava, Keskinen, Katayama) have no Disciplines in the book, so any may be taken at birth. Years the books do not give are house readings (listed in docs/PENDING-REVIEW.md): the Danislav, Vlaszy and Khavi end in 1493, the Basarab by 1700, the Krevcheski become the Ducheski in 1250, the Szantovich take the name Zantosa in 1494, the Servants of Anushin-Rawan begin in 1500, the Rossellini in 1550, the Oprichniki in 1565 (the oprichnina), the Katayama in 1950. The revenant window lists only the families alive in the chronicle's year; a birth keeps the family's mark (what its weakness does) on the sheet, and the Dark Ages Grimaldi hold 8 blood points.
+
+Reverse: edit LINES, DA_FAMILIES and MODERN_FROM in modules/wodx-creation/scripts/revenant-rules.mjs.
+
+## B7841. The family weakness on frenzy and Willpower rolls (2026-11-23)
+WoDX Creation adds a WoDX Chronicle trait source: a Bratovich (both books) frenzies two harder, and a D'Habi's every Willpower roll is two harder. WoDX Actions now tags a Willpower roll in the roll window with "willpower" so effects on Willpower rolls count.
+
+Reverse: drop registerRevenant from wodx-creation main.mjs, or the willpower tag in wodx-actions buildPool.
+
+## B7842. Khavi in the sun (2026-11-23)
+WoDX Actions' hazard window: a Khavi revenant burns as a Cainite does, but the damage is bashing and is soaked with Stamina plus Fortitude at the sunlight's difficulty (V20 Dark Ages p. 454). Any other living character still takes no harm from the sun.
+
+Reverse: remove the khavi branch in resolveHazard (wodx-actions main.js).
+
+## B7843. A revenant's blood comes back a point a day (2026-11-23)
+WoDX Actions' New Night gives every revenant one blood point back from its own vitae, up to its pool (V20 p. 500), unless it is in torpor. No domitor is needed.
+
+Reverse: remove the revenant step in newNight (wodx-actions main.js).
+
+## B7844. Danislav and silver (2026-11-23)
+WoDX Chronicle's toughness reads the revenant mark, so a Danislav takes aggravated damage from a silver weapon in WoDX Combat, as a Garou does (V20 Dark Ages p. 454).
+
+Reverse: remove the B7844 lines in wodx-chronicle traits.mjs toughness.
+
+## B7845. How a revenant ages (2026-11-23)
+Pass the Years: a revenant fed true vitae by a vampire does not age; one living on its own vitae ages a quarter of the years and dies of age at 150 years plus 50 a dot of Stamina (Ghouls: Fatal Addiction p. 29). Dark Ages: Vampire p. 289 says their own vitae does not slow aging at all; WoDX takes the later book in every era (house reading). The pool still grows a point a century, held 2 lower for the Dark Ages Grimaldi. A revenant no longer gets the ghoul's "vitae lapses" change, which took its Disciplines away.
+
+Reverse: remove the rev branch in time.mjs and the revenantAges case.
+
+## B7846. Lifepaths for every family in its years (2026-11-23)
+The lifepath's revenant scenes are made from the same family lines, so a character born in 1230 can be a Vlaszy or a Khavi and one born in 1990 cannot. Lines with house years are marked house.
+
+Reverse: put back the hand list in modules/wodx-creation/data/lifepaths-splats.mjs.
+
+## B7847. The family weakness window (2026-11-23)
+WoDX Creation, "Family weakness" in the Creation window: garlic or a holy symbol shown to a Basarab is a Willpower roll at 6 (V20 Dark Ages gives no difficulty; 6 is the usual), failing which they must leave; a strong pleasure offered to a Szantovich (difficulty 6, Dark Ages: Vampire p. 289) or a Zantosa (the Storyteller's difficulty, 6 unless set) is a Willpower roll with no Willpower spent, and a failure records the addiction on the sheet; a Vlaszy swears the blood oath to a chosen Fiend (a full bond); a Rafastio sees the moon's step on Disciplines tonight. The window also names the frenzy, Willpower, sunlight and silver effects that count by themselves.
+
+Reverse: remove the revenantWeakness button in apps.mjs and revenant.mjs weaknessDialog.
+
+## B7848. What a revenant birth sets (2026-11-23)
+An Obertus or Keskinen gets the Obsession Derangement on the sheet, with the field the Storyteller names. A Kairouan, Oprichniki or Rossellini gets the family's V20 Flaw (Slow Healing, Haunted, Deathsight) as a Flaw item worth no freebie points, so the rules that read those Flaws work. A Vlaszy may be given the oath at birth or later. The window says the blood starts to flow at about 13 (Dark Ages: Vampire p. 289), and Vlaszy majority is read as 16 (house reading).
+
+Reverse: edit revenantBirth in modules/wodx-creation/scripts/states.mjs.
+
+## B7851. gatedach8 records what the swarm's turn saw after a dodge (2026-11-24)
+Gates. Nightly job 2396 failed step 5b (issue 2411): the dodge was counted (1 die, 1 success) but the bite after it did no harm at all, where 2 lethal was wanted. It fails now and then, on main too. The step now records the dodge key at the turn and after it, who was inside the swarm, the autoApply setting, what the turn returned, and the text of its bite card and damage card. The pass condition is unchanged. Not yet run in Foundry.
+
+Reverse: take why, lines, t0 and key out of step 5b in tools/gate/gatedach8.mjs.
+
+## B7852. gatespritelife records which picture the figure shows (2026-11-24)
+Gates. Nightly job 2396 failed step 3 (issue 2412): after other gates, the figure's picture stayed one frame wide (96 px) instead of the walk sheet. It passes in every PR run. The step now records whether its 15 s wait ran out and how long it took, what give returned, the token's texture path, the picture the mesh shows, the sheet it should show, and the figure's act flag. The pass condition is unchanged. Not yet run in Foundry.
+
+Reverse: put back the plain `await A.give(tok, FIG)` and the short detail in step 3 of tools/gate/gatespritelife.mjs.
+
+## B7853. gatedach8 step 5b puts the victim back inside the swarm before its bite (2026-11-24)
+Gates. The detail from B7851 named the cause on its first run (job 2414): at the swarm's turn its card said "No one inside it". The victim had left the swarm's square between step 5 and step 5b, so the bite found no one and did no harm. Step 5b now records where the swarm and the victim stand and whether the victim is inside. If it is not, the step moves the victim back to the middle of the swarm (its position only, never its hidden state) before the turn. The pass condition is unchanged. What moved the token is not yet known; the recorded positions will show it. Not yet run in Foundry.
+
+Reverse: take the before record and the vTok.update out of step 5b in tools/gate/gatedach8.mjs.
+
+## B7860. Pack totems read Dark Ages: Werewolf in the Dark Ages (2026-11-24)
+WoDX Actions. In the eras the Werewolf line already plays by DA:W (dark-ages and long-night, garou-rules basis "daw"), the totem window reads data/rules/werewolf/totems-da.json, the 12 totems of DA:W pp. 227-231 in WoDX words. Bear refuses every Garou pack (p. 193): the window says so and gives nothing. A totem DA:W does not list (Boar, Wendigo, Uktena and the rest) keeps its W20 row, marked as such, since packs outside Europe can still follow them. Ben's desk pick "fix" (splat depth desk, 24 Nov).
+
+Reverse: in garou.js totemOf, call TOT.totemFor(DATA.totems, ...) again.
+
+## B7861. Unicorn's healing and empathy ease stays on each packmate (2026-11-24)
+WoDX Actions. DA:W p. 231 makes Unicorn's -2 to healing and empathy a Pack trait; the totem grammar has no Pack trait that changes a difficulty, so each packmate has it, as in W20. House reading, logged in PENDING-REVIEW.
+
+Reverse: move the effect under pack with a new pack-difficulty reader in totem-rules.js.
+
+## B7862. Quintessence a turn without Fount stays at two (2026-11-24)
+WoDX Actions. Dark Ages: Mage gives two a turn in the Fount entry (p. 87) and three in the Quintessence rules (p. 89). WoDX keeps two: the Fount table gives Fount 1 two a turn, so three would make the first dot a loss. House reading, logged in PENDING-REVIEW.
+
+Reverse: change perTurn for fount 0 to 3 in fountLimits (mage-da-rules.js).
+
+## B7863. Sickness runs the DA:I course in Dark Ages years (2026-11-24)
+WoDX Storyteller. In the eras whose profile plays by the Dark Ages rules, plague, the flux, leprosy and consumption use DA:I p. 165: a Stamina roll each day at the book's difficulty (plague 7, flux 8, leprosy 9, consumption 10), a healer's Medicine (here a medicine taken) lowering it, five good days in a row ending it. Plague and the flux do a lethal level each bad day; consumption three lethal a week and a dot of Strength or Stamina; leprosy a dot of Appearance a month. House reading: a good day holds that day's harm off. Sicknesses DA:I does not list keep their M20 row. DA:I's St. Anthony's fire, dropsy and syphilis are not spreading sicknesses in the contagion model and are left for the fill-lists item.
+
+Reverse: in contagion.mjs people(), drop the daCourse branch.
+
+## B7864. Caerns read DA:W for Moon Bridges and sept positions to 1449 (2026-11-24)
+WoDX Storyteller. Moon Bridges reach 1,000 miles a caern level, 5,000 at level 5 (DA:W p. 169), against W20's 6,000 and 10,000 at levels 4 and 5. The caern editor offers the DA:W positions: sept leader, caern Marshall, Master of the Rite, council of elders, Gatekeeper, Wyrm Foe, Talesinger, Master of the Challenge (pp. 169-170). Office keys of both books survive a save, so a chronicle that crosses 1450 keeps its holders. The cut is 1449, as the Werewolf line's own basis.
+
+Reverse: use bridgeMiles and OFFICES again in caern-rules.mjs and power.mjs.
+
+## B7865. A Garou faction to 1449 keeps the Dark Ages sept polity (2026-11-24)
+WoDX NPC. New polity garou-sept-da (to 1449) with the DA:W seats; garou-sept runs from 1450. A faction that picked garou-sept in a Dark Ages year stands in as the DA one, as any polity out of its years does. Secrets that a sept cares about count for both.
+
+Reverse: delete garou-sept-da, set garou-sept from null, and put back the default in DEFAULTS.garou.
+
+## B7866. An oath ledger for the village (2026-11-24)
+WoDX Storyteller, new fae-oaths-rules.mjs and fae-oaths.mjs, the world setting faeOaths. Each oath keeps the five parts of DA:Fae pp. 109-110 (the fae's deal, the humans' duty, what breaks it on each side, the punishment in shame), its tier and rating (Iron 1-3, Stone 3-5, Gold 4-5), its Court and, if it rules a village, its town. An oath with a fae character on it is written onto that fae's sheet oath list (wodx-actions daFae.oaths, by ledgerId), which the Echo window already rolls as a shield; a broken oath stays on the sheet as inactive, a washed one leaves it. Breaking posts the punishment and the Court's way with breakers (pp. 67, 69, 71, 73, 74); a Spring fae pities a human tricked into it (house reading). Gold Oaths show to the village only as a custom (p. 108). The book's three village oaths (the windfall apples p. 33, the healing well p. 34, the miners' warning p. 39) are templates. Faerie food (p. 85) is a day's flag that the fae rolls read. Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: remove the two files, the faeOaths setting and the token control; drop the faerie food branches in fae-da.js.
+
+## B7867. Household helpers, the retinue, Retinue and Sprites as ties (2026-11-24)
+WoDX Storyteller. A household sprite (DA:Fae p. 183) is spurned by the Church or an unkept small oath and turns spiteful; a brownie (DA:Mage p. 194) refuses a first gift, leaves or turns murderous at the next (even odds, house reading), leaves when praised, and is mushrooms for seven days in sunlight. Only a content helper does the chores. A spiteful helper opens a Ledger consequence due in a week. A servant who tries to betray a fae master rolls Willpower at 10; one who lifts a hand against the master suffers aggravated levels, as many as the master has dots of Mists (p. 94). The Retinue and Sprites Backgrounds become Upkeep ties (30 and 7 days, house reading): untended, they lose a dot on approval.
+
+Reverse: remove the helper and retinue parts of fae-oaths*.mjs and the retinue and sprites tie kinds in upkeep-rules.mjs.
+
+## B7868. The hetman and the rising (2026-11-24)
+WoDX Storyteller. LEVER_TOWN.hetman: the hetman angered raises a town's unrest by 0.6 at once (DA:Fae p. 204; the amount is a house reading). A town's rising (wodxTown kind "rising") breaks every oath recorded as ruling that town, so its fae lose the shield.
+
+Reverse: remove hetman from LEVER_TOWN and the rising hook in fae-oaths.mjs.
+
+## B7869. Gate and tests (2026-11-24)
+tools/gate/gatefaeoaths.mjs (8 steps) and tools/harness/fae-oaths.test.mjs.
+
+## B7870. The 25 Echo effects, applied from the card (2026-11-24)
+WoDX Actions. fae-da-rules.js ECHO_EFFECTS holds DA:Fae pp. 112-113's 25 effects, five to a level (the eleven missing are Humble Fae, Paranoia, Saint Vitus's Dance, Fear of Humanity, Backlash, Cantrip Unleashed, Honest Mien, Immolation, Frenzy, Lost and the Terrible Mien). The Echo card shows the level's five as buttons for the Storyteller. Conditions for the scene: Itch and Saint Vitus's Dance +1 to all, Frozen and the Mythical Statue lose the action, Deprived Senses +2 on sight. Harm: Echo Lash 3 bashing soaked, Immolation 3 aggravated (one turn a press). Sheet: Mien Revealed and Honest Mien end the hiding; Thin Mists doubles Mists costs for the scene (spend); Humble Fae adds 3 to Willpower rolls in the roll window; Cantrip Unleashed notes the extra Unleashing on cast cards for a day; Lost is marked on the Mists window. The rest are the Storyteller's to play. Desk pick "auto" (splat depth desk, 24 Nov).
+
+Reverse: drop echoPick in fae-da.js and the readers; ECHO_PICKS was the old short list.
+
+## B7871. Village life sets off Echoes (2026-11-24)
+WoDX Interactables. VILLAGE_TRIGGERS (p. 113) match a fae's own Echo text: bells, holy ground, crosses and rosaries, iron, horseshoes, salt, clovers, mirrors, folk charms (rowan, hag stones, corn dollies), roosters, prayer. When a fae's move ends on holy ground or within two squares of someone carrying such goods, or the bells ring at 6, 12 or 18 on a scene with a house of worship (the hours are a house reading), the Storyteller gets a prompt once in ten minutes of the clock for the same thing; its button opens the Echo roll set to the Echo and the person.
+
+Reverse: remove echoesOnMove, bells and the prompt hook in wodx-interactables main.mjs.
+
+## B7872. Each Court's Echoes (2026-11-24)
+WoDX Actions. COURT_ECHOES (pp. 67, 69, 71, 73, 75) is shown on the Echo window for the fae's Court.
+
+Reverse: remove the line in echo().
+
+## B7873. An inquisitor on the Echo roll (2026-11-24)
+WoDX Actions. When the wielder is chosen, their own Willpower is rolled. An inquisitor may risk 1 to 3 Conviction as dice (DA:I p. 160's risk rule) and spend Conviction as successes (DA:Fae p. 182). Gate tools/gate/gatefaeechoes.mjs, harness fae-echoes.test.mjs.
+
+Reverse: drop the wielder and Conviction fields in echo().
+
+## B7874. The Old Grove is staffed (2026-11-24)
+WoDX Rothenstein and WoDX Storyteller. The recipe's cast makes the Grove's sept: four Silver Fang elders (Jaromír Moon-Ward, sept leader, Ahroun; Dobroslava Reads-the-Ash, Master of the Rite, Theurge; Svatopluk Stone-Watch, caern Marshall, Philodox; Bohdana Winter-Song, Talesinger, Galliard) and the Kinfolk family of the Grove farm (Hostivít, Milada, Radek), names of WoDX's own. The cast step can now make Werewolf sheets with tribe, auspice, breed and rank, and mark Kinfolk (recipe-rules castSheet). The Grove faction has its leader and seven members, and the four elders and Hostivít are anchored at the Old Grove. Silver Fangs fit the Holy Roman Empire's septs (DA:W pp. 38-47, 73). Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: drop the seven cast people, the five anchors and the faction's leader and members; CAST_TYPES back to Mortal and Vampire.
+
+## B7875. The caern's daily chores (2026-11-24)
+WoDX Storyteller. The sept window gives each Garou of the sept a share of the work of DA:W p. 167 (the kin's fields, shelters and barns, firewood, the bawn watch, the spirits, song and drumming) and a "Done today" mark. At the moot, a player's Garou who kept the share three days in four wins a point of Honor, and one who kept it fewer than one day in four loses two (p. 99), as suggestions on the approval queue. The thresholds are a house reading.
+
+Reverse: remove the chores section of sept.mjs and reckonChores in sept-rules.mjs.
+
+## B7876. The monthly moot and its business (2026-11-24)
+WoDX Storyteller. "Hold the moot" in the sept window: the Moot Rite fills the caern (Places of power), a player's Garou who stayed away gets a Wisdom loss suggested (p. 99), and the card lists the month's work, the Renown to confirm, rank challenges, lessons, the news, and the revel led by the Wyrm Foe (pp. 29-30, 169). A button on the card suggests the Honor lost for speaking without leave. Offices of the Dark Ages list (pp. 169-170) are taken (written on the caern) or refused (Glory, Honor and Wisdom suggested, p. 99).
+
+Reverse: remove holdMoot and offerOffice in sept.mjs and setOffice in power.mjs.
+
+## B7877. Rites taught by an elder for tribute (2026-11-24)
+WoDX Storyteller. A lesson names the student, the teacher, the rite, its level and the tribute; a rite above the student's Rituals cannot begin (p. 145). A week per level, each week Intelligence + Rituals; the difficulty is cut off at a page break in the book, so WoDX reads it as 10 minus Intelligence (3 to 9). A failed week costs a Willpower point to go on (none left, the lessons stop); a botch waits three full moons. The learned rite goes on the sheet as a rite Power, and Wisdom +1 is suggested (p. 99).
+
+Reverse: remove beginLesson and lessonWeek.
+
+## B7878. The news a Dark Ages sept talks about (2026-11-24)
+WoDX Storyteller. sept-rules NEWS: the ten prophecies of about 1200 that the tribes laugh at, the fall of Constantinople on 13 April 1204 that fulfils the Warders' prophecy, and the concolation the five tribes call after it (pp. 35-36, 74). Each is told at the first moot after its date. The concolation's date (1 September 1204) is a house reading.
+
+Reverse: empty NEWS.
+
+## B7879. The book's Renown awards in the Award Renown dialog (2026-11-24)
+WoDX Actions. garou-deeds-rules.js DEEDS holds the sample awards of DA:W pp. 98-99 in WoDX's words, and LITANY the thirteen tenets (pp. 31-33), each priced by the award table where it fits (a house reading; the others the sept judges). The dialog fills the numbers from a picked deed or breach when the boxes are left at 0. A loss of seven or more in one category is marked as a crime on the Renown card (p. 98).
+
+Reverse: drop the two selects and the crime line in garou.js.
+
+## B7880. Deeds seen in play raise Renown suggestions (2026-11-24)
+WoDX Actions. A player's Garou who frenzies gets a Wisdom loss suggested, and a fox frenzy a Glory loss too (p. 99); the sept window adds chores, moots, refused offices, speaking without leave and learned rites. Each goes on the approval queue as "Renown from a deed seen in play", because Renown is earned only when others hear of the deed (p. 98); approving it applies the award through applyRenown.
+
+Reverse: remove suggestDeed and its handler.
+
+## B7881. The Litany's breaches priced by the award table (2026-11-24)
+WoDX Actions. Combat the Wyrm and the caern tenet take Glory -3 (not stopping a caern being overrun); the Veil Honor -5; territory, station, the first share and respect for those beneath Honor -1; surrender and the two leader tenets Honor -3 (an unjust challenge). Mating, human flesh and sickness have no price in the table and are the sept's to judge.
+
+Reverse: set each LITANY deed to null.
+
+## B7882. Rank challenges become sept events (2026-11-24)
+WoDX Actions and WoDX Storyteller. When Renown meets the next rank, applyRenown calls wodxRankReady; the sept window lists the challenge, sets one of the ten samples of p. 101 (or the benefactor's own), and on "Passed" raises the rank on the sheet.
+
+Reverse: remove the hook call and the challenges section.
+
+## B7883. The Curses of Dark Ages: Inquisitor (2026-11-24)
+WoDX Actions. The 25 Curses of DA:I pp. 204-213 in five categories, each tied to an order (Anathemae the Oculi Dei, Interdictions the Knights of Acre, Maledictio the House of Murnau, Stigmata the Red Order, Visitations the Sisters of St. John), five a category at stages 1, 1, 2, 2, 3, in WoDX's own words (inq-curses-rules.js). The inquisitor window lists the Curses borne and lets the Storyteller give one. Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: remove inq-curses-rules.js and the Curses lines of hunter.js.
+
+## B7884. When a Curse comes (2026-11-24)
+WoDX Actions. A botched Piety roll and a botched roll on a Superior Virtue (a Virtue roll or a Blessing) roll for a Curse by themselves: one die plus the eight modifiers of p. 202, with the table's outcomes (+1 Conviction, nothing, -2 Conviction, or a Curse of stage one, two or three). A Blessing bought above the inquisitor's stage gives that stage's Curse with no roll; one learned in play (ticked in Bank Conviction) rolls (p. 203). The card offers the Curses of the stage rolled, only the order's own category for the first of each stage (p. 204), and the Storyteller clicks one. A Blessing roll counts as a roll on its Superior Virtue: a house reading.
+
+Reverse: drop curseRoll, offerCurse and takeCurse and the botch lines in hunter.js.
+
+## B7885. What the Curses do (2026-11-24)
+WoDX Actions. Curses with numbers count on the inquisitor's own rolls in the roll window and its odds line (Scent of Hyacinth, Allure of Gentle Hades, False Witness, Mark of the Beast, Boiled in Shame, Lashed in Judgment, Crowned by Thorns, Speared by Destiny). Lamb of God makes them Callous at Conviction equal to Piety; Endless Penitence stops prayer giving Conviction; Marked by the Cross bleeds when the primary Superior Virtue fails. The rest name their roll on the Curse's card for the Storyteller.
+
+Reverse: remove the Curses block in main.js buildPool and the Lamb, Penitence and Cross lines in hunter.js.
+
+## B7886. Cocytus (2026-11-24)
+WoDX Actions. When the Curse stages borne (a Judge Curse counts three) reach permanent Piety plus the Superior Virtues, the inquisitor falls into Cocytus (pp. 203-204): the card says the Nature is now the Impulse, Willpower comes back only by acting on it, every Conviction spent also leaves the bank, and the bank buys Superior Virtues only.
+
+Reverse: drop the cocytus flag and drain() in hunter.js.
+
+## B7887. The orders' benefits and drawbacks, from 1223 (2026-11-24)
+WoDX Actions. The inquisitor window offers the order's benefit and drawback in place of an Acolyte Endowment (pp. 129-139) only from the first Council of Faith in 1223 (p. 71), and for the Oculi Dei only after 1227. In play: the Knights check Piety one higher while carrying a relic, the Red Order gets three Exposure and resists the Impulse one harder while Callous, the Sisters call visions (a Willpower point, Perception + Empathy) with the Courage roll on a botch, the House of Murnau adds one to Curse rolls; the Background dots of the Murnau and Oculi benefits are noted for the player to add.
+
+Reverse: drop the benefit box, vision() and the order lines in hunter.js and ORDER_BENEFITS in inq-curses-rules.js.
+
+## B7888. Sins against God from play (2026-11-24)
+WoDX Actions. The same play events that ask a Road sin of a vampire ask a Piety roll of an inquisitor, on a card with the button: a mortal killed is the first sin (unless they kept another faith), a lie or a broken word the eighth, a theft the sixth. The theft as "a sinful impulse" (level 6) is a house reading; a disobeyed superior (level 6, DA:I Companion p. 73) is in the table for the Storyteller's use.
+
+Reverse: remove pietyPrompt, the inquisitor branch of the roll's sin event in main.js and the inquisitor kill in kindred.js.
+
+## B7889. The DA:I merits and flaws (2026-11-24)
+WoDX Chronicle. The eighteen merits and flaws of DA:I pp. 166-169 join the trait table for hunters and mortals, with their roll effects where a roll shows them (Hale, Pain Resistant, Weak Lungs, Elderly, Uncanny Logic, Sickened by the Flesh, Religious Heritage both ways, Evangelist, Blasphemous Tongue); WoDX Actions reads Ecstatic (a Blessing past three successes) and God's Judgment (Bank Conviction). Holy Aura is already in the table from The Hunters Hunted II.
+
+Reverse: remove the DA:I rows from trait-lines.mjs and "DA:I" from LINE_BOOKS.
+
+## B7890. Book 1 hunters are precursors (2026-11-24)
+WoDX Rothenstein and WoDX Storyteller. In 1197-1222 there is no Inquisition (DA:I pp. 62, 71), so Book 1's hunters are precursors: Brother Anselm as one of the lone Faithful (Faith 1), and Thibault de Montfaucon, the bishop's knight back from the Holy Land, as a crusader of Gauthier de Dampiere's kind (Zeal 1), made by the cast step with an inquisitor sheet and no order. The cast step can now write an inquisitor's record (recipe-rules hunterFlag).
+
+Reverse: drop Thibault from the cast and Anselm's sheet line, and hunterFlag in recipe-rules.mjs.
+
+## B7891. The cell's daily round and chapter under the Rule (2026-11-24)
+WoDX Storyteller. A cell window (scene controls, "The inquisitor cell") keeps each member's divine office and common meal day by day, and chapter three times a week (Dark Ages: Inquisitor Companion pp. 71-73). The week's reckoning lists who kept the Rule; WoDX counts the office and the meal on four days of seven as kept, and a player's inquisitor who kept fewer is asked for the Piety roll of disobedience, a sin at 6 (p. 73). Only from 1223, and never for a household of the faithful. Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: remove cell.mjs and cell-rules.mjs and the cell lines in the Storyteller's main.mjs.
+
+## B7892. The rector and the officers (2026-11-24)
+WoDX Storyteller. The rector is set by the Council of Faith; once the cell has served twelve months in the field it may vote in another (Companion p. 74). Officers (sub-rector, treasurer, archivist, cellarer) are voted in, and the rector may veto; with the rector gone the sub-rector leads until a new one is chosen (p. 75).
+
+Reverse: drop the rector and officers section of the cell window and its rules.
+
+## B7893. The chapter-house (2026-11-24)
+WoDX Storyteller and Actions. The chapter-house is rented or lent, never the cell's own (Companion pp. 75-77): its kind, owner, disguise, servants and lands, and its rent, which WoDX counts monthly and names on the reckoning while unpaid. The pooled Chapter-House dots go to size, security (+1 to break in a dot), Holy Ground (+1 a dot) and prisons (three prisoners a dot), never past what was pooled (Dark Ages: Inquisitor p. 155). Its Holy Ground goes on each member's sheet: prayer at the chapter-house reads it, and a member who wakes there regains two Willpower once a morning (Companion p. 98, one of the book's optional Storyteller effects, taken).
+
+Reverse: drop the house section, the sheet link (flags wodx-actions.inquisitor.cell) and the chapter-house lines of prayer and wake in hunter.js.
+
+## B7894. The cell's Flock (2026-11-24)
+WoDX Storyteller and Actions. The cell names its Flock, a congregation that prays with it and is never sent against the Enemy (Dark Ages: Inquisitor p. 156; Companion p. 77). A member with no Flock of their own prays with the cell's: prayer with the Flock reads its rating, not a typed one.
+
+Reverse: drop the Flock section and the cell Flock lines of prayer.
+
+## B7895. Retreats (2026-11-24)
+WoDX Actions. A retreat lasts a week to a month, in cloister, on pilgrimage or alone (Companion pp. 95-96). Off retreat, banking takes one point of Conviction a day (Dark Ages: Inquisitor p. 161, now counted); on retreat it may go up to the highest Superior Virtue plus its Virtue. A retreat taken for an Endowment and ended before its time is rushed: the Curse roll follows (pride, p. 96). WoDX reads "rushed" as ended early.
+
+Reverse: drop retreat and endRetreat and the bank room in hunter.js cashIn.
+
+## B7896. Sanctification of the Homestead (2026-11-24)
+WoDX Actions and Storyteller. The Companion's level two ritus (p. 116): an hour's rite, Intelligence + Holy Art at 7; each success wards the dwelling a day against anything demon-ridden or inhuman that is not invited in; a botch bars it on that house for three days. Performed from the cell window, the ward is written on the chapter-house and named on the reckoning.
+
+Reverse: drop homestead in hunter.js and the ward lines of the cell.
+
+## B7897. Confession at chapter (2026-11-24)
+WoDX Storyteller. A sin brought to chapter: confessed, the sinner is penanced by the rector and stays; hidden and found out, they are judged harder (Companion p. 80). WoDX sends them to the Council of Faith: they leave the cell, and any office they held.
+
+Reverse: drop sinAtChapter and its buttons.
+
+## B7898. The household of the faithful before 1223 (2026-11-24)
+WoDX Storyteller and Rothenstein. Before the Inquisition there is no Rule, rector or Council; a cell marked as a household of the faithful keeps the round and the house but asks no Piety rolls. Rothenstein's recipe names one: the faithful at St. Aegidius (Brother Anselm and Thibault de Montfaucon), at Father Ludovic's Presbytery with the parish as its Flock. The cell window's "Begin from the chronicle" makes it.
+
+Reverse: remove cells from the Rothenstein recipe and seed in cell.mjs.
+
+## B7899. The Crucible when a player's mortal dies (2026-11-24)
+WoDX Actions. Wraith 20th p. 281's optional rule, taken. When Combat kills a player's mortal, the Storyteller gets a Crucible card: "Rise in the Caul" makes a wraith's sheet for them (the same owners) or "Lay them to rest". The Enfant cannot tear away its own Caul until the Storyteller marks "The Crucible is lived through"; a Reaper's help is unchanged. Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: drop onDeath and crucible in wraith.js, the wodxDamageApplied hook in main.js and the Caul's Crucible line.
+
+## B7900. The Fog (2026-11-24)
+WoDX Actions. A mortal who sees the restless dead reacts by Willpower on the Fog chart (pp. 284-285): Catatonic Fear falls still, Panic and Terror flee, Berserk and Righteous Anger attack, the rest show nothing on the map. Afterward the mind rationalizes it away: every mortal in the Fog forgets (a house reading of the book's "rationalize and repress"). Children (WoDX reads them as minors) and animals are outside the Fog and remember. It replaces the plain line the witness step gave for wraiths.
+
+Reverse: drop the Fog lines in kindred.js witnessStep and the hysteria case in witness-rules remembers.
+
+## B7901. Haunts and their echoes (2026-11-24)
+WoDX Actions and Chronicle. A scene's Haunt (the Storyteller's Haunt window, or a chronicle's own in manifest.local.haunts) lowers the Shroud by its rating, never below 4, and has room for one echo for each point past that (pp. 288-290). The eight echoes are listed with their rules; Nightmarish and Forbidding roll from the Storyteller's menu: a night there (Willpower at 3 + the Haunt; failing, +1 difficulty all the next day, mounting, a success taking one off) and going in (Willpower at 3 + the Haunt; failing, they flee). Rothenstein's ruins of Altenhof are a Haunt of 4 (Nightmarish) and St Aegidius' churchyard a Haunt of 1.
+
+Reverse: drop hauntHere, haunt, hauntNight and hauntEnter in wraith.js, the haunts field in chronicle-local-rules and the Rothenstein rows.
+
+## B7902. Shelter from the Maelstrom (2026-11-24)
+WoDX Actions. In a Haunt, the storm's level less the Haunt's rating: at nothing the wraiths inside are safe; else it breaks in after the Haunt's rating in hours at the level left, and the Haunt's rating joins their soak. A Haunt holds five wraiths a level; each group of extra wraiths the size of its rating takes a level off it (WoDX counts the first extra as a whole group); a Great Maelstrom halves the hours and is not lessened (pp. 290-291). The scene's storm roll uses it.
+
+Reverse: restore the indoors-as-Haunt-1 line in wraith.js autoStorm and drop W.shelter.
+
+## B7903. What dies where souls are eaten (2026-11-24)
+WoDX Actions, Chronicle and Rothenstein. A chronicle can name places where a death goes another way (manifest.local.souls). Rothenstein names the Ashfield: what dies there leaves nothing, it is eaten (the omnibus). A player's mortal killed there gets no Crucible card and no wraith, only a card saying so.
+
+Reverse: drop the souls field and its check in onDeath.
+
+## B7904. The chantry and the commoners' talk (2026-11-24)
+WoDX Actions. The household window spends the Chantry rating on size (a small home to a castle), security (+1 to break in a point), Aura damping on the grounds (as if the Foundation were that much lower, for cabal members only) and a place in the community (Dark Ages: Mage pp. 83-84). The optional chantry flaws rule lets security go to -3 when the Storyteller allows it. With no community points the commoners trade stories: each week on the Chronicle clock a rumour about the mage starts; one point spaces it to every second week, two to every fourth, three or more stop it (a house reading of "the more points, the less damaging"). Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: drop chantry and the gossip part of weekly in mage-household.js.
+
+## B7905. The familiar's Pact and its meals (2026-11-24)
+WoDX Actions. The Pact (its terms in the player's words) and the boons the Familiar's dots buy: Backlash negation, Communication, Knowledge, Protection (pp. 85-86). It eats its rating in Quintessence a week ("Feed the familiar"). Each finished week unfed weakens it a dot (its boons count that much lower, the largest first); fed again it recovers a dot a week; weakened to its rating, it dies. A Backlash card offers "The familiar takes it" while it has a use left this story; a bad Backlash (three 1s or more) costs two.
+
+Reverse: drop familiar, feed, familiarTakes and the familiar part of weekly; the button in mage-da.js cast and onButton.
+
+## B7906. The Library and a Pillar bought with experience (2026-11-24)
+WoDX Actions. Intelligence + Library to find lore, at the Storyteller's difficulty (p. 87). "Raise a Pillar with experience" prices the dot (current x 6, a new one 10; Pillar Natural current x 5, a new one 8, p. 93), rolls the Library at 8 to take one off a success (never below 1, a house reading), records the spend on the sheet's experience and raises the Pillar. Storyteller only, as WoDX's experience spends are.
+
+Reverse: drop library and pillar in mage-household.js.
+
+## B7907. Servants and the apprentice (2026-11-24)
+WoDX Actions. Servants are commoners or magical servants (pp. 87-88). Someone working on a commoner (the Storyteller's "Someone works on a servant") is resisted by the servant's steadiness (3 to 7 by how good they are) at 6, +1 with threats, +2 with a power of the mind; turned, what they know of the household starts a rumour. A magical servant cannot be turned without strong magic; it does its one task in half the time (a house reading of "much shorter times"). The apprentice (p. 92) joins the servants: as a Merit, loyal (-2 on that roll) while taught at least every four weeks; as a Flaw, a weekly mess on a d10 of 1-3 that costs the master a Willpower.
+
+Reverse: drop servant, bribe, teach and the apprentice part of weekly.
+
+## B7908. Destiny and talismans (2026-11-24)
+WoDX Actions. A Dark Ages mage's Destiny is the book's rule (p. 85): once a story against danger to the destiny, the rating in dice at 7, a spent Willpower back a success; fulfilled, the Background goes. Such a mage's Destiny no longer banks rerolls (B3919 stands for every other line). Talismans (p. 88) are named with a level and a kind: an attuned focus (the casting window ticks "Through it, an attuned focus, -1" by itself), a one-use item (spent from the window), or a lasting wonder; their levels together may not pass the rating (a house reading).
+
+Reverse: drop destiny and talisman in mage-household.js, daMageDestiny in trait-hooks.js and the focus line in mage-da.js cast.
+
+## B7909. Degrees of Attainment and the Dark Ages: Mage merits and flaws (2026-11-24)
+WoDX Actions and Chronicle. Each fellowship's ranks (p. 37, read with the fellowships' own chapters because the scan runs the table's columns together): Ahl-i-Batin Mutasawwif, Murid, Murshid, Qutb; Messianic Voices Catechumen, Disciple, Presbyter, Exarch or Curia minister; Old Faith Initiate, Mystes, Hierophant, Epoptes (only in a circle); Order of Hermes Apprentice, Disciple, Adept, Master; Spirit-Talkers Apprentice, Shaman, Master; Valdaermen Thane, Karl, Konungr. The Storyteller names the degree; it shows on the sheet, and with another of the fellowship (the roll's "With your fellowship" box) each rank above them is -1 Social difficulty, at most -2 (a house reading). The merits and flaws of pp. 90-93 join the trait table (book DA:M); Hale, Pain Resistant, Weak Lungs and Elderly are the Dark Ages: Inquisitor rows, now open to mages. Effects: Faint of Heart on gore (+1, as Sickened by the Flesh); Indomitable +2 to intimidate or threaten them (With this person) and +1 to will-breaking powers (Dominate, Mikha-El); Arcane Heritage -2 or +2 with the fellowship; Devotion (a prayer, once a session, 1-3 Willpower past the most); Apprentice (B7907); Repulsive Practice (a watched casting starts a rumour for the Church); Arcane Madness (spells past permanent Willpower a story ask Willpower at 7; failed, +1 to every roll for an hour, a botch +2); Chicanery (shows of magic free while a Quintessence is held); Inept Channeler (each Quintessence past permanent Willpower in a scene asks Willpower at 6; failed, a bashing level, a botch a lethal one); Living Fount (once a story, the Fount at 6: -1 on the next Enigmas or Occult roll this scene); Pillar Natural (B7906); Witchwalk (the Storyteller marks its moment: a seen sign starts talk, hallowed ground +2 to everything for the scene, salt wards a person a day or wounds).
+
+Reverse: drop the DA:M rows and the four widened holders in trait-lines.mjs, the HANDLED lines, degree and the merit steps in mage-household.js, the coerce resist in social.js and the fellowship tick in trait-hooks.js.
+
+## B7911. Pull request gate runs go to the New PC first (2026-11-24)
+PC runners. The owner asked on 24 November 2026 that the New PC get priority for all new pull request runs, with the Main PC taking them when the New PC's queue is full. The New PC runs a gate set about 2 to 3 times faster than the Main PC (24 November run times: 74 to 172 gates in 16 to 22 minutes on the New PC, about 170 to 230 gates in 43 to 66 minutes on the Main PC). A new setting, prGatesPreferPeer in tools/pcq/runner.json ({statusTitle, maxMinutes 5, freshMinutes 15}), makes a runner leave a pull request's touched or every-gate run (title "[PR #n sha]", no lane named) to the runner whose status issue has that title while that status shows a free lane, is not holding, and was written in the last 15 minutes. It takes the run itself when the New PC is full, holding or silent, and after 5 minutes in any case, so no run waits on a New PC that does not pick it up. The status issue is read at most once a minute. runner.new_pc_lebrun.json clears the setting, and a runner never defers to its own status title. The Secondary PC shares the setting after its own 10 minute wait (B7761), so in practice it keeps its present behaviour. Train front jobs carry the same title and are covered too. Tested by tools/harness/pcq.test.mjs; not yet seen live.
+
+Reverse: take prGatesPreferPeer out of tools/pcq/runner.json and runner.new_pc_lebrun.json; the runner then takes jobs as before.
+
+## B7920. The thrall: Vice, Resolve, Torment and the hierarchy (2026-11-24)
+WoDX Actions. A mortal who took Resolve from a demon keeps a thrall record (flag wodx-actions.thrall): one of the seven Vices with the virtue that opposes it, Resolve and Torment (pp. 85-86, 94-96). A sin at the thrall's Torment counted two higher or above calls for Conscience at 6 (+1 with no Resolve left); a failure is a temporary point, and ten make a permanent dot. Atonement for an act of the opposing virtue costs one experience: a temporary point off, or a permanent dot into nine (pp. 98, 100). The effects of Torment (pp. 97-98): Consumption (Torment over Resolve is that many lethal levels at each dawn), Vice Addiction (Torment over Willpower: Self-Control at the Torment when the Vice calls, a botch is a sin), Vulnerability to Faith (the Faith in dice a turn, bashing for a thrall, nothing at Torment 1, Courage at the Torment to stay), and reading the Aura of Sin (Perception + Empathy at 12 less the Torment). At dawn a thrall regains a Resolve; a mage thrall rolls Foundation at 7 instead (p. 132). Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: drop thrall.js, thrall-rules.js, the thx builder, its api, clock routine and card binding in main.js, and api:thrall in profile-menus.js and theme-rules.js.
+
+## B7921. Pacts in three parts, Arcana and Taints (2026-11-24)
+WoDX Actions. A pact is "I will (or will not) do this, this often, or suffer that": Obligation + Consequence - Frequency, an abstention never rarer than 3, worth nothing at 0 or less (pp. 124-125). Sealed, it takes its value off the temporary Torment (p. 101). Failed by choice, the Consequence lands: 1 ends the pact and its Torment comes back, 2 an aggravated level, 3 a dot of the Ability named at the sealing, 4 a permanent Torment (or the Attribute named), 5 death; forced, a Willpower point as a warning. The master grants an Arcana within Torment x 10 + temporary Torment + Taints + Pacts, or lays a Taint that takes Torment off; Taints and Pacts stay within Willpower x 5 (p. 101).
+
+Reverse: drop pact, fail, invest and their helpers in thrall.js.
+
+## B7922. Rites, summoning and binding (2026-11-24)
+WoDX Actions. A rite is researched a week at a time: Intelligence + Demonology at 8 (Occult 10), one less for each of the demon's Nature, Vice and function known and three for its True Name, to the demon's Resolve + Torment; a botch ruins it and a second in a row leaves a rite that botches when spoken, which only the Storyteller hears (p. 102). Performing it rolls Wits + Demonology each hour or minute at the demon's Resolve (+2 Occult, -1 a ten helpers, -3 the True Name, 5 at least, impossible past 10) to its Resolve; a binding fails on two misses in a row or a botch, and a thrall cannot bind the master (pp. 93, 103). A bound demon obeys a day, then each dawn Wits + Occult against its Willpower at 6 until it wins.
+
+Reverse: drop research, perform and the bond part of dawn in thrall.js.
+
+## B7923. Absolution of the Damned (2026-11-24)
+WoDX Actions. An inquisitor's level 3 ritus: the thrall confesses, Intelligence + Holy Art at the Torment + 3 (10 at most); it works, and the thrall is a mortal again, at one die of lethal for each five points of Arcana (p. 133).
+
+Reverse: drop absolve and absolution in thrall.js.
+
+## B7924. The apothecary as a thrall (2026-11-24)
+WoDX Storyteller and WoDX Rothenstein. The cast step writes a thrall's record as it does a hunter's. Master Eckhart Voss is a thrall of pride at Resolve 2, Torment 3, with one weekly pact (a draught brewed for one buyer, or an aggravated level: worth 2), four Arcana (10 points: absolution costs two dice of lethal), and a binding rite for the imp Skrik, bound in the cellar.
+
+Reverse: drop the thrall in castSheet, castPlan and castFields, and Voss's entries in recipe.mjs.
+
+## B7925. Sins from play for a thrall (2026-11-24)
+WoDX Actions. The Road prompts ask a thrall by the thrall's hierarchy: a killing is a planned violation (8), in frenzy an impassioned one (7), a lie to get the better of someone a betrayed trust (5), a theft or a broken word 4, a power of the mind on a mortal intentional harm (6); a killing by a thrall and a thrall's lies and thefts on rolls now prompt. A house reading of which line names each act.
+
+Reverse: drop the thrallSin branch in kindred.js sinPrompt, the thrall killer branch and isThrall in the roll's sin check in main.js.
+
+## B7926. The Aura of Sin on rolls (2026-11-24)
+WoDX Actions. A thrall's roll offers two ticks: the Vice suits the deed (easier) or the other finds it foul (harder), by 1 at Torment 3-5, 2 at 6-8 and 3 at 9-10 (p. 97).
+
+Reverse: drop AURA_TICKS in trait-hooks.js ticksFor and the aura source in main.js.
+
+## B7927. Enchanting as a craft (2026-11-24)
+WoDX Actions. The household window's "Enchant a wonder" makes the everyday wonders of Dark Ages: Mage pp. 202-206 with the fellowship's own Pillars: a casting as any other (Foundation and Pillars, its difficulty, Quintessence to ease it and to steady a Pillar above the Foundation, Backlash with the casting's buttons). Done the local, superstitious way with the book's materials, one 1 is cancelled (pp. 203, 205). A charm is laid on a weapon on the sheet: a blessing of sharpness ignores a point of armour for every two successes, unbreakable iron strikes three harder. Anything else (elixirs, poultices, the cask, the waterskin, a divining rod) is made as an item to keep, give or use. The Pillar dots are read from a scan that blurs them (docs/PENDING-REVIEW.md). Desk pick "full" (splat depth desk, 24 Nov).
+
+Reverse: drop mage-wonders.js, mage-wonders-rules.js, the three household choices, and the backlash helper passed to the household in mage-da.js.
+
+## B7928. The elixirs in play (2026-11-24)
+WoDX Actions. "Use a wonder" gives an elixir or poultice to the mage or another: strength +2 physical dice for three days; weakness -3 dice abed four days; vigour +1 physical for a day, then -2 for two days of rest (a reverter starts the rest when the day ends); clarity +1 mental and madness +2 mental difficulty until the next full moon (fifteen days); truth +4 difficulty to lie, falsehood +4 to honest Social rolls, for the scene; heavy sleep (Incapacitated) eight hours; a leech poultice closes a wound level per success, lethal first; a dead-leech poultice a lethal level, slow rot two; fertility or barrenness thirty days (an elixir of fertility does nothing to one who knows its purpose).
+
+Reverse: drop take and useWonder in mage-wonders.js and the wonderAfter reverter in setup.
+
+## B7929. Tass (2026-11-24)
+WoDX Actions. "Harvest Tass" adds the Quintessence a creature's body gives (Dark Ages: Mage pp. 190-198): Gluttony's venom 3, Lust's garnet 2, Pride's hair 1, Wrath's spike 2, a white unicorn 1 a wound level of blood, a red unicorn's tail hair 1, a sun-struck brownie's bones 3, a child stealer's blood 3, a goblin's heart 5, ten biscuits of malicious fae blood 10, a living troll's tail 3, a bound Risen 1; ghosts, the Re'em, Sloth and a homunculus give none. A fae's blood by origin (Dark Ages: Fae p. 182): firstborn 5 living or 10 dead, changeling 2 or 5, inanimae 3 or 7; a named living fae gives once a week, a dead one once.
+
+Reverse: drop tass and harvest.
+
+## B7930. Wonders on the mage's sheet (2026-11-24)
+WoDX Actions. A charmed weapon keeps the charms it bears (flag wodx-actions.charms with the values it had), and a weapon bears each charm once; a made wonder is an item with flag wodx-actions.wonder {key, maker, successes, made}.
+
+Reverse: drop the flags; the weapon's values stay as changed.
+
+## B7931. Dark Ages: Werewolf's own merits and flaws (2026-11-24)
+WoDX Chronicle. The nine of DA:W pp. 86-89 that the W20 rows do not carry join the trait table with their page: Mixed Morph (a partial change at -2, still a Willpower), Unobtrusive, Wolf Years, Callous (+1 on pack tactics), Devil's Own (+2 with Garou who know), Foreigner (+1 on Social rolls in a strange land), Wolf's Obsession, Spirit Rapport (-1 with spirits, -2 to bargain) and Slips Sideways (a map trigger at a weak Gauntlet). Moments the roll cannot tell are tick boxes in the roll window; the rest are cards to the Storyteller.
+
+Reverse: drop the DA:W rows in trait-lines-da.mjs.
+
+## B7932. Dark Ages: Fae's merits and flaws (2026-11-24)
+WoDX Chronicle and WoDX Actions. All 30 of DA:F pp. 97-101, with page. The fae window reads six of them: Free Thinker and Stable Mind let Weaving or Mists run 4 above the other before imbalance, Delicate Soul brings it at 2; Cantrip Affinity gives one more cantrip in the Court's favoured Dominion; Unleashing Control caps the Unleashing dice at three; Echo Intolerant adds a die to an Echo's roll. The new-Echo roll counts Cherished (+1) and Feared (-1) when mortals know the tale, and Demonic (-1) with a priest by. The rest work on rolls (Angelic, Unearthly Mien, Gift of the Bard and others) or as cards.
+
+Reverse: drop the DA:F rows, the gaps, extra, control, affinity and mod options in fae-da-rules.js and faeMerits in fae-da.js.
+
+## B7933. Dark Ages: Devil's Due's merits and flaws (2026-11-24)
+WoDX Chronicle and WoDX Actions. The ten of DD pp. 98-100 (Known Name as a merit and a flaw). The thrall record reads Untainted and Unbound Diabolist from the sheet as well as the record; an Unbound Diabolist is granted no Arcana or Taints. Out of Touch is +2 on Social rolls without a guide (house reading).
+
+Reverse: drop the DA:DD rows and merit() in thrall.js.
+
+## B7934. The Dark Ages: Inquisitor Companion (2026-11-24)
+WoDX Actions and WoDX Chronicle. Its 70 Blessings (nine Orisons, the Benedictions, Investitures, Legacies, Psalms, the Corpus Lux and eight ritae, pp. 98-117) join the Blessing window with the Companion's page on their card; its 20 Curses (pp. 118-124) join the Curse roll's offers by category and stage; Lux Dei counts on Stealth and Plague of Angels on Perception. Its 26 merits and flaws (pp. 124-127) join the trait table, and four change the inquisitor rules: Divinely Favored counts -2 and Curse Prone +2 on every Curse roll, Grace keeps them from Callous until Conviction passes Piety + 2 (never at Piety 8 or more), and Order Prodigy spares the Curse for an Endowment of the order's own (the bank's new box; not for Murnau or the Red Order).
+
+Reverse: drop COMPANION and refOf in inq-blessings.js, the Companion curses and the favored, prone, grace and prodigy options in inq-curses-rules.js, mf in hunter.js, and the DA:IC rows.
+
+## B7935. Trait effects from WoDX Actions switch on in play (2026-11-24)
+WoDX Actions. Three roll-effect sources (waking behind the age, B6025; a mage's degree with the fellowship, B7909; a thrall's Aura of Sin, B7926) were added in WoDX Actions' ready hook while the chronicle's api is set only after an await in its own ready, so in a live world they never registered. They now register when the api is there, or on wodxChronicleReady. Found by gatemagehouse step 7 on the cloud lane, which passes with the fix.
+
+Reverse: register the three sources directly in the ready hook again.
+
+## B7936. Survivor, the Dark Ages Bone Gnawer Gift (2026-11-24)
+WoDX Actions. The level-five Gift of DA:W p. 131 joins the Dark Ages Gift library (Stamina + Survival at 7, a day per success) with its own effects: three soak dice and a three-die ward against poison for the time it lasts. A Dark Ages Gift with its own spec goes through the effects card as a Changing Breeds Gift does. A supernatural poison or sickness doing half is not modelled (house reading).
+
+Reverse: drop the Survivor entry in gifts-daw.json and the spec branch in garou.js useGift.
+
+## B7937. The Garou's maneuvers and pack tactics (2026-11-24)
+WoDX Combat. Hamstring, Jaw Lock, Fur Gnarl, Strike the gnarled hide and Savage (DA:W pp. 102-105) join the attack list for a shapechanger, with the book's numbers in rules.js DAW. garou-maneuvers.js writes what they leave: a crippled leg, a pin and knockdown, the gnarl flag the gnarled strike leaves out of soak, and the savage flag that makes standing Strength + Athletics at 4 + 1 a Garou. Taunt takes a die for each two successes off the foe's next attack, which spends it; Harrying is a macro that rolls the chase and takes a Willpower point from prey driven on.
+
+Reverse: drop DAW and its helpers in rules.js, garou-maneuvers.js, and the B7937 lines in main.js.
+
+## B7938. Dark Ages: Fae's Greater and Lesser Features (2026-11-24)
+WoDX Actions and WoDX Combat. The Greater Features of DA:F pp. 106-107 work while the mien shows: Armored Hide is three soak dice, Monster's Mien and Beastly Visage give horns, claws or a bite as natural weapons, and the dice and difficulties the book gives go on rolls through the chronicle's trait sources, with tick boxes for moments the roll cannot tell. The Lesser Features of pp. 104-105 are a list the sheet names. The fae window shows "At work in the mien" for the Features it reads.
+
+Reverse: drop GREATER_FEATURES, LESSER_FEATURES and the feature functions in fae-da-rules.js, faeBody in WoDX Actions' api, and faeBodyOf in WoDX Combat.
+
+## B7939. The fomori and monsters of Dark Ages: Werewolf (2026-11-24)
+WoDX Creation. The Aughisky, Lazarites, Skull Pigs and Fir Bolgs of DA:W pp. 186-189 join the Storyteller's demons window in a folder of their own, with the books' numbers, Rage and Gnosis where rated, their fomor powers as Power items (so WoDX Actions' fomor rules work on them: Regeneration, Armored Hide, Immunity to the Delirium, Poison Tumors, Footpads), natural weapons, and the Fir Bolgs' hide of four soak dice. The Skull Pig's Poison Flesh is a note for the Storyteller.
+
+The DA:Mage pp. 90-93 completeness check found all 16 rows the full read listed as missing already in the trait table (B7909), so nothing was added for it.
+
+Reverse: drop daw-monsters.mjs, gearOf and the DAW lines in dac-demons-rules.mjs and dac-demons.mjs.
+
+## B7940. Buttons that did nothing on the Crucible and Echo cards (2026-11-24)
+WoDX Actions. Found by the PC and cloud-lane gates on the splat depth branch. The Crucible cards (a player's mortal killed, and the Enfant in the Caul) were posted without the module's flag, so their buttons were never bound; they now carry it. The village Echo prompt's "Roll the Echo" button passed the fae's id, which the api did not read as an actor; it now finds the fae by id or uuid. The gates gatesept, gatefaeechoes and gatewraithdead wait as long as a busy lane needs, fix the dice by trial, link the witness's token and give their test card the flag a Rage roll card carries.
+
+Reverse: drop the flags on the two Crucible cards in wraith.js and the id lookup in daEchoFor.
+
+## B7960. A git fault on the runner keeps a pull request in the train (2026-11-24)
+PC tools (tools/pcq/train.mjs). When merging main into the front, or a member into a batch, fails, the train reads
+git's output and the unmerged paths before it aborts. A real conflict (a CONFLICT line or unmerged paths) leaves the
+train as before. A failure that git's own fatal or error lines name as a fault of the runner's machine (no identity,
+as on the Secondary PC on 19 Nov with PR 1848; a lock; permissions; disk; network) is logged with git's words, keeps
+the label and comments once per head (addresses and local paths taken out), and the runner raises a pc-alert
+("train-git") that clears once a prepare or batch build works. The same holds for fetch, worktree, checkout and the
+merge-stamp commit, and a batch hit by it stays open with the alert. The wait is capped at the train's 3 hours (on one head, or for one batch), so a
+fault misread as the runner's never holds the line for good. Any other non-conflict failure (such as unrelated
+histories) leaves with git's words. Fixes issue 2121.
+
+Reverse: in prepare() treat every failed merge as a conflict again, and drop the r.setup branch in step().
+
+## B7961. PC runner alerts are found again after a restart (2026-11-24)
+PC tools (tools/pcq/runner.mjs, jobs.mjs). Each alert body ends with a hidden mark naming the runner's host and the
+alert key (alertMark). The first time after a start that a key raises or clears an alert, the runner reads the open
+pc-alert issues (fresh, all pages) and adopts the oldest with its mark (adoptAlert), closing any others as
+duplicates. The first healthy lane check and a cool first graphics card reading after a start count as a clear. A restart no
+longer leaves the old alert open for good or opens a new one while the fault lasts. Fixes issue 2393.
+
+Reverse: remove adopt() from alert() and recovered(), and the mark from the alert body.
+
+## B7980. gatemarketgoods matches its two scenes by name (2026-11-25)
+Gates. Nightly job 2448 failed steps 2 and 3: the Kyoto step priced its good on the Moravian scene (here: moravia) and the Moravia step on the Kyoto scene (here: japan). The two scenes are made in one batch, and a batch create does not keep its order (kit rule 1, `inOrder` in tools/gate/kit.mjs). The gate now finds each scene by its name. The pass conditions are unchanged. Not yet run in Foundry.
+
+Reverse: put back `const [kyoto, brno] = await Scene.create([...])` in tools/gate/gatemarketgoods.mjs.
+
+## B7981. gate7b puts the runner back at its start before the way round the wall (2026-11-25)
+Gates. Nightly job 2448 failed "the way round the wall" and "a large NPC (2x2)": the runner stood at row 5 column 5, beside the hero on the hero's side of the wall, so its way was two squares and never went round. It starts at column 14 and no earlier step in the gate moves it, so something outside the gate moved it, as with the victim in gatedach8 (B7853). The step now records where the runner stood, whose turn it was, the scene's mode and the runner's moved flag (`runnerBefore`), and puts the runner back at column 14 (position only) before it asks for the way. The pass conditions are unchanged. Not yet run in Foundry.
+
+Reverse: take the runnerBefore record and the T.runner.document.update out of the way-round step in tools/gate/gate7b.mjs.
+
+## B7982. gateaftercare waits for the tended tokens to walk in (2026-11-26)
+Gates. Nightly job 2565 (main c4a50ffe) failed step 2 "a shared NPC's token is tended as itself": the tending had picked
+this scene's hospital, but the token stood at (16, 8), still walking there. The step waited only for the place to be
+set, not for the token to arrive. It now also waits up to 12 seconds for both tokens to stand inside the hospital
+before it checks.
+
+Reverse: take the arrived wait out of step 2 in tools/gate/gateaftercare.mjs.
+
+## B7983. gateplayerview names the chat cards it counts (2026-11-26)
+Gates. The same nightly failed step 17 "what can I do now" with 2 chat cards after Look around, where 1 is expected. The
+detail now lists each new card (speaker, flavor, text, whether it holds a roll, its flag scopes), so the next failure
+says where the extra card came from. The check itself is unchanged.
+
+Reverse: drop `which` from the step 17 detail.
+
+## B7984. One fight-end check at a time per fight (2026-11-27)
+WoDX Combat. Each turn change started its own fight-end check without waiting for the last one. When the fight ended,
+a check could still be writing the watch flag, or the next turn could be sent, while the fight was being deleted, and
+Foundry's own update handler then broke on the missing document (#2675, nightly 27 Nov). Checks for one fight now run
+in turn, a fight being ended takes no further check, and fightEnd.idle() resolves when none is running. gateautomation
+step 8 waits on it before each next turn.
+
+Reverse: drop the running and ending maps in modules/wodx-combat/scripts/fight-end.js and call checkOnce from the hook.
+
+## B7985. gatespritecheck says what the probe saw (2026-11-27)
+Tools (gates). Step 3's probe step now reports how many places the figure was drawn at, how often Foundry was
+animating it, the sprite state, and whether the token was visible, and the probe and the walk lead the step's detail
+so the job summary does not cut them off (#2598). No pass rule changed.
+
+Reverse: take the extra fields out of the probe in tools/gate/gatespritecheck.mjs.
+
+## B7986. Paperdoll's pose flags no longer stop a token's move (2026-11-27)
+WoDX Paperdoll. Foundry 14's Token#_onUpdate stops every running animation, the move included, on any update that
+carries {animate: false} (foundry.mjs 14.369, read on the New PC). Paperdoll sent its pose, look, flash, veil, carry
+and need flags that way, and a seated or working figure gets up (rise) the moment its walk starts, so the walk was
+stopped at once and the token set down at the end, never seen moving (#2598, gatespritecheck step 3). The flags now
+go as plain updates; a flags-only update has nothing to animate. A harness test fails any flags update in
+sprites.mjs that passes animate: false.
+
+Reverse: put {animate: false} back on the seven flag updates in modules/wodx-paperdoll/scripts/sprites.mjs and drop
+tools/harness/sprite-flags-animate.test.mjs.
+
+## B8000. The Main PC stops driving the merge train (2026-11-25)
+tools/pcq/runner.json has `train: false`. Ben asked on 25 November for the merge train to move to the New PC, with
+the Main PC kept as a backup driver. Only one runner may drive the train (B7202), and both PCs are running, so the move
+takes two steps. This first step turns the Main PC's train off. Once the Main PC runner has restarted onto it and its
+status issue no longer shows a "Merge train:" line, the second step (B8010) turns the train on in
+runner.new_pc_lebrun.json. Between the two steps no runner drives the train: labelled pull requests wait in line, and
+nothing is lost.
+
+Reverse: set `train` back to `true` in runner.json. Do that only while runner.new_pc_lebrun.json has `train: false`.
+
+## B8010. The New PC drives the merge train (2026-11-25)
+tools/pcq/runner.new_pc_lebrun.json has `train: true`. This is the second step of the move Ben asked for on 25
+November. B8000 turned the Main PC's train off, and this merged only after the Main PC's status issue showed no
+"Merge train:" line, so the two never drove at once. Before the move the New PC passed three checks: git user.name and
+user.email are set in its runner clone, git credential fill returns the owner's token, and D: has room for the train
+worktree. It starts its own `<home>/train` worktree and train-state.json and reads the line afresh from the labels.
+The Main PC keeps its own train folder and state as the backup driver. The watcher reads the train from whichever
+runner shows a train line (B7550), so it follows the move by itself.
+
+Reverse (the Main PC drives again): in one pull request, set `train` to `false` in runner.new_pc_lebrun.json and to
+`true` in runner.json. If the New PC is down it cannot drive anyway, so the order of the two runners' restarts does
+not matter then.
+
+## B8020. Prose that matched a book is reworded (2026-11-25)
+All modules, the system fork and docs. A full run of the 8-word overlap check (tools/books/books.mjs overlap, no cap, every published folder) found 5,280 shared runs: 696 distinct runs in 633 passages of 225 files. Each passage was read and sorted. 310 are game terms or lists (stat lines, Ability and trait lists, cost tables, book titles, power, path and place names), 13 match the owner's own Rothenstein scripts, and 107 are prose. The prose passages (123 places in 80 files) are now in WoDX's own words, with the mechanics, numbers and page references kept as the books give them; the Litany list in garou-deeds-rules.js is paraphrased. The full triage, with locations only, is in the project files (book-overlap/triage-2026-11-25.md). The runs themselves are never copied into the repository.
+
+Reverse: revert the rewording commit.
+
+## B8021. A shared run made only of game terms passes (2026-11-25)
+Tools. tools/books/overlap-terms.json lists the single words of game terms (Attributes, Abilities, Backgrounds, Disciplines, Spheres, tribes, health levels and similar) found in the term passages of B8020, leaving out stop words and common English words. A shared run of 8 words passes when every word is a number or on that list, so stat lines and trait lists never fail.
+
+Reverse: delete the words from overlap-terms.json; those runs then fail until allowlisted.
+
+## B8022. Names and titles pass by hash (2026-11-25)
+Tools. tools/books/overlap-allow.json keeps the SHA-256 (first 16 hex digits) of each shared run that a person checked and found to be a name, title or list but that B8021 does not cover (92 runs from the B8020 triage), with where it was first seen. No book words are kept, so the file cannot itself match a book. Books under ownBooks (rothenstein-scripts/, the owner's own writing) are not read. `overlap-gate.mjs --allow "<why>"` adds hashes after such a check.
+
+Reverse: remove a hash; that run fails again.
+
+## B8023. The overlap check is a gate (2026-11-25)
+Tools. tools/books/overlap-gate.mjs runs the overlap check and fails on any run that is not a term (B8021) or allowlisted (B8022). It prints locations and hashes only; `--show` adds the words for the thread doing the rewrite. tools/quality-check.sh runs it on the files changed since origin/main wherever the book text is (cloud threads); GitHub's runners do not hold the books, so there it says skipped. A daily scheduled run (02:41 UTC) checks all of main against /mnt/project-files/book-text and sends failing locations to the coordinator. Harness: tools/harness/overlap-gate.test.mjs.
+
+Reverse: take the Book overlap step out of tools/quality-check.sh and switch off the daily scheduled task.
+
+## B8024. Matches with the late Wraith books are reworded or allowlisted (2026-11-26)
+All modules. The first daily overlap gate run (26 Nov, main 06d57d9) found 4 distinct runs against Wraith books whose text arrived after B8020: three prose lines (realm-places.mjs, arcanoi-gw.json, wr20.json) are now in WoDX's own words, and the fourth is the title of a novel (in world-history.mjs and four era-timelines research files), so its hash goes on the allowlist (B8022).
+
+Reverse: revert the commit; remove the hash noted "novel title" from tools/books/overlap-allow.json.
+
+## B8025. Matches from the full 1,644-book check are reworded or allowlisted (2026-11-26)
+All modules. The Secondary PC ran the overlap gate against every oWoD book (26 Nov, main 06d57d9) and found 52 distinct runs. 4 were already fixed by B8024. 32 were prose and are now in WoDX's own words, in 35 files (including the encyclopedia, Gift and power data, rules scripts, docs/DECISIONS.md and the era-timelines research files). 16 were names, trait or Ability lists, a stat line and two cost tables, so their hashes go on the allowlist (B8022), each noted with B8025.
+
+Reverse: revert the commit; remove the hashes noted B8025 from tools/books/overlap-allow.json.
+
+## B8026. Stamped release notes are found inside a train batch (2026-11-26)
+Tools. When the train stamps a pull request and then batches it, the batch's merge commits hid the commit that removed each release note, so rule 1 read the note as empty and failed the batch ("no front matter") twice for PR 2562. The look-up now uses the full history without merge commits, as the decision look-up already did. A harness test builds the batch case.
+
+Reverse: revert the commit.
+
+## B8030. Report a problem sits outside the panel's fold (2026-11-25)
+WoDX Solo. The solo panel draws Report a problem as its own button under the main one, not in the folded More part, so a player who meets a fault can press it at once (#2467). The fold's summary no longer lists it.
+
+Reverse: put the report entry back in the folded list in panel.mjs.
+
+## B8031. Only a sheet arrival made, or the assigned one, is the player's character (2026-11-25)
+WoDX Solo. characterOf takes the user's assigned character first, as before. With none assigned, it now counts only an actor the player owns by name that arrival made for that player (flags.wodx-solo.arrival.userId), and never one named "(Deprecated)". Leftover test actors the player owns no longer block Make my character (#2471). The panel also offers Make a new character when one exists; it asks first, and the old sheet is left as it is.
+
+Reverse: drop the madeFor test from characterOf in panel.mjs.
+
+## B8032. A chronicle names its own landing (2026-11-25)
+WoDX Solo, WoDX Rothenstein. A chronicle's manifest may name the scene a lone player lands on (manifest.landing, the start of the scene's name). pickLanding takes the flagged scene first, then the chronicle's named landing (with a map), then the setting left by an earlier arrival, then the town's market, the active map and any map. Rothenstein names Dolany Village, so an older pick of Market Street no longer wins (#2486).
+
+Reverse: remove landing from the Rothenstein manifest; pickLanding then behaves as before.
+
+## B8033. A new character sees a few squares in the dark (2026-11-25)
+WoDX Solo. The new character's token has basic sight of 6 squares in the scene's own units (sightRange), set again when the token is placed at the way in, in place of range 0, which left a night map black (#2475). Lights, Auspex and Gifts still add to it through WoDX Senses. The walk checks the token's sight range and that the landing's map file loads on the player's client (#2476).
+
+Reverse: set SIGHT_SQUARES to 0.
+
+## B8034. Who they are comes after the book, and is written as it is chosen (2026-11-25)
+WoDX Creation. The wizard's Who they are page follows the book page and writes each field to the sheet as it changes, with the system's own lists for tribe, breed, auspice, kith and the like (#2474, #2489).
+
+Reverse: move the page back in the wizard's order and write on Finish only.
+
+## B8035. A solo arrival's sheet is unfinished until This character is ready (2026-11-25)
+WoDX Creation, WoDX Solo. The arrival marks its sheet; the wizard's Ready button sets the mark, and until then the panel, the clock and the menu wait. A new Cainite starts with a full pool, the owner's house rule of 25 November (#2501, #2473, #2479).
+
+Reverse: drop the ready mark from newCharacterData and unfinished's marked test.
+
+## B8036. A native language from the character's region (2026-11-25)
+WoDX Creation. The language comes from WoDX Chronicle's region for where the character is from, written through Chronicle's languages (#2489).
+
+Reverse: write the language straight to the sheet again.
+
+## B8037. A refresh mid-creation opens the wizard where it stopped (2026-11-25)
+WoDX Creation (#2479). Reverse: drop the reopen at ready.
+
+## B8038. While a character is being made, only the wizard, report, pause and stuck stay open (2026-11-25)
+WoDX Solo, WoDX Actions (#2501). Reverse: drop the making() guards.
+
+## B8039. No heartbeat or hunger cue for a pool with no size or a character being made (2026-11-25)
+WoDX Atmosphere, WoDX Senses (#2473). Reverse: give heartbeat its old default max of 10.
+
+## B8040. The Storyteller ticks a wizard step on their own client (2026-11-25)
+WoDX Creation (#2496). Reverse: tick on the player's client only.
+
+## B8041. A dot added keeps the page's place; the Gender word is a hint, then a label (2026-11-25)
+WoDX Creation (#2495). Reverse: re-render from the top.
+
+## B8042. With a target, the feed window reads the vessel from the target (2026-11-25)
+WoDX Actions. A player sees the vessel's kind and tags read-only; the Storyteller may change them (#2507).
+
+Reverse: drop fixedFields and the fixed test in feed.
+
+## B8043. A vessel drained dry rolls no Stamina (2026-11-25)
+WoDX Actions (#2493). Reverse: roll whenever there is risk.
+
+## B8044. Dead or unconscious on a vessel the player does not own is set by the Storyteller's computer (2026-11-25)
+WoDX Actions. Only those two statuses pass by socket (#2484). Reverse: drop the status request.
+
+## B8045. Hunting takes the hours chosen, 1 to 12, and in solo play the clock moves by them (2026-11-25)
+WoDX Actions, WoDX Solo (#2477). Reverse: set HUNT_MAX_HOURS and drop huntTime.
+
+## B8046. Give my blood to target (2026-11-25)
+WoDX Actions. From the Kindred menu, to the targeted mortal, ghoul or animal within 1.5 squares; it uses WoDX Creation's animals.feed, which spends the point and steps the Blood Oath (#2478).
+
+Reverse: remove api:giveBlood from the menu and the API.
+
+## B8047. The Road's name heads the track; a player reads the Road, the Storyteller sets it (2026-11-25)
+WoDX Actions. A Road writes path.label "custom" with its name; older sheets are fixed once by the active Storyteller (#2480, #2481).
+
+Reverse: drop syncRoadNames and showRoad.
+
+## B8048. The area outline is an area power's only (2026-11-25)
+WoDX Targeting (#2483). Reverse: clear only on a new area.
+
+## B8049. A player lights only a light the character carries (2026-11-25)
+WoDX Interactables (#2500). Reverse: drop the heldBy filter.
+
+## B8050. The Storyteller's card list: no dead controls, older cards pressable, and a Clear (2026-11-25)
+WoDX Solo (#2482). Reverse: drop stripCardControls, drawnButton and clearedAt.
+
+## B8051. Carry the fallen lifts the body with the character's own token first (2026-11-25)
+WoDX Solo (#2488). Reverse: ask a companion only, as before.
+
+## B8052. A fight's holds and marks end with it (2026-11-25)
+WoDX Combat (#2494). Reverse: drop clearFightMarks on deleteCombat.
+
+## B8053. Each character's drawn sprite goes on its tokens as they come (2026-11-25)
+WoDX Paperdoll. A look not yet drawn waits for the sprite batch, and the save says so (#2491).
+
+Reverse: drop the canvasReady and createToken dressing.
+
+## B8054. Sun and haven: plain lines and a haven picked where the character stands (2026-11-25)
+WoDX Actions (#2502). Reverse: restore the old window from history.
+
+## B8055. Make the arrest sends the watch, on free spots in the open (2026-11-25)
+WoDX Chronicle, WoDX Storyteller. The heat card's Make the arrest calls the Storyteller's lawCome, so the watch appear by the culprit and the culprit's players choose to go with them or resist; without WoDX Storyteller the arrest is made and told. Each answer, and Let it go, leaves a line (#2487).
+
+Reverse: have the button call arrest() again; set nearPoint back to three squares to the right.
+
+## B8056. A trip takes time in solo play and lands by the door; public places have people (2026-11-25)
+WoDX Storyteller, WoDX Solo, WoDX NPC. A trip's hours (at most a fortnight, in about 60 steps) pass on the world clock in solo play. A place with no landing spot is entered by the Way back to where the traveller came from, else any Way, else a door or a public room. In solo play a public place the Storyteller never set has passers-by (#2490).
+
+Reverse: drop the wodxTravelled listener, entranceSpot, and the soloOn default in crowdOf.
+
+## B8057. A player's drag cut short by a wall walks round it (2026-11-25)
+WoDX NPC. Off a fight, on the dragging player's own client, with the NPCs' path finder; no path, and the move goes as Foundry makes it. A client setting turns it off (#2492).
+
+Reverse: remove the preMoveToken hook.
+
+## B8058. The design requests from the solo test (2026-11-25)
+Aim at replaces Targeting when the target has parts (#2509). Each condition says what it does on the sheet, and a double-click on a token the player cannot open shows a look card with how hurt they look and their conditions (#2508). A time dial (#2510). A player may ask for a trait at once; the Storyteller's approval grants it with no study and it is never approved as a small spend; the learning window says how to find a teacher (#2506). A player's WoDX Actions menu keeps the actions that do not fit the character behind Show every action (#2504).
+
+Reverse: each is one change in its module, listed in docs/PENDING-REVIEW.md.
+
+## B8059. A lifepath may begin before the common era; the Elder Powers in WoDX's own words (2026-11-25)
+WoDX Creation, WoDX Actions. Birth and turn years go down to -4000 (minus is BCE) for lines other than mortals (#2505). The 167 placeholder entries in disciplines-daw.json (the Elder Powers and the Necromancy paths) have descriptions, rolls and costs in WoDX's own words (#2499).
+
+Reverse: set the year minimum back to 1100.
+
+## B8060. The rules core is a library module, modules/wodx-rules (2026-11-26)
+WoDX Rules. Every rules file moves into one folder that Foundry serves as a module with no scripts, so the modules
+reach it with the `../../wodx-rules/...` paths they already use for each other and the harness loads it in plain Node.
+Folders follow the module a file came from (core/, npc/, storyteller/ ...), file names unchanged. No module lists it
+under relationships.requires: that would make the gate map run every gate on any rules change and ask each world to
+switch a new module on; an installed module's files load while it is off. Plan: docs/RULES-CORE.md.
+
+Reverse: move the files back with git mv and drop the folder.
+
+## B8061. The guard: no Foundry in the rules, and the package only grows (2026-11-26)
+WoDX Rules. tools/harness/rules-core.test.mjs fails a file in the package, or in any rules file's reach, that names a
+Foundry global (comments and strings left out); a package file that will not load in plain Node with Foundry's
+globals set to throw; an import from outside the package not on the `outside` list; and a rules file outside the
+package not on `notMoved` or `stay`. The lists in tools/harness/rules-core-baseline.json only shrink. One file is
+known to name Foundry, Storyteller's sept-rules.mjs (an optional randomID with a fallback); it is fixed when Storyteller
+moves.
+
+Reverse: delete the test and its baseline.
+
+## B8062. Terms and the calendar move first; Chronicle keeps re-exports (2026-11-26)
+WoDX Rules, WoDX Chronicle. terms.mjs and calendar-math.mjs move to core/ whole; calendar.mjs splits, its date engine
+and clock reading to core/calendar.mjs and only makeCalendarClass and makeCalendarConfig (which read foundry.data
+inside init) left in Chronicle. Chronicle's three files re-export the core, so the hundreds of existing imports and
+open branches keep working, and one date engine is shared (a reform set through either path is the same engine).
+tools/rules-core/move.mjs moves a module's rules files later, with git mv and every path rewritten.
+
+Reverse: move the files back and drop the re-exports.
+
+## B8063. Bundling: a rules core file belongs to the one module that uses it (2026-11-26)
+Release bundler. A file imported across packages stays out of every bundle so the browser has one copy. A rules core
+file reached by only one module, directly or through other rules core files, is bundled into that module, which is
+what happened before it moved; one reached by two or more stays out, as before. So moving files into the package
+leaves loading on slow machines as it was (bundle.mjs --check totals in each PR).
+
+Reverse: drop the owner map in tools/release/bundle.mjs sharedFiles.
+
+## B8064. Not moved: WoDX Targeting and WoDX Voices (2026-11-26)
+WoDX Rules. Targeting is dropped (solo-test design desk, item 2509) and Voices is shelved (B7134), so their two rules
+files stay in place, listed under `stay`.
+
+Reverse: take them off `stay` and run the move for that module.
+
+## B8065. All the rules files move in one step; held files after the solo-fix work (2026-11-26)
+WoDX Rules and every module with rules files. Moving one module per pull request would have cost a full PC gate run
+each, and the move is mechanical, so tools/rules-core/move.mjs moved 347 rules files from 14 modules in one change.
+Seven files the solo-fix design PR is editing stay where they are until it merges (Chronicle time-dial-rules, Combat
+rules.js, Creation learn-, lifepath- and wizard-rules, Interactables loose-rules, Solo solo-rules). Storyteller's
+sept-rules.mjs makes its own 16-character ids instead of asking Foundry, so nothing in the rules core names Foundry.
+The bundler now loads 65 more files on their own: each was reached both by a bundle and by a file loaded on its own,
+so before this it was in the browser twice (two copies of any state it kept). The download grows by about 2 percent.
+
+Reverse: run the move back (git mv each file to its module's scripts folder and rewrite the imports).
+
+## B8066. The PC gate queue copes with a very large pull request (2026-11-26)
+Tools (tools/pcq/pr-gates.mjs, upkeep). The queue job failed twice on this pull request with "fetch failed" after one to
+two minutes, while other pull requests queued in seconds. The likely cause: its check of whether only main moved since the last run read
+three versions of each of the 1,251 changed files with git, holding the script for minutes, and the next GitHub call
+then failed (the log did not name the call). The check now stops at the first file the branch changed itself (all it needs to know), and a network
+fault on a GitHub call is tried once more after three seconds, naming the call if it fails again.
+
+Reverse: drop first: true in sinceRun and the retry in api().
+
+## B8067. The held files move in the same pull request (2026-11-26)
+WoDX Rules, Actions, Chronicle, Combat, Creation, Interactables, Solo. The solo-fix design PR (2546) merged while this
+pull request waited for the merge train, so the seven files it had edited (Chronicle time-dial-rules, Combat rules.js,
+Creation learn-, lifepath- and wizard-rules, Interactables loose-rules, Solo solo-rules) and its two new rules files
+(Actions busy-rules.js, Creation kit-rules.mjs) moved here with tools/rules-core/move.mjs, not in a pull request of
+their own. Every rules file is now in the package; notMoved is empty. The move tool also takes a moved file off the
+outside list.
+
+Reverse: git mv the nine files back and list them on notMoved.
+
+## B8068. Chronicle's copies of the terms and the calendar go (2026-11-26)
+WoDX Chronicle and every module that reads the shared terms or the date engine. With every rules file in the package
+(B8067), the re-exports B8062 kept for open branches are retired: imports of terms.mjs, calendar-math.mjs and the
+engine half of calendar.mjs point at modules/wodx-rules/core, Chronicle's terms.mjs and calendar-math.mjs are
+deleted, and its calendar.mjs keeps only makeCalendarClass and makeCalendarConfig, with no export * of the core. A
+rules core test fails any import of the old paths. An open branch that still imports them fails the cross-imports
+test, which names the line to change.
+
+Reverse: restore the two files as `export * from "../../wodx-rules/core/<file>.mjs"` and the export * in calendar.mjs.
+
+## B8069. The rules package holds its own book tables (2026-11-26)
+WoDX Rules and the modules whose data it reads. The 51 files outside the package that rules files imported (the
+outside list), and the 27 more those files import, 78 in all (44 of them Creation data), move into
+modules/wodx-rules with `node tools/rules-core/move.mjs --outside`. Each keeps its path under its module: a data file
+goes to wodx-rules/<module>/data/, a script to wodx-rules/<module>/. Every import, gate URL and registry path points
+at the new place. The package now imports nothing from outside it, and the outside list in the guard baseline is
+empty, so the package can be lifted whole.
+
+Reverse: `git mv` the files back to their old paths and re-point the imports (the rename list is in this commit).
+
+## B8090. Aim at is the one control; Targeting is gone (2026-11-26)
+WoDX Combat. Aim at lists the target's parts and, in its own group, an item they hold: a large one like a shield or sword, a small one like a knife, a tiny one like a ring, at the sizes the book gives (V20 Dark Ages p. 346). A blow aimed at an item lands on it, and the Storyteller says what it does. The separate Targeting list is dropped, the owner's desk pick of 25 November (#2509).
+
+Reverse: put the Targeting select back when Aim at has no parts, and drop HELD_AIMS.
+
+## B8091. The time dial shows the date and season (2026-11-26)
+WoDX Chronicle. Under the hour the dial reads the day, month and season from the chronicle's calendar (#2510, desk pick). A failed draw is caught, so the dial can never stop Chronicle's start.
+
+Reverse: drop the date line from dialView.
+
+## B8092. A world setting makes every study faster (2026-11-26)
+WoDX Creation. Setting "learnSpeed": the book's pace, twice as fast or four times as fast. The goal in successes is cut to that share, so the weeks shrink with it. House rule: the book leaves the pace to the Storyteller (V20 Dark Ages p. 185) (#2506, desk pick).
+
+Reverse: set learnSpeed to the book's pace.
+
+## B8093. Find a teacher asks around town (2026-11-26)
+WoDX Creation. A study's source list has Find a teacher: Charisma + Streetwise or Etiquette, the better of the two, at the source's difficulty. A success names the best willing teacher in the same town who knows enough; that teacher joins the ones the character knows of. A botch costs the evening and nothing else (#2506, desk pick).
+
+Reverse: drop the find entry from chooseSource.
+
+## B8094. The look card shows what the character knows of them (2026-11-26)
+WoDX NPC. Under what can be seen, the look card lists the ties between the two, how the person is toward the looking character (or that they have not met), and up to three tales the character has heard about them (#2508, desk pick).
+
+Reverse: drop lookKnows from lookCard.
+
+## B8095. Lines that age like mortals are born within a mortal lifespan (2026-11-26)
+WoDX Creation. Mortals, mages, werewolves, hunters, changelings, demons and the Orpheus line can't be born more than 70 years before the chronicle's year; vampires, ghouls, revenants, wraiths, mummies and Kuei-jin keep the range back to 4000 BCE. The owner's call of 25 November (#2505).
+
+Reverse: set MORTAL_LIFESPAN to the full range.
+
+## B8096. Unlit interiors are dark; a few squares of sight out of doors (2026-11-26)
+WoDX Solo, WoDX Senses. A player's basic-vision token sees 6 squares out of doors and none indoors; a lit room, a carried light and the token's own light still show, as Foundry draws lights in view. The seat fits the range when the token stops somewhere new. A power's darkvision or a range set by hand is left alone. The book: a Cainite with no powers sees like a human, pitch dark adds 2 to difficulty (V20 Dark Ages p. 346), and Eyes of the Beast sees in it (p. 240) (#2475).
+
+Reverse: drop the updateToken hook and use sightRange alone.
+
+## B8097. Action priority: a busy character can't start a lesser action (2026-11-26)
+WoDX Actions. Feeding, being fed from, a clinch and trading take a character up. While taken up, an action starts only if it ranks higher or the busy kind lets it through (stopping, defending, breaking free, frenzy). The other one is taken up too: no one trades with a vessel while it is fed from. A record older than 15 minutes counts as gone. The owner's ask of 25 November; a feeding lasts its turns at up to three points a turn (V20 Dark Ages p. 341). Clinches are named but not wired yet.
+
+Reverse: make refuseBusy return false.
+
+## B8098. Items carry tags: station, style, material, trade and where (2026-11-26)
+WoDX Library. Clothing, tools, arms and coin goods carry station (peasant to noble), style, material and, for tools, whose trade they serve, with 27 new place rules; 181 gear names carry a station. Character creation can build a region's kit from them later. The 2,039 goods and 389 gear are kept, not rewritten, the owner's call of 25 November.
+
+Reverse: drop goods-tags.mjs from goods.mjs.
+
+## B8100. A new character, a new NPC and a kept figure or look ask for their sprite by themselves (2026-11-26, #2491)
+WoDX Paperdoll. B8053 put a drawn sprite on its tokens, but a character with no drawn sprite yet waited until someone ran the sprite batch, so new characters and NPCs stayed plain pictures and a kept figure changed nothing (the solo test). Now, with the world setting "New and changed characters get their sprite by themselves" (on), the Storyteller's computer asks the PC sprite drawer (B6144) half a minute after the last new actor or kept figure or look; many changes close together make one request. The drawer draws only the new and changed characters, and when it is done the scene in view puts the new sprites on, and later tokens take them as they come (B8053). Asked this way the game shows no notice unless something was drawn.
+Reverse: set the setting off, or remove the createActor hook and askSoon in sprites.mjs and its call in main.mjs.
+
+## B8101. The solo world is the one that draws, and no gate lane does (2026-11-26)
+PC job runner. A gate makes characters, and with B8100 each would start a drawing on a gate lane, so runner.json's spriteData is now empty and the New PC's (runner.new_pc_lebrun.json) names only the solo world, D:/WoDX/FoundryData-solo. The New PC's python is its system Python 3.12 (%LOCALAPPDATA%/Programs/Python/Python312, numpy and Pillow already there); a runner whose Python is missing says so once in its log and draws nothing. gatespritecheck turns the new setting off while it runs and checks the ask with it on, taking the ask back before it is sent.
+Reverse: put the lane folders back in spriteData.
+
+## B8120. A starting kit chosen inside a budget (2026-11-26)
+WoDX Creation. The wizard's What they carry page suggests a kit from the character's station, land and Abilities: the clothes they stand up in (free, as the book says a character with no Resources still has enough clothing to get by, V20 Dark Ages p. 181), the tools of the trade their best Ability points to, a weapon for a fighter and the small things anyone carries. The player drops or adds things; bought things come out of one month of the Resources allowance, a house rule, and what is left goes into the purse. Everything is checked against what is in use in that land and year. The owner's desk pick inv1 of 26 November.
+
+Reverse: drop the kit page from pagesFor; Ready then takes nothing.
+
+## B8121. An NPC's things are made the first time someone deals with them (2026-11-26)
+WoDX Creation and Actions. An NPC who carries nothing gets the kit of their station and land the first time a character deals with them through the NPC menu, cut to what their purse allows: under a week's wage keeps the clothes and one thing, under a month's keeps half. The things are kept from then on. Off-screen life (purses, shop tills, the fates of time jumps) runs on coin and never reads what an NPC holds, so making the things late changes nothing that went before. Desk pick inv2, approved with that reading.
+
+Reverse: drop the ensure call in social.js withPerson.
+
+## B8122. Drop and Pick up on the sheet; piles show an icon per kind (2026-11-26)
+WoDX Sheets and Interactables. Each thing on Possessions has Drop, which puts it on the pile at the character's feet (a container with things in it still goes down as a box). Pick up lists what lies on the character's square and the eight around it; the player ticks what to take, or takes everything, and each thing comes back as the item it was. A player's pick-up goes through the Storyteller's computer, and taking from someone else's pile counts as taking from their container. A pile is drawn as one small pixel icon for each kind of thing in it (weapon, armor, clothing, coin, food, drink, tool, light, paper, bag, other), at most four, until the object art is drawn. Desk pick inv3.
+
+Reverse: draw piles with heapOf again, and point Drop back at the box.
+
+## B8130. A clone refuses a push to a pull request in the merge train (2026-11-26)
+Tools. Of the 32 pull requests the train ejected from 17 to 25 November, 9 left because of a push while labelled: 3 were
+the train's own commits (fixed by B7390), and 6 were threads that pushed a fix or merged main after labelling. A
+pre-push hook (tools/git-hooks/pre-push.mjs) now asks GitHub for the branch's open pull request and refuses the push
+when it carries `merge-train`, saying to take the label off first. Commits that all carry `Merge-Train: yes` (the
+train's) go through, `WODX_PUSH_GUARD=off` passes one push, and a push GitHub cannot be asked about goes through, so
+the guard never blocks work offline; the train's own eject (B7332) still catches what it misses. review.mjs, claim.mjs
+and merge-stamp.mjs set `core.hooksPath` to tools/git-hooks on first run (only when it is unset), so each thread's
+clone has the guard before it labels.
+
+Reverse: `git config --unset core.hooksPath` in a clone, or take the installHooks calls out of the three scripts.
+
+## B8131. Review-list rows are fragments, stamped at merge (2026-11-26)
+Tools. Of the 13 pull requests the train ejected for a merge conflict from 17 to 25 November, docs/PENDING-REVIEW.md
+clashed in about 8 of the 11 whose files could be read, because every branch appended rows to the same table end and
+the daily auto-approval moved rows on main. A branch now writes its rows in changes/pending-review/<name>.md, one
+four-cell table row per line; merge-stamp checks each row (four cells, a date first) and appends them to the end of
+the Waiting for review table, skipping a row the table already holds. docs/PENDING-REVIEW.md joins the files the
+stamp writes, so it needs no file review of its own.
+
+Reverse: write rows into docs/PENDING-REVIEW.md by hand again and drop the pending-review branch of readFragments.
+
+## B8132. The train settles conflicts in the review list and generated files (2026-11-26)
+Tools. When main does not merge in cleanly and every conflicted file is docs/PENDING-REVIEW.md, docs/FEATURES.md or
+the api-paths fixture, the train settles them itself instead of ejecting: the review list is main's file plus the
+table rows the branch added (rows main moved to an approved section stay there), docs/FEATURES.md is written again
+from registry/features/, and the api-paths fixture is main's (the stamp writes it again). The merge commit keeps the
+`Merge-Train: yes` trailer. A pull request GitHub calls unmergeable is now prepared rather than ejected at once, and a
+conflict in any other file still ejects it, now naming the files. It changes tools/pcq/train.mjs outside the PC helper
+because the coordinator asked this thread to fix the train's ejects ahead of other work (26 November).
+
+Reverse: put back the "leave" for mergeable false in decide() and empty SETTLED in tools/pcq/train.mjs.
+
+## B8133. Label for the train only on green checks (2026-11-26)
+Tools. Two pull requests left the train on red checks from 17 to 25 November (1836 and 2272; on 2272 one harness test
+failed on the head). The train cannot tell a thread's red head from one main broke, so the rule is on the thread:
+label only once `checks` is green on the head and merge-stamp --check lists nothing but fragments to stamp
+(docs/WORKFLOW.md, section 6). The gate side needs no change: since 21 November a gate that fails only on order or
+fails on main too already passes the gate status (B7441, B7521), and the recheck asymmetry of #2163 was fixed on 20
+November (B7540).
+
+Reverse: take the sentence out of docs/WORKFLOW.md, section 6.
+
+## B8134. The push guard never stops the train's own push (2026-11-26)
+Tools. At 05:59Z the train ejected PR 2568 because the push guard (B8130) refused the train's own merge-and-stamp push:
+the guard read every commit new to the branch, and a merge of main brings main's commits, which never carry the
+train's trailer. The guard now reads first-parent commits only (the merge and the stamp, both with
+`Merge-Train: yes`), and the train pushes with `--no-verify`, so the guard is for threads only. The runner's PCs got
+the hook because merge-stamp set core.hooksPath in the runner's clone.
+
+Reverse: drop `--no-verify` from the pushes in tools/pcq/train.mjs and `--first-parent` from newMessages in
+tools/git-hooks/pre-push.mjs.
+
+## B8140. Menus show what fits (2026-11-26)
+WoDX Actions. The quick check menu leaves out a check the character could not make: a check with a first year (computer use from 1950) is hidden before it, and the exorcism and domain checks show only for a character whose traits fit them. The Storyteller still sees every check. Desk pick d2504, issue #2504.
+
+Reverse: drop the fitsYear filter in quickCheck and the two FITS rows.
+
+## B8141. A lifepath fits the character's land (2026-11-26)
+WoDX Creation. A lifepath option tied to Moravia or a Czech place is hidden when the character has a region flag for another land. Options with no region show everywhere. Desk pick d2505b, issue #2505.
+
+Reverse: let optionShown return true for every option.
+
+## B8142. Setting hints in one plain line (2026-11-26)
+All modules. About 110 long setting hints are cut to one plain line that says what the setting does; the detail stays in the docs. Desk pick d2503, part of issue #2503 (action and card texts follow).
+
+Reverse: restore the old hint texts from git history.
+
+## B8143. NPCs move a believable distance, in and out of a fight (2026-11-26)
+WoDX Combat and NPC. In a fight, the Storyteller's drag of an NPC stops at the running speed, as a player's does; holding Alt moves it further. Out of a fight, a routine walk covers what the walking pace (V20 Dark Ages p. 333, 7 yards a turn) reaches in the seconds the clock moved, a turn being three seconds (p. 343), and goes on at the next tick. A reaction (an alarm, a call, walking up to someone, a chase) goes three turns at a run, as running away already did. The owner picked "both" on 26 Nov. Issue #2485.
+
+Reverse: pass no yards to walkTo and walkToRegion, and drop the gmHand check in the movement limit.
+
+## B8144. The clothes of 1197 Central Europe (2026-11-26)
+WoDX Library and Creation. 22 garments the goods list lacked: braies, a coif, leg wraps, a dyed tunic, the bliaut, a corded mantle, a ring brooch, a shoulder hood, felt and straw hats, the pointed Jewish hat, ankle and riding boots, a fur-lined over-tunic, a sheepskin coat, a linen veil, a silk headband, Slavic temple rings, a tablet-woven belt, hose garters, an alb and a work smock. Each carries station, style and material tags and WoDX's own description. Before 1800 a starting kit picks the period's own clothes before the loosely dated borrowed list. The owner's Tags desk note, 26 Nov.
+
+Reverse: remove the 22 rows and the year preference in suggestKit.
+
+## B8160. gatefateswake: a one-year Pass the years wakes a sleeper, run by name off the train (2026-11-26)
+WoDX NPC's off-screen lives wake an NPC whose torpor has run out when the clock jumps. No control moves the clock
+by less than a year (Pass the years takes whole years), so the gate drives the one a Storyteller uses: the Creation
+window's Pass the years, one year, with every character's own changes unticked, then Yes. The world is released at
+the question, because a skip in a held world runs no skip hooks. The gate checks the sleeper's sheet, which shows the
+Torpor condition before and not after, and that the sleeper's torpor record is cleared. Should the jump make the
+Off-screen lives card, the gate presses Approve on it in the approvals queue.
+A one-year Pass the years usually makes no card at all: off-screen lives count a year as 365.25 days and a calendar
+year is 365, so it takes the short path that only wakes sleepers (#2627, left for its own fix).
+Because every module's year work runs, the gate takes about 20 minutes on cloud lane 9 and every character is put
+back afterwards. It is listed in notGates, so neither the train nor the nightly run picks it. It is run by name on a
+New PC lane when nothing else is waiting.
+
+Reverse: delete tools/gate/gatefateswake.mjs, its notGates and timeouts entries in tools/lanes/gate-map-extra.json,
+and the gated step on npc.fates in registry/features/wodx-npc.json.
+
+## B8161. A skip of 360 days or more counts as a year for off-screen lives (2026-11-26)
+WoDX NPC. Off-screen lives counted a skip as a year or more only from 365.25 days, but Pass the years moves the clock
+by calendar years, and a calendar year is 365 days unless it crosses 29 February. So a one-year Pass the years
+usually made no Off-screen lives card and only woke sleepers (#2627). A skip of 360 days or more now counts (room for the few hours a running clock moves between the plan and the skip)
+(fates-rules.mjs isLongJump), so a one-year Pass the years brings the card: Embraces, deaths, diablerie, Rank and
+Arete for supernatural NPCs, and the wakings with them.
+
+Reverse: make isLongJump compare against 365.25 days again (LONG_JUMP_DAYS) (YEAR from wodx-chronicle terms.mjs).
+
+## B8170. Merge train batches hold up to five pull requests (2026-11-26)
+Repository workflow, the owner's choice ("You have my approval to go from 3 to 5 per batch", 13:12Z), once the eject
+fixes (B8130-B8134) had merged. BATCH_MAX in tools/pcq/train.mjs goes from 3 to 5, and the runner's default
+(`trainBatch` unset in runner.json) now follows BATCH_MAX instead of its own 3. The train looks up to 10 pull requests
+behind the front for members (BATCH_LOOK, was 6), so a line with a few ineligible ones can still fill a batch. The
+halving retry is unchanged: a red batch of five is followed by at most three, then two, then the front alone.
+
+Reverse: set BATCH_MAX back to 3 and BATCH_LOOK to 6, or set "trainBatch": 3 in runner.json.
+
+## B8171. The clean world copy holds WoDX Chronicle's Roll Tables (2026-11-26)
+Repository workflow. On lane 9 the clean smoke set failed gatethreads step 8 (the guest beat's Undo) and gatepod step 2
+(the court card's button) after gatecleanworld, while both passed alone. setup-clean stopped the lane right after
+Start a chronicle, before WoDX Chronicle's table install (1.5 s after start-up) had written its Roll Tables, so the
+clean copy held 133 of 1,111. Every gate's sign-in then made about 420 tables again and run-gate deleted them after,
+which kept the box busy into the next gate, and the two clicks landed after their fixed 800 ms wait. setup-clean now
+awaits api.gen.installTables() and says how many tables the world holds; on lane 9 gatecleanworld went from 191 s to
+92 s and gatethreads from 170 s to 72 s with no leftover documents. gatethreads step 8 and gatepod step 2 also wait up
+to 8 s for the result instead of a fixed 800 ms, and run-gate names the collections of the leftover documents it
+deletes. A lane made before this needs `lanes.mjs setup-clean --lane N --again` to get the tables.
+
+Reverse: drop the installTables wait in lanes.mjs setup-clean and the two until() waits.
+
+## B8172. A head whose gates passed is not gated again when the pull request is marked ready (2026-11-26)
+Repository workflow. pc-gates.yml runs on ready_for_review and title edits as well as pushes, and pr-gates.mjs only
+looked for a passing wodx/gates status on the pull request's earlier commits (the commit list leaves the head out),
+so marking a draft ready queued the full touched gates again on a head that had just passed them: PR 2637 (#2657
+after #2655), PR 2660 (#2664 after #2661) and PR 2662 (#2668 after #2663) on 26 November. pr-gates.mjs now reads the
+head's own statuses first and queues nothing when its wodx/gates is green. A run started by hand (workflow_dispatch)
+still queues.
+
+Reverse: drop the headPassed check in tools/pcq/pr-gates.mjs main().
+
+## B8180. The Actions menu in plain words (2026-11-26)
+WoDX Actions. Every action's description (on hover, and on its line in Beginner view) is one plain line saying what happens when it is used, with no page references or book names; those stay on the cards. Sixteen button names that were two terms with a slash, or a bare list, now say what the button does (Make a roll, Hurt by fire or a fall, Sneak or stalk). Game terms that are on the sheet (Willpower, Road, Discipline, Gnosis) stay as they are. Desk pick d2503 ("now": module by module, solo-facing first, a before-and-after list each), part of issue #2503.
+
+Reverse: restore the old DESC entries in theme-rules.js and the old labels in profile-menus.js from git history.
+
+## B8181. The last settings in plain words (2026-11-26)
+Nine modules. Twenty-two settings that still had a long name, or a hint with book pages, soak numbers or technical words, are reworded to say plainly what they do, and the solo panel's More line is short. The other modules' menus and option lists already name each choice in a few plain words and stay as they are. Desk pick d2503, the last part of issue #2503 after B8142 (setting hints) and B8180 (the Actions menu).
+
+Reverse: restore the old names and hints from git history.
+
+## B8190. One status file, built by script (2026-11-29)
+Tools. Ben (29 November 2026): every status answer is read from one file generated by script from the manifests, gate
+results, pull requests and proof bundles, so the same question gets the same answer. `tools/autonomy/status.mjs` reads
+MANIFEST.tsv, INTAKE-LOG.tsv, the overlap SUMMARY.tsv, the pc-status branch's all.json, open pull requests with their
+checks, wodx/gates and wodx/merge-rules results, open pc-job and pc-alert issues, the newest nightly-gates issue and the
+proof bundles, and writes STATUS.json, STATUS.md and a public copy with no local paths. It records each source's
+sha256 and a content hash over them, so the hash only changes when a source does. A source it cannot read is reported
+as not readable with the reason, never filled in. It does not call any book text clean: that rule waits on Ben's
+decision A. It reads a doubled byte-order mark on a header correctly (the fault that refused 7 re-OCR books on
+29 November). The 15-minute scheduled task that runs it needs Ben's own words and is not part of this change.
+
+Reverse: delete tools/autonomy/status.mjs and tools/harness/autonomy-status.test.mjs.
+
+## B8191. Proof of done: bundles and a verifier (2026-11-29)
+Tools. Ben (29 November 2026): every job writes a proof bundle and a job is done only when a verifier on the PC passes
+it, whatever any message says. A bundle (proofs/<yyyy-mm>/<id>.json, or D:\WoDX\proofs for PC-only work) lists the
+job's class, tier, plan, PC, times, every input and output with its sha256, every check with its exit code and a hashed
+log, every book page opened with the book's manifest hash, and every claim with its label. `tools/autonomy/proof.mjs
+verify` passes it only when every hash still matches, every check the job class requires (registry/autonomy.yaml) is
+there and passed, checks marked rerun pass again from the class's own command (never a command from the bundle), the
+plan carries Ben's approval record (message id, time, words), every opened page is in a manifest book whose hash still
+matches and passes the clean rule, and every claim and every number in the report carries a verified, inferred or
+not-checked label (Ben, 29 November 2026). Until Ben takes decision A the clean rule is unset, so any bundle that opened
+a book page fails with that reason. It writes <id>.verdict.json beside the bundle, which the status file counts.
+registry/autonomy.yaml is written in the JSON form of YAML, so it is read without a YAML library.
+registry/plans/autonomy-framework.json records Ben's approval of this build (message id and words).
+
+Reverse: delete tools/autonomy/proof.mjs, registry/autonomy.yaml, registry/plans/ and the test.
+
+## B8192. Tiers by fixed rules (2026-11-29)
+Tools. Ben (29 November 2026): a script assigns every job its tier from fixed rules, not Claude's judgment.
+`tools/autonomy/tier.mjs` reads a git diff (or a job file of actions and paths for PC work) and the "tiers" rules in
+registry/autonomy.yaml, and prints GREEN, AMBER or RED with every rule that decided it; the highest wins. RED: deletes
+outside the delete rule, Live changes, installs, reboots, scheduled-task changes, private LoRAs leaving a PC, security
+settings, and any change to the rules, plans, standing plans, spot-audit state or overlap allowlists themselves (so no
+thread can loosen the rules it is judged by). AMBER: gates, CI, the PC and release tools, world data, book-derived data,
+the system, deleted files, a new module, more than 15 files or 400 changed lines, an unknown action, or no approved plan.
+GREEN only inside an approved plan whose scope covers every changed path. A spot-audit suspension turns GREEN into AMBER.
+It also says whether the named plan covers the tier: AMBER needs an approval record; RED needs Ben's words naming each
+RED rule ("allowsRed" in the plan's approval). It reports and does not block by itself; the merge wiring acts on it.
+
+Reverse: delete tools/autonomy/tier.mjs, its test, and the "tiers" section of registry/autonomy.yaml.
+
+## B8193. Citation gate: the cited page must be clean and about the line (2026-11-29)
+Tools. Ben (29 November 2026): a merge gate checks that the cited page actually supports the rule.
+`tools/autonomy/cite-gate.mjs` runs on the Main PC against D:\WoDX\book-text and its manifest. It finds every page
+reference on the lines a change adds, with the page-reference audit's rules (tools/audit/ref-rules.mjs: book names,
+printed and pdf pages, Encyclopaedia offsets), and gives each one verdict: agrees (clean book, known page, at least 34%
+of the line's keywords on that page or the next or previous one), no-book, unclean (the clean rule fails, or is not
+set: Ben's decision A), or check (no offset known for a printed page, blank OCR, too few words, too little support,
+or a bare page that fits two readings more than 2 pages apart, which must be pinned). Only agrees passes. It proves the
+page is clean text on the line's subject; it does not prove every number, which the book-number check does for rule
+rows. Book ids the audit uses that differ from the manifest's are mapped in tools/autonomy/cite-books.json only where the
+file's own first page names the book (4 so far); 14 stay unconfirmed. `--enforce` is left off until Ben takes decisions
+A, B and E. `--preview strict|loose|none` shows what a clean rule would do without enforcing it.
+
+Measured on 29 November 2026 over every module and docs file (8,370 page refs): with the strict or loose rule, 415
+agree, 5,358 are unclean (their books are not graded), 2,393 name no book the manifest holds, 204 need a check. With no
+clean rule at all: 3,015 agree, 2,962 need a check, 2,393 no-book. The gate judges added lines only, so these are the
+size of a backfill, not of one pull request.
+
+Reverse: delete tools/autonomy/cite-gate.mjs, cite-books.json, its test and the "cite" entry in registry/autonomy.yaml.
+
+## B8194. The newest review verdict is picked by time, not by file order (2026-11-29)
+Tools. Merge rule 3 took a file's last review entry in the order the review files were read, which is by file name. A
+branch carrying several review files (a stacked branch, or one renamed) then failed whenever a later-named file held an
+older verdict for the same file: the autonomy citation branch failed this way on registry/autonomy.yaml although its own
+review was current. tools/release/merge-rules.mjs now takes the entry with the latest "at" time (every entry review.mjs
+writes has one), and falls back to read order for entries without it. tools/harness/merge-rules.test.mjs covers both
+orders.
+
+Reverse: restore `const it = mine.at(-1);` in reviewProblems.
+
+## B8195. One daily digest, built from the status file and the proofs (2026-11-29)
+Tools. Ben (29 November 2026): one daily digest of about five minutes: what ran, what passed, what failed, and AMBER
+plans waiting. `tools/autonomy/digest.mjs` reads only the status file, the proof bundles with their verdicts and the plan
+records. It lists the last day's jobs (passed, failed with the verifier's first reasons, not yet verified), every plan
+or standing plan with no approval record, every job that is RED and needs Ben's words, and health lines (book overlap,
+nightly gates, failing pull requests, PC alerts, stale PC readings, ungraded books, unreadable sources). `--issue`
+rewrites a GitHub issue "Daily digest" (label autonomy-digest); the daily scheduled task that runs it needs Ben's words.
+
+## B8196. Weekly spot audit: 10 random done items, and GREEN suspended after two failures (2026-11-29)
+Tools. Ben (29 November 2026): weekly, the PCs re-check 10 random done items against the source and report the hit
+rate; more than one failure drops all GREEN jobs to AMBER until the cause is fixed. `tools/autonomy/spot-audit.mjs`
+takes the bundles whose verdict passed, picks up to 10 with a seed drawn when it runs (so no job can know whether it will
+be picked) and writes the seed and the pick into its report (so the pick can be replayed with --seed). Each is verified
+again from scratch with today's files, plans, rules and manifest. More than one failure writes greenSuspended to
+D:\WoDX\status\autonomy-state.json, which the tier script now reads beside registry/autonomy-state.json. The audit never
+lifts a suspension (Ben's decision F says who may).
+
+## B8197. Standing plan drafts (2026-11-29)
+Tools. Six standing plans are drafted in docs/autonomy/standing-plan-drafts with no approval (outside the registry, so a draft can never pass for a plan; an approved one moves to registry/standing-plans, a RED change): re-OCR intake, nightly overlap,
+nightly gates, merge train, status file and digest, and the spot audit. Each names its PC, job class, commands,
+schedule and checks. None is approved by Claude; the digest lists each one as waiting until Ben approves it by his own
+words, recorded in its approval field. Job classes gates-run and spot-audit are added to registry/autonomy.yaml.
+
+Reverse: delete tools/autonomy/digest.mjs and spot-audit.mjs, their test, registry/standing-plans/, the two classes,
+and restore loadState in tools/autonomy/tier.mjs to read the repository file only.
+
+## B8198. Book gates as one wodx/books status, and merge rule 6 behind Ben's switch (2026-11-29)
+Tools. Ben (29 November 2026): every merge passes the book-overlap gate, the reading-order check on any book text used
+and the citation gate, run on the PCs. GitHub's runners hold no book text, so the overlap check there always skipped.
+`tools/autonomy/books-gate.mjs` runs on the Main PC against D:\WoDX\book-text for a pull request's head and posts one
+commit status, wodx/books. It fails on overlap runs that are new against the merge base (the runs already on main stay
+on the reword pass's list instead of blocking every branch), and on citation refs that do not agree once
+registry/autonomy.yaml cite.enforce is true. The reading-order check is the clean rule's per-page test: a cited page
+counts only when its book's reading-order grade passes and the page is not on that grade's flagged list. The status
+description holds counts only, never book words.
+
+Merge rule 6 in tools/release/merge-rules.mjs needs a success wodx/books on the head when registry/autonomy.yaml
+books.required is true. The switch is read at the merge base, so a branch cannot turn it off for itself, and it ships
+false: turning it on is a RED change for Ben, once the Main PC posts the status on a schedule (a scheduled task, also
+his call). While the status has not come in the result is pending, as for the PC gates. The upkeep warning now also
+watches tools/autonomy/.
+
+Measured on 29 November 2026 (dry run, nothing posted): #2697 success, no new overlap; #1727 failure, 1 new overlap
+run, 3 citations unclean.
+
+Reverse: set books.required false (it ships false), or delete books-gate.mjs, booksVerdict and rule 6.
+
+## B8199. Pending review and the book tools follow the 29 November rules (2026-11-29)
+Tools. docs/PENDING-REVIEW.md still said Claude does not wait for an answer and that waiting rows are settled by
+auto-approval at 06:00 UTC, and tools/books/README.md still sent book text to the project files folder. Both contradict
+Ben's 29 November rules. PENDING-REVIEW now gives the new rule: only a small, reversible choice nothing else builds on
+may take the recommendation and be logged; anything larger waits; nothing is approved by silence and no row is settled
+automatically; the tier script sets which approval a job needs. The book tools README now names D:\WoDX\book-text on the
+Main PC, with its MANIFEST.tsv, as the one canonical copy, and retires the copy to the project files folder.
+
+Not done here: whatever performs the 06:00 UTC auto-approval was not found on the Main PC (no Windows task, no local
+scheduled task, nothing in tools/ or .github/). If it is a scheduled cloud routine, switching it off is a scheduled-task
+change and needs Ben's own words.
+
+Reverse: restore the two paragraphs from the previous version of each file.
+
+## B8200. Ben's decisions A to I, put into the rules (2026-11-29)
+Tools. Ben picked all nine on 29 November 2026 at 17:16 UTC (thread message cmsg_01KdbQ42xdsXoiatTz7WdKcLXTgWGXZrGDsMvMt1YKF1oT,
+recorded in registry/plans/autonomy-framework.json).
+- A, clean book text: strict. registry/autonomy.yaml clean.rule takes grades starting "ok" or "re-OCR passed", fails a
+  page on the grade's flagged list and a several-titles suspect, and takes a re-OCR grade only when a passed book-intake
+  proof bundle lists the book with a passing grader-output check (tools/autonomy/proof.mjs graderProofBooks).
+- B: the core books are graded and their several-titles flags settled on the Main PC after the re-OCR ends (a later job).
+- C: approvals carry the message id and words in the plan file, and the daily digest lists every approval recorded in
+  its window.
+- D: tools/autonomy/ is exempt from the upkeep freeze, and the warning watches it (docs/ROUTING.md).
+- E: cite.enforce is true: a page ref on a new or changed line that does not agree fails wodx/books.
+- F: the spot audit never lifts a suspension; lifting needs a passing proof of the fix, a fresh passing audit and Ben's
+  words.
+- G: the digest is a GitHub issue rewritten daily; the coordinator links it in the project chat each morning.
+- H: the owner exemption in merge rule checks now also needs every commit signed with a key GitHub verifies for Ben
+  (ownerExempt in tools/release/merge-rules.mjs). No signing key is set up on the PCs Claude uses, so their commits go
+  through every rule; GitHub not readable means no exemption.
+- I: the re-OCR intake (D:\WoDX\book-text-work\intake.py, outside the repository) strips a doubled byte-order mark from
+  the pass file's first column name. The 7 books refused at 15:32Z had already been taken at 15:34Z.
+A job class pc-script-change is added for changes to scripts on a PC outside the repository.
+
+Reverse: restore the clean rule to null and cite.enforce to false, remove ownerExempt from evaluate, remove approvalsIn
+from the digest, and restore intake.py from intake.py.bak-20261129-preBOM on the Main PC.
+
+## B8201. Re-OCR books are graded on the Main PC before they are taken (2026-11-29)
+Tools. Under Ben's decision A a re-OCR grade counts only with the grader's own output. On 29 November the Main PC
+re-ran the Secondary's grader (interleave.py and ref-bigrams.pkl as received, a stand-in book_pipeline.py holding only
+its score() so PyMuPDF is not needed, and score-fixed.py's pass rule) over the 168 books of five re-OCR batches; every
+result agreed with the Secondary's. 105 books were taken; 56 were held because the manifest's several-titles aliases
+would have put 2 to 9 different texts on each of 18 rows, which waits on Ben's collisions desk. The intake's proof
+bundle (D:\WoDX\proofs\2026-11\reocr-intake-2026-11-29.json) lists the 105 books with a passing grader-output check, so
+the clean rule now counts their grades. The book-intake class in registry/autonomy.yaml named a verify.py command
+without its inventories, which fails; it now names the command that runs.
+
+Reverse: restore the old command; the intake itself reverses from D:\WoDX\book-text-backup.
+
+## B8203. The book gates are required for merging (2026-11-29)
+Tools. Ben (29 November 2026, 18:12 UTC): "turn on the book gates". registry/autonomy.yaml books.required is now true,
+so merge rule 6 needs a success wodx/books status on every pull request head once this is on main (the switch is read at
+the merge base). The Main PC's "WoDX status file" task now also runs `tools/autonomy/books-gate.mjs --open --post` every
+15 minutes, which posts wodx/books for each open claude/ pull request whose head has none, and then starts the checks
+workflow on that branch again so the merge rules read the new status instead of staying pending. A head with a new
+book-overlap run, or a page reference that does not agree with clean book text, fails it.
+
+Reverse: set books.required to false; the posting step can stay, since the status is then only a report.
+
+## B8204. The status file no longer says the clean rule is waiting (2026-11-29)
+Tools. tools/autonomy/status.mjs still printed that the rule for clean book text waited on Ben's decision A, which he
+took at 17:16 UTC. The line now says the strict rule also needs an intake proof for a re-OCR grade and an unflagged page,
+so the count shown is an upper bound, not the clean count. No figure changes.
+
+Reverse: restore the two strings.
+
+## B8205. Merge rule 6 shows in the report, and proofs read GitHub results (2026-11-29)
+Tools. Once books.required was on, a local merge-rules run failed with no FAIL line, because the report did not list
+rule 6: it now prints "6. Book gates (wodx/books)". tools/autonomy/make-proof.sh now runs the merge rules with the gh
+sign-in, so the proof reads the wodx/books and wodx/gates results from GitHub as CI does.
+
+Reverse: drop the books entry from report() and the two variables in make-proof.sh.

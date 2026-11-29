@@ -2,11 +2,12 @@ import {MODULE_ID, esc} from "./util.mjs";
 import {propose, registerHandler} from "./approvals.mjs";
 import * as BW from "./bg-world.mjs";
 import {searchBox} from "./search.mjs";
-import * as T from "./trait-rules.mjs";
-import * as TB from "./trait-bite-rules.mjs";
+import * as T from "../../wodx-rules/chronicle/trait-rules.mjs";
+import * as TB from "../../wodx-rules/chronicle/trait-bite-rules.mjs";
 import {applyTimed} from "./timed.mjs";
-import {rollEffects as sigRollEffects} from "./signatures.mjs";
-import {MERITS_FLAWS, BACKGROUNDS} from "../data/trait-effects.mjs";
+import {rollEffects as sigRollEffects, bruisedFor, fewerFor} from "./signatures.mjs";
+import {conditionsOf, senseEffectsOf} from "./conditions.mjs";
+import {MERITS_FLAWS, BACKGROUNDS} from "../../wodx-rules/chronicle/data/trait-effects.mjs";
 
 /**
  * WoDX Chronicle 0.18.0: the trait effect table on the Foundry side. The rules are in trait-rules.mjs.
@@ -64,12 +65,39 @@ const fromSources = (actor, ctx) => SOURCES.flatMap(fn => { try { return fn(acto
 /** The traits' effects on one roll, the signature features' (clan, tribe, auspice, breed) when their line is on, and other modules'. */
 export const effects = (actor, ctx = {}) => [...T.effectsFor(view(actor), ctx), ...sigRollEffects(actor, ctx), ...fromSources(actor, ctx)];
 /** For WoDX Senses: what the character's traits do to their own senses, and what others sense about them. */
-export const senses = actor => T.senseEffects(view(actor));
+export const senses = actor => {
+  const s = T.senseEffects(view(actor));
+  // B6037: a Blinded character sees nothing (the difficulty of Blurred sight comes in through WoDX Actions, B6373)
+  try {
+    const c = senseEffectsOf(conditionsOf(actor));
+    return {...s, cannot: [...new Set([...s.cannot, ...c.cannot])]};
+  } catch (e) { return s; }
+};
 export const shows = actor => T.showsOf(view(actor));
 /** For WoDX Actions (B3780): the situations the character's merits and flaws ask the player to tick on a roll. */
 export const ticks = actor => T.ticksOf(view(actor));
 /** For WoDX Combat (B3793): extra health levels, softer wound penalties, silver. */
-export const toughness = actor => T.bodyOf(view(actor));
+/** The Mockery Breed a Creature sheet is set to (system variant warwolves, anurana, samsa, kerasi, yeren), or "". */
+export const mockeryOf = actor => {
+  const v = String(actor?.system?.settings?.variant ?? "").toLowerCase();
+  return actor?.type === "Creature" && ["warwolves", "anurana", "samsa", "kerasi", "yeren"].includes(v) ? v : "";
+};
+// B6729: a changeling's kith adds Bruised levels (Rock Giants, Glomes, a troll's oaths)
+export function toughness(actor) {
+  const b = T.bodyOf(view(actor)), k = bruisedFor(actor);
+  if ( k.n > 0 ) { b.bruised += k.n; b.names.push(...k.names); }
+  // B6922: a Bodach's Deadly Exposure takes two health levels away (C20 p. 373)
+  const f = fewerFor(actor);
+  if ( f.n > 0 ) { b.fewer = (b.fewer ?? 0) + f.n; b.names.push(...f.names.map(x => `${x}: Deadly Exposure`)); }
+  // B6729: a War Wolf (a Mockery Breed on a Creature sheet) shares the Garou's weakness to silver (W20 Book of the Wyrm p. 168)
+  if ( mockeryOf(actor) === "warwolves" && !b.silver ) { b.silver = true; b.names.push("War Wolf: silver"); }
+  // B7844: a Danislav revenant takes aggravated damage from silver (V20 Dark Ages p. 454), as WoDX Creation marks the family
+  try {
+    const rm = game.modules.get("wodx-creation")?.api?.revenant?.mark?.(actor);
+    if ( rm?.silver && !b.silver ) { b.silver = true; b.names.push("Revenant family: silver"); }
+  } catch (e) { /* no Creation */ }
+  return b;
+}
 /** For WoDX NPC: how the character's traits move a first meeting with this NPC: {delta, names}. */
 export const attitudeSeed = (actor, npc, extra = {}) => T.attitudeSeed(view(actor), npc ? {
   kind: kindOf(npc),
@@ -179,6 +207,10 @@ async function bite(a, x, d) {
   if ( f.hint ) {
     await ChatMessage.create({content: `<div class="wodx-card"><p><b>Common Sense</b>: before ${esc(d.on === "fight" ? "this fight" : "this step")}, ${esc(a.name)} has a feeling it may be a mistake. Think it over once more.</p></div>`, speaker: {alias: a.name}, whisper: game.users.filter(u => !u.isGM && a.testUserPermission(u, "OWNER")).map(u => u.id).concat(game.users.filter(u => u.isGM).map(u => u.id))});
     return "a word of warning went to the player.";
+  }
+  if ( f.tell ) {
+    await ChatMessage.create({content: `<div class="wodx-card"><p><b>${esc(x.name)}</b>: ${esc(said)}${esc(a.name)} ${esc(f.tell)}.</p></div>`, speaker: {alias: a.name}, whisper: game.users.filter(u => u.isGM || a.testUserPermission(u, "OWNER")).map(u => u.id)});
+    return `${said}${f.tell}.`;
   }
   if ( f.wp ) { const wp = a.system?.advantages?.willpower ?? {}; await a.update({"system.advantages.willpower.temporary": Math.max(0, (Number(wp.temporary) || 0) + f.wp)}); return `${said}a Willpower point goes.`; }
   if ( f.spendWp ) {
@@ -299,4 +331,4 @@ export function registerTraitHooks() {
   });
 }
 
-export const traitsApi = {addBite, view, of, has, effects, addSource, senses, shows, ticks, toughness, attitudeSeed, groupsOf, triggers, pulls, ledgerFor, prompt, worldPlan, makeReal, open, whenFeats, kindOf, table: {merits: MERITS_FLAWS, backgrounds: BACKGROUNDS, patterns: T.PATTERNS}, rules: T};
+export const traitsApi = {addBite, view, of, has, effects, mockeryOf, addSource, senses, shows, ticks, toughness, attitudeSeed, groupsOf, triggers, pulls, ledgerFor, prompt, worldPlan, makeReal, open, whenFeats, kindOf, table: {merits: MERITS_FLAWS, backgrounds: BACKGROUNDS, patterns: T.PATTERNS}, rules: T};

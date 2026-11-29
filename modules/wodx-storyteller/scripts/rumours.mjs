@@ -1,12 +1,12 @@
-import * as RR from "./rumour-rules.mjs";
-import * as Reach from "./reach-rules.mjs";
-import * as T from "./tale-rules.mjs";
-import * as Media from "../../wodx-chronicle/scripts/media-rules.mjs";
+import * as RR from "../../wodx-rules/storyteller/rumour-rules.mjs";
+import * as Reach from "../../wodx-rules/storyteller/reach-rules.mjs";
+import * as T from "../../wodx-rules/storyteller/tale-rules.mjs";
+import * as Media from "../../wodx-rules/chronicle/media-rules.mjs";
 import {MOD, esc, chron, npc, isActiveGM, isPC, setting, mutate} from "./core.mjs";
 import {nightNow} from "./night.mjs";
 import {searchBox} from "../../wodx-chronicle/scripts/search.mjs";
 import * as Signals from "./signals.mjs";
-import * as TERMS from "../../wodx-chronicle/scripts/terms.mjs";
+import * as TERMS from "../../wodx-rules/core/terms.mjs";
 
 /**
  * The rumour network: a rumour, once started (from the night's draw when approved, or by hand), passes between the
@@ -25,7 +25,7 @@ export function registerRumourSettings() {
   game.settings.register(MOD, "rumourGarble", {name: "Rumours change in the telling", hint: "Each time someone passes a rumour on, it may twist a little. The rumour mill counts the twists for you to play; the words stay yours.",
     scope: "world", config: true, type: Boolean, default: false});
   // B3350: public deeds become tales that change as they are retold
-  game.settings.register(MOD, "tales", {name: "Deeds become tales", hint: "What characters do in public (a standing won or lost, a boon kept or broken) starts a tale that NPCs pass on and retell their own way. NPCs meet a character with the version they heard in mind.",
+  game.settings.register(MOD, "tales", {name: "Deeds become tales", hint: "What characters do in public becomes a rumour that NPCs pass on and remember.",
     scope: "world", config: true, type: Boolean, default: true});
 }
 const yearNow = () => { try { return Number(chron()?.eras?.currentYear?.()) || 0; } catch (e) { return 0; } };
