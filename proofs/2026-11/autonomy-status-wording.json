@@ -1,0 +1,17 @@
+{
+ "schema": 1, "id": "autonomy-status-wording", "class": "repo-change", "tier": "AMBER", "plan": "autonomy-framework",
+ "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "2026-11-29T18:51:50Z", "ended": "2026-11-29T18:55:36Z", "result": "pass",
+ "commit": "4b11810a",
+ "inputs": [],
+ "outputs": [{"path":"tools/autonomy/status.mjs","sha256":"aa8ab2f4328a2b0b6e1e561b7a2ff02ad8e6c46250b847df16cff54e33eb3717"},{"path":"tools/release/merge-rules.mjs","sha256":"f8f0206247dca253acf6a006c856f075f9d2b0878fd9efd5832a315a6e962703"},{"path":"tools/autonomy/make-proof.sh","sha256":"0f7862d010d1e9a1c040b0c03a7b381cddf6a88d3211eda8cc9582d1c83e4d9d"}],
+ "checks": [
+  {"name": "tests", "command": "node --test autonomy-status.test.mjs merge-rules.test.mjs (in tools/harness)", "exit": 0, "log": "proofs/2026-11/logs/autonomy-status-wording/tests.log", "logSha256": "fc6b6abb0199d83ef72c9162739b85a51e9c655aab3c51c783b497276c2cc68c"},
+  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 0, "log": "proofs/2026-11/logs/autonomy-status-wording/merge-rules.log", "logSha256": "3146663ae41d72292860669cf5bed0012a53c62978320b9a62da9dfe64667d21"}
+ ],
+ "pagesOpened": [],
+ "claims": [
+  {"text": "24 of 24 tests pass", "label": "verified", "source": "proofs/2026-11/logs/autonomy-status-wording/tests.log"},
+  {"text": "merge rules exit 0 on 4b11810a", "label": "verified", "source": "proofs/2026-11/logs/autonomy-status-wording/merge-rules.log"}
+ ],
+ "report": "Tests: 24 of 24 pass [V] tests.log\nMerge rules exit 0 [V] merge-rules.log"
+}

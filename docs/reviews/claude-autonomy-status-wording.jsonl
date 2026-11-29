@@ -3,3 +3,4 @@
 {"file":"tools/release/merge-rules.mjs","verdict":"working","how":"Read the changed lines; merge-rules.test.mjs 17 of 17 pass; a local run now prints rule 6","hash":"f8f0206247dc","at":"2026-11-29T18:53Z"}
 {"file":"tools/autonomy/make-proof.sh","verdict":"working","how":"Read the changed lines; merge-rules.test.mjs 17 of 17 pass; a local run now prints rule 6","hash":"0f7862d010d1","at":"2026-11-29T18:53Z"}
 {"file":"changes/decisions/B8204.md","verdict":"working","how":"Read the changed lines; merge-rules.test.mjs 17 of 17 pass; a local run now prints rule 6","hash":"8be393684d2a","at":"2026-11-29T18:53Z"}
+{"glob":"proofs/**","verdict":"working","how":"Proof bundle for this follow-up, written by make-proof.sh with GitHub results read; passes","at":"2026-11-29T18:55Z"}
