@@ -1,3 +1,4 @@
 {"glob":"proofs/**","verdict":"working","how":"Proof bundle for this follow-up, written by make-proof.sh","at":"2026-11-29T17:37Z"}
 {"file":"registry/autonomy.yaml","verdict":"working","how":"Ran the corrected verify.py command (exit 0) and proof.mjs verify on the intake bundle, which passes with it","hash":"aedd2b54e6e2","at":"2026-11-29T17:38Z"}
 {"file":"changes/decisions/B8201.md","verdict":"working","how":"Ran the corrected verify.py command (exit 0) and proof.mjs verify on the intake bundle, which passes with it","hash":"9f47dcb2642d","at":"2026-11-29T17:38Z"}
+{"glob":"proofs/**","verdict":"working","how":"Proof bundle for this follow-up, written by make-proof.sh; passes","at":"2026-11-29T17:38Z"}
