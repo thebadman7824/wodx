@@ -4833,7 +4833,7 @@ WoDX Paperdoll 0.19.0 (face64-garou.mjs, face64-fera.mjs). Any Garou: 50 (scars 
 Reverse: Remove the imports of face64-garou.mjs and face64-fera.mjs from face64-features.mjs.
 
 ## B3044. Mage faces: 50 for any of the Awakened, 15 per Tradition, Convention and faction (2026-11-13)
-WoDX Paperdoll 0.19.0 (face64-mage.mjs). Any mage: 50 (the Avatar's glint, foci worn as charms, sigils, Paradox scars and white locks, Resonance in the air). Fifteen each for the nine Traditions of M20 (Akashic Brotherhood, Celestial Chorus, Cult of Ecstasy, Dreamspeakers, Euthanatos, Order of Hermes, Sons of Ether, Verbena, Virtual Adepts), the Hollow Ones, the five Conventions (Iteration X, New World Order, Progenitors, Syndicate, Void Engineers), Marauders, Nephandi, Orphans, and the Ahl-i-Batin and Taftani the courts already use. Most mages look like anyone else, so these are small signs, in our own words. Eye colours on a mage are drawn after the Avatar's light, so they show.
+WoDX Paperdoll 0.19.0 (face64-mage.mjs). Any mage: 50 (the Avatar's glint, foci worn as charms, sigils, Paradox scars and white locks, Resonance in the air). Fifteen each for every Tradition (nine), every Convention (five) and the other factions: the Hollow Ones, Marauders, Nephandi, Orphans, and the Ahl-i-Batin and Taftani the courts already use. The full roster is in face64-mage.mjs. Most mages look like anyone else, so these are small signs, in our own words. Eye colours on a mage are drawn after the Avatar's light, so they show.
 
 Reverse: Remove the import of face64-mage.mjs from face64-features.mjs.
 
