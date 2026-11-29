@@ -487,7 +487,7 @@ Next free block: B8220
 | B8160-B8169 | Off-screen lives on a one-year Pass the years (used B8160-B8161) | NPC |
 | B8170-B8179 | Merge train batches of up to five (used B8170-B8172) | Repository workflow |
 | B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
-| B8190-B8219 | Book gates turned on for every merge (used B8190-B8203) | tools |
+| B8190-B8219 | Status file wording follows decision A (used B8190-B8205) | tools |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17364,3 +17364,17 @@ workflow on that branch again so the merge rules read the new status instead of 
 book-overlap run, or a page reference that does not agree with clean book text, fails it.
 
 Reverse: set books.required to false; the posting step can stay, since the status is then only a report.
+
+## B8204. The status file no longer says the clean rule is waiting (2026-11-29)
+Tools. tools/autonomy/status.mjs still printed that the rule for clean book text waited on Ben's decision A, which he
+took at 17:16 UTC. The line now says the strict rule also needs an intake proof for a re-OCR grade and an unflagged page,
+so the count shown is an upper bound, not the clean count. No figure changes.
+
+Reverse: restore the two strings.
+
+## B8205. Merge rule 6 shows in the report, and proofs read GitHub results (2026-11-29)
+Tools. Once books.required was on, a local merge-rules run failed with no FAIL line, because the report did not list
+rule 6: it now prints "6. Book gates (wodx/books)". tools/autonomy/make-proof.sh now runs the merge rules with the gh
+sign-in, so the proof reads the wodx/books and wodx/gates results from GitHub as CI does.
+
+Reverse: drop the books entry from report() and the two variables in make-proof.sh.
