@@ -2,15 +2,9 @@
 
 Each Monday, approved sections more than a week old move to docs/archive/pending-review-<year>-<month>.md (November 2026 so far: [the sections approved 9 to 15 November](archive/pending-review-2026-11.md)) (stale design review, item m11, 12 November 2026). The Waiting for review table stays last in this file.
 
-Ben's standing rule (9 November 2026): Claude doesn't wait for an answer. It takes the option it recommends, keeps working, and logs each such choice here so Ben can review it later. Deletions and changes to the Live world still wait for Ben.
+Decisions while Ben is away (Ben, 29 November 2026; replaces "Claude doesn't wait" of 9 November and the auto-approval and Low/Medium/High tiers of 17 November, B8199): when a question comes up that Ben would normally answer, only a small, reversible choice that nothing else will be built on may take the recommended option, and it is logged here (date, question, choice made, how to reverse it). Anything larger, or anything other work would depend on, waits for Ben, and work goes on only on items that do not depend on it. **Nothing is approved by silence:** a row here is a record, not an approval, and no row is settled automatically. Which approval a job needs is set by the tier script (tools/autonomy/tier.mjs, registry/autonomy.yaml): GREEN inside an approved plan, AMBER needs a plan Ben approves, RED needs Ben's own words.
 
 New entries go at the end of the "Waiting for review" table, which is last in this file. A branch writes them as a fragment, changes/pending-review/<name>.md, which the merge stamp appends here (B8131, changes/README.md).
-
-Tiers (Finish-Line Desk, item w5, 17 November 2026). Classify each question before logging it:
-- Low: reversible and inside a design Ben already approved. Take the recommendation and log a row here. It never goes on the daily decisions desk; the Monday review lists these rows for Ben to skim.
-- Medium: changes a design or the goal. Log a row here and raise it for the daily decisions desk (at most five items a day, most important first).
-- High: Live, deletes, money, or anything Ben must do at his PCs (BIOS, reboots, security settings, running a script). Wait for Ben's go-ahead. It goes on the weekly "needs your hands" list (/mnt/project-files/decisions-desk/needs-your-hands.md), or on the daily desk only when it blocks work now.
-Rows in the Waiting table are settled by auto-approval at 06:00 UTC and do not appear on the daily desk.
 
 ## Approved by Ben, 16 November 2026, 00:53 UTC (all waiting entries)
 
