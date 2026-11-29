@@ -59,13 +59,13 @@ test("short book names resolve to their own book, not the last book named", () =
 });
 
 test("books.json aliases join the built-in names, and the list can be put back", () => {
-  const list = R.withAliases({ndb: {file: "x.txt", aliases: ["Night City Sourcebook", ""]}});
-  assert.ok(list.some(a => a[0] === "Night City Sourcebook" && a[1] === "ndb"));
+  const list = R.withAliases({ndb: {file: "x.txt", aliases: ["Lantern Harbour Sourcebook", ""]}});
+  assert.ok(list.some(a => a[0] === "Lantern Harbour Sourcebook" && a[1] === "ndb"));
   assert.ok(list.some(a => a[0] === "CP2020"));
   R.useAliases(list);
-  assert.equal(R.refsInLine("Night City Sourcebook p. 12").refs[0].book, "ndb");
+  assert.equal(R.refsInLine("Lantern Harbour Sourcebook p. 12").refs[0].book, "ndb");
   R.useAliases(R.ALIASES);
-  assert.equal(R.refsInLine("Night City Sourcebook p. 12").refs[0].book, null);
+  assert.equal(R.refsInLine("Lantern Harbour Sourcebook p. 12").refs[0].book, null);
 });
 
 test("a cited page with blank OCR is marked blank, not scored low", () => {

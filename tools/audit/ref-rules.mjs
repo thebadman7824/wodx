@@ -11,6 +11,10 @@
 export const ALIASES = [
   // Books the 2026-11-12 sample found read as another book (ref-sample-60): named before any shorter name they contain
   ["Cyberpunk 2020", "cp2020"], ["CP2020", "cp2020"], ["CP 2020", "cp2020"],
+  // B8208 (citation gate, first test on #1715): Cyberpunk 2020 sourcebooks are books of their own, and "Mage 20th" was
+  // read as V20 because only "Mage 20" was known (the word boundary stopped it before "th")
+  ["Concrete Jungle", "concrete-jungle"], ["Forlorn Hope", "forlorn-hope"], ["Night City", "night-city"],
+  ["Mage: The Ascension 20th", "m20"], ["Mage 20th", "m20"],
   ["World of Future Darkness", "wofd"], ["WoFD", "wofd"],
   ["Mummy: The Resurrection", "mtr"], ["Mummy: the Resurrection", "mtr"], ["MtR", "mtr"], ["Mummy 2nd", "mummy2"],
   ["Time of Judgment", "toj"], ["Ascension", "ascension"], ["Apocalypse", "apocalypse"], ["Gehenna", "gehenna"], ["End Game", "endgame"],
