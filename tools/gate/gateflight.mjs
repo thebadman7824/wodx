@@ -69,9 +69,12 @@ export async function run() {
       await tb.update({elevation: ft(30)});
       const held = await waitFor(() => el(scene, tb) === 0 && el(scene, bike) === 0, 6000);
       const card = await waitFor(() => newestMessage(t0, m => /Pilot, not Drive/.test(text(m.content))), 6000);
+      const seen = [], hk = Hooks.on("updateToken", (d, ch, o) => { if ( d.id === tf.id && "elevation" in ch ) seen.push([Math.round(ch.elevation * 100) / 100, Object.keys(o ?? {}).filter(k => !/^(diff|recursive|render|modifiedTime)$/.test(k)).join("+"), Date.now() % 100000]); });
+      const warns = [], cw = console.warn; console.warn = (...a) => { warns.push(a.map(String).join(" ").slice(0, 160)); cw(...a); };
       await tf.update({elevation: ft(200)});
       const capped = await waitFor(() => Math.abs(el(scene, bike2) - ft(66)) < 0.6 && Math.abs(el(scene, tf) - ft(66)) < 0.6, 8000);
-      G.ok("3. hover bike: Pilot to fly, 20 metres at most", held && !!card && capped, {held, card: !!card, bike2: el(scene, bike2), flyer: el(scene, tf)});
+      Hooks.off("updateToken", hk); console.warn = cw;
+      G.ok("3. hover bike: Pilot to fly, 20 metres at most", held && !!card && capped, {held, card: !!card, bike2: el(scene, bike2), flyer: el(scene, tf), seen, warns});
     });
 
     await G.step("4. stepping off in the air", async () => {
