@@ -26,7 +26,7 @@ cat > "proofs/$month/$id.json" <<EOF
 {
  "schema": 1, "id": "$id", "class": "repo-change", "tier": "$tier", "plan": "$plan",
  "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "$started", "ended": "$ended", "result": "$result",
- "commit": "$(git rev-parse --short HEAD)",
+ "commit": "$(git rev-parse --short HEAD)", "base": "$(git merge-base origin/main HEAD | cut -c1-12)",
  "inputs": [$(list "$ins")],
  "outputs": [$(list "$outs")],
  "checks": [
@@ -41,4 +41,4 @@ cat > "proofs/$month/$id.json" <<EOF
  "report": "Tests: $pass of $total pass [V] tests.log\nMerge rules exit $mx [V] merge-rules.log"
 }
 EOF
-node tools/autonomy/proof.mjs verify "proofs/$month/$id.json"
+node tools/autonomy/proof.mjs verify "proofs/$month/$id.json" --again

@@ -113,6 +113,15 @@ test("the tier is worked out again: a different or uncovered tier fails", () => 
   assert.ok(V.verify(good(), ctx({retier: () => ({error: "no commit"})})).some(x => /could not be worked out again: no commit/.test(x)));
 });
 
+test("B8206: a re-check with record off leaves the job's own verdict as it was", () => {
+  fs.writeFileSync(path.join(dir, "job9.json"), JSON.stringify(good()));
+  assert.equal(V.verifyFile(path.join(dir, "job9.json"), ctx()).pass, true);
+  const before = fs.readFileSync(path.join(dir, "job9.verdict.json"), "utf8");
+  const b = good(); b.result = "fail"; fs.writeFileSync(path.join(dir, "job9.json"), JSON.stringify(b));
+  assert.equal(V.verifyFile(path.join(dir, "job9.json"), ctx(), {record: false}).pass, false);
+  assert.equal(fs.readFileSync(path.join(dir, "job9.verdict.json"), "utf8"), before);
+});
+
 test("the repo's own rules file and plan records load and are well formed", () => {
   const r = V.loadRules();
   assert.equal(r.schema, 1);
