@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "id": "autonomy-proofs",
+ "class": "repo-change",
+ "tier": "AMBER",
+ "plan": "autonomy-framework",
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "started": "2026-11-29T16:39:30Z",
+ "ended": "2026-11-29T16:44:08Z",
+ "result": "pass",
+ "commit": "c6d12493",
+ "inputs": [{"path": "registry/autonomy.yaml", "sha256": "684c66ad40d96ee71946c261ff5ac263642a70f080f5806f9d8a9bfa1833448a"}, {"path": "registry/plans/autonomy-framework.json", "sha256": "4f715fd47c4cecf6427340dd3cd97527f93d73d448c7492429502a22dae9c37f"}],
+ "outputs": [{"path": "tools/autonomy/proof.mjs", "sha256": "381003bdf0259003e6b81b4150548298fa39e0f25a5837e6e224481ac54b2ffb"}, {"path": "tools/harness/autonomy-proof.test.mjs", "sha256": "c872fc7f6ab7ca5607820dcb11514542536b0475370ed4a891b5e0abcc9df94c"}],
+ "checks": [
+  {"name": "tests", "command": "node --test autonomy-status.test.mjs autonomy-proof.test.mjs (in tools/harness)", "exit": 0, "log": "proofs/2026-11/logs/autonomy-proofs/tests.log", "logSha256": "65b9c2e9221510a7cc7d7c5944987e06607c04133a9befb7f7a9e501080f9d82"},
+  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 0, "log": "proofs/2026-11/logs/autonomy-proofs/merge-rules.log", "logSha256": "e6da0eae46d05cc42484c264bc431f12b0bf52a7cabea030f30ac1451102ef52"}
+ ],
+ "pagesOpened": [],
+ "claims": [
+  {"text": "16 of 16 autonomy tests pass", "label": "verified", "source": "proofs/2026-11/logs/autonomy-proofs/tests.log"},
+  {"text": "Every merge rule is met for commit c6d12493", "label": "verified", "source": "proofs/2026-11/logs/autonomy-proofs/merge-rules.log"},
+  {"text": "No book page was opened for this job", "label": "verified", "source": "pagesOpened is empty; the verifier and its tests use made-up books"}
+ ],
+ "report": "Tests: 16 of 16 pass [V] tests.log\nMerge rules met on c6d12493 [V] merge-rules.log"
+}
