@@ -244,7 +244,7 @@ export function decisionClashes(frags, decisionsText) {
 }
 
 /** B7149: PC tools one helper owns while upkeep is frozen (Finish-Line Desk w4). */
-export const UPKEEP = [/^tools\/pcq\//, /^tools\/lanes\//];
+export const UPKEEP = [/^tools\/pcq\//, /^tools\/lanes\//, /^tools\/autonomy\// /* B8198 */];
 export function upkeepWarnings(files, commits, notes = []) {
   const hit = files.filter(f => UPKEEP.some(r => r.test(f.file)));
   if ( !hit.length ) return [];
@@ -443,6 +443,19 @@ export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD"
   result.gateBy = gate.by;
   result.gateUnread = !!gate.unread;
   result.gateWaiting = !!gate.waiting;
+
+  // B8198: the book gates (wodx/books from the Main PC) once registry/autonomy.yaml books.required is true. The switch
+  // is read at the merge base, so a branch cannot turn it off for itself.
+  let booksRequired = false;
+  try { booksRequired = JSON.parse(g.show(mb, "registry/autonomy.yaml") ?? "{}").books?.required === true; } catch {}
+  result.booksRequired = booksRequired;
+  result.rules.books = [];
+  if ( booksRequired && !result.bensOwn ) {
+    const cands = statuses ? await statuses([headSha]) : null;
+    const b = booksVerdict(cands?.[0]?.statuses ?? null);
+    result.rules.books = b.problems;
+    result.booksWaiting = b.waiting;
+  }
   result.ok = Object.values(result.rules).every(p => !p.length);
   return result;
 }
@@ -453,16 +466,26 @@ export async function evaluate({root = ROOT, base = "origin/main", head = "HEAD"
  * blocked because the required status is not success, and no failure mail goes out. "failure" for any broken rule.
  */
 export const RULES_CONTEXT = "wodx/merge-rules";
+export const BOOKS_CONTEXT = "wodx/books";
+/** B8198: the head's wodx/books status. statuses: [{context, state, description}] newest first, or null (not read). */
+export function booksVerdict(statuses) {
+  if ( !statuses ) return {problems: ["the book gates' result is on GitHub and was not read here (no GITHUB_TOKEN). CI checks it."], waiting: false};
+  const s = statuses.find(x => x.context === BOOKS_CONTEXT);
+  if ( !s || s.state === "pending" ) return {problems: ["the book gates (wodx/books) have not reported on this head yet; the Main PC posts them"], waiting: true};
+  if ( s.state !== "success" ) return {problems: [`the book gates failed: ${s.description ?? s.state}`], waiting: false};
+  return {problems: [], waiting: false};
+}
 export function outcome(r) {
   if ( r.ok || r.bensOwn ) return "success";
-  const others = Object.entries(r.rules).filter(([k, p]) => k !== "gates" && p.length).length;
-  return !others && r.gateWaiting ? "pending" : "failure";
+  const others = Object.entries(r.rules).filter(([k, p]) => !["gates", "books"].includes(k) && p.length).length;
+  const gatesOk = !r.rules.gates?.length || r.gateWaiting, booksOk = !r.rules.books?.length || r.booksWaiting;
+  return !others && gatesOk && booksOk && (r.gateWaiting || r.booksWaiting) ? "pending" : "failure";
 }
 export function statusBody(r, url) {
   const state = outcome(r);
-  const broken = Object.entries(r.rules).filter(([, p]) => p.length).map(([k]) => ({note: "release note", gates: "gate result", review: "file review", registry: "feature registry"})[k]);
+  const broken = Object.entries(r.rules).filter(([, p]) => p.length).map(([k]) => ({note: "release note", gates: "gate result", review: "file review", registry: "feature registry", books: "book gates"})[k] ?? k);
   const description = state === "success" ? (r.ok ? "Every merge rule is met" : "The owner's own work: reported, not blocked")
-    : state === "pending" ? `Waiting for the PC gates (${r.gatesNeeded} needed); merging stays blocked until they pass`
+    : state === "pending" ? (r.gateWaiting ? `Waiting for the PC gates (${r.gatesNeeded} needed); merging stays blocked until they pass` : "Waiting for the book gates from the Main PC; merging stays blocked until they pass")
     : `Not ready: ${broken.join(", ")}`;
   return {state, context: RULES_CONTEXT, description: description.slice(0, 140), ...(url ? {target_url: url} : {})};
 }

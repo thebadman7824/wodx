@@ -11,8 +11,13 @@
   "rule": null
  },
  "cite": {
-  "_about": "Citation gate (B8193): the share of a citing line's keywords that must be on the cited page, one page either side. 0.34 is the page-reference audit's own reading-list bar (tools/audit/ref-audit.mjs).",
-  "min": 0.34
+  "_about": "Citation gate (B8193): the share of a citing line's keywords that must be on the cited page, one page either side. 0.34 is the page-reference audit's own reading-list bar (tools/audit/ref-audit.mjs). enforce stays false until Ben takes decisions A, B and E.",
+  "min": 0.34,
+  "enforce": false
+ },
+ "books": {
+  "_about": "B8198: when required is true, merge rule 6 needs a success wodx/books status (posted by tools/autonomy/books-gate.mjs on the Main PC) on every pull request head. Read at the merge base. Turning it on is Ben's call: it is RED.",
+  "required": false
  },
  "tiers": {
   "_about": "Fixed rules read by tools/autonomy/tier.mjs (B8192). The highest tier any rule gives wins. GREEN needs an approved plan or standing plan whose scope covers every changed path. registry/autonomy-state.json greenSuspended (the weekly spot audit) turns GREEN into AMBER.",

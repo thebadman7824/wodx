@@ -307,3 +307,16 @@ test("B7520: notes and decision fragments stay found after a stamp and a second 
     assert.deepEqual(R.branchDecisions(g, base, "HEAD").map(d => d.file), ["changes/decisions/B9001.md"]);
   } finally { fs.rmSync(s.dir, {recursive: true, force: true}); }
 });
+
+test("rule 6 (B8198): the book gates' status on the head, and pending while it has not come in", () => {
+  assert.equal(R.booksVerdict(null).waiting, false);
+  assert.equal(R.booksVerdict([]).waiting, true);
+  assert.deepEqual(R.booksVerdict([{context: "wodx/books", state: "success"}]).problems, []);
+  assert.match(R.booksVerdict([{context: "wodx/books", state: "failure", description: "Failed: 1 new book-overlap run(s)"}]).problems.join(), /book gates failed: Failed: 1 new/);
+  const base = {ok: false, bensOwn: false, rules: {note: [], gates: [], review: [], registry: [], decisions: [], books: ["not yet"]}, booksWaiting: true, gatesNeeded: 0};
+  assert.equal(R.outcome(base), "pending");
+  assert.match(R.statusBody(base).description, /book gates from the Main PC/);
+  assert.equal(R.outcome({...base, booksWaiting: false}), "failure");
+  assert.equal(R.outcome({...base, rules: {...base.rules, review: ["x"]}}), "failure");
+  assert.equal(R.outcome({...base, rules: {...base.rules, gates: ["waiting"]}, gateWaiting: true}), "pending");
+});
