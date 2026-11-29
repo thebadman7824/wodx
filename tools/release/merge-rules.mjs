@@ -520,9 +520,9 @@ async function postStatus(sha, body) {
 
 export function report(r) {
   const lines = [`Merge rules for ${r.head.slice(0, 8)} (base ${r.base.slice(0, 8)}): ${r.files} changed file(s), modules ${r.modules.join(", ") || "none"}, ${r.gatesNeeded} gate(s) needed.`];
-  const names = {note: "1. Release note", gates: "2. Gate result", review: "3. File review", registry: "4. Feature registry", decisions: "5. Decision numbers"};
+  const names = {note: "1. Release note", gates: "2. Gate result", review: "3. File review", registry: "4. Feature registry", decisions: "5. Decision numbers", books: "6. Book gates (wodx/books)"};
   for ( const [k, label] of Object.entries(names) ) {
-    const p = r.rules[k];
+    const p = r.rules[k] ?? [];
     lines.push(`${p.length ? "FAIL" : "ok  "} ${label}${k === "gates" && r.gateBy ? `: ${r.gateBy}` : ""}`);
     for ( const x of p.slice(0, 60) ) lines.push(`       ${x}`);
     if ( p.length > 60 ) lines.push(`       ... and ${p.length - 60} more`);
