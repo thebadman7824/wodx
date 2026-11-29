@@ -156,11 +156,9 @@
   }
  },
  "merge": {
-  "_about": "B8207, Ben 29 Nov 2026 20:34Z (cmsg_01KdbQ42xdsXoiatTz7WdKcL65eHW1TCMwv9oCpzEz39HK): \"Apply to all PRs: if it passes every gate and proof, they can merge on their own.\" tools/autonomy/auto-merge.mjs puts a pull request on the merge train only when checks, wodx/merge-rules and wodx/books pass on its head and every proof bundle on the branch passes proof.mjs check with its tier covered. held lists pull requests Ben has held; HOLD and handoff pull requests never go.",
+  "_about": "B8207, Ben 29 Nov 2026 20:34Z (cmsg_01KdbQ42xdsXoiatTz7WdKcL65eHW1TCMwv9oCpzEz39HK): \"Apply to all PRs: if it passes every gate and proof, they can merge on their own.\" tools/autonomy/auto-merge.mjs puts a pull request on the merge train only when checks, wodx/merge-rules and wodx/books pass on its head and every proof bundle on the branch passes proof.mjs check with its tier covered. held lists pull requests Ben has held (#1715 and #1727 were taken off at his word, 29 Nov 20:40Z: treat them like any other PR); HOLD and handoff pull requests never go.",
   "auto": true,
   "held": [
-   1715,
-   1727,
    1763
   ]
  }
