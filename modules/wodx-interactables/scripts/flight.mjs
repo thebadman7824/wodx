@@ -197,7 +197,10 @@ export function setupFlight(d = {}) {
   const go = fn => (...a) => { if ( isActiveGM() ) fn(...a).catch(e => console.error(`${MOD} | flight`, e)); };
   Hooks.on("updateToken", (doc, changes, options) => {
     if ( !isActiveGM() || options?.wodxFlight || lifting.has(doc.uuid) ) return;
-    if ( "elevation" in (changes ?? {}) ) go(onPilotHeight)(doc, changes.elevation, options?.wodxAsked ?? changes.elevation);
+    // asked: a climb turned down on the mover's client comes as the height asked for, on a flag (it may not move at all)
+    const asked = changes?.flags?.[MOD]?.asked;
+    if ( Number.isFinite(asked?.want) ) go(onPilotHeight)(doc, num(doc.elevation), asked.want);
+    else if ( "elevation" in (changes ?? {}) ) go(onPilotHeight)(doc, changes.elevation);
     if ( changes?.flags?.[MOD] && deps.beastOf?.(doc) ) go(onCraftChanged)(doc);
   });
   // The one who moves the token: a climb the craft cannot make is turned down before Foundry starts it (an animated
@@ -209,7 +212,9 @@ export function setupFlight(d = {}) {
     let p = null;
     try { p = planHeight(doc, want); } catch (e) { console.warn(`${MOD} | flight`, e); return; }
     if ( !p || Math.abs(p.to - want) < 0.001 ) return;
-    setTimeout(() => doc.update({elevation: p.to}, {diff: false, wodxAsked: want}).catch(e => console.warn(`${MOD} | flight`, e)), 0);
+    const ch = {[`flags.${MOD}.asked`]: {want, at: Date.now()}};
+    if ( Math.abs(p.to - num(doc.elevation)) > 0.001 ) ch.elevation = p.to;
+    setTimeout(() => doc.update(ch).catch(e => console.warn(`${MOD} | flight`, e)), 0);
     return false;
   });
   Hooks.on("updateTile", (doc, changes) => { if ( changes?.flags?.[MOD] && doc.flags?.[MOD]?.mount ) go(onCraftChanged)(doc); });
