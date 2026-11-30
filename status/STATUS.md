@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-11-30T10:30:06.566Z by tools/autonomy/status.mjs. Content hash c74ea6375fe1dc19.
+Generated 2026-11-30T10:45:06.303Z by tools/autonomy/status.mjs. Content hash e28bec40c50b9369.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-11-30T03:17:49.7520792Z on main e907e43: exit 1, failing runs 160, 30.3 min (2 runs recorded)
 
 ## PCs
-- laptop: reading 2188 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- laptop: reading 2203 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
 - main: reading 4 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 8 min old, runner up, lanes 4/4 up, 0 busy, GPU 9%
-- secondary: reading 151 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 6140 min ago
+- newpc: reading 8 min old, runner up, lanes 4/4 up, 0 busy, GPU 10%
+- secondary: reading 166 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 6140 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -34,7 +34,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2706 | yes | success | none | success |  |
 - Open PC jobs: 5, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 4 (#1532, #2666, #2667, #2721)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 122.5 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 122.7 h ago
 
 ## Proof bundles
 - Bundles 19: pass 16, fail 2, not yet verified 1
@@ -46,6 +46,6 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - manifest: read, sha256 e533baf2a9b858b6
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 7d5c16081db2e8ae
-- pcStatus: read, sha256 54f7b000b598b00a
+- pcStatus: read, sha256 652d07508754a5cf
 - proofs: read
 - prs: read, sha256 dce853aed27ada09
