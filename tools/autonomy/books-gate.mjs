@@ -4,7 +4,9 @@
  * For a pull request's head it runs:
  *   overlap      the 8-word overlap gate on the changed published files, counting only failing runs that are NEW
  *                against the merge base, so the runs already on main (the reword pass's list) do not block every branch
- *   citations    the citation gate (tools/autonomy/cite-gate.mjs) on the lines the branch adds; a ref that is not
+ *   citations    the citation gate (tools/autonomy/cite-gate.mjs) on the refs the branch adds or changes: a ref
+ *                on an added line, read in its whole file, is skipped when a removed line carried the same ref on the
+ *                same text (a moved line, decision E); a ref that is not
  *                "agrees" fails it only once registry/autonomy.yaml cite.enforce is true (Ben's decisions A, B and E)
  *   reading order is part of the clean rule the citation gate applies: a page counts only when the manifest's
  *                reading-order grade for its book passes and the page is not on the grade's flagged list
@@ -37,16 +39,63 @@ export function newRuns(headFail, baseFail) {
   return headFail.filter(f => !old.has(f.hash));
 }
 
-/** Lines the head adds against base, as cite-gate wants them. */
-export function addedBetween(base, head) {
+/** The file types the citation gate reads, the same on the added and the removed side. */
+export const citeFile = f => /\.(m?js|json|md|hbs|html|txt)$/i.test(f);
+
+/** Lines the diff base..head adds and removes, each {file, line, text}: added lines numbered at head, removed lines at
+ * base. Only text files under the published folders, the same filter on both sides. Pure apart from git. */
+export function diffLines(base, head) {
   const out = git("diff", "-U0", "--no-color", base, head, "--", "modules", "docs", "system", "worlds", "registry");
-  const lines = []; let file = null, n = 0;
+  const added = [], removed = []; let oldFile = null, newFile = null, o = 0, n = 0, header = false;
   for ( const l of out.split("\n") ) {
-    if ( l.startsWith("+++ ") ) { file = l.slice(4).replace(/^b\//, ""); if ( file === "/dev/null" ) file = null; continue; }
-    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)/); if ( h ) { n = Number(h[1]); continue; }
-    if ( file && l.startsWith("+") && !l.startsWith("+++") ) { lines.push({file, line: n, text: l.slice(1)}); n++; }
+    // file names come only from a file's header (between "diff --git" and its first hunk), so a removed line that
+    // reads "-- x" or an added one that reads "++ x" is never taken for one
+    if ( l.startsWith("diff --git ") ) { header = true; oldFile = newFile = null; continue; }
+    if ( header && l.startsWith("--- ") ) { oldFile = l.slice(4).replace(/^a\//, ""); if ( oldFile === "/dev/null" ) oldFile = null; continue; }
+    if ( header && l.startsWith("+++ ") ) { newFile = l.slice(4).replace(/^b\//, ""); if ( newFile === "/dev/null" ) newFile = null; continue; }
+    const h = l.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)/); if ( h ) { header = false; o = Number(h[1]); n = Number(h[2]); continue; }
+    if ( header ) continue;
+    if ( newFile && l.startsWith("+") ) { added.push({file: newFile, line: n, text: l.slice(1)}); n++; }
+    else if ( oldFile && l.startsWith("-") ) { removed.push({file: oldFile, line: o, text: l.slice(1)}); o++; }
   }
-  return lines.filter(x => /\.(m?js|json|md|hbs|html|txt)$/i.test(x.file));
+  const keep = x => citeFile(x.file);
+  return {added: added.filter(keep), removed: removed.filter(keep)};
+}
+
+/** Lines the head adds against base, as cite-gate wants them. */
+export const addedBetween = (base, head) => diffLines(base, head).added;
+
+/** Page refs on `lines`, each read in its whole file (fileText(file) gives the text, or null), so a ref that takes its
+ * book from the line above it gets that book even when the line above did not change. */
+export function refsInContext(lines, fileText) {
+  const want = new Map();
+  for ( const x of lines ) { if ( !want.has(x.file) ) want.set(x.file, new Set()); want.get(x.file).add(x.line); }
+  const out = [];
+  for ( const [file, nums] of want ) {
+    const text = fileText(file);
+    if ( text == null ) continue;
+    const all = text.split(/\r?\n/).map((t, i) => ({file, line: i + 1, text: t}));
+    out.push(...refsOf(all).filter(r => nums.has(r.line)));
+  }
+  return out;
+}
+
+/** What a ref says, without where it stands: its line's text and the book, pages and kind it resolves to. */
+export const refKey = r => { const {file, line, ...rest} = r; return JSON.stringify(Object.keys(rest).sort().map(k => [k, rest[k] ?? null])); };
+
+/** Refs on added lines that are not just moved: an added ref is dropped when a removed line carried the same ref on the
+ * same text (refKey), one removed ref for one added ref, so a second copy is still gated (decision E: only new or
+ * changed citations are gated). Pure. */
+export function notMoved(addedRefs, removedRefs) {
+  const left = new Map();
+  for ( const r of removedRefs ) { const k = refKey(r); left.set(k, (left.get(k) ?? 0) + 1); }
+  return addedRefs.filter(r => { const k = refKey(r), c = left.get(k) ?? 0; if ( c > 0 ) { left.set(k, c - 1); return false; } return true; });
+}
+
+/** The refs a branch adds or changes, against the merge base. */
+export function newRefs(base, head) {
+  const {added, removed} = diffLines(base, head);
+  return notMoved(refsInContext(added, f => show(head, f)), refsInContext(removed, f => show(base, f)));
 }
 
 /** The verdict for one head. Returns {state, description, overlapNew, cite: {counts, failing}, report}. */
@@ -68,7 +117,7 @@ export function gateHead(head, {base = "origin/main", books, lists, manifestRows
   const at = ref => changed.map(f => ({file: f, text: show(ref, f)})).filter(x => x.text !== null);
   const fail = files => judge(overlap(files, books, {n: SHINGLE}), lists).fail;
   const overlapNew = newRuns(fail(at(head)), fail(at(mb)));
-  const cite = citeRun(refsOf(addedBetween(mb, head)), {manifestRows, textRoot: TEXT, rule: rules.clean?.rule ?? null, offsets, min: rules.cite?.min ?? 0.34, graderProofs: graderProofBooks()});
+  const cite = citeRun(newRefs(mb, head), {manifestRows, textRoot: TEXT, rule: rules.clean?.rule ?? null, offsets, min: rules.cite?.min ?? 0.34, graderProofs: graderProofBooks()});
   const verdict = decide({overlapNew, cite, enforceCite: rules.cite?.enforce === true});
   return {head, base: mb, files: changed.length, ...verdict,
     overlapNew: overlapNew.map(({run, ...f}) => f), cite: cite.filter(r => r.verdict !== "agrees")};
