@@ -173,9 +173,11 @@ test("rites and summoning (DA:W pp. 144–145, 150)", () => {
 });
 
 test("Gift codes: cost, pool, difficulty from the target, duration, experience", () => {
-  assert.deepEqual(G.giftCost("g1r1"), {gnosis: 1, rage: 1, willpower: 0, variable: false, per: ""});
+  assert.deepEqual(G.giftCost("g1r1"), {gnosis: 1, rage: 1, willpower: 0, variable: false, per: "", optional: false});
   assert.equal(G.giftCost("gX").variable, true);
   assert.equal(G.giftCost("w1each").per, "each");
+  assert.equal(G.giftCost("g1opt").optional, true, "g1opt is paid only when ticked");
+  assert.equal(G.giftCost("g1opt").gnosis, 1);
   assert.deepEqual(G.giftPool("manipulation+subterfuge|empathy").map(p => p.kind), ["attr", "ability"]);
   assert.deepEqual(G.giftPool("gnosis").map(p => p.kind), ["trait"]);
   assert.equal(G.giftDifficulty("tWp", {t: {willpower: 7}}), 7);

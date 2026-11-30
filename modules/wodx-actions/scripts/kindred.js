@@ -248,8 +248,9 @@ export function build(ctx) {
             root.querySelector("[name=wp]").value = c.willpower;
             root.querySelector(".wodx-disc-attr").style.display = /attr/.test(p.r ?? "") ? "" : "none";
             const costTxt = [c.blood && `${c.blood} blood${c.optional ? " (optional)" : ""}`, c.willpower && `${c.willpower} Willpower`, c.variable && "blood as needed"].filter(Boolean).join(", ") || "none";
+            const costNote = p.cWhen ? ` (${p.cWhen})` : "";
             const roll = p.r ? `roll ${esc(poolOf(actor, p.r, root.querySelector("[name=attr]").value).label)}` : "no roll";
-            box.innerHTML = `<b>${esc(p.n)}</b> (${esc(p.d)} ${p.l}) · cost ${esc(costTxt)} · ${roll} · ${esc(K.DURATION_TEXT[p.t] ?? p.t ?? "")} · ${p.book ?? "VtDA20"} p. ${p.p ?? "?"}<br>${esc(p.e)}${p.lesser && DATA.disc?.rules?.lesser?.[p.d] ? `<br><i>${esc(DATA.disc.rules.lesser[p.d])}</i>` : ""}${p.xp ? `<br><i>A combination: learned for ${p.xp} experience (${esc(p.book ?? "")} p. ${p.p}); the Storyteller takes it.</i>` : ""}`
+            box.innerHTML = `<b>${esc(p.n)}</b> (${esc(p.d)} ${p.l}) · cost ${esc(costTxt)}${esc(costNote)} · ${roll} · ${esc(K.DURATION_TEXT[p.t] ?? p.t ?? "")} · ${p.book ?? "VtDA20"} p. ${p.p ?? "?"}<br>${esc(p.e)}${p.lesser && DATA.disc?.rules?.lesser?.[p.d] ? `<br><i>${esc(DATA.disc.rules.lesser[p.d])}</i>` : ""}${p.xp ? `<br><i>A combination: learned for ${p.xp} experience (${esc(p.book ?? "")} p. ${p.p}); the Storyteller takes it.</i>` : ""}`
                 + (d === null && p.diff && p.diff !== "var" ? `<br><i>Difficulty from the target (${esc(String(p.diff).replace("t:", ""))}): target a token or set it.</i>` : "")
                 + (p.diff === "var" ? "<br><i>The difficulty depends on the situation (see the page).</i>" : "")
                 + (own ? `<br><i>${esc(tgt.name)} is ${esc(actor.name)}'s own ghoul: one easier${SUBSUME.test(p.n) ? ", and no roll is needed to share its senses" : ""}.</i>` : "")

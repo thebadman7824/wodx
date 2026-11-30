@@ -587,6 +587,7 @@ export function build(ctx) {
           <div class="wodx-gift-info vta-note"></div>
           <div class="form-group"><label>Difficulty</label><input type="number" name="diff" value="6"/></div>
           <div class="form-group"><label>Extra points (variable costs)</label><input type="number" name="extra" value="0" min="0"/></div>
+          <div class="form-group wodx-gift-opt" hidden><label><input type="checkbox" name="payOpt"/> <span class="wodx-gift-opt-label"></span></label></div>
           <div class="form-group"><label>Bonus dice</label><input type="number" name="bonus" value="0"/></div>${totemGiftBox(actor)}</div>`;
         const i = info(actor);
         let gauntlet = null;
@@ -604,7 +605,10 @@ export function build(ctx) {
             const costTxt = [c.gnosis && `${c.gnosis} Gnosis`, c.rage && `${c.rage} Rage`, c.willpower && `${c.willpower} Willpower`].filter(Boolean).join(", ") || (c.variable ? "variable" : "none");
             const d = G.giftDifficulty(g.d, { t: targetTraits(tgt), own: { willpower: i.willpower.perm, rage: i.rage.perm }, gauntlet });
             if (d !== null) root.querySelector("[name=diff]").value = d;
-            box.innerHTML = `<b>Level ${g.l}</b> · cost ${esc(costTxt)}${c.per ? ` (${esc(c.per)})` : ""} · ${g.r ? `roll ${esc(poolOf(actor, g.r, i).label)}` : "no roll"} · ${esc(g.t ?? "")} · ${giftRef(g)}<br>${esc(g.e)}${g.chk ? "<br><i>Partly read from a damaged scan: check the page.</i>" : ""}${d === null && g.d ? `<br><i>Difficulty from ${esc(g.d)}: target a token or set it.</i>` : ""}`;
+            // a cost paid only sometimes ("g1opt"): a tick box, unticked, says when; it is paid only when ticked
+            const optBox = root.querySelector(".wodx-gift-opt");
+            if (optBox) { optBox.hidden = !c.optional; optBox.querySelector(".wodx-gift-opt-label").textContent = `Pay ${costTxt}${g.cWhen ? `: ${g.cWhen}` : " (optional)"}`; }
+            box.innerHTML = `<b>Level ${g.l}</b> · cost ${esc(costTxt)}${c.optional ? ` (${esc(g.cWhen ?? "optional")})` : c.per ? ` (${esc(c.per)})` : ""} · ${g.r ? `roll ${esc(poolOf(actor, g.r, i).label)}` : "no roll"} · ${esc(g.t ?? "")} · ${giftRef(g)}<br>${esc(g.e)}${g.chk ? "<br><i>Partly read from a damaged scan: check the page.</i>" : ""}${d === null && g.d ? `<br><i>Difficulty from ${esc(g.d)}: target a token or set it.</i>` : ""}`;
         };
         return dialog(`Use a Gift: ${actor.name}`, content, "Use", async fd => {
             const it = actor.items.get(fd.gift); if (!it) return null;
@@ -614,7 +618,8 @@ export function build(ctx) {
             if (!lim) return null;
             const c = G.giftCost(g?.c);
             const notes = [];
-            for (const [res, pts] of [["gnosis", c.gnosis + (c.variable || c.per ? n(fd.extra) : 0)], ["rage", c.rage], ["willpower", c.willpower]]) {
+            const base = c.optional && !fd.payOpt ? 0 : 1;
+            for (const [res, pts] of [["gnosis", base * c.gnosis + (c.variable || (c.per && !c.optional) ? n(fd.extra) : 0)], ["rage", base * c.rage], ["willpower", base * c.willpower]]) {
                 if (!pts) continue;
                 const r = await pay(actor, res, pts); if (r === false) return null;
                 if (r) notes.push(r);
