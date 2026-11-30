@@ -70,3 +70,9 @@ test("decision C: the digest lists every approval recorded in the window", () =>
   assert.deepEqual(a.map(x => [x.kind, x.messageId]), [["approval", "cmsg_a"], ["RED words", "cmsg_b"]]);
   assert.match(D.render({status: null, list: [], plans, now: NOW, hours: 24}), /plan p \(RED words\), message cmsg_b: "I allow x\."/);
 });
+
+test("B8207: the digest lists pull requests queued without being named", () => {
+  const log = "2026-11-29T20:40:00Z\t2704\tProof verifier fixes\n2026-11-20T00:00:00Z\t1\told\n";
+  assert.deepEqual(D.autoQueued(log, "2026-11-28T21:00:00Z").map(a => a.number), ["2704"]);
+  assert.match(D.render({status: null, list: [], plans: new Map(), now: NOW, hours: 24, autoLog: "2026-11-29T12:30:00Z\t2704\tProof verifier fixes\n"}), /#2704 at 2026-11-29T12:30:00Z: Proof verifier fixes/);
+});

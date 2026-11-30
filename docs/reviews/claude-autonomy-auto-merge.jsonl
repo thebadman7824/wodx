@@ -1,0 +1,9 @@
+{"file":"tools/autonomy/auto-merge.mjs","verdict":"working","how":"Read in full; 62 of 62 autonomy and merge-rules tests pass; dry run on every open PR: only #2704 qualifies","hash":"b4f2731b5cc4","at":"2026-11-29T20:37Z"}
+{"file":"tools/autonomy/digest.mjs","verdict":"working","how":"Read in full; 62 of 62 autonomy and merge-rules tests pass; dry run on every open PR: only #2704 qualifies","hash":"41b1e585af58","at":"2026-11-29T20:37Z"}
+{"file":"tools/harness/autonomy-auto-merge.test.mjs","verdict":"working","how":"Read in full; 62 of 62 autonomy and merge-rules tests pass; dry run on every open PR: only #2704 qualifies","hash":"e83c8e1cb26a","at":"2026-11-29T20:37Z"}
+{"file":"tools/harness/autonomy-digest.test.mjs","verdict":"working","how":"Read in full; 62 of 62 autonomy and merge-rules tests pass; dry run on every open PR: only #2704 qualifies","hash":"063263f3e77a","at":"2026-11-29T20:37Z"}
+{"file":"registry/autonomy.yaml","verdict":"working","how":"Read in full; 62 of 62 autonomy and merge-rules tests pass; dry run on every open PR: only #2704 qualifies","hash":"e8a3223bfc82","at":"2026-11-29T20:37Z"}
+{"file":"docs/WORKFLOW.md","verdict":"working","how":"Read in full; 62 of 62 autonomy and merge-rules tests pass; dry run on every open PR: only #2704 qualifies","hash":"a05616f38ced","at":"2026-11-29T20:37Z"}
+{"file":"changes/decisions/B8207.md","verdict":"working","how":"Read in full; 62 of 62 autonomy and merge-rules tests pass; dry run on every open PR: only #2704 qualifies","hash":"9dafa99164e2","at":"2026-11-29T20:37Z"}
+{"file":"registry/autonomy.yaml","verdict":"working","how":"merge.held now [1763] at Ben's 20:40Z word; autonomy tests pass","hash":"b843e22d775f","at":"2026-11-29T20:41Z"}
+{"file":"changes/decisions/B8207.md","verdict":"working","how":"merge.held now [1763] at Ben's 20:40Z word; autonomy tests pass","hash":"4d0e7bf6340d","at":"2026-11-29T20:41Z"}
