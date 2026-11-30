@@ -1,0 +1,2 @@
+{"file":"registry/autonomy.yaml","verdict":"working","how":"read the diff in full: two new classes, valid JSON (JSON.parse); all six tools/harness/autonomy-*.test.mjs pass; proof.mjs verify on table-audit-2026-11-30.json gives PASS with its re-run","hash":"225ccff85ca1","at":"2026-11-30T11:23Z"}
+{"file":"registry/plans/module-audit.json","verdict":"working","how":"read in full; approval record holds Ben's exact 11:19Z words and message id; tier.mjs --plan module-audit says RED covered","hash":"f92d7378a244","at":"2026-11-30T11:23Z"}
