@@ -153,6 +153,26 @@
      "rerun": false
     }
    ]
+  },
+  "module-audit": {
+   "about": "A read-only audit of WoDX module page references against the canonical book text on the Main PC (D:/WoDX/audit/module-audit.mjs). It writes only D:/WoDX/audit and its proof bundle and changes nothing in the repo, the game or the manifest (Ben 30 Nov 2026, 11:19Z).",
+   "checks": [
+    {
+     "name": "module-audit",
+     "command": "node D:/WoDX/audit/module-audit.mjs D:/WoDX/pcq/autonomy {tmp}",
+     "rerun": true
+    }
+   ]
+  },
+  "table-audit": {
+   "about": "A read-only check of the W20 Gift, V20 Discipline, V20 ritual and W20 rite tables against the V20 and W20 book text on the Main PC (D:/WoDX/audit/table-audit.mjs). Levels and names only: every other field is written NOT YET CHECKED, never as a result (Ben 30 Nov 2026, 11:17Z and 11:19Z).",
+   "checks": [
+    {
+     "name": "table-audit",
+     "command": "node D:/WoDX/audit/table-audit.mjs D:/WoDX/pcq/autonomy {tmp} --levels-only",
+     "rerun": true
+    }
+   ]
   }
  }
 }
