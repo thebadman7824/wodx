@@ -278,7 +278,9 @@ export function giftCost(code) {
     const per = s.match(/(each|per[a-z0-9]+|\+|opt)$/);
     if (per) out.per = per[1];
     if (out.per === "opt") out.optional = true;
-    for (const m of s.matchAll(/([grw])(\d+)/g)) {
+    // 30 Nov: read points only before a "per..." suffix, or "g1per20lb" (Gift of Salt) counts the r20 as 20 Rage
+    const pts = per ? s.slice(0, s.length - per[1].length) : s;
+    for (const m of pts.matchAll(/([grw])(\d+)/g)) {
         const k = { g: "gnosis", r: "rage", w: "willpower" }[m[1]];
         out[k] += Number(m[2]);
     }
@@ -331,8 +333,18 @@ export function giftDifficulty(code, { t = null, own = {}, gauntlet = null } = {
         case "ownRage": return n(own.rage) || null;
         case "gauntlet": return gauntlet;
         case "8|gauntlet": return Math.max(8, n(gauntlet));
-        default: return null;
     }
+    // 30 Nov field audit: a sum of the target's traits, read as discDifficulty reads it ("t:wits+3",
+    // "t:intelligence+streetwise", alternatives with |), held to 2-10; "tMax:a|b" the higher of two traits,
+    // "tMin:a|b-3" the lower minus 3. Without a target these give null, and the dialog asks for the number.
+    if (!t) return null;
+    if (s.startsWith("t:")) {
+        const val = term => /^\d+$/.test(term) ? Number(term) : Math.max(...term.split("|").map(a => n(t[a])));
+        return Math.max(2, Math.min(10, s.slice(2).split("+").reduce((acc, term) => acc + val(term), 0)));
+    }
+    if ((m = s.match(/^tMax:([a-z]+)\|([a-z]+)$/))) return Math.max(2, Math.min(10, Math.max(n(t[m[1]]), n(t[m[2]]))));
+    if ((m = s.match(/^tMin:([a-z]+)\|([a-z]+)-(\d+)$/))) return Math.max(2, Math.min(10, Math.min(n(t[m[1]]), n(t[m[2]])) - Number(m[3])));
+    return null;
 }
 
 /** Duration code → a WoDX timed-effect duration (or null: nothing to time). */

@@ -262,7 +262,10 @@ export function build(ctx) {
         return {
             willpower: n(s.advantages?.willpower?.permanent), gnosis: n(s.advantages?.gnosis?.permanent), rage: n(s.advantages?.rage?.permanent),
             stamina: attr(t, "stamina"), wits: attr(t, "wits"), manipulation: attr(t, "manipulation"),
-            stealth: abilityDots(t, "stealth"), subterfuge: abilityDots(t, "subterfuge"), athletics: abilityDots(t, "athletics"), rank: n(s.renown?.rank)
+            stealth: abilityDots(t, "stealth"), subterfuge: abilityDots(t, "subterfuge"), athletics: abilityDots(t, "athletics"), rank: n(s.renown?.rank),
+            // 30 Nov field audit: traits the Gift difficulty formulas name (Taking the Forgotten, Glib Tongue, Wind's Returning Favor...)
+            intelligence: attr(t, "intelligence"), enigmas: abilityDots(t, "enigmas"), alertness: abilityDots(t, "alertness"),
+            melee: abilityDots(t, "melee"), streetwise: abilityDots(t, "streetwise")
         };
     }
 
