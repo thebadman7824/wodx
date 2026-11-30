@@ -1,0 +1,41 @@
+{
+ "id": "module-audit",
+ "title": "Read-only audits of WoDX modules against the clean V20, W20 and M20 book text: page-reference text match and the rules tables (levels and names)",
+ "plan": "D:/WoDX/audit/drafts/plan-b-table-audit.md (rev. 2) and its 30 Nov sample reviews; levels and names only after three failed field reviews",
+ "tier": "AMBER",
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLYa6qvRF4sB2fuJVN4RmyC5",
+  "at": "2026-11-30T11:19:14Z",
+  "words": "Yes run and trial and you have my approval to pass the audit results in the job registery",
+  "allowsRed": [
+   "changes registry/autonomy.yaml",
+   "changes registry/plans/module-audit.json"
+  ],
+  "earlier": [
+   {
+    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLPiYmAuu8BQ2nk4Dzk8cYn7",
+    "at": "2026-11-30T08:35:46Z",
+    "words": "Go with option b"
+   },
+   {
+    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLKH8X8UozU78Tp5vhN585j9",
+    "at": "2026-11-30T11:17:16Z",
+    "words": "No. Just audit what we can right now."
+   }
+  ]
+ },
+ "excludes": [
+  "fixing anything",
+  "Dark Ages and every book not graded ok",
+  "pool, difficulty, cost and casting-time results (not yet checked)",
+  "scheduled runs"
+ ],
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "scope": {
+  "paths": [
+   "D:/WoDX/audit/**",
+   "D:/WoDX/proofs/**"
+  ]
+ }
+}
