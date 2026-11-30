@@ -587,7 +587,7 @@ export function build(ctx) {
           <div class="wodx-gift-info vta-note"></div>
           <div class="form-group"><label>Difficulty</label><input type="number" name="diff" value="6"/></div>
           <div class="form-group"><label>Extra points (variable costs)</label><input type="number" name="extra" value="0" min="0"/></div>
-          <div class="form-group wodx-gift-opt" hidden><label><input type="checkbox" name="payOpt"/> <span class="wodx-gift-opt-label"></span></label></div>
+          <div class="form-group wodx-gift-opt" style="display:none"><label><input type="checkbox" name="payOpt"/> <span class="wodx-gift-opt-label"></span></label></div>
           <div class="form-group"><label>Bonus dice</label><input type="number" name="bonus" value="0"/></div>${totemGiftBox(actor)}</div>`;
         const i = info(actor);
         let gauntlet = null;
@@ -607,7 +607,7 @@ export function build(ctx) {
             if (d !== null) root.querySelector("[name=diff]").value = d;
             // a cost paid only sometimes ("g1opt"): a tick box, unticked, says when; it is paid only when ticked
             const optBox = root.querySelector(".wodx-gift-opt");
-            if (optBox) { optBox.hidden = !c.optional; optBox.querySelector(".wodx-gift-opt-label").textContent = `Pay ${costTxt}${g.cWhen ? `: ${g.cWhen}` : " (optional)"}`; }
+            if (optBox) { optBox.style.display = c.optional ? "" : "none"; optBox.querySelector(".wodx-gift-opt-label").textContent = `Pay ${costTxt}${g.cWhen ? `: ${g.cWhen}` : " (optional)"}`; }
             box.innerHTML = `<b>Level ${g.l}</b> · cost ${esc(costTxt)}${c.optional ? ` (${esc(g.cWhen ?? "optional")})` : c.per ? ` (${esc(c.per)})` : ""} · ${g.r ? `roll ${esc(poolOf(actor, g.r, i).label)}` : "no roll"} · ${esc(g.t ?? "")} · ${giftRef(g)}<br>${esc(g.e)}${g.chk ? "<br><i>Partly read from a damaged scan: check the page.</i>" : ""}${d === null && g.d ? `<br><i>Difficulty from ${esc(g.d)}: target a token or set it.</i>` : ""}`;
         };
         return dialog(`Use a Gift: ${actor.name}`, content, "Use", async fd => {
