@@ -194,14 +194,29 @@ export function verify(bundle, ctx) {
   return P;
 }
 
-/** Verify a bundle file and write its verdict beside it. */
-export function verifyFile(file, ctx) {
+/** Verify a bundle file. The verdict is written beside it only when `record` is true (B8206: a re-check must never
+ * overwrite the verdict a job was given; the 29 Nov sign-off check did that by accident). */
+export function verifyFile(file, ctx, {record = true} = {}) {
   const raw = fs.readFileSync(file);
   let bundle = null, problems;
   try { bundle = JSON.parse(raw.toString("utf8")); problems = verify(bundle, ctx); } catch (e) { problems = [`not readable as JSON: ${e.message}`]; }
   const verdict = {pass: problems.length === 0, problems, bundleSha256: sha256(raw), verifierSha256: hashFile(fileURLToPath(import.meta.url)), at: new Date().toISOString()};
-  fs.writeFileSync(file.replace(/\.json$/, ".verdict.json"), JSON.stringify(verdict, null, 1) + "\n");
+  if ( record ) fs.writeFileSync(file.replace(/\.json$/, ".verdict.json"), JSON.stringify(verdict, null, 1) + "\n");
   return verdict;
+}
+
+/** B8206: the base a merged repo bundle was judged against, when the bundle does not name one: the first parent of the
+ * main merge that brought its commit in (so the diff is the branch's own change, not an empty one). */
+export function mergedBase(commit, main = "origin/main") {
+  const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]}).trim();
+  try { git("merge-base", "--is-ancestor", commit, main); } catch { return null; }
+  // main's own line, newest first: the oldest commit on it that holds `commit` is the merge that brought it in
+  const line = git("rev-list", "--first-parent", "--max-count=2000", main).split("\n").filter(Boolean);
+  const holds = x => { try { git("merge-base", "--is-ancestor", commit, x); return true; } catch { return false; } };
+  let lo = 0, hi = line.length - 1;  // line[0] holds it; find the last index that still holds it
+  if ( !holds(line[0]) ) return null;
+  while ( lo < hi ) { const mid = Math.ceil((lo + hi) / 2); if ( holds(line[mid]) ) lo = mid; else hi = mid - 1; }
+  return lo + 1 < line.length ? line[lo + 1] : null;
 }
 
 export async function defaultCtx() {
@@ -212,7 +227,7 @@ export async function defaultCtx() {
   const retier = (b, plan) => {
     if ( b.class !== "repo-change" ) return b.job ? T.classify({actions: b.job.actions ?? [], files: (b.job.paths ?? []).map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules, plan, state: T.loadState()}) : {error: "a PC job bundle needs a job {actions, paths}"};
     if ( !b.commit ) return {error: "a repo-change bundle needs its commit"};
-    try { return T.classify({files: T.diffOf(b.base ?? "origin/main", b.commit), actions: []}, {rules, plan, state: T.loadState()}); }
+    try { return T.classify({files: T.diffOf(b.base ?? mergedBase(b.commit) ?? "origin/main", b.commit), actions: []}, {rules, plan, state: T.loadState()}); }
     catch (e) { return {error: String(e.message).split("\n")[0]}; }
   };
   const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
@@ -227,10 +242,16 @@ export async function defaultCtx() {
 async function main() {
   const [cmd, ...files] = process.argv.slice(2);
   if ( cmd === "hash" && files.length ) { for ( const f of files ) console.log(`${hashFile(f)}  ${f}`); return; }
-  if ( cmd !== "verify" || !files.length ) { console.error("usage: proof.mjs verify <bundle.json> [...] | proof.mjs hash <file>"); process.exit(2); }
+  // verify: a job's own first verification, which records its verdict (refused when one exists, unless --again);
+  // check: a re-check that prints only and never writes (B8206)
+  if ( !["verify", "check"].includes(cmd) || !files.length ) { console.error("usage: proof.mjs verify|check <bundle.json> [...] [--again] | proof.mjs hash <file>"); process.exit(2); }
+  // a glob such as proofs/*.json also matches the verdict files: those are never bundles
+  const again = files.includes("--again"), list = files.filter(f => f !== "--again" && !f.endsWith(".verdict.json"));
   const ctx = await defaultCtx(); let bad = 0;
-  for ( const f of files ) {
-    const v = verifyFile(f, ctx);
+  for ( const f of list ) {
+    const exists = fs.existsSync(f.replace(/\.json$/, ".verdict.json"));
+    if ( cmd === "verify" && exists && !again ) { console.log(`SKIP ${f}: it already has a verdict; use check to re-check it, or --again to record a new one`); continue; }
+    const v = verifyFile(f, ctx, {record: cmd === "verify"});
     console.log(`${v.pass ? "PASS" : "FAIL"} ${f}`); for ( const p of v.problems ) console.log(`  - ${p}`);
     if ( !v.pass ) bad++;
   }
