@@ -338,6 +338,9 @@ export function giftDifficulty(code, { t = null, own = {}, gauntlet = null } = {
     // "t:intelligence+streetwise", alternatives with |), held to 2-10; "tMax:a|b" the higher of two traits,
     // "tMin:a|b-3" the lower minus 3. Without a target these give null, and the dialog asks for the number.
     if (!t) return null;
+    // a trait the target does not carry gives null (the dialog asks), never a silent 0
+    const names = s.replace(/^(t:|tMax:|tMin:)/, "").replace(/-\d+$/, "").split(/[+|]/).filter(x => !/^\d+$/.test(x));
+    if (/^(t:|tMax:|tMin:)/.test(s) && names.some(k => t[k] === undefined || t[k] === null)) return null;
     if (s.startsWith("t:")) {
         const val = term => /^\d+$/.test(term) ? Number(term) : Math.max(...term.split("|").map(a => n(t[a])));
         return Math.max(2, Math.min(10, s.slice(2).split("+").reduce((acc, term) => acc + val(term), 0)));

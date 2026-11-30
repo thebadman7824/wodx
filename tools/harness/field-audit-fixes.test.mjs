@@ -20,6 +20,11 @@ test("a per-unit Gift cost counts no Rage from its unit (Gift of Salt, Semblance
     const c = G.giftCost(g.c);
     assert.ok(c.gnosis + c.rage + c.willpower <= 3, `${f} ${g.n}: ${g.c}`);
   }
+  // and no Gift in any library parses to more than 10 points of anything
+  for ( const f of ["gifts-daw.json", "gifts-w20.json", "gifts-fera.json"] ) for ( const g of lib(f).gifts ?? [] ) {
+    const c = G.giftCost(g.c);
+    assert.ok(c.gnosis <= 10 && c.rage <= 10 && c.willpower <= 10, `${f} ${g.n}: ${g.c}`);
+  }
 });
 
 test("Gift difficulties from the target's traits: t: sums, tMax and tMin", () => {
@@ -33,6 +38,8 @@ test("Gift difficulties from the target's traits: t: sums, tMax and tMin", () =>
   assert.equal(G.giftDifficulty("tMin:rage|willpower-3", {t}), 2);
   assert.equal(G.giftDifficulty("t:willpower+alertness", {t}), 10, "held to 10");
   assert.equal(G.giftDifficulty("t:wits+3"), null, "no target: the dialog asks");
+  assert.equal(G.giftDifficulty("t:totem", {t}), null, "a trait the target lacks: the dialog asks, not 2");
+  assert.equal(G.giftDifficulty("tMax:rage|totem", {t}), null);
   // the codes that were there before keep their results
   assert.equal(G.giftDifficulty("tSta+3", {t}), 7);
   assert.equal(G.giftDifficulty("tWp", {t}), 7);
