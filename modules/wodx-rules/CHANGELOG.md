@@ -2,6 +2,7 @@
 
 Newest first. Add each new release at the top.
 
+- 0.3.1 (giftCost reads an "opt" cost as optional: Use a Gift charges it only when the player ticks it, instead of always)
 - 0.3.0 (Sprite rules: SCALE, scaleOf(name) and rectOf(frame, k) for sheets drawn finer than 96 by 112)
 - 0.2.2 (The book tables and helpers the rules package reads (the outside list: Creation, Chronicle, Library, NPC, Storyteller, Otherworlds and Actions data) moved into modules/wodx-rules, and every import points at their new place (B8069). Nothing changes in play)
 - 0.2.1 (The core's terms.mjs no longer names Chronicle's old copy, which went in B8068)

@@ -2,6 +2,7 @@
 
 Newest first. Moved from the module table in docs/MODULES.md on 12 November 2026; add each new release at the top.
 
+- 3.133.3 (Rules tables match V20 and W20 on seven fields found by the 30 November field audit: Monkey Tail rolls Dexterity + Athletics, Clenched Jaw holds at difficulty 3, Open Seal asks for its Gnosis point only on a magical seal (a tick box in Use a Gift, also used by Spirit of the Fray), Flowing Wall costs 3 Willpower besides its blood point, Corpore Sano takes blood as needed, Animate the Unmoving shows the Willpower it costs under four successes, and Flow Within the Mountain gets its walk-through-a-wall use (Strength, difficulty 8, one blood))
 - 3.133.2 (The book tables and helpers the rules package reads (the outside list: Creation, Chronicle, Library, NPC, Storyteller, Otherworlds and Actions data) moved into modules/wodx-rules, and every import points at their new place (B8069). Nothing changes in play)
 - 3.133.1 (Imports of the shared terms and the calendar point at the rules core, modules/wodx-rules/core, instead of Chronicle's old copies (B8068). Nothing changes in play)
 - 3.133.0 (Plain words (B8180, #2503): every action's description in the WoDX Actions menu is one plain line saying what happens, and sixteen button names that were a slash or a bare list now say what the button does; Plain words (B8181, #2503): the last long or technical setting names and hints are reworded to say plainly what they do)

@@ -23,7 +23,7 @@ test("V20 entries are well formed: level, cost, duration, pool, page and text (B
   for ( const p of V20 ) {
     assert.ok(p.l >= 1 && p.l <= 5, `${p.id}: level`);
     assert.ok(K.DURATION_TEXT[p.t], `${p.id}: duration ${p.t}`);
-    assert.ok(/^(b\d+)?(w\d+)?$/.test(p.c), `${p.id}: cost ${p.c}`);
+    assert.ok(/^(b\d+|bX)?(w\d+)?$/.test(p.c), `${p.id}: cost ${p.c}`); // bX: blood as needed (Corpore Sano, V20 p. 459)
     if ( p.r ) assert.ok(K.poolParts(p.r).length, `${p.id}: pool ${p.r}`);
     // B7091: the bloodline Disciplines sit in Chapter Ten (pp. 440-480)
     assert.ok((p.p >= 130 && p.p <= 245) || (p.p >= 440 && p.p <= 480), `${p.id}: page`);

@@ -268,14 +268,16 @@ export function summonAttitude(successes, table) {
 /*  Gift data from the library (data/gifts-daw.json)                   */
 /* ------------------------------------------------------------------ */
 
-/** Cost code → points. "g1" Gnosis 1, "r1", "w3", "g1r1w1", "gX" variable, "g1+" one or more, "w1each" per target... */
+/** Cost code → points. "g1" Gnosis 1, "r1", "w3", "g1r1w1", "gX" variable, "g1+" one or more, "w1each" per target,
+ *  "g1opt" paid only when the player ticks it (the Gift's cWhen says when, e.g. Open Seal on a magical seal)... */
 export function giftCost(code) {
-    const out = { gnosis: 0, rage: 0, willpower: 0, variable: false, per: "" };
+    const out = { gnosis: 0, rage: 0, willpower: 0, variable: false, per: "", optional: false };
     if (!code) return out;
     const s = String(code);
     if (/X/.test(s)) out.variable = true;
     const per = s.match(/(each|per[a-z0-9]+|\+|opt)$/);
     if (per) out.per = per[1];
+    if (out.per === "opt") out.optional = true;
     for (const m of s.matchAll(/([grw])(\d+)/g)) {
         const k = { g: "gnosis", r: "rage", w: "willpower" }[m[1]];
         out[k] += Number(m[2]);
