@@ -487,7 +487,7 @@ Next free block: B8220
 | B8160-B8169 | Off-screen lives on a one-year Pass the years (used B8160-B8161) | NPC |
 | B8170-B8179 | Merge train batches of up to five (used B8170-B8172) | Repository workflow |
 | B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
-| B8190-B8219 | Status file wording follows decision A (used B8190-B8205) | tools |
+| B8190-B8219 | Citation gate reads Mage 20th and the Cyberpunk 2020 sourcebooks as themselves (used B8190-B8208) | tools |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17378,3 +17378,46 @@ rule 6: it now prints "6. Book gates (wodx/books)". tools/autonomy/make-proof.sh
 sign-in, so the proof reads the wodx/books and wodx/gates results from GitHub as CI does.
 
 Reverse: drop the books entry from report() and the two variables in make-proof.sh.
+
+## B8206. Re-checks never overwrite a verdict; merged proofs keep their base; outputs are frozen (2026-11-29)
+Tools. Ben asked (29 November, 20:16 UTC) for proof that the rules rewrite is finished. Checking every proof again from
+scratch on main found two faults in tools/autonomy/proof.mjs, and the check itself broke 6 verdicts on the Main PC.
+Ben approved the fix (20:18 UTC).
+- `proof.mjs check` re-checks a bundle and prints only. `proof.mjs verify` records a job's first verdict and refuses to
+  overwrite one unless given `--again`. `verifyFile` takes `record: false`. The sign-off check had run `verify` on every
+  bundle in place and overwritten 6 passing intake verdicts with failures; those are re-recorded after the fix below.
+- A merged repo bundle with no base was judged against origin/main, which then holds its commit, so the change looked
+  empty and the tier came out GREEN. The verifier now finds the main merge that brought the commit in and judges the
+  branch's own change; make-proof.sh also writes the base into new bundles. All 9 framework bundles pass `check` again.
+- PC intake bundles named the live MANIFEST.tsv as their output, so each later intake broke every earlier proof. Each
+  now names a frozen copy (MANIFEST-after.tsv in its log folder) with the same sha256, taken from the backup the next
+  job made; the zip intake writes that copy itself from now on. All 7 intake bundles pass again.
+- The CLI skips *.verdict.json files given by a glob.
+
+Reverse: restore the previous proof.mjs; the frozen copies can stay.
+
+## B8207. Merging without being named (2026-11-29)
+Tools. Ben (29 November 2026, 20:34 UTC): "Apply to all PRs: if it passes every gate and proof, they can merge on
+their own." registry/autonomy.yaml merge.auto is true, and tools/autonomy/auto-merge.mjs puts an open pull request on the
+merge train only when it is an owner pull request from a claude/ branch, not HOLD or handoff, not labelled hold and not
+on merge.held; checks, wodx/merge-rules and wodx/books are success on its head; every proof bundle it adds passes
+`proof.mjs check` (read-only), tier and plan included; and the tier script on the whole branch is covered with no Live
+action. It comments the rule on each pull request it queues and logs it to D:\WoDX\status\auto-merge.tsv, which the
+daily digest lists. merge.held starts with #1763 (HOLD); #1715 and #1727 are treated like any other pull request (Ben, 20:40 UTC); Ben can add or remove numbers there
+(a RED change). The run on a schedule needs a line in the Main PC task script, which only the pre-approval route can add.
+
+Dry run on 29 November at 20:40 UTC: #2704 would go; #2693, #2671, #1846 and #1584 stay off on failing or missing
+results; #1715, #1727 and #1763 are held.
+
+Reverse: set merge.auto to false.
+
+## B8208. Book names the first real test of the citation gate misread (2026-11-29)
+Tools. Running the book gates on #1715 (Ben's first test, 29 November) showed page references read as the wrong book:
+a Mage 20th page reference as V20 (only "Mage 20" was known, and the word boundary stopped it before "th"), and "Cyberpunk 2020
+Forlorn Hope", "Concrete Jungle" and "Night City" as the Cyberpunk core book, though each is a book of its own in the
+manifest. tools/audit/ref-rules.mjs now knows "Mage 20th", "Mage: The Ascension 20th", "Concrete Jungle", "Forlorn Hope"
+and "Night City". Re-run on #1715: every one of its 22 references now names the book it means, except one whose book
+name is broken across two comment lines ("Mage" / "20th"), which the gate cannot read; such lines are reworded in the
+pull request rather than guessed by the gate. The ref-audit alias test now uses a made-up name for its made-up book.
+
+Reverse: remove the five names.
