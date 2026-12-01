@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-01T10:00:06.335Z by tools/autonomy/status.mjs. Content hash 627052c3022a40a7.
+Generated 2026-12-01T10:15:06.530Z by tools/autonomy/status.mjs. Content hash 241999469844f6dd.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 3598 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 497 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 499 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 499 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 3613 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 512 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 514 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 514 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,9 +31,9 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2693 | yes | failure | none | failure |  |
 | #2733 | no | failure | none | failure |  |
 | #2747 | yes | failure | none | success |  |
-- Open PC jobs: 5, oldest opened 2026-11-28T05:00:04Z
+- Open PC jobs: 7, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 146 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 146.2 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
@@ -41,7 +41,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 ## Sources
 - alerts: read, sha256 fa73f6b3309faefa
 - intake: read, sha256 76a8b40d7fd1b10c
-- jobs: read, sha256 5368a373421a774b
+- jobs: read, sha256 cf632260a01bc983
 - manifest: read, sha256 8bf5be0fe385ed30
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 dd52945b793353d7
