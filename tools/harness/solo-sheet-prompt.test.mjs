@@ -30,7 +30,7 @@ const indexes = value => {
 test("#2497: the Core page's Ability steps are numbered from 0, as the system's own Ability rows are", () => {
   assert.deepEqual(indexes(2), [0, 1, 2, 3, 4]);
   assert.match(readFileSync(join(root, "system/worldofdarkness/templates/actor/parts/abilities.html"), "utf8"), /numLoop ability\.max[\s\S]*?data-index="\{\{this\}\}"/);
-  assert.match(sysSheet, /_updateSecondaryAbility\(parent\[0\]\.dataset\.key, index \+ 1\)/);
+  assert.match(sysSheet, /itemData\.system\.value = parseInt\(index \+ 1\)/);
 });
 
 test("#2497: a secondary Ability goes from 3 to 1 to 0 by its first dot, and the fifth dot sets 5, not 6", () => {
@@ -75,5 +75,5 @@ test("#2498: the WoDX sheet marks the window as open before the system's getData
   assert.match(body, /this\.variantOpen = true;/);
   assert.match(body, /this\.actor\.isOwner/);
   assert.match(main, /CreateHelper\.SetVampireVariant\(d, variant\)/);
-  assert.match(main, /CreateHelper\.SetMortalVariant\(actor, d, variant\)/);
+  assert.doesNotMatch(main, /CreateHelper\.SetMortalVariant\(/, "a Mortal's power flags (Orpheus, ghouls) must stay as they are");
 });

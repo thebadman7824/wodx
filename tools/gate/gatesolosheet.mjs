@@ -60,7 +60,9 @@ export async function run() {
     ok("Core page: a book Ability's first dot takes it from 3 to 1, then to 0; the third dot sets 3", one && zero && three, { key, one, zero, three, now: val() });
   });
   await step("Core page: a secondary Ability's first dot takes it from 3 to 1, then to 0", async () => {
-    const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Gate solo sheet: Hunting", type: "Trait", system: { type: "wod.types.talentsecondability", value: 3, max: 5 } }]);
+    // A secondary row shows only for a name the sheet lists: Archery on the Dark Ages Kindred sheet
+    await actor.setFlag("wodx-sheets", "sheet", "kindredDA");
+    const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Archery", type: "Trait", system: { type: "wod.types.skillsecondability", value: 3, max: 5 } }]);
     const sel = i => `.tab.core .resource-value-step[data-itemid='${item.id}'][data-index='${i}']`;
     const shown = await until(() => el(actor.sheet)?.querySelector(sel(0)), 5000);
     const val = () => Number(actor.items.get(item.id)?.system?.value);
@@ -74,6 +76,7 @@ export async function run() {
   });
 
   try { await actor.sheet.close(); } catch (e) { R.errors.push(e.message); }
+  for ( const w of variantWindows() ) { try { await w.close(); } catch (e) { R.errors.push(e.message); } }
   for ( const a of game.actors.filter(a => a.name === NAME) ) await a.delete();
   R.finished = new Date().toISOString();
   R.summary = `${R.steps.filter(s => s.pass).length}/${R.steps.length} passed`;

@@ -316,8 +316,9 @@ export function viewFor(id, a) {
 async function setDefaultVariant(actor, variant) {
   try {
     const d = foundry.utils.duplicate(actor);
+    // A Mortal gets the variant only: the system's SetMortalVariant turns off every power flag, which would strip an
+    // Orpheus or a Discipline ghoul that WoDX reads from those flags while the variant is still empty
     if (actor.type === "Vampire") await CreateHelper.SetVampireVariant(d, variant);
-    else if (actor.type === "Mortal") await CreateHelper.SetMortalVariant(actor, d, variant);
     else if (actor.type === "Changeling") await CreateHelper.SetChangingVariant(d, variant);
     else d.system.settings.variant = variant;
     d.system.settings.isupdated = false;
