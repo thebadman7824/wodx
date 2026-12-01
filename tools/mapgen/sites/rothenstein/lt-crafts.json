@@ -1801,6 +1801,18 @@
     5
    ],
    "use": "home"
+  },
+  {
+   "id": "in-cooper-the-lumber-yard",
+   "label": "The lumber yard",
+   "rect": [
+    13.869,
+    8.975,
+    3.0,
+    7.035
+   ],
+   "use": "",
+   "from_inside": "in-cooper"
   }
  ],
  "slots": [
@@ -6031,6 +6043,21 @@
    "facing": "S",
    "art": "todo",
    "auto": false
+  },
+  {
+   "id": "in-cooper-the-lumber-yard",
+   "obj": "woodpile",
+   "label": "The lumber yard",
+   "rect": [
+    15.069,
+    11.892,
+    0.6,
+    1.2
+   ],
+   "facing": "W",
+   "art": "todo",
+   "auto": true,
+   "from_inside": "in-cooper"
   }
  ],
  "lights": [

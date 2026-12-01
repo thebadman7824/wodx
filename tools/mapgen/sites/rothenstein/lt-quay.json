@@ -1781,6 +1781,30 @@
     2.4
    ],
    "use": "quay"
+  },
+  {
+   "id": "in-warehouse-the-quay",
+   "label": "The quay",
+   "rect": [
+    29.6,
+    28.094,
+    6.0,
+    3.43
+   ],
+   "use": "",
+   "from_inside": "in-warehouse"
+  },
+  {
+   "id": "in-watermill-the-mill-race",
+   "label": "The mill race",
+   "rect": [
+    10.209,
+    24.419,
+    1.336,
+    2.778
+   ],
+   "use": "",
+   "from_inside": "in-watermill"
   }
  ],
  "slots": [

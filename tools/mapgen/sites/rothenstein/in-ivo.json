@@ -150,17 +150,6 @@
    "use": ""
   },
   {
-   "id": "the-jetty",
-   "label": "The jetty",
-   "rect": [
-    -1.633,
-    0.375,
-    0.933,
-    1.5
-   ],
-   "use": ""
-  },
-  {
    "id": "the-loose-board",
    "label": "The loose board",
    "rect": [
@@ -323,6 +312,10 @@
    7.0,
    6.0
   ],
-  "turn": 1
+  "turn": 1,
+  "at": [
+   36.0,
+   8.0
+  ]
  }
 }

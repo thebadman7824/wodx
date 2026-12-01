@@ -631,6 +631,35 @@ print("redrawn", n, "faults", len(f), sorted({x["kind"] for x in f}))`;
   assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /redrawn 27 faults 26 \['outside', 'slot', 'yard'\]/);
 });
 
+test("mapgen: the Inside Plan Redraw desk's picks: no slot crosses a wall or another, and outdoor parts sit on the street map clear of every building (B8297)", {skip: !py && "needs Python 3"}, () => {
+  const sites = join(gen, "sites", "rothenstein");
+  const code = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(gen)})
+import sitecheck as K, redraw as RD
+P = K.load(${JSON.stringify(sites)})
+desk = json.load(open(${JSON.stringify(join(sites, "redraw.json"))}, encoding="utf-8"))
+for pid in desk["nudge"]:
+    s = P[pid]; walls = [w for w in s["walls"] if w["kind"] not in ("fence", "hedge")] + s["doors"]
+    sl = s["slots"]
+    assert not [x for x in sl if RD._crosses(x["rect"], walls)], pid
+    assert not [(a["label"], b["label"]) for i, a in enumerate(sl) for b in sl[i + 1:] if RD.FT_overlap(a["rect"], b["rect"])], pid
+moved = 0
+for pid in desk["move_out"]:
+    s = P[pid]; host = P[s["on"]]; cw, ch = host["cells"][:2]
+    for k in ("rooms", "slots"):
+        for r in host[k]:
+            if r.get("from_inside") != pid: continue
+            x, y, w, h = r["rect"]
+            assert 0 <= x and 0 <= y and x + w <= cw and y + h <= ch, (pid, r["id"])
+            assert not [b["id"] for b in host["buildings"] if RD.FT_overlap(r["rect"], b["rect"])], (pid, r["id"])
+            moved += 1
+left = json.load(open(${JSON.stringify(join(sites, "redraw-faults.json"))}, encoding="utf-8"))["left"]
+print("moved", moved, "left", [x.split(":")[0] for x in left])`;
+  // the tannery's yard (with its 33-square stream) has no clear place beside it, and waits for the owner's pick
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /moved 5 left \['in-tannery'\]/);
+});
+
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */
 
 test("mapgen: the later ages' sixteen building types furnish in every facing, with every door and window on a wall", {skip: skip || (!existsSync(NEW_ASSETS) && "needs the new asset list")}, () => {

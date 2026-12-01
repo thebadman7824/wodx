@@ -494,7 +494,7 @@ Next free block: B8300
 | B8260-B8269 | Rothenstein site plans move into the map generator (used B8260-B8263) | Rules |
 | B8270-B8279 | Street buildings fitted to their outlines, fronts and ways back (used B8270-B8275) | none (tools only) |
 | B8280-B8289 | Solo test fixes 2497 and 2498: Ability dots and the sheet-type prompt (used B8280-B8281) | Sheets, Rules |
-| B8290-B8299 | Rothenstein inside plans drawn at their street building's size (used B8290-B8296) | none (tools only) |
+| B8290-B8299 | Rothenstein inside plans drawn at their street building's size (used B8290-B8297) | none (tools only) |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17741,3 +17741,16 @@ outside the building). Those 10 plans are on the Inside Plan Redraw desk
 (https://claude.ai/artifact/XTkhuFEi7ZfbEGYcD5xbBW) until the owner picks.
 
 Reverse: drop the redraw block in migrate_rothenstein.py and re-run it.
+
+## B8297. The Inside Plan Redraw desk's picks go in (2026-12-01)
+
+The owner picked the recommendation for all 10 items on the Inside Plan Redraw desk
+(https://claude.ai/artifact/XTkhuFEi7ZfbEGYcD5xbBW, 1 Dec 2026). sites/rothenstein/redraw.json holds them, and the
+migration applies them once every plan has passed its round trip:
+
+- **Nudge (bakery, brewhouse, butcher, Graff, Ondrej).** redraw.nudge moves each slot that crosses a wall or an earlier slot to the nearest free spot in the same room. The spot is on quarter squares, on the canvas, crosses no wall, overlaps no slot, and is reached without passing through a wall. None was left without a spot.
+- **Move out (cooper, Ivo, tannery, warehouse, watermill).** redraw.move_out puts the named spots, slots and fences that lie outside the building onto the street map. They go where the redraw put them if that is clear of every building and every part moved before. Otherwise the whole group slides, the shortest way, to sit beside one of the building's sides. Each moved part carries "from_inside".
+
+The lumber yard, jetty, quay and mill race are moved. The tannery's yard, pits and stream (32.6 x 24.8 squares with the stream) have no clear place beside it, so they stay on its inside plan and are listed under "left" in redraw-faults.json until the owner picks on the thread's card.
+
+Reverse: empty "nudge" and "move_out" in redraw.json and re-run migrate_rothenstein.py.

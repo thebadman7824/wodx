@@ -154,10 +154,12 @@ def redraw(s, host, b):
                 if g0 - u > 1e-6: new_walls.append({"c": [u, at, g0, at] if ax == "h" else [at, u, at, g0], "kind": "solid"})
                 u = max(u, g1)
             if hi - u > 1e-6: new_walls.append({"c": [u, at, hi, at] if ax == "h" else [at, u, at, hi], "kind": "solid"})
+    outside = []                                             # fences past the walls, kept for move_out
     for w in yard:
         a, c = pt(w["c"][0], w["c"][1]), pt(w["c"][2], w["c"][3])
         if not all(-1e-6 <= v <= lim + 1e-6 for v, lim in ((a[0], cw), (a[1], ch), (c[0], cw), (c[1], ch))):
             faults.append(("yard", f"{w['kind']} from ({w['c'][0]:g}, {w['c'][1]:g}) to ({w['c'][2]:g}, {w['c'][3]:g}) is outside the building"))
+            outside.append(dict(w, c=[a[0], a[1], c[0], c[1]]))
             continue
         new_walls.append(dict(w, c=[a[0], a[1], c[0], c[1]]))
     for w in new_walls: w["c"] = [round(v, 3) for v in w["c"]]
@@ -214,8 +216,121 @@ def redraw(s, host, b):
             if x < -1e-6 or y < -1e-6 or x + w > cw + 1e-6 or y + h > ch + 1e-6:
                 faults.append(("outside", f"{r.get('label', r.get('id'))} lies outside the building"))
     s["cells"] = [cw, ch] + list(s["cells"][2:])
-    s["redrawn"] = {"step": "B8296", "from": [x0, y0, W0, H0], "to": [round(bw, 3), round(bh, 3)], "turn": k}
+    s["redrawn"] = {"step": "B8296", "from": [x0, y0, W0, H0], "to": [round(bw, 3), round(bh, 3)], "turn": k,
+                    "at": [round(ox - mx, 3), round(oy - my, 3)]}
+    if outside: s["redrawn"]["outside_walls"] = outside
     return s, sorted(set(faults))
+
+
+# ---------------------------------------------------------------- the Inside Plan Redraw desk's picks (B8297)
+def _crosses(r, walls):
+    x, y, w, h = r
+    for wl in walls:
+        c = wl["c"]
+        if abs(c[1] - c[3]) < 1e-6 and y + 1e-6 < c[1] < y + h - 1e-6 and min(c[0], c[2]) < x + w - 1e-6 and max(c[0], c[2]) > x + 1e-6: return True
+        if abs(c[0] - c[2]) < 1e-6 and x + 1e-6 < c[0] < x + w - 1e-6 and min(c[1], c[3]) < y + h - 1e-6 and max(c[1], c[3]) > y + 1e-6: return True
+    return False
+
+
+def _blocked(p, q, walls):
+    """The straight way from p to q passes through a wall (so q is in another room)."""
+    (px, py), (qx, qy) = p, q
+    for wl in walls:
+        c = wl["c"]
+        if abs(c[1] - c[3]) < 1e-6:
+            if (py - c[1]) * (qy - c[1]) < 0:
+                t = (c[1] - py) / (qy - py); x = px + t * (qx - px)
+                if min(c[0], c[2]) - 1e-6 <= x <= max(c[0], c[2]) + 1e-6: return True
+        elif abs(c[0] - c[2]) < 1e-6:
+            if (px - c[0]) * (qx - c[0]) < 0:
+                t = (c[0] - px) / (qx - px); y = py + t * (qy - py)
+                if min(c[1], c[3]) - 1e-6 <= y <= max(c[1], c[3]) + 1e-6: return True
+    return False
+
+
+def nudge(s):
+    """Each slot that crosses a wall or an earlier slot moves to the nearest free spot in the same room: on quarter
+    squares, on the canvas, crossing no wall, overlapping no other slot, and reached from where it stood without
+    passing through a wall. A slot with no such spot stays and is returned."""
+    walls = [w for w in s["walls"] if w["kind"] not in ("fence", "hedge")] + s["doors"]
+    cw, ch = s["cells"][:2]
+    placed, stuck, moved = [], [], []
+    for sl in s.get("slots", []):
+        r = sl["rect"]
+        inside = 0 <= r[0] and 0 <= r[1] and r[0] + r[2] <= cw and r[1] + r[3] <= ch
+        if not inside or (not _crosses(r, walls) and not any(FT_overlap(r, p) for p in placed)):
+            placed.append(r); continue
+        x, y, w, h = r
+        mid = (x + w / 2, y + h / 2)
+        best = None
+        for i in range(0, int(cw * STEP) + 1):
+            for j in range(0, int(ch * STEP) + 1):
+                X, Y = i / STEP, j / STEP
+                if X + w > cw + 1e-6 or Y + h > ch + 1e-6: continue
+                c = (X, Y, w, h)
+                d = math.hypot(X + w / 2 - mid[0], Y + h / 2 - mid[1])
+                if best and d >= best[0]: continue
+                if _crosses(c, walls) or any(FT_overlap(c, p) for p in placed): continue
+                if _blocked(mid, (X + w / 2, Y + h / 2), walls): continue
+                best = (d, c)
+        if best:
+            sl["rect"] = [round(v, 3) for v in best[1]]; moved.append(sl["label"])
+        else: stuck.append(sl["label"])
+        placed.append(sl["rect"])
+    return moved, stuck
+
+
+def move_out(s, host, b):
+    """The named spots, slots and fences of inside plan s that lie outside its building go onto the street plan
+    (host) beside building b, where the redraw put them: the inside plan's canvas sits at s["redrawn"]["at"] on the
+    street plan, the same way up. Each moved spot keeps its label and gets the inside plan's id in front of its own.
+    Returns the labels moved."""
+    ax, ay = s["redrawn"]["at"]
+    cw, ch = s["cells"][:2]
+    out = lambda r: r[0] < -1e-6 or r[1] < -1e-6 or r[0] + r[2] > cw + 1e-6 or r[1] + r[3] > ch + 1e-6
+    # where they stood, if that is clear; else the whole group moved, the shortest way, to sit beside one of the
+    # building's sides; a group with no clear place stays where it is and the reason comes back
+    items = [r["rect"] for k in ("rooms", "slots") for r in s.get(k, []) if out(r["rect"])]
+    for w in s["redrawn"].get("outside_walls", []):
+        c = w["c"]; items.append([min(c[0], c[2]), min(c[1], c[3]), abs(c[2] - c[0]), abs(c[3] - c[1])])
+    if not items: return []
+    gx0, gy0 = min(r[0] for r in items) + ax, min(r[1] for r in items) + ay
+    gx1, gy1 = max(r[0] + r[2] for r in items) + ax, max(r[1] + r[3] for r in items) + ay
+    HW, HH = host["cells"][:2]
+    rx, ry, rw, rh = b["rect"]
+    others = [o["rect"] for o in host.get("buildings", []) if o["id"] != b["id"]]
+    others += [r["rect"] for k in ("rooms", "slots") for r in host.get(k, []) if r.get("from_inside")]   # moved before
+
+    def clear(dx, dy):
+        g = (gx0 + dx, gy0 + dy, gx1 - gx0, gy1 - gy0)
+        if g[0] < -1e-6 or g[1] < -1e-6 or g[0] + g[2] > HW + 1e-6 or g[1] + g[3] > HH + 1e-6: return False
+        return not any(FT_overlap(g, o) for o in others + [list(b["rect"])])
+
+    tries = [(0.0, 0.0)] + [(rx - gx1, 0.0), (rx + rw - gx0, 0.0), (0.0, ry - gy1), (0.0, ry + rh - gy0)]
+    gw, gh = gx1 - gx0, gy1 - gy0
+    for side in ("W", "E", "N", "S"):                          # beside each side, slid along it
+        for k in range(-40, 41):
+            d = k / 2
+            if side in "WE": tries.append(((rx - gw if side == "W" else rx + rw) - gx0, ry + d - gy0))
+            else: tries.append((rx + d - gx0, (ry - gh if side == "N" else ry + rh) - gy0))
+    ok = [(math.hypot(dx, dy), dx, dy) for dx, dy in tries if clear(dx, dy)]
+    if not ok: raise ValueError(f"{s['id']}: its outdoor parts ({gw:.1f} x {gh:.1f} squares) have no clear place beside {host['id']} {b['id']}")
+    _, dx, dy = min(ok)
+    ax, ay = ax + dx, ay + dy
+    moved = []
+    for kind in ("rooms", "slots"):
+        keep = []
+        for r in s.get(kind, []):
+            if not out(r["rect"]): keep.append(r); continue
+            x, y, w, h = r["rect"]
+            n = dict(r, id=f"{s['id']}-{r['id']}", rect=[round(x + ax, 3), round(y + ay, 3), w, h], from_inside=s["id"])
+            host.setdefault(kind, []).append(n); moved.append(r.get("label", r["id"]))
+        s[kind] = keep
+    for w in s["redrawn"].pop("outside_walls", []):
+        c = w["c"]
+        host["walls"].append(dict(w, c=[round(c[0] + ax, 3), round(c[1] + ay, 3), round(c[2] + ax, 3), round(c[3] + ay, 3)], from_inside=s["id"]))
+        moved.append(w["kind"])
+    return moved
 
 
 def FT_overlap(a, b):

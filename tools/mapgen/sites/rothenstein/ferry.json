@@ -441,7 +441,20 @@
    "facing": "E"
   }
  ],
- "rooms": [],
+ "rooms": [
+  {
+   "id": "in-ivo-the-jetty",
+   "label": "The jetty",
+   "rect": [
+    34.367,
+    8.375,
+    0.933,
+    1.5
+   ],
+   "use": "",
+   "from_inside": "in-ivo"
+  }
+ ],
  "slots": [
   {
    "id": "open-hearth-on-its-slab-pilgrims-hut",
