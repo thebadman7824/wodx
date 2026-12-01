@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  10,
+  8
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,118 +22,109 @@
  "walls": [
   {
    "c": [
-    14.0,
-    10.0,
-    14.0,
-    13.0
+    0.25,
+    0.0,
+    0.25,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    21.0,
-    10.0,
-    28.0,
-    10.0
+    0.25,
+    0.0,
+    9.75,
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
+    0.25,
+    4.25,
+    2.5,
+    4.25
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.25,
     8.0,
-    3.0,
-    28.0,
-    3.0
+    7.25,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    2.0,
-    10.0,
-    8.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    2.0,
-    3.0,
+    3.5,
+    4.25,
     7.0,
-    3.0
+    4.25
    ],
    "kind": "solid"
   },
   {
    "c": [
-    9.0,
-    10.0,
-    20.0,
-    10.0
+    5.25,
+    0.0,
+    5.25,
+    2.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    14.0,
-    7.0,
-    14.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
+    5.25,
     3.0,
-    14.0,
-    6.0
+    5.25,
+    5.5
    ],
    "kind": "solid"
   },
   {
    "c": [
-    2.0,
-    18.0,
-    28.0,
-    18.0
+    5.25,
+    6.5,
+    5.25,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    28.0,
-    3.0,
-    28.0,
-    18.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    2.0,
     8.0,
-    2.0,
-    18.0
+    4.25,
+    9.75,
+    4.25
    ],
    "kind": "solid"
   },
   {
    "c": [
-    2.0,
-    3.0,
-    2.0,
-    7.0
+    8.25,
+    8.0,
+    9.75,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    14.0,
-    14.0,
-    14.0,
-    18.0
+    9.75,
+    0.0,
+    9.75,
+    5.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    9.75,
+    6.0,
+    9.75,
+    8.0
    ],
    "kind": "solid"
   }
@@ -141,9 +132,19 @@
  "doors": [
   {
    "c": [
-    7.0,
-    3.0,
-    8.0,
+    2.5,
+    4.25,
+    3.5,
+    4.25
+   ],
+   "kind": "secret",
+   "locked": false
+  },
+  {
+   "c": [
+    5.25,
+    2.0,
+    5.25,
     3.0
    ],
    "kind": "door",
@@ -151,50 +152,40 @@
   },
   {
    "c": [
-    20.0,
-    10.0,
-    21.0,
-    10.0
-   ],
-   "kind": "secret",
-   "locked": false
-  },
-  {
-   "c": [
-    14.0,
-    6.0,
-    14.0,
-    7.0
+    5.25,
+    5.5,
+    5.25,
+    6.5
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    14.0,
-    13.0,
-    14.0,
-    14.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
+    7.0,
+    4.25,
     8.0,
-    10.0,
-    9.0,
-    10.0
+    4.25
    ],
    "kind": "door",
    "locked": true
   },
   {
    "c": [
-    2.0,
-    7.0,
-    2.0,
+    7.25,
+    8.0,
+    8.25,
     8.0
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    9.75,
+    5.0,
+    9.75,
+    6.0
    ],
    "kind": "door",
    "locked": false
@@ -206,10 +197,10 @@
    "id": "the-hidden-stair",
    "label": "The hidden stair",
    "rect": [
-    19.6,
-    9.6,
-    1.8,
-    1.0
+    2.637,
+    3.948,
+    0.665,
+    0.52
    ],
    "use": ""
   },
@@ -217,10 +208,10 @@
    "id": "the-cellar-circle",
    "label": "The cellar circle",
    "rect": [
-    3.4,
-    11.0,
-    9.6,
-    6.5
+    5.738,
+    0.36,
+    3.545,
+    3.38
    ],
    "use": ""
   },
@@ -228,10 +219,10 @@
    "id": "the-study",
    "label": "The study",
    "rect": [
-    14.4,
-    3.4,
-    13.2,
-    6.2
+    0.348,
+    4.468,
+    4.874,
+    3.224
    ],
    "use": ""
   },
@@ -239,10 +230,10 @@
    "id": "the-laboratory",
    "label": "The laboratory",
    "rect": [
-    2.4,
-    3.4,
-    11.6,
-    6.2
+    5.369,
+    4.468,
+    4.283,
+    3.224
    ],
    "use": ""
   }
@@ -253,52 +244,52 @@
    "obj": "stairs",
    "label": "The hidden stair",
    "rect": [
-    20.2,
-    10.4,
+    2.669,
+    2.532,
     0.6,
     2.0
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": false
   }
  ],
  "lights": [
   {
-   "x": 8.2,
-   "y": 14.2,
+   "x": 7.511,
+   "y": 2.076,
    "kind": "eerie",
    "bright": 0.0,
    "dim": 5.42,
    "color": "#c9332a"
   },
   {
-   "x": 13.2,
-   "y": 6.2,
+   "x": 5.665,
+   "y": 6.236,
    "kind": "fire",
    "bright": 1.0,
    "dim": 6.0,
    "color": "#ffb35a"
   },
   {
-   "x": 24.0,
-   "y": 14.0,
+   "x": 1.677,
+   "y": 2.18,
    "kind": "eerie",
    "bright": 0.0,
    "dim": 3.72,
    "color": "#a02a2a"
   },
   {
-   "x": 13.2,
-   "y": 6.2,
+   "x": 5.665,
+   "y": 6.236,
    "kind": "fire",
    "bright": 0.58,
    "dim": 5.14,
    "color": "#ffb35a"
   },
   {
-   "x": 18.8,
-   "y": 5.0,
+   "x": 3.597,
+   "y": 6.86,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.72,
@@ -307,8 +298,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 10.6,
+   "x": 5.369,
+   "y": 3.948,
    "text": "GM: The back rooms and cellar of the apothecary's shop (see the Counting-room and Apothecary battlemaps). Voss is in the shop by day and works below at night."
   }
  ],
@@ -372,5 +363,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-voss.json",
   "sha256": "1adfdd80ebbd7cdc7b4ba19eb42609a4fe0f8e98a8224df18f7e815b0b3be0ef"
  },
- "building": "master-voss-apothecary"
+ "building": "master-voss-apothecary",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   2.0,
+   3.0,
+   26.0,
+   15.0
+  ],
+  "to": [
+   9.6,
+   7.8
+  ],
+  "turn": 2
+ }
 }

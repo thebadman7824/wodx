@@ -558,7 +558,8 @@ test("mapgen: the Rothenstein notes the blueprint seeding shortened have their f
     for ( const x of list ) {
       assert.ok(!/\b(he|she|him|her|his|hers|himself|herself)\b|\u2014|\u2013/i.test(x.text), `${pid}: ${x.text}`);
       assert.ok(x.text.length > x.short.replace(/\.+$/, "").length, `${pid}: ${x.short}`);
-      assert.equal(plan.labels.filter(l => l.x === x.x && l.y === x.y && l.text === x.text).length, 1, `${pid}: ${x.text}`);
+      // an inside plan redrawn at its building's size (B8296) has its notes moved with the drawing: matched by text
+      assert.equal(plan.labels.filter(l => (plan.redrawn || (l.x === x.x && l.y === x.y)) && l.text === x.text).length, 1, `${pid}: ${x.text}`);
       n++;
     }
   }
@@ -575,8 +576,8 @@ other = [x for x in f if not (x[0] == "inside" and "larger than" in x[2])]
 print("faults", len(f), "other", other)`;
   // every exit lands and has a way back, every plan is on 1.5 m squares (the travel map to its own scale), every
   // building has a type and every plan its migration record; every inside plan names its building (B8294), and the
-  // 27 linked ones are still drawn larger than it until they are redrawn
-  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /faults 27 other \[\]/);
+  // 27 linked ones are drawn at their building's size (B8296)
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /faults 0 other \[\]/);
 });
 
 test("mapgen: the Church Close church is one Rothenstein-only building drawn on the plan's own walls (B8295)", {skip: !py && "needs Python 3"}, () => {
@@ -599,6 +600,35 @@ assert sorted(d["c"] for d in doors if SP._inside(d["c"], box)) == [[11.6, 13.5,
 assert sum(1 for w in walls if w["kind"] == "window" and SP._inside(w["c"], box)) == 9
 print("church ok")`;
   assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /church ok/);
+});
+
+test("mapgen: each inside plan is its own drawing turned and stretched onto its street building's walls, with what the stretch makes doubtful on a list (B8296)", {skip: !py && "needs Python 3"}, () => {
+  const sites = join(gen, "sites", "rothenstein");
+  const code = `
+import json, sys, math
+sys.path.insert(0, ${JSON.stringify(gen)})
+import sitecheck as K, fit as FT, redraw as RD
+P = K.load(${JSON.stringify(sites)})
+n = 0
+for pid, s in P.items():
+    if not s.get("on") or s.get("hand_drawn"): continue
+    host = P[s["on"]]; b = next(x for x in host["buildings"] if x["id"] == s["building"])
+    ox, oy, bw, bh = FT.outline(host, b)
+    r = s["redrawn"]
+    assert r["to"] == [round(bw, 3), round(bh, 3)] and s["cells"][:2] == [math.ceil(bw - 1e-6), math.ceil(bh - 1e-6)], pid
+    x0, y0, x1, y1 = RD._box(s)
+    assert abs((x1 - x0) - bw) < .26 and abs((y1 - y0) - bh) < .26, (pid, x1 - x0, y1 - y0, bw, bh)
+    # the side with the outer door now faces the way the street building faces
+    sides = {k: 0 for k in "NESW"}
+    for d in s["doors"]:
+        c = d["c"]
+        side = "N" if c[1] == c[3] == y0 else "S" if c[1] == c[3] == y1 else "W" if c[0] == c[2] == x0 else "E" if c[0] == c[2] == x1 else None
+        if side: sides[side] += 1
+    assert sides[b["facing"]] == max(sides.values()), (pid, sides, b["facing"])
+    n += 1
+f = json.load(open(${JSON.stringify(join(sites, "redraw-faults.json"))}, encoding="utf-8"))["faults"]
+print("redrawn", n, "faults", len(f), sorted({x["kind"] for x in f}))`;
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /redrawn 27 faults 26 \['outside', 'slot', 'yard'\]/);
 });
 
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */

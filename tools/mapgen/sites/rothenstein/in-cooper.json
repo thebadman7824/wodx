@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  10,
+  11
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,100 +22,73 @@
  "walls": [
   {
    "c": [
+    0.0,
+    0.25,
+    0.0,
+    1.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.0,
+    0.25,
     10.0,
-    11.0,
-    20.0,
-    11.0
+    0.25
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
-    3.0,
-    20.0,
-    11.0
+    0.0,
+    3.5,
+    0.0,
+    8.5
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
-    11.0,
-    22.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    20.0,
+    0.0,
     8.0,
-    20.0,
-    11.0
+    4.0,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    4.0,
-    3.0,
-    4.0,
-    11.0
+    0.0,
+    9.5,
+    0.0,
+    10.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    4.0,
-    11.0,
+    0.0,
+    10.75,
+    10.0,
+    10.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
     8.0,
-    11.0
+    10.0,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    26.0,
-    3.0,
-    26.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    3.0,
-    20.0,
-    3.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    20.0,
-    3.0,
-    26.0,
-    3.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    20.0,
-    3.0,
-    20.0,
-    7.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    23.0,
-    11.0,
-    26.0,
-    11.0
+    10.0,
+    0.25,
+    10.0,
+    10.75
    ],
    "kind": "solid"
   }
@@ -123,33 +96,33 @@
  "doors": [
   {
    "c": [
-    8.0,
-    11.0,
-    10.0,
-    11.0
+    0.0,
+    1.5,
+    0.0,
+    3.5
    ],
    "kind": "gate",
    "locked": false
   },
   {
    "c": [
-    20.0,
-    7.0,
-    20.0,
+    0.0,
+    8.5,
+    0.0,
+    9.5
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
+    4.0,
+    8.0,
+    5.0,
     8.0
    ],
    "kind": "door",
    "locked": false
-  },
-  {
-   "c": [
-    22.0,
-    11.0,
-    23.0,
-    11.0
-   ],
-   "kind": "door",
-   "locked": true
   }
  ],
  "buildings": [],
@@ -158,10 +131,10 @@
    "id": "the-lumber-yard",
    "label": "The lumber yard",
    "rect": [
-    4.4,
-    12.2,
-    14.6,
-    2.4
+    -4.5,
+    0.393,
+    3.0,
+    7.035
    ],
    "use": ""
   },
@@ -169,10 +142,10 @@
    "id": "the-workbench",
    "label": "The workbench",
    "rect": [
-    5.0,
-    3.6,
-    10.0,
-    1.2
+    7.75,
+    0.682,
+    1.5,
+    4.818
    ],
    "use": ""
   },
@@ -180,10 +153,10 @@
    "id": "the-cooper-s-rooms",
    "label": "The cooper's rooms",
    "rect": [
-    20.2,
-    3.2,
-    5.8,
-    7.6
+    0.25,
+    8.005,
+    9.5,
+    2.795
    ],
    "use": ""
   },
@@ -191,10 +164,10 @@
    "id": "the-barrels",
    "label": "The barrels",
    "rect": [
-    5.0,
-    6.0,
-    13.0,
-    2.4
+    3.25,
+    0.682,
+    3.0,
+    6.264
    ],
    "use": ""
   }
@@ -205,12 +178,12 @@
    "obj": "woodpile",
    "label": "The lumber yard",
    "rect": [
-    11.1,
-    13.1,
-    1.2,
-    0.6
+    -3.3,
+    3.31,
+    0.6,
+    1.2
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -219,12 +192,12 @@
    "obj": "workbench",
    "label": "The workbench",
    "rect": [
-    9.3,
-    3.95,
-    1.4,
-    0.5
+    8.25,
+    2.391,
+    0.5,
+    1.4
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -233,12 +206,12 @@
    "obj": "cask",
    "label": "The barrels 1",
    "rect": [
-    6.4,
-    6.375,
+    5.275,
+    1.24,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -247,12 +220,12 @@
    "obj": "cask",
    "label": "The barrels 2",
    "rect": [
-    6.4,
-    7.575,
+    3.775,
+    1.24,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -261,12 +234,12 @@
    "obj": "cask",
    "label": "The barrels 3",
    "rect": [
-    9.65,
-    6.375,
+    5.275,
+    2.806,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -275,12 +248,12 @@
    "obj": "cask",
    "label": "The barrels 4",
    "rect": [
-    9.65,
-    7.575,
+    3.775,
+    2.806,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -289,12 +262,12 @@
    "obj": "cask",
    "label": "The barrels 5",
    "rect": [
-    12.9,
-    6.375,
+    5.275,
+    4.372,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -303,12 +276,12 @@
    "obj": "cask",
    "label": "The barrels 6",
    "rect": [
-    12.9,
-    7.575,
+    3.775,
+    4.372,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -317,12 +290,12 @@
    "obj": "cask",
    "label": "The barrels 7",
    "rect": [
-    16.15,
-    6.375,
+    5.275,
+    5.938,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -331,36 +304,36 @@
    "obj": "cask",
    "label": "The barrels 8",
    "rect": [
-    16.15,
-    7.575,
+    3.775,
+    5.938,
     0.45,
     0.45
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 18.4,
-   "y": 4.3,
+   "x": 8.375,
+   "y": 7.138,
    "kind": "fire",
    "bright": 0.58,
    "dim": 4.58,
    "color": "#ffb35a"
   },
   {
-   "x": 18.4,
-   "y": 4.257,
+   "x": 8.429,
+   "y": 7.138,
    "kind": "fire",
    "bright": 0.86,
    "dim": 4.28,
    "color": "#ffb35a"
   },
   {
-   "x": 24.4,
-   "y": 4.6,
+   "x": 8.0,
+   "y": 10.029,
    "kind": "fire",
    "bright": 0.14,
    "dim": 3.14,
@@ -369,8 +342,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 11.4,
+   "x": 0.25,
+   "y": 5.018,
    "text": "GM: A cooper and carpenter's workshop.\nSmell of oak and pitch; ideal for a\nfire."
   }
  ],
@@ -435,5 +408,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-cooper.json",
   "sha256": "d0a6731cc62819944b5aefb51205baf79332edd8279e4bc82cff74841c9add76"
  },
- "building": "the-weiss-cooperage"
+ "building": "the-weiss-cooperage",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   4.0,
+   3.0,
+   22.0,
+   8.0
+  ],
+  "to": [
+   10.0,
+   10.6
+  ],
+  "turn": 1
+ }
 }
