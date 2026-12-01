@@ -16,6 +16,7 @@ import WraithActorSheet, { WraithActorSheetV2 } from "../../../systems/worldofda
 import DemonActorSheet, { DemonActorSheetV2 } from "../../../systems/worldofdarkness/module/actor/template/demon-actor-sheet.js";
 import MummyActorSheet, { MummyActorSheetV2 } from "../../../systems/worldofdarkness/module/actor/template/mummy-actor-sheet.js";
 import { onV2 } from "../../../systems/worldofdarkness/module/actor/template/lines-v2.js";
+import CreateHelper from "../../../systems/worldofdarkness/module/scripts/create-helpers.js";
 import * as BG from "./beginner.mjs";
 import * as SK from "./skins.mjs";
 import * as ST from "../../wodx-rules/sheets/standing-rules.mjs";
@@ -311,12 +312,33 @@ export function viewFor(id, a) {
 /*  The sheet classes                                              */
 /* -------------------------------------------------------------- */
 
+/** #2498: set the variant the way the system's own variant window saves it, so the sheet's settings match its choice. */
+async function setDefaultVariant(actor, variant) {
+  try {
+    const d = foundry.utils.duplicate(actor);
+    if (actor.type === "Vampire") await CreateHelper.SetVampireVariant(d, variant);
+    else if (actor.type === "Mortal") await CreateHelper.SetMortalVariant(actor, d, variant);
+    else if (actor.type === "Changeling") await CreateHelper.SetChangingVariant(d, variant);
+    else d.system.settings.variant = variant;
+    d.system.settings.isupdated = false;
+    const upd = { "system.settings": d.system.settings };
+    if (d.system.advantages?.glamour?.label) upd["system.advantages.glamour.label"] = d.system.advantages.glamour.label;
+    await actor.update(upd);
+  } catch (e) { console.error("WoDX Sheets | sheet variant", e); }
+}
+
 function wodxSheet(Base, type) {
   return class extends Base {
     static get defaultOptions() { return foundry.utils.mergeObject(super.defaultOptions, { classes: [...(super.defaultOptions.classes ?? []), "wodx-sheet"] }); }
     get wodxId() { return sheetFor(this.actor); }
     get hasWodx() { return !!this.wodxId; }
     async getData() {
+      // #2498: never open the system's "which kind of sheet" window; its owner's first look sets the plain line
+      const variant = SR.defaultVariant(this.actor.type, this.actor.system?.settings);
+      if (variant) {
+        this.variantOpen = true;
+        if (this.actor.isOwner && !this._wodxVariantSet) { this._wodxVariantSet = true; setDefaultVariant(this.actor, variant); }
+      }
       const data = await super.getData();
       const id = this.wodxId;
       if (!id) return data;

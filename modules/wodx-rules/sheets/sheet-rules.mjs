@@ -258,6 +258,18 @@ export function track(perm = 0, temp = 0, max = 10) {
 }
 /** Dots for a rating. */
 export const dots = (v, max = 5) => Array.from({ length: max }, (_, k) => ({ i: k + 1, on: k < Number(v) }));
+/**
+ * #2498: the system asks which kind of sheet to use (its variant window) each time a sheet opens while the actor's
+ * settings.variant is empty. WoDX never asks: a WoDX sheet of these lines takes the system's first choice, "general"
+ * (the plain line), when its owner opens it. A line that needs a real choice (a Fera's breed) is not listed.
+ */
+export const VARIANT_DEFAULTS = Object.freeze({ Vampire: "general", Mortal: "general", Wraith: "general", Changeling: "general" });
+/** The variant to set for an actor of this type with these settings, or null when none is needed. */
+export function defaultVariant(type, settings) {
+  const v = VARIANT_DEFAULTS[String(type ?? "")];
+  if (!v) return null;
+  return String(settings?.variant ?? "") === "" ? v : null;
+}
 /** Click on dot i of value v, as the system's own sheets do: the dot sets the value, and the first dot of a 1 clears it. */
 export const clickValue = (v, i) => (Number(i) === 1 && Number(v) === 1 ? 0 : Number(i));
 /** A "flag:" or "system." path as a property path on the actor. */

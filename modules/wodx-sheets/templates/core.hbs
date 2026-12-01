@@ -36,7 +36,7 @@
 						{{else}}
 							<label class="pullLeft vrollable ability-headlineWidth headlineNormal" data-type="{{@root.config.sheettype.mortal}}" data-key="{{this.id}}" data-ability="true">{{this.label}}</label>
 							<div class="pullLeft resource-value" data-value="{{this.value}}" data-name="abilities.{{this.id}}.value" data-key="{{this.id}}" data-ability="{{#if this.secondary}}secondary{{else}}core{{/if}}">
-								{{#each this.dots}}<span class="resource-value-step" data-type="{{@root.config.sheettype.mortal}}" data-index="{{this.i}}" {{#if ../secondary}}data-ability="secondary" data-itemid="{{../id}}"{{else}}data-ability="core"{{/if}}></span>{{/each}}
+								{{#each this.dots}}<span class="resource-value-step" data-type="{{@root.config.sheettype.mortal}}" data-index="{{@index}}" {{#if ../secondary}}data-ability="secondary" data-itemid="{{../id}}"{{else}}data-ability="core"{{/if}}></span>{{/each}}
 							</div>
 						{{/if}}
 					</div>
