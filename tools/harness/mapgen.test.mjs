@@ -473,7 +473,7 @@ for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
     if s.get("format") == "wodx-site": plans[s["id"]] = s
 D = lambda n: json.load(open(${JSON.stringify(sites)} + "/" + n, encoding="utf-8"))
 fronts, fitted = D("fronts.json"), D("fitted.json")
-PENDING = {("lt-church", "b02"), ("lt-church", "b04"), ("lt-church", "b05")}   # on the Fitted Buildings desk, round two
+PENDING = set()   # the Church Close cottages b02, b04, b05 take roof-size walls and a one-square bed gap (B8275)
 n = ruled = left = moved = 0; pend = []
 for s in plans.values():
     for b in s.get("buildings", []):
@@ -481,7 +481,8 @@ for s in plans.values():
         want = fitted["facing"].get(s["id"], {}).get(b["id"]) or f or fronts["facing"][s["id"]][b["id"]]
         assert b["facing"] == want, (s["id"], b["id"])
         ruled += f is not None
-        x, y, w, h = FT.outline(s, b)
+        x, y, w, h = tuple(b["rect"]) if b.get("walls") == "out to the roof edge" else FT.outline(s, b)
+        assert (s["id"], b["id"], b.get("bed_fire_gap")) in {("lt-church", k, 1) for k in ("b02", "b04", "b05")} or not b.get("walls"), (s["id"], b["id"])
         assert x >= b["rect"][0] - .01 and x + w <= b["rect"][0] + b["rect"][2] + .01, (s["id"], b["id"])
         try: bl, out = FT.building(s, b, T)
         except SystemExit as e:
@@ -495,7 +496,7 @@ try:
     FT.fit(T["cottage"], 1.2, 1.2); print("no stop")
 except SystemExit as e: print("stops:", e)`;
   const r = execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000});
-  assert.match(r, /ok 106 79 4 \d+ \['b02', 'b04', 'b05'\] \[\] \[\]/);
+  assert.match(r, /ok 109 79 4 \d+ \[\] \[\] \[\]/);
   assert.match(r, /stops: .*under 1.5/);
 });
 

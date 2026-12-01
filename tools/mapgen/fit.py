@@ -141,10 +141,22 @@ def building(plan, b, types):
     may stand against any wall instead, still kept from the fire and clear of the doorways (Ben, 1 Dec 2026); each one
     moved is listed in the Building's `moved` as (room, asset, its own rule). Only a building marked "fit": "leave out
     what will not fit" (the Building Fronts desk, 1 Dec 2026) may then leave pieces out, one at a time, each listed; any
-    other stops the run as before."""
-    import buildings as B
+    other stops the run as before.
+
+    Two marks come from the Fitted Buildings desk for single buildings only (Ben, 1 Dec 2026, the Church Close
+    cottages): "walls": "out to the roof edge" fits the type to the roof instead of the walls drawn under it, and
+    "bed_fire_gap": n lets a bed stand n squares from an open fire in that building."""
+    import buildings as B, ddcore as C
     t = types[b["type"]]
-    x, y, w, h = outline(plan, b)
+    x, y, w, h = tuple(b["rect"]) if b.get("walls") == "out to the roof edge" else outline(plan, b)
+    keep = C.BED_FIRE_GAP
+    if "bed_fire_gap" in b: C.BED_FIRE_GAP = float(b["bed_fire_gap"])
+    try: return _building(plan, b, t, x, y, w, h)
+    finally: C.BED_FIRE_GAP = keep
+
+
+def _building(plan, b, t, x, y, w, h):
+    import buildings as B
     fac = b.get("facing", "S")
     ft = fit(t, *((h, w) if fac in "EW" else (w, h)))
     bl = B.Building(b["id"], b["type"], x, y, fac, b.get("label"), t=ft)

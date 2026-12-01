@@ -86,6 +86,7 @@ def migrate(pid, bp_path, scenes, inv, types, book, check, fronts, fitted):
     if any(bk.values()): s["book"] = bk
     for b in s.get("buildings", []):                   # B8274: the Fitted Buildings desk's own types
         b["type"] = fitted["type"].get(pid, {}).get(b["id"], b["type"])
+        b.update(fitted.get("building", {}).get(pid, {}).get(b["id"], {}))   # B8275: one building's own marks
     for b in s.get("buildings", []):                   # B8271: the front faces the nearest road or path, else the desk
         f = fitted["facing"].get(pid, {}).get(b["id"]) or FT.front(s, b) or fronts["facing"].get(pid, {}).get(b["id"])
         if f is None: raise SystemExit(f"{pid}: building {b['id']} has no road to face and no pick on the Building Fronts desk")
@@ -202,7 +203,7 @@ def main(argv):
         orig = json.load(open(os.path.join(plans, f), encoding="utf-8"))
         was = {b["id"]: b.get("facing") for b in orig.get("buildings", [])}
         s0 = copy.deepcopy(s)                             # the desks' changes undone, to check nothing else moved
-        for b in s0.get("buildings", []): b["facing"] = was[b["id"]]; b.pop("fit", None)
+        for b in s0.get("buildings", []): b["facing"] = was[b["id"]]; b.pop("fit", None); b.pop("walls", None); b.pop("bed_fire_gap", None)
         s0["exits"] = [e for e in s0.get("exits", []) if "added" not in e]
         back = SP.to_blueprint(s0)                        # only the blueprint's own keys come back
         back["exits"] = [{k: v for k, v in e.items() if k not in ("arrive", "off_map")} for e in back.get("exits", []) if "layer" not in e]
