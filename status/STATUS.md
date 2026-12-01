@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-01T18:45:07.053Z by tools/autonomy/status.mjs. Content hash 93a104659894365e.
+Generated 2026-12-01T19:02:57.153Z by tools/autonomy/status.mjs. Content hash 3715c19fe78f877b.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 4123 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 1022 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 1024 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 1024 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 4141 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 1039 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 1042 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 1042 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -30,15 +30,16 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2671 | yes | failure | none | failure |  |
 | #2693 | yes | failure | none | failure |  |
 | #2733 | no | failure | none | failure |  |
+| #2762 | no | success | none | pending | merge-train |
 - Open PC jobs: 7, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 154.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 155 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
 
 ## Sources
-- alerts: read, sha256 29dcb43b918a3c0f
+- alerts: read, sha256 927c59bdb32cbd32
 - intake: read, sha256 06e945acd2ca0bbf
 - jobs: read, sha256 cf632260a01bc983
 - manifest: read, sha256 0096cc6dbd1fd526
@@ -46,4 +47,4 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - overlap: read, sha256 dd52945b793353d7
 - pcStatus: read, sha256 693a754c3b315077
 - proofs: read
-- prs: read, sha256 64dde700ce4c92e8
+- prs: read, sha256 33a666e32d83f4ef
