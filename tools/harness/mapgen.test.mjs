@@ -561,6 +561,19 @@ test("mapgen: the Rothenstein notes the blueprint seeding shortened have their f
   assert.ok(n >= 33, n);
 });
 
+test("mapgen: the cross-map checker finds only the inside plans still waiting on the Inside Plans desk (B8292)", {skip: !py && "needs Python 3"}, () => {
+  const code = `
+import sys
+sys.path.insert(0, ${JSON.stringify(gen)})
+import sitecheck as K
+f = K.faults(K.load(${JSON.stringify(join(gen, "sites", "rothenstein"))}))
+other = [x for x in f if not (x[0] == "inside" and "names no building" in x[2])]
+print("faults", len(f), "other", other)`;
+  // every exit lands and has a way back, every plan is on 1.5 m squares (the travel map to its own scale), every
+  // building has a type and every plan its migration record; the 28 inside plans name no building until the desk
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /faults 28 other \[\]/);
+});
+
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */
 
 test("mapgen: the later ages' sixteen building types furnish in every facing, with every door and window on a wall", {skip: skip || (!existsSync(NEW_ASSETS) && "needs the new asset list")}, () => {
