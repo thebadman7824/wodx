@@ -497,7 +497,8 @@ try:
     FT.fit(T["cottage"], 1.2, 1.2); print("no stop")
 except SystemExit as e: print("stops:", e)`;
   const r = execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000});
-  assert.match(r, /ok 109 79 4 \d+ \[\] \[\] \[\]/);
+  // 106: the church's bell tower, chancel and porch are now part of the one church building (B8295)
+  assert.match(r, /ok 106 77 4 \d+ \[\] \[\] \[\]/);
   assert.match(r, /stops: .*under 1.5/);
 });
 
@@ -515,9 +516,11 @@ for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
     walls, doors, fb = SP.drawn(s)
     car = SP.sidecar(s)
     assert car["walls"] == [{"c": w["c"], "kind": w["kind"]} for w in walls] and len(car["openings"]) == len(doors), s["id"]
+    def edges(bl):                                     # the outer walls: a box, or a type's own outline (B8295)
+        ol = bl.outline
+        return list(zip(ol, ol[1:] + ol[:1]))
     def lines(bl):
-        x, y, w, h = bl.rect
-        return [("h", y), ("h", y + h), ("v", x), ("v", x + w)] + [("h" if abs(a[1] - c[1]) < 1e-6 else "v", a[1] if abs(a[1] - c[1]) < 1e-6 else a[0]) for a, c in bl.partitions]
+        return [("h" if abs(a[1] - c[1]) < 1e-6 else "v", a[1] if abs(a[1] - c[1]) < 1e-6 else a[0]) for a, c in edges(bl) + list(bl.partitions)]
     for b, bl, _ in fb:
         # the old walls are gone: every wall under a roof lies on the outline or a partition of a fitted building there
         # (two roofs may overlap, as the kitchen's and the great hall's do in the keep ward)
@@ -525,9 +528,9 @@ for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
             hz = abs(m["c"][1] - m["c"][3]) < 1e-6
             assert any(k == ("h" if hz else "v") and abs(v - (m["c"][1] if hz else m["c"][0])) < 1e-3
                        for b2, bl2, _ in fb if SP._inside(m["c"], bl2.rect) for k, v in lines(bl2)), (s["id"], b["id"], m)
-        x, y, w, h = bl.rect
         # the outline is closed: walls, windows and openings together cover each outer side end to end
-        for side in ((x, y, x + w, y), (x, y + h, x + w, y + h), (x, y, x, y + h), (x + w, y, x + w, y + h)):
+        for (ax, ay), (cx, cy) in edges(bl):
+            side = (min(ax, cx), min(ay, cy), max(ax, cx), max(ay, cy))
             hz = side[1] == side[3]
             spans = sorted((min(c["c"][0], c["c"][2]), max(c["c"][0], c["c"][2])) if hz else (min(c["c"][1], c["c"][3]), max(c["c"][1], c["c"][3]))
                            for c in walls + doors if (abs(c["c"][1] - side[1]) < 1e-3 and abs(c["c"][3] - side[1]) < 1e-3 if hz else abs(c["c"][0] - side[0]) < 1e-3 and abs(c["c"][2] - side[0]) < 1e-3))
@@ -541,10 +544,10 @@ for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
         n += 1
     if s["id"] == "lt-church":
         b = {b["id"]: bl for b, bl, _ in fb}
-        for k in ("b02", "b04", "b05"):
+        for k in ("b02", "b04"):                        # b05 is now the church's porch (B8295)
             assert b[k].rect == tuple(next(x for x in s["buildings"] if x["id"] == k)["rect"]), k
 print("drawn", n)`;
-  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /drawn 109/);
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /drawn 106/);
 });
 
 test("mapgen: the Rothenstein notes the blueprint seeding shortened have their full text, with no gendered pronoun or long dash (B8291)", () => {
@@ -574,6 +577,28 @@ print("faults", len(f), "other", other)`;
   // building has a type and every plan its migration record; every inside plan names its building (B8294), and the
   // 27 linked ones are still drawn larger than it until they are redrawn
   assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /faults 27 other \[\]/);
+});
+
+test("mapgen: the Church Close church is one Rothenstein-only building drawn on the plan's own walls (B8295)", {skip: !py && "needs Python 3"}, () => {
+  const code = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(gen)})
+import siteplan as SP, buildings as B, rothtypes
+assert "rothenstein-church" not in B.TYPES                 # no generator can pick it
+s = json.load(open(${JSON.stringify(join(gen, "sites", "rothenstein", "lt-church.json"))}, encoding="utf-8"))
+ids = [b["id"] for b in s["buildings"]]
+assert not {"b01", "b05", "b06"} & set(ids), ids
+walls, doors, fb = SP.drawn(s)
+bl, out = next((bl, out) for b, bl, out in fb if b["id"] == "b08")
+assert bl.type == "rothenstein-church" and not out and not bl.moved
+assert bl.outline[:3] == [(16.0, 8.0), (34.0, 8.0), (34.0, 10.0)] and len(bl.outline) == 16
+assert sorted(r.name for r in bl.rooms) == ["Bell tower", "Chancel", "Nave", "Porch"]
+assert all(any("Altar" in i["asset"] for i in r.items) for r in bl.rooms if r.name in ("Nave", "Chancel"))
+box = (10.7, 7.3, 31.1, 16)
+assert sorted(d["c"] for d in doors if SP._inside(d["c"], box)) == [[11.6, 13.5, 11.6, 14.5], [16.0, 13.5, 16.0, 14.5], [22.9, 20.0, 23.9, 20.0], [30.5, 8.0, 31.5, 8.0]]
+assert sum(1 for w in walls if w["kind"] == "window" and SP._inside(w["c"], box)) == 9
+print("church ok")`;
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /church ok/);
 });
 
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */

@@ -87,6 +87,7 @@ def migrate(pid, bp_path, scenes, inv, types, book, check, fronts, fitted):
     for b in s.get("buildings", []):                   # B8274: the Fitted Buildings desk's own types
         b["type"] = fitted["type"].get(pid, {}).get(b["id"], b["type"])
         b.update(fitted.get("building", {}).get(pid, {}).get(b["id"], {}))   # B8275: one building's own marks
+    join(s, fitted)                                    # B8295: buildings drawn as one
     for b in s.get("buildings", []):                   # B8271: the front faces the nearest road or path, else the desk
         f = fitted["facing"].get(pid, {}).get(b["id"]) or FT.front(s, b) or fronts["facing"].get(pid, {}).get(b["id"])
         if f is None: raise SystemExit(f"{pid}: building {b['id']} has no road to face and no pick on the Building Fronts desk")
@@ -94,6 +95,31 @@ def migrate(pid, bp_path, scenes, inv, types, book, check, fronts, fitted):
         if {"plan": pid, "building": b["id"]} in fronts["leave_out"]: b["fit"] = "leave out what will not fit"
     s["migrated"] = {"step": "B8260", "from": f"tools/blueprint/plans/rothenstein/{pid}.json", "sha256": sha(bp_path)}
     return s
+
+
+def join(s, fitted, undo=False):
+    """B8295: buildings the blueprint drew apart that are one building (fitted.json "join", Ben 1 Dec 2026: the Church
+    Close church). The kept building takes the type and label given and a roof round all of their roofs; the others
+    go, each kept whole under "joined" with its place in the list, so undo can put them back for the round trip."""
+    for key, j in fitted.get("join", {}).get(s["id"], {}).items():
+        bs = s["buildings"]
+        if undo:
+            b = next(x for x in bs if x["id"] == key)
+            b["rect"], b["label"] = b.pop("rect_was"), b.pop("label_was")
+            for i, part in b.pop("joined"): bs.insert(i, part)
+            continue
+        ids = [x["id"] for x in bs]
+        if key not in ids or any(p not in ids for p in j["parts"]): raise SystemExit(f"{s['id']}: join {key} + {j['parts']}: not all there")
+        b = bs[ids.index(key)]
+        parts = [(ids.index(p), bs[ids.index(p)]) for p in j["parts"]]
+        rs = [b["rect"]] + [p["rect"] for _, p in parts]
+        x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
+        x1, y1 = max(r[0] + r[2] for r in rs), max(r[1] + r[3] for r in rs)
+        b["rect_was"], b["label_was"] = b["rect"], b.get("label", "")
+        b["rect"] = [round(x0, 3), round(y0, 3), round(x1 - x0, 3), round(y1 - y0, 3)]
+        b["type"], b["label"] = j["type"], j["label"]
+        b["joined"] = sorted(parts, key=lambda ip: ip[0])
+        s["buildings"] = [x for x in bs if x["id"] not in j["parts"]]
 
 
 def link_inside(s, inside, undo=False):
@@ -235,6 +261,7 @@ def main(argv):
         orig = json.load(open(os.path.join(plans, f), encoding="utf-8"))
         was = {b["id"]: b.get("facing") for b in orig.get("buildings", [])}
         s0 = copy.deepcopy(s)                             # the desks' changes undone, to check nothing else moved
+        join(s0, fitted, undo=True)
         for b in s0.get("buildings", []): b["facing"] = was[b["id"]]; b.pop("fit", None); b.pop("walls", None); b.pop("bed_fire_gap", None)
         s0["exits"] = [e for e in s0.get("exits", []) if "added" not in e]
         full_notes(s0, notes, undo=True)

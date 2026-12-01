@@ -225,7 +225,13 @@ class Building:
     def rect(self): return (self.x, self.y, self.w, self.h)
 
     @property
-    def outline(self): return [(self.x, self.y), (self.x + self.w, self.y), (self.x + self.w, self.y + self.h), (self.x, self.y + self.h)]
+    def outline(self):
+        """The outer wall on the map: the box, or the type's own "outline" where it has one (a wing, or a building
+        made for one chronicle such as rothtypes' church), turned with the building."""
+        if not self.t.get("outline"):
+            return [(self.x, self.y), (self.x + self.w, self.y), (self.x + self.w, self.y + self.h), (self.x, self.y + self.h)]
+        k, (w, h) = FACINGS[self.facing], self.t["size"]
+        return [(self.x + p[0], self.y + p[1]) for p in (_pt(k, w, h, *q) for q in self.t["outline"])]
 
     @property
     def centre(self): return (self.x + self.w / 2, self.y + self.h / 2)

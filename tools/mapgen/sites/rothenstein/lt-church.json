@@ -1214,20 +1214,6 @@
  ],
  "buildings": [
   {
-   "id": "b01",
-   "label": "",
-   "rect": [
-    10.794,
-    9.794,
-    6.013,
-    8.412
-   ],
-   "use": "home",
-   "roof": true,
-   "type": "cottage",
-   "facing": "E"
-  },
-  {
    "id": "b02",
    "label": "",
    "rect": [
@@ -1274,36 +1260,6 @@
    "bed_fire_gap": 1
   },
   {
-   "id": "b05",
-   "label": "",
-   "rect": [
-    21.0,
-    19.406,
-    4.8,
-    3.812
-   ],
-   "use": "home",
-   "roof": true,
-   "type": "cottage",
-   "facing": "S",
-   "walls": "out to the roof edge",
-   "bed_fire_gap": 1
-  },
-  {
-   "id": "b06",
-   "label": "",
-   "rect": [
-    33.3,
-    9.287,
-    8.4,
-    9.425
-   ],
-   "use": "home",
-   "roof": true,
-   "type": "cottage",
-   "facing": "S"
-  },
-  {
    "id": "b07",
    "label": "",
    "rect": [
@@ -1319,17 +1275,79 @@
   },
   {
    "id": "b08",
-   "label": "",
+   "label": "Church",
    "rect": [
+    10.794,
+    7.306,
+    30.906,
+    15.912
+   ],
+   "use": "home",
+   "roof": true,
+   "type": "rothenstein-church",
+   "facing": "S",
+   "rect_was": [
     15.3,
     7.306,
     19.4,
     13.412
    ],
-   "use": "home",
-   "roof": true,
-   "type": "cottage",
-   "facing": "S"
+   "label_was": "",
+   "joined": [
+    [
+     0,
+     {
+      "id": "b01",
+      "label": "",
+      "rect": [
+       10.794,
+       9.794,
+       6.013,
+       8.412
+      ],
+      "use": "home",
+      "roof": true,
+      "type": "cottage",
+      "facing": "S"
+     }
+    ],
+    [
+     4,
+     {
+      "id": "b05",
+      "label": "",
+      "rect": [
+       21.0,
+       19.406,
+       4.8,
+       3.812
+      ],
+      "use": "home",
+      "roof": true,
+      "type": "cottage",
+      "facing": "S",
+      "walls": "out to the roof edge",
+      "bed_fire_gap": 1
+     }
+    ],
+    [
+     5,
+     {
+      "id": "b06",
+      "label": "",
+      "rect": [
+       33.3,
+       9.287,
+       8.4,
+       9.425
+      ],
+      "use": "home",
+      "roof": true,
+      "type": "cottage",
+      "facing": "S"
+     }
+    ]
+   ]
   },
   {
    "id": "b09",

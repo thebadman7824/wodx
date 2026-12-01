@@ -5,6 +5,9 @@
  "facing": {
   "lt-market": {
    "inn-at-the-crossing": "S"
+  },
+  "lt-church": {
+   "b08": "S"
   }
  },
  "type": {
@@ -28,5 +31,19 @@
    }
   }
  },
- "building_by": "Ben on the Fitted Buildings desk round two (m01-m03 c, 15:14Z: for this building only the bed may be one square from the pit) and in the thread 15:18Z: walls out to the roof edge"
+ "building_by": "Ben on the Fitted Buildings desk round two (m01-m03 c, 15:14Z: for this building only the bed may be one square from the pit) and in the thread 15:18Z: walls out to the roof edge",
+ "join": {
+  "lt-church": {
+   "b08": {
+    "parts": [
+     "b01",
+     "b05",
+     "b06"
+    ],
+    "type": "rothenstein-church",
+    "label": "Church"
+   }
+  }
+ },
+ "join_by": "Ben in the maps thread, 1 Dec 2026 17:49Z: for the Church Close, build everything into a single, Rothenstein only building type"
 }
