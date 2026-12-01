@@ -1,0 +1,185 @@
+{
+ "schema": 1,
+ "class": "repo-change",
+ "tier": "AMBER",
+ "plan": "field-fixes",
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "result": "pass",
+ "id": "field-fixes-2725",
+ "started": "2026-11-30T20:44:05Z",
+ "ended": "2026-11-30T23:19:31Z",
+ "commit": "5d58a080e741d4fe6b4f412603ea06945e268d87",
+ "base": "05341d327d25e28ca5d935f7ca0ab5976640eaf2",
+ "inputs": [
+  {
+   "path": "D:/WoDX/audit/table-fields-2026-11-30/differences-pages.tsv",
+   "sha256": "ed91e72d2494149b95795c1580ac19668884b9a321e7d7c97af9628f4768b348"
+  },
+  {
+   "path": "D:/WoDX/audit/drafts/plan-field-fixes.md",
+   "sha256": "1d7a2d719a59a0dbf41a7fc18e889808cdf3c32f049d419981c154772c268632"
+  },
+  {
+   "path": "D:/WoDX/audit/drafts/plan-field-fixes-review.md",
+   "sha256": "6941b4d212d28afcdae5914102863f5685840681a520f194cad651dbc44c9948"
+  },
+  {
+   "path": "D:/WoDX/audit/table-fields-2026-11-30/compare-after-fix/results.tsv",
+   "sha256": "db70249c7cb0e51b1f750ad4ce1606cab0685b36a898bc7a6014157c9a8fbd87"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "modules/wodx-actions/data/gifts-w20.json",
+   "sha256": "1c245c8098280e7061d8b08ea601ddbb7fe57ff17b08c929418f041fa2a213c3"
+  },
+  {
+   "path": "modules/wodx-actions/data/disciplines-v20.json",
+   "sha256": "147e95cdc4d23991b8db2bac18878a8debf6a75327638a5df462717cb7a4a94e"
+  },
+  {
+   "path": "modules/wodx-rules/actions/garou-rules.js",
+   "sha256": "76c63ee3c79bc40187edec8cb454a81cb37facf15abfe88b642a05c07fe0c250"
+  },
+  {
+   "path": "docs/reviews/claude-field-fixes.jsonl",
+   "sha256": "81a91941a82ca81eb129c9a7959d5e31ed8a866c4673c4b03788258d1b65047b"
+  }
+ ],
+ "checks": [
+  {
+   "name": "tests",
+   "command": "node --test field-audit-fixes.test.mjs v20-disciplines.test.mjs (in tools/harness)",
+   "exit": 0,
+   "log": "proofs/2026-12/logs/field-fixes-2725/tests.log",
+   "logSha256": "eb3b86e26bfe9deff0d5bf9142eb906c06089f30032138f62ebde05b393f6dd0"
+  },
+  {
+   "name": "merge-rules",
+   "command": "node tools/release/merge-rules.mjs --base origin/main",
+   "exit": 0,
+   "log": "proofs/2026-12/logs/field-fixes-2725/merge-rules.log",
+   "logSha256": "0a1dd152a5540f6e866e7501d73dc788609b557c48665a86918ecfed7e495123"
+  }
+ ],
+ "pagesOpened": [
+  {
+   "book": "v20",
+   "page": 179,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 189,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 217,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 222,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 227,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 234,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 238,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 467,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 484,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "w20",
+   "page": 161,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 163,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 166,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 169,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 171,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 172,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 174,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 175,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 197,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 201,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  }
+ ],
+ "claims": [
+  {
+   "text": "PR #2725 merged through the merge train at 5d58a080 on 2026-11-30T23:19:31Z, after CI, the PC gates and the book gates passed",
+   "label": "verified",
+   "source": "https://github.com/thebadman7824/wodx/pull/2725"
+  },
+  {
+   "text": "7 tests pass and 0 fail on main with both fixes in",
+   "label": "verified",
+   "source": "proofs/2026-12/logs/field-fixes-2725/tests.log"
+  },
+  {
+   "text": "the field compare after the fix changed only the planned rows",
+   "label": "verified",
+   "source": "D:/WoDX/audit/table-fields-2026-11-30/compare-after-fix/results.tsv"
+  },
+  {
+   "text": "the book values were read by Claude from the clean V20 and W20 text",
+   "label": "verified",
+   "source": "D:/WoDX/audit/table-fields-2026-11-30/differences-pages.tsv"
+  }
+ ],
+ "report": "PR #2725 merged at 5d58a080 [V] the PR page\nTests: 7 pass, 0 fail [V] tests.log\nMerge rules exit 0 [V] merge-rules.log\n19 book pages opened [V] differences-pages.tsv"
+}
