@@ -302,7 +302,8 @@
    "use": "home",
    "roof": true,
    "type": "byre-house",
-   "facing": "S"
+   "facing": "N",
+   "fit": "leave out what will not fit"
   },
   {
    "id": "b02",
@@ -316,7 +317,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [],

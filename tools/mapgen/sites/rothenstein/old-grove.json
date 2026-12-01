@@ -921,6 +921,31 @@
    ],
    "layer": "penumbra",
    "arrive": "from-old-grove"
+  },
+  {
+   "kind": "exit",
+   "name": "to-red-field",
+   "to": "red-field",
+   "rect": [
+    32.5,
+    44.6,
+    3.0,
+    1.4
+   ],
+   "added": "x08",
+   "arrive": "from-old-grove"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-red-field",
+   "to": null,
+   "rect": [
+    33.3,
+    42.1,
+    1.4,
+    1.4
+   ],
+   "added": "x08"
   }
  ],
  "eras": [

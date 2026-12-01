@@ -2139,7 +2139,8 @@
    "use": "home",
    "roof": true,
    "type": "byre-house",
-   "facing": "S"
+   "facing": "N",
+   "fit": "leave out what will not fit"
   },
   {
    "id": "b03",
@@ -2153,7 +2154,7 @@
    "use": "home",
    "roof": true,
    "type": "watermill",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b04",
@@ -2167,7 +2168,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b05",
@@ -2181,7 +2182,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b06",
@@ -2195,7 +2196,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b07",
@@ -2223,7 +2224,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b09",
@@ -2237,7 +2238,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b10",
@@ -2251,7 +2252,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b11",
@@ -2307,7 +2308,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [],
@@ -4331,6 +4332,31 @@
    ],
    "layer": "penumbra",
    "arrive": "from-dolany"
+  },
+  {
+   "kind": "exit",
+   "name": "to-burnt-farm",
+   "to": "burnt-farm",
+   "rect": [
+    0.0,
+    23.5,
+    1.4,
+    3.0
+   ],
+   "added": "x01",
+   "arrive": "from-dolany"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-burnt-farm",
+   "to": null,
+   "rect": [
+    2.5,
+    24.3,
+    1.4,
+    1.4
+   ],
+   "added": "x01"
   }
  ],
  "eras": [

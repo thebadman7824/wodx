@@ -1048,7 +1048,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b02",
@@ -1062,7 +1062,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b03",
@@ -1076,7 +1076,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b04",
@@ -1090,7 +1090,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b05",
@@ -1118,7 +1118,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b07",
@@ -1132,7 +1132,7 @@
    "use": "home",
    "roof": true,
    "type": "wellhouse",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [

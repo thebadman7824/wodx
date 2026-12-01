@@ -157,6 +157,19 @@ def svg(s):
         pts = " ".join(f"{x * S:.1f},{y * S:.1f}" for x, y in g.get("path", []))
         if g.get("closed"): o.append(f'<polygon points="{pts}" fill="#dfe6d0" stroke="#9aa88a"/>')
         else: o.append(f'<polyline points="{pts}" fill="none" stroke="#c9bfa8" stroke-width="{float(g.get("width", 1)) * S:.1f}"/>')
+    for b, bl, out in fitted(s):                         # B8273: each typed street building drawn from its fitted type
+        for r in bl.rooms:
+            o.append(f'<rect x="{r.x * S:.1f}" y="{r.y * S:.1f}" width="{r.w * S:.1f}" height="{r.h * S:.1f}" fill="#efe6d2" stroke="#6e6250" stroke-width="1.5"/>')
+            o.append(f'<text x="{(r.x + .15) * S:.1f}" y="{(r.y + .6) * S:.1f}" font-size="6" fill="#6e6250">{e(r.name)}</text>')
+            for it in r.items:
+                o.append(f'<rect x="{it["x"] * S:.1f}" y="{it["y"] * S:.1f}" width="{it["w"] * S:.1f}" height="{it["h"] * S:.1f}" fill="#c8b38a" stroke="#8a7550" stroke-width=".5"/>')
+        for kind, ox, oy, along in bl.openings:
+            dx, dy = (.5, 0) if along == "h" else (0, .5)
+            col = "#5b8fb9" if kind == "window" else "#c0392b"
+            o.append(f'<line x1="{(ox - dx) * S:.1f}" y1="{(oy - dy) * S:.1f}" x2="{(ox + dx) * S:.1f}" y2="{(oy + dy) * S:.1f}" stroke="{col}" stroke-width="3"/>')
+        if out:
+            x, y, w, h = b["rect"]
+            o.append(f'<text x="{x * S:.1f}" y="{(y + h + .8) * S:.1f}" font-size="6" fill="#8e2a1e">left out: {e(", ".join(sorted({a.split("_")[0] for _, a in out})))}</text>')
     for r in s.get("rooms", []):
         x, y, w, h = r["rect"]
         o.append(f'<rect x="{x * S:.1f}" y="{y * S:.1f}" width="{w * S:.1f}" height="{h * S:.1f}" fill="#e8e1d2" stroke="#b9ad94"/>')
@@ -182,6 +195,15 @@ def svg(s):
     return "\n".join(o)
 
 
+def fitted(s):
+    """Each typed street building of plan s drawn from its type fitted to its outline (fit.building, B8270), with the
+    pieces it left out: [(building, buildings.Building, [(room, asset)])]. Interior maps and hand-drawn ones have none."""
+    here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
+    import buildings as B, eratypes, cddatypes, firstgroup, medtypes, ddsite, rothtypes, fit as FT  # noqa: F401
+    types = dict(B.TYPES); types.update(ddsite.CASTLE); types.update(rothtypes.TYPES)
+    return [(b, *FT.building(s, b, types)) for b in s.get("buildings", []) if b.get("type")]
+
+
 def draw(s, out):
     os.makedirs(out, exist_ok=True)
     json.dump(sidecar(s), open(os.path.join(out, f"{s['id']}.wodx.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
@@ -192,7 +214,8 @@ def _types():
     here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
     import buildings as B, eratypes, cddatypes, firstgroup, medtypes  # noqa: F401
     import ddsite                                       # the castle's keep, great hall and gatehouse (ddsite.CASTLE)
-    return set(B.TYPES) | set(ddsite.CASTLE)
+    import rothtypes                                    # one chronicle's own buildings (B8274)
+    return set(B.TYPES) | set(ddsite.CASTLE) | set(rothtypes.TYPES)
 
 
 def main(argv):

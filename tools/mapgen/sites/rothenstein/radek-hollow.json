@@ -412,7 +412,8 @@
     2.5,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-radek-hollow"
   },
   {
    "kind": "exit",
@@ -423,7 +424,20 @@
     2.5,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-radek-hollow"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-mountain-trail",
+   "to": null,
+   "rect": [
+    2.6,
+    3.3,
+    1.4,
+    1.4
+   ],
+   "added": "x06"
   }
  ],
  "eras": [

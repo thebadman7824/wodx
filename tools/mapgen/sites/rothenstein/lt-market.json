@@ -1989,7 +1989,7 @@
    "use": "",
    "roof": true,
    "type": "bakehouse",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "richter-graff-s-house",
@@ -2003,7 +2003,7 @@
    "use": "",
    "roof": true,
    "type": "townhouse",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "master-voss-apothecary",
@@ -2031,7 +2031,7 @@
    "use": "",
    "roof": true,
    "type": "townhouse",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "butcher-s-shop",
@@ -2045,7 +2045,7 @@
    "use": "",
    "roof": true,
    "type": "townhouse",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "smokehouse",
@@ -2059,7 +2059,7 @@
    "use": "",
    "roof": true,
    "type": "storehouse",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "general-store",
@@ -2073,7 +2073,7 @@
    "use": "",
    "roof": true,
    "type": "townhouse",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "hatter-and-glover",
@@ -2087,7 +2087,7 @@
    "use": "",
    "roof": true,
    "type": "townhouse",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "lame-ox-tavern",
@@ -2101,7 +2101,7 @@
    "use": "",
    "roof": true,
    "type": "tavern",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "house-by-the-tavern",
@@ -2115,7 +2115,8 @@
    "use": "",
    "roof": true,
    "type": "tavern",
-   "facing": "S"
+   "facing": "N",
+   "fit": "leave out what will not fit"
   },
   {
    "id": "chandler-s-house",
@@ -2129,7 +2130,7 @@
    "use": "",
    "roof": true,
    "type": "townhouse",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [

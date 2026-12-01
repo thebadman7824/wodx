@@ -442,7 +442,7 @@ print("ok", n)`;
 const SCENES = process.env.WODX_SCENES_EXPORT ?? "/mnt/project-files/maps-ref/scenes-export";
 test("mapgen: the Rothenstein site plans are what the migration writes from the blueprints and the desks, every one keeps the rules, and the Umbra exits sit apart in the sidecar (B8260)", {skip: (!py && "needs Python 3") || (!existsSync(SCENES) && "needs the 15 Nov scene export")}, () => {
   const sites = join(gen, "sites", "rothenstein");
-  assert.match(run([join(gen, "migrate_rothenstein.py"), SCENES, join(sites, "bookcheck.json"), "--check"], gen), /63 plans checked, 248 Umbra exits recovered, 186 exits paired, 12 left for the desk/);
+  assert.match(run([join(gen, "migrate_rothenstein.py"), SCENES, join(sites, "bookcheck.json"), "--check"], gen), /63 plans checked, 248 Umbra exits recovered, 207 exits paired, 0 left for the desk/);
   const code = `
 import sys, json, glob
 sys.path.insert(0, ${JSON.stringify(gen)})
@@ -457,6 +457,47 @@ for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
     assert not any(e.get("layer") for e in sc["exits"]), s["id"]
 print("ok", n, typed, hand, layer)`;
   assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /ok 63 28 3 248/);
+});
+
+test("mapgen: every Rothenstein street building fits the walls under its roof, faces the nearest road or Ben's pick, and every way out lands and has a way back (B8270-B8274)", {skip: !py && "needs Python 3"}, () => {
+  const sites = join(gen, "sites", "rothenstein");
+  const code = `
+import sys, json, glob
+sys.path.insert(0, ${JSON.stringify(gen)})
+import buildings as B, eratypes, cddatypes, firstgroup, medtypes, ddsite, rothtypes, fit as FT, sitelinks as SL  # sizes come from asset names; no asset list needed
+T = dict(B.TYPES); T.update(ddsite.CASTLE); T.update(rothtypes.TYPES)
+assert "halvard-tower" not in B.TYPES                      # no generator may pick a chronicle's own type
+plans = {}
+for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
+    s = json.load(open(f, encoding="utf-8"))
+    if s.get("format") == "wodx-site": plans[s["id"]] = s
+D = lambda n: json.load(open(${JSON.stringify(sites)} + "/" + n, encoding="utf-8"))
+fronts, fitted = D("fronts.json"), D("fitted.json")
+PENDING = set()   # the Church Close cottages b02, b04, b05 take roof-size walls and a one-square bed gap (B8275)
+n = ruled = left = moved = 0; pend = []
+for s in plans.values():
+    for b in s.get("buildings", []):
+        f = FT.front(s, b)
+        want = fitted["facing"].get(s["id"], {}).get(b["id"]) or f or fronts["facing"][s["id"]][b["id"]]
+        assert b["facing"] == want, (s["id"], b["id"])
+        ruled += f is not None
+        x, y, w, h = tuple(b["rect"]) if b.get("walls") == "out to the roof edge" else FT.outline(s, b)
+        assert (s["id"], b["id"], b.get("bed_fire_gap")) in {("lt-church", k, 1) for k in ("b02", "b04", "b05")} or not b.get("walls"), (s["id"], b["id"])
+        assert x >= b["rect"][0] - .01 and x + w <= b["rect"][0] + b["rect"][2] + .01, (s["id"], b["id"])
+        try: bl, out = FT.building(s, b, T)
+        except SystemExit as e:
+            assert (s["id"], b["id"]) in PENDING and "cannot furnish Cottage: Single_Bed" in str(e), (s["id"], b["id"], str(e)); pend.append(b["id"]); continue
+        assert abs(bl.w - w) < 1e-6 and abs(bl.h - h) < 1e-6, (s["id"], b["id"])
+        assert not out or b.get("fit"), (s["id"], b["id"], out)
+        n += 1; left += bool(out); moved += bool(bl.moved)
+bad = [(p, e["name"]) for p, s in plans.items() for e in s["exits"] if e["kind"] == "exit" and not e.get("off_map") and not e.get("arrive")]
+print("ok", n, ruled, left, moved, sorted(pend), bad, SL.returns(plans))
+try:
+    FT.fit(T["cottage"], 1.2, 1.2); print("no stop")
+except SystemExit as e: print("stops:", e)`;
+  const r = execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000});
+  assert.match(r, /ok 109 79 4 \d+ \[\] \[\] \[\]/);
+  assert.match(r, /stops: .*under 1.5/);
 });
 
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */

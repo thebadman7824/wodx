@@ -344,7 +344,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [],
@@ -765,6 +765,56 @@
    ],
    "layer": "penumbra",
    "arrive": "from-east-road"
+  },
+  {
+   "kind": "exit",
+   "name": "to-far-shrine",
+   "to": "far-shrine",
+   "rect": [
+    64.6,
+    20.5,
+    1.4,
+    3.0
+   ],
+   "added": "x02",
+   "arrive": "from-east-road"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-far-shrine",
+   "to": null,
+   "rect": [
+    62.1,
+    21.3,
+    1.4,
+    1.4
+   ],
+   "added": "x02"
+  },
+  {
+   "kind": "exit",
+   "name": "to-red-field",
+   "to": "red-field",
+   "rect": [
+    31.5,
+    0.0,
+    3.0,
+    1.4
+   ],
+   "added": "x07",
+   "arrive": "from-east-road"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-red-field",
+   "to": null,
+   "rect": [
+    32.3,
+    2.5,
+    1.4,
+    1.4
+   ],
+   "added": "x07"
   }
  ],
  "eras": [

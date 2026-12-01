@@ -1,0 +1,61 @@
+{
+ "desk": "https://claude.ai/artifact/SQrP43WwXgrPXiSdP2sDCH",
+ "decided": "2026-12-01T04:12:02Z",
+ "by": "Ben in the thread 04:12Z: all recommendations approved",
+ "ways": [
+  {
+   "id": "x01",
+   "from": "burnt-farm",
+   "to": "dolany",
+   "edge": "west"
+  },
+  {
+   "id": "x02",
+   "from": "far-shrine",
+   "to": "east-road",
+   "edge": "east"
+  },
+  {
+   "id": "x03",
+   "from": "high-fold",
+   "to": "high-woods",
+   "edge": "west"
+  },
+  {
+   "id": "x04",
+   "from": "high-pass",
+   "to": "mountain-trail",
+   "edge": "north"
+  },
+  {
+   "id": "x05",
+   "from": "lower-mill",
+   "to": "lt-crafts",
+   "edge": "east"
+  },
+  {
+   "id": "x06",
+   "from": "radek-hollow",
+   "to": "mountain-trail",
+   "edge": "west"
+  },
+  {
+   "id": "x07",
+   "from": "red-field",
+   "to": "east-road",
+   "edge": "north"
+  },
+  {
+   "id": "x08",
+   "from": "red-field",
+   "to": "old-grove",
+   "edge": "south"
+  },
+  {
+   "id": "x09",
+   "from": "valley",
+   "to": "far-shrine",
+   "edge": "west"
+  }
+ ]
+}
