@@ -807,7 +807,7 @@
   {
    "x": 22.0,
    "y": 16.0,
-   "text": "The Haven yard. Add buildings with the Builder: Add Module macro; move or rotate"
+   "text": "The Haven yard. Add buildings with the Builder: Add Module macro; move or rotate a module tile and run Builder: Sync Modules; remove with Builder: Remove Module."
   }
  ],
  "exits": [],
