@@ -27,11 +27,11 @@ test("world collections exist for the core document types", () => {
 });
 
 test("Actor.create adds the document to game.actors with a 16-character id", async () => {
-  const a = await Actor.create({name: "Wilhelm", type: "Vampire", system: {health: {value: 7}}});
+  const a = await Actor.create({name: "Watchman", type: "Vampire", system: {health: {value: 7}}});
   assert.match(a.id, /^[A-Za-z0-9]{16}$/);
   assert.equal(a._id, a.id);
   assert.equal(game.actors.get(a.id), a);
-  assert.equal(game.actors.getName("Wilhelm"), a);
+  assert.equal(game.actors.getName("Watchman"), a);
   assert.equal(a.system.health.value, 7);
   assert.equal(a.documentName, "Actor");
 });
