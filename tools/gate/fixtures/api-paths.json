@@ -670,15 +670,15 @@
   "uses": [
    "modules/wodx-actions/scripts/demon.js:326",
    "modules/wodx-actions/scripts/demon.js:363",
-   "modules/wodx-actions/scripts/garou.js:641",
-   "modules/wodx-actions/scripts/garou.js:642",
-   "modules/wodx-actions/scripts/garou.js:919",
-   "modules/wodx-actions/scripts/kindred.js:330",
+   "modules/wodx-actions/scripts/garou.js:646",
+   "modules/wodx-actions/scripts/garou.js:647",
+   "modules/wodx-actions/scripts/garou.js:924",
    "modules/wodx-actions/scripts/kindred.js:331",
-   "modules/wodx-actions/scripts/kindred.js:384",
-   "modules/wodx-actions/scripts/kindred.js:384",
-   "modules/wodx-actions/scripts/kindred.js:425",
+   "modules/wodx-actions/scripts/kindred.js:332",
+   "modules/wodx-actions/scripts/kindred.js:385",
+   "modules/wodx-actions/scripts/kindred.js:385",
    "modules/wodx-actions/scripts/kindred.js:426",
+   "modules/wodx-actions/scripts/kindred.js:427",
    "modules/wodx-actions/scripts/mage-household.js:31",
    "modules/wodx-actions/scripts/mage-wonders.js:23",
    "modules/wodx-actions/scripts/main.js:1254",
@@ -1013,8 +1013,8 @@
    "modules/wodx-actions/scripts/garou.js:154",
    "modules/wodx-actions/scripts/hunter.js:41",
    "modules/wodx-actions/scripts/kindred.js:221",
-   "modules/wodx-actions/scripts/kindred.js:449",
-   "modules/wodx-actions/scripts/kindred.js:1361",
+   "modules/wodx-actions/scripts/kindred.js:450",
+   "modules/wodx-actions/scripts/kindred.js:1362",
    "modules/wodx-actions/scripts/m20.js:42",
    "modules/wodx-actions/scripts/mage-da.js:49",
    "modules/wodx-actions/scripts/voice.js:60",
@@ -1061,7 +1061,7 @@
    "modules/wodx-actions/scripts/domain-da.js:161",
    "modules/wodx-actions/scripts/hunter.js:125",
    "modules/wodx-actions/scripts/hunter.js:41",
-   "modules/wodx-actions/scripts/kindred.js:643",
+   "modules/wodx-actions/scripts/kindred.js:644",
    "modules/wodx-actions/scripts/m20.js:38",
    "modules/wodx-actions/scripts/main.js:1961",
    "modules/wodx-actions/scripts/soulforge.js:26",
@@ -2244,7 +2244,7 @@
    "mockeryOf"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:1199"
+   "modules/wodx-actions/scripts/garou.js:1204"
   ]
  },
  {
@@ -2627,7 +2627,7 @@
    "start"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:1274",
+   "modules/wodx-actions/scripts/kindred.js:1275",
    "modules/wodx-npc/scripts/factions.mjs:252",
    "modules/wodx-storyteller/scripts/reach.mjs:169",
    "modules/wodx-storyteller/scripts/reach.mjs:280"
@@ -2841,8 +2841,8 @@
    "newPowerOption"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:689",
-   "modules/wodx-actions/scripts/garou.js:690"
+   "modules/wodx-actions/scripts/garou.js:694",
+   "modules/wodx-actions/scripts/garou.js:695"
   ]
  },
  {
@@ -2987,7 +2987,7 @@
    "xp"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:698"
+   "modules/wodx-actions/scripts/garou.js:703"
   ]
  },
  {
@@ -2997,7 +2997,7 @@
    "award"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:699"
+   "modules/wodx-actions/scripts/garou.js:704"
   ]
  },
  {
@@ -3007,8 +3007,8 @@
    "requestSpend"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:689",
-   "modules/wodx-actions/scripts/garou.js:693"
+   "modules/wodx-actions/scripts/garou.js:694",
+   "modules/wodx-actions/scripts/garou.js:698"
   ]
  },
  {
@@ -3018,7 +3018,7 @@
    "writeLogPage"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:702"
+   "modules/wodx-actions/scripts/garou.js:707"
   ]
  },
  {
@@ -4675,7 +4675,7 @@
   "uses": [
    "modules/wodx-actions/scripts/charms.js:207",
    "modules/wodx-actions/scripts/charms.js:304",
-   "modules/wodx-actions/scripts/garou.js:595",
+   "modules/wodx-actions/scripts/garou.js:596",
    "modules/wodx-actions/scripts/wraith.js:102",
    "modules/wodx-senses/scripts/otherworld-sight.mjs:94"
   ]
@@ -4736,7 +4736,7 @@
    "spirits"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:760",
+   "modules/wodx-actions/scripts/garou.js:765",
    "modules/wodx-storyteller/scripts/wonders.mjs:22"
   ]
  },
@@ -4747,7 +4747,7 @@
    "courtOptions"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:761"
+   "modules/wodx-actions/scripts/garou.js:766"
   ]
  },
  {
@@ -4757,7 +4757,7 @@
    "effect"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:762",
+   "modules/wodx-actions/scripts/garou.js:767",
    "modules/wodx-storyteller/scripts/wonders.mjs:122"
   ]
  },
@@ -4768,7 +4768,7 @@
    "move"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:1133"
+   "modules/wodx-actions/scripts/garou.js:1138"
   ]
  },
  {
@@ -4778,7 +4778,7 @@
    "of"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:681"
+   "modules/wodx-actions/scripts/garou.js:686"
   ]
  },
  {
@@ -4789,7 +4789,7 @@
    "summary"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/garou.js:681"
+   "modules/wodx-actions/scripts/garou.js:686"
   ]
  },
  {
@@ -4849,7 +4849,7 @@
    "uncanny"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:1213",
+   "modules/wodx-actions/scripts/kindred.js:1214",
    "modules/wodx-library/scripts/look.mjs:100"
   ]
  },
@@ -5389,7 +5389,7 @@
    "rumours"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:652"
+   "modules/wodx-actions/scripts/kindred.js:653"
   ]
  },
  {
@@ -5423,7 +5423,7 @@
   ],
   "uses": [
    "modules/wodx-actions/scripts/debts-marks.js:120",
-   "modules/wodx-actions/scripts/kindred.js:676",
+   "modules/wodx-actions/scripts/kindred.js:677",
    "modules/wodx-actions/scripts/mage-household.js:32",
    "modules/wodx-chronicle/scripts/pod.mjs:136",
    "modules/wodx-combat/scripts/aftermath.js:138",
@@ -5677,7 +5677,7 @@
    "herds"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:672"
+   "modules/wodx-actions/scripts/kindred.js:673"
   ]
  },
  {
@@ -5756,7 +5756,7 @@
    "money"
   ],
   "uses": [
-   "modules/wodx-actions/scripts/kindred.js:641",
+   "modules/wodx-actions/scripts/kindred.js:642",
    "modules/wodx-actions/scripts/social.js:301",
    "modules/wodx-actions/scripts/trade.js:14",
    "modules/wodx-chronicle/scripts/law-punish.mjs:65",
