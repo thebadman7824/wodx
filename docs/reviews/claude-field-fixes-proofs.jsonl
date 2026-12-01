@@ -1,0 +1,3 @@
+{"file":"registry/plans/field-fixes.json","verdict":"working","how":"Checked each approval's message id, time and words against the thread; ran tier.mjs on both merge diffs with --plan field-fixes: covered","hash":"0eb930b7f2c9","at":"2026-12-01T00:47Z"}
+{"file":"proofs/2026-12/logs/field-fixes-2725/tests.log","verdict":"working","how":"Test output from node --test on main at 566700a7: 7 pass, 0 fail, read through","hash":"eb3b86e26bfe","at":"2026-12-01T00:47Z"}
+{"file":"proofs/2026-12/logs/field-fixes-2728/tests.log","verdict":"working","how":"Test output from node --test on main at 566700a7: 7 pass, 0 fail, read through","hash":"eb3b86e26bfe","at":"2026-12-01T00:47Z"}
