@@ -116,26 +116,50 @@ def front(plan, b):
 
 
 # ---------------------------------------------------------------- a street building drawn from its fitted type
-def building(b, types):
+def outline(plan, b):
+    """The outline of street building b on its plan: the box round the walls, windows and doors drawn inside its roof
+    (b["rect"] is the roof, eaves and all). The Map Building Footprints desk measured outlines the same way."""
+    rx, ry, rw, rh = b["rect"]
+    xs, ys = [], []
+    for w in plan.get("walls", []) + plan.get("doors", []):
+        if w.get("kind") in ("fence", "hedge"): continue
+        x1, y1, x2, y2 = w["c"]
+        if rx - .01 <= min(x1, x2) and max(x1, x2) <= rx + rw + .01 and ry - .01 <= min(y1, y2) and max(y1, y2) <= ry + rh + .01:
+            xs += [x1, x2]; ys += [y1, y2]
+    if not xs: raise SystemExit(f"{plan['id']}: building {b['id']} has no walls drawn under its roof; no outline to fit")
+    return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+
+
+RELAX = ("wall", "corner", "end", "endt")   # rules naming walls or corners; a blocked piece may fall back to any wall
+
+
+def building(plan, b, types):
     """The furnished buildings.Building for site plan building b (its type fitted to its outline, facing b["facing"]),
-    and the pieces left out: [(room, asset)]. Only a building marked "fit": "leave out what will not fit" (the Building
-    Fronts desk, 1 Dec 2026) may leave pieces out, one at a time, each listed; any other stops the run as before."""
+    and the pieces left out: [(room, asset)].
+
+    A piece whose own wall or corner has no room (a cottage bed kept to the east wall, a guardroom brazier to a corner)
+    may stand against any wall instead, still kept from the fire and clear of the doorways (Ben, 1 Dec 2026); each one
+    moved is listed in the Building's `moved` as (room, asset, its own rule). Only a building marked "fit": "leave out
+    what will not fit" (the Building Fronts desk, 1 Dec 2026) may then leave pieces out, one at a time, each listed; any
+    other stops the run as before."""
     import buildings as B
     t = types[b["type"]]
-    x, y, w, h = b["rect"]
+    x, y, w, h = outline(plan, b)
     fac = b.get("facing", "S")
     ft = fit(t, *((h, w) if fac in "EW" else (w, h)))
     bl = B.Building(b["id"], b["type"], x, y, fac, b.get("label"), t=ft)
-    out = []
+    out, bl.moved = [], []
     for r in bl.rooms:
         while True:
             try:
                 r.furnish(); break
             except SystemExit:
-                if b.get("fit") != "leave out what will not fit": raise
                 name = r.placing
                 i = next(k for k, e in enumerate(r.furnish_list) if e[0] == name)
                 e = r.furnish_list[i]
+                if e[1].split(":")[0] in RELAX and e[1] != "wall":
+                    r.furnish_list[i] = (e[0], "wall", *e[2:]); bl.moved.append((r.name, name, e[1])); continue
+                if b.get("fit") != "leave out what will not fit": raise
                 if e[2] > 1: r.furnish_list[i] = (e[0], e[1], e[2] - 1, *e[3:])
                 else: del r.furnish_list[i]
                 out.append((r.name, name))

@@ -1183,7 +1183,7 @@
    ],
    "use": "home",
    "roof": true,
-   "type": "keep",
+   "type": "halvard-tower",
    "facing": "W"
   },
   {

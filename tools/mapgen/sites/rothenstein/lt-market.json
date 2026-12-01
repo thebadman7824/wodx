@@ -1961,7 +1961,7 @@
    "use": "",
    "roof": true,
    "type": "tavern",
-   "facing": "E"
+   "facing": "S"
   },
   {
    "id": "inn-stables",

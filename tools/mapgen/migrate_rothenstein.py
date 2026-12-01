@@ -63,7 +63,7 @@ def umbra_exits(scene_path, plan):
     return out
 
 
-def migrate(pid, bp_path, scenes, inv, types, book, check, fronts):
+def migrate(pid, bp_path, scenes, inv, types, book, check, fronts, fitted):
     bp = json.load(open(bp_path, encoding="utf-8"))
     s = SP.from_blueprint(bp)
     picks = types.get(pid, {})
@@ -84,8 +84,10 @@ def migrate(pid, bp_path, scenes, inv, types, book, check, fronts):
     if pid in book["filler"]:
         bk["filler"] = sorted(x["id"] for x in check["maps"][pid]["plan_names"] if x["state"] == "not in book")
     if any(bk.values()): s["book"] = bk
+    for b in s.get("buildings", []):                   # B8274: the Fitted Buildings desk's own types
+        b["type"] = fitted["type"].get(pid, {}).get(b["id"], b["type"])
     for b in s.get("buildings", []):                   # B8271: the front faces the nearest road or path, else the desk
-        f = FT.front(s, b) or fronts["facing"].get(pid, {}).get(b["id"])
+        f = fitted["facing"].get(pid, {}).get(b["id"]) or FT.front(s, b) or fronts["facing"].get(pid, {}).get(b["id"])
         if f is None: raise SystemExit(f"{pid}: building {b['id']} has no road to face and no pick on the Building Fronts desk")
         b["facing"] = f
         if {"plan": pid, "building": b["id"]} in fronts["leave_out"]: b["fit"] = "leave out what will not fit"
@@ -181,6 +183,7 @@ def main(argv):
     check = json.load(open(check_path, encoding="utf-8"))
     types, book = load_desks(check)
     fronts = json.load(open(os.path.join(OUT, "fronts.json"), encoding="utf-8"))
+    fitted = json.load(open(os.path.join(OUT, "fitted.json"), encoding="utf-8"))
     ways = json.load(open(os.path.join(OUT, "waysback.json"), encoding="utf-8"))["ways"]
     inv = {m["id"]: m for m in json.load(open(os.path.join(BLUE, "inventory.json"), encoding="utf-8"))["maps"]}
     plans = os.path.join(BLUE, "plans", "rothenstein")
@@ -189,7 +192,7 @@ def main(argv):
     for f in sorted(os.listdir(plans)):
         if not f.endswith(".json"): continue
         pid = f[:-5]
-        built[pid] = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check, fronts)
+        built[pid] = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check, fronts, fitted)
     ways_back(built, ways)
     left = SL.pair_exits(built)                        # B8263: where every exit lands
     for pid, s in built.items():
