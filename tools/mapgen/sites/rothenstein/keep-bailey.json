@@ -2121,7 +2121,8 @@
     46.6,
     4.0,
     1.4
-   ]
+   ],
+   "arrive": "from-keep-bailey"
   },
   {
    "kind": "arrive",
@@ -2154,7 +2155,8 @@
     2.6,
     4.0,
     1.6
-   ]
+   ],
+   "arrive": "from-keep-bailey"
   },
   {
    "kind": "exit",
@@ -2166,7 +2168,8 @@
     4.0,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-keep-bailey"
   },
   {
    "kind": "exit",
@@ -2178,7 +2181,8 @@
     4.0,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-keep-bailey"
   },
   {
    "kind": "arrive",
@@ -2226,7 +2230,8 @@
     4.0,
     1.6
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-keep-bailey"
   },
   {
    "kind": "arrive",
@@ -2250,7 +2255,8 @@
     4.0,
     1.6
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-keep-bailey"
   }
  ],
  "eras": [

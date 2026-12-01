@@ -442,7 +442,7 @@ print("ok", n)`;
 const SCENES = process.env.WODX_SCENES_EXPORT ?? "/mnt/project-files/maps-ref/scenes-export";
 test("mapgen: the Rothenstein site plans are what the migration writes from the blueprints and the desks, every one keeps the rules, and the Umbra exits sit apart in the sidecar (B8260)", {skip: (!py && "needs Python 3") || (!existsSync(SCENES) && "needs the 15 Nov scene export")}, () => {
   const sites = join(gen, "sites", "rothenstein");
-  assert.match(run([join(gen, "migrate_rothenstein.py"), SCENES, join(sites, "bookcheck.json"), "--check"], gen), /63 plans checked, 248 Umbra exits recovered/);
+  assert.match(run([join(gen, "migrate_rothenstein.py"), SCENES, join(sites, "bookcheck.json"), "--check"], gen), /63 plans checked, 248 Umbra exits recovered, 186 exits paired, 12 left for the desk/);
   const code = `
 import sys, json, glob
 sys.path.insert(0, ${JSON.stringify(gen)})

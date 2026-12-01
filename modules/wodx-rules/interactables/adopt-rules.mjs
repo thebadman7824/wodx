@@ -181,7 +181,10 @@ export function parseSidecar(input) {
     if ( !isRect(e.rect) || !onMap(e.rect, e.rect[2], e.rect[3]) ) { errors.push(`${e.name}: its place is not on the map.`); continue; }
     if ( e.kind === "exit" && !idOk(e.to) ) { errors.push(`${e.name}: it does not say which map it leads to, so it was left out.`); continue; }
     exitNames.add(e.name);
-    exits.push({kind: e.kind, name: e.name, to: e.kind === "exit" ? e.to : null, rect: e.rect.map(Number)});
+    // B8263: an exit names the arrival it lands on, or says it leads off the map
+    const arrive = e.kind === "exit" && idOk(e.arrive) ? e.arrive : null;
+    exits.push({kind: e.kind, name: e.name, to: e.kind === "exit" ? e.to : null, rect: e.rect.map(Number),
+      ...(arrive ? {arrive} : {}), ...(e.kind === "exit" && e.off_map === true ? {offMap: true} : {})});
   }
   const notes = [];
   for ( const n of Array.isArray(d.notes) ? d.notes : [] ) {
@@ -367,7 +370,8 @@ export function exitRegionData(e, fr) {
   const [x, y] = px(fr, e.rect[0], e.rect[1]);
   return {name: e.kind === "exit" ? `Exit: ${e.name} → ${e.to}` : `Arrive: ${e.name}`, color: e.kind === "exit" ? "#1f618d" : "#5d8aa8",
     shapes: [{type: "rectangle", x: Math.round(x), y: Math.round(y), width: Math.round(e.rect[2] * fr.size), height: Math.round(e.rect[3] * fr.size), rotation: 0, hole: false}],
-    behaviors: [], flags: {[MOD]: {adoptId: exitId(e), exit: {kind: e.kind, name: e.name, to: e.to}}}};
+    behaviors: [], flags: {[MOD]: {adoptId: exitId(e), exit: {kind: e.kind, name: e.name, to: e.to,
+      ...(e.arrive ? {arrive: e.arrive} : {}), ...(e.offMap ? {offMap: true} : {})}}}};
 }
 
 /** B8240: a map note as a Foundry note: its text on the map at its place, with no journal entry behind it. */
@@ -379,8 +383,9 @@ export function noteData(n, i, fr) {
 
 /**
  * B8240: which exits lead where. scenes: [{site, regions: [{uuid, flags, hasTeleport}]}]. An exit on map A leading to
- * map B goes to B's arrival named "from-A"; with none there it stays unlinked and is listed. Exits that already move
- * tokens are left alone. Returns {links: [{from, to}], unlinked: [{site, name, to}]}.
+ * map B goes to the arrival on B it names (B8263, tools/mapgen/sitelinks.py), else to B's arrival named "from-A"; with
+ * none there it stays unlinked and is listed. An exit marked off the map is never linked or listed. Exits that already
+ * move tokens are left alone. Returns {links: [{from, to}], unlinked: [{site, name, to}]}.
  */
 export function linkExits(scenes) {
   const arrive = new Map();
@@ -391,8 +396,8 @@ export function linkExits(scenes) {
   const links = [], unlinked = [];
   for ( const s of scenes ) for ( const r of s.regions ?? [] ) {
     const e = r.flags?.[MOD]?.exit;
-    if ( !s.site || e?.kind !== "exit" || r.hasTeleport ) continue;
-    const to = arrive.get(`${e.to}|from-${s.site}`);
+    if ( !s.site || e?.kind !== "exit" || r.hasTeleport || e.offMap ) continue;
+    const to = arrive.get(`${e.to}|${e.arrive ?? `from-${s.site}`}`);
     if ( to ) links.push({from: r.uuid, to}); else unlinked.push({site: s.site, name: e.name, to: e.to});
   }
   return {links, unlinked};

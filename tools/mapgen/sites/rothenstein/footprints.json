@@ -1,0 +1,55 @@
+{
+ "desk": "https://claude.ai/artifact/CrjNFgJUcTPpmmBsWP45VB",
+ "decided": "2026-12-01T02:39:33Z",
+ "by": "Ben, on the desk (all recommended options), confirmed in the thread 02:39Z: All reviewed.",
+ "picks": [
+  {
+   "id": "f01",
+   "title": "Inside plans are bigger than their buildings",
+   "pick": "a",
+   "pick_label": "Redraw at the street building's size"
+  },
+  {
+   "id": "f02",
+   "title": "Street buildings far from their type's size",
+   "pick": "a",
+   "pick_label": "Keep the outline, fit the type to it"
+  },
+  {
+   "id": "f03",
+   "title": "Street buildings close to their type's size",
+   "pick": "a",
+   "pick_label": "Keep the outline, fit the type to it"
+  },
+  {
+   "id": "f04",
+   "title": "Drawn twice: Etienne's room",
+   "pick": "a",
+   "pick_label": "One copy, on the floor plan"
+  },
+  {
+   "id": "f05",
+   "title": "Drawn twice: The inn cellar",
+   "pick": "a",
+   "pick_label": "One copy, on the floor plan"
+  },
+  {
+   "id": "f06",
+   "title": "Drawn twice: Graff's bedchamber",
+   "pick": "a",
+   "pick_label": "One copy, on the floor plan"
+  },
+  {
+   "id": "f07",
+   "title": "Drawn twice: Master Voss's cellar",
+   "pick": "a",
+   "pick_label": "One copy, on the floor plan"
+  },
+  {
+   "id": "f08",
+   "title": "Drawn twice: Konrad's workshop and day-rest",
+   "pick": "a",
+   "pick_label": "One copy, on the floor plan"
+  }
+ ]
+}

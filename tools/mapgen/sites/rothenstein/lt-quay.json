@@ -2951,7 +2951,8 @@
     0.0,
     4.4,
     1.4
-   ]
+   ],
+   "arrive": "from-lt-quay"
   },
   {
    "kind": "exit",
@@ -2962,7 +2963,8 @@
     14.3,
     1.4,
     3.8
-   ]
+   ],
+   "arrive": "from-lt-quay"
   },
   {
    "kind": "arrive",
@@ -3009,7 +3011,8 @@
     4.4,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-lt-quay"
   },
   {
    "kind": "exit",
@@ -3021,7 +3024,8 @@
     1.4,
     3.8
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-quay"
   },
   {
    "kind": "exit",
@@ -3033,7 +3037,8 @@
     4.4,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-quay"
   },
   {
    "kind": "exit",
@@ -3045,7 +3050,8 @@
     1.4,
     3.8
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-lt-quay"
   },
   {
    "kind": "arrive",

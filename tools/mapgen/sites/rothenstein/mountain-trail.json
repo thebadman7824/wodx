@@ -400,7 +400,8 @@
     29.0,
     1.4,
     2.0
-   ]
+   ],
+   "arrive": "from-mountain-trail"
   },
   {
    "kind": "arrive",
@@ -422,7 +423,8 @@
     40.8,
     1.4,
     2.4
-   ]
+   ],
+   "arrive": "from-mountain-trail"
   },
   {
    "kind": "arrive",
@@ -457,7 +459,8 @@
     1.4,
     2.0
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-mountain-trail"
   },
   {
    "kind": "exit",
@@ -469,7 +472,8 @@
     1.4,
     2.0
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-mountain-trail"
   },
   {
    "kind": "arrive",
@@ -505,7 +509,8 @@
     1.4,
     2.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-mountain-trail"
   },
   {
    "kind": "exit",
@@ -517,7 +522,8 @@
     1.4,
     2.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-mountain-trail"
   },
   {
    "kind": "arrive",

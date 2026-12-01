@@ -2054,7 +2054,8 @@
     26.8,
     2.4,
     2.6
-   ]
+   ],
+   "arrive": "donjon-ground"
   },
   {
    "kind": "exit",
@@ -2065,7 +2066,8 @@
     26.8,
     2.4,
     2.6
-   ]
+   ],
+   "arrive": "donjon-ground-u"
   },
   {
    "kind": "arrive",
@@ -2135,7 +2137,8 @@
     2.4,
     2.6
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "donjon-ground-u"
   },
   {
    "kind": "arrive",
@@ -2159,7 +2162,8 @@
     2.4,
     2.6
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "donjon-ground"
   },
   {
    "kind": "exit",
@@ -2171,7 +2175,8 @@
     2.4,
     2.6
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "donjon-ground-u"
   },
   {
    "kind": "exit",
@@ -2183,7 +2188,8 @@
     2.4,
     2.6
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "donjon-ground"
   }
  ],
  "eras": [

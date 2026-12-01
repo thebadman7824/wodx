@@ -5024,7 +5024,8 @@
     44.6,
     3.6,
     1.4
-   ]
+   ],
+   "arrive": "from-silver-adit"
   },
   {
    "kind": "exit",
@@ -5036,7 +5037,8 @@
     3.6,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-silver-adit"
   },
   {
    "kind": "arrive",
@@ -5060,7 +5062,8 @@
     3.6,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-silver-adit"
   },
   {
    "kind": "arrive",

@@ -2002,7 +2002,8 @@
     2.4,
     1.3,
     1.6
-   ]
+   ],
+   "arrive": "voss-ground"
   },
   {
    "kind": "exit",
@@ -2013,7 +2014,8 @@
     7.9,
     2.0,
     2.0
-   ]
+   ],
+   "arrive": "inn-ground"
   },
   {
    "kind": "arrive",
@@ -2035,7 +2037,8 @@
     21.8,
     1.8,
     1.4
-   ]
+   ],
+   "arrive": "inn-ground-c"
   },
   {
    "kind": "arrive",
@@ -2079,7 +2082,8 @@
     7.4,
     1.6,
     1.4
-   ]
+   ],
+   "arrive": "graff-ground"
   },
   {
    "kind": "arrive",
@@ -2101,7 +2105,8 @@
     20.4,
     1.6,
     1.4
-   ]
+   ],
+   "arrive": "surgeon-ground"
   },
   {
    "kind": "exit",
@@ -2113,7 +2118,8 @@
     1.6,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "graff-ground"
   },
   {
    "kind": "exit",
@@ -2125,7 +2131,8 @@
     1.6,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "surgeon-ground"
   },
   {
    "kind": "arrive",
@@ -2149,7 +2156,8 @@
     1.6,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "surgeon-ground"
   },
   {
    "kind": "arrive",
@@ -2197,7 +2205,8 @@
     2.0,
     2.0
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "inn-ground"
   },
   {
    "kind": "arrive",
@@ -2221,7 +2230,8 @@
     2.0,
     2.0
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "inn-ground"
   },
   {
    "kind": "arrive",
@@ -2245,7 +2255,8 @@
     1.8,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "inn-ground-c"
   },
   {
    "kind": "exit",
@@ -2257,7 +2268,8 @@
     1.3,
     1.6
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "voss-ground"
   },
   {
    "kind": "exit",
@@ -2269,7 +2281,8 @@
     1.3,
     1.6
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "voss-ground"
   },
   {
    "kind": "arrive",
@@ -2293,7 +2306,8 @@
     1.8,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "inn-ground-c"
   },
   {
    "kind": "arrive",
@@ -2317,7 +2331,8 @@
     1.6,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "graff-ground"
   },
   {
    "kind": "arrive",

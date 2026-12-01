@@ -347,6 +347,23 @@ test("adopt: exits link to the arrival named for the map they come from, and onl
   assert.deepEqual(unlinked, [{site: "a-road", name: "to-c-hill", to: "c-hill"}]);
 });
 
+test("adopt: a stair names the arrival it lands on; an off-map exit is neither linked nor listed (B8263)", () => {
+  const reg = (uuid, exit) => ({uuid, hasTeleport: false, flags: {[MOD]: {exit}}});
+  const sc = A.parseSidecar(SITE("a-hall", [{kind: "exit", name: "stair-inn-ground", to: "b-floors", arrive: "inn-up", rect: [2, 2, 1, 1]},
+    {kind: "exit", name: "to-the-march", to: "the-march", off_map: true, rect: [0, 0, 1, 1]}, {kind: "arrive", name: "inn-ground", rect: [3, 2, 1, 1]}]));
+  assert.ok(sc.ok);
+  assert.equal(sc.data.exits[0].arrive, "inn-up");
+  assert.equal(sc.data.exits[1].offMap, true);
+  const fr = {size: 100, x0: 0, y0: 0};
+  const r0 = A.exitRegionData(sc.data.exits[0], fr);
+  assert.equal(r0.flags[MOD].exit.arrive, "inn-up");
+  const {links, unlinked} = A.linkExits([
+    {site: "a-hall", regions: [reg("A1", r0.flags[MOD].exit), reg("A2", A.exitRegionData(sc.data.exits[1], fr).flags[MOD].exit), reg("A3", {kind: "arrive", name: "inn-ground"})]},
+    {site: "b-floors", regions: [reg("B1", {kind: "exit", name: "stair-inn-up", to: "a-hall", arrive: "inn-ground"}), reg("B2", {kind: "arrive", name: "inn-up"})]}]);
+  assert.deepEqual(links, [{from: "A1", to: "B2"}, {from: "B1", to: "A3"}]);
+  assert.deepEqual(unlinked, []);
+});
+
 test("adopt: the runtime draws a site plan's walls and notes, links its exits both ways, and Undo takes it all back", async () => {
   globalThis.foundry = {data: {operators: {}}};
   globalThis.CONFIG = {RegionBehavior: {dataModels: Object.fromEntries(Object.values(A.BEHAVIORS).map(t => [t, {}]))}};

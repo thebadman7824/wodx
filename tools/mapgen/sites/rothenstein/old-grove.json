@@ -807,7 +807,8 @@
     0.0,
     2.4,
     1.4
-   ]
+   ],
+   "arrive": "from-old-grove"
   },
   {
    "kind": "exit",
@@ -818,7 +819,8 @@
     44.6,
     2.6,
     1.4
-   ]
+   ],
+   "arrive": "from-old-grove"
   },
   {
    "kind": "arrive",
@@ -866,7 +868,8 @@
     2.4,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-old-grove"
   },
   {
    "kind": "exit",
@@ -878,7 +881,8 @@
     2.6,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-old-grove"
   },
   {
    "kind": "exit",
@@ -890,7 +894,8 @@
     2.4,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-old-grove"
   },
   {
    "kind": "arrive",
@@ -914,7 +919,8 @@
     2.6,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-old-grove"
   }
  ],
  "eras": [

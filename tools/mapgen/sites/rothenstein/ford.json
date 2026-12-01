@@ -215,7 +215,8 @@
     20.5,
     1.4,
     3.0
-   ]
+   ],
+   "arrive": "from-ford"
   },
   {
    "kind": "exit",
@@ -226,7 +227,8 @@
     14.7,
     1.4,
     2.6
-   ]
+   ],
+   "arrive": "from-ford"
   },
   {
    "kind": "arrive",
@@ -261,7 +263,8 @@
     1.4,
     3.0
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-ford"
   },
   {
    "kind": "exit",
@@ -273,7 +276,8 @@
     1.4,
     3.0
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-ford"
   },
   {
    "kind": "arrive",
@@ -309,7 +313,8 @@
     1.4,
     2.6
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-ford"
   },
   {
    "kind": "arrive",
@@ -333,7 +338,8 @@
     1.4,
     2.6
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-ford"
   }
  ],
  "eras": [

@@ -651,7 +651,8 @@
     18.3,
     1.4,
     3.4
-   ]
+   ],
+   "arrive": "from-east-road"
   },
   {
    "kind": "exit",
@@ -662,7 +663,8 @@
     12.4,
     1.4,
     3.2
-   ]
+   ],
+   "arrive": "from-east-road"
   },
   {
    "kind": "arrive",
@@ -686,7 +688,8 @@
     1.4,
     3.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-east-road"
   },
   {
    "kind": "exit",
@@ -698,7 +701,8 @@
     1.4,
     3.2
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-east-road"
   },
   {
    "kind": "arrive",
@@ -734,7 +738,8 @@
     1.4,
     3.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-east-road"
   },
   {
    "kind": "arrive",
@@ -758,7 +763,8 @@
     1.4,
     3.2
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-east-road"
   }
  ],
  "eras": [

@@ -2208,7 +2208,8 @@
     18.8,
     1.4,
     4.4
-   ]
+   ],
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "exit",
@@ -2219,18 +2220,8 @@
     0.0,
     3.4,
     1.4
-   ]
-  },
-  {
-   "kind": "exit",
-   "name": "to-river-road",
-   "to": "river-road",
-   "rect": [
-    12.7,
-    40.6,
-    3.4,
-    1.4
-   ]
+   ],
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "exit",
@@ -2242,7 +2233,20 @@
     3.4,
     1.4
    ],
-   "layer": "penumbra"
+   "arrive": "from-lt-westgate"
+  },
+  {
+   "kind": "exit",
+   "name": "to-river-road",
+   "to": "river-road",
+   "rect": [
+    12.7,
+    40.6,
+    3.4,
+    1.4
+   ],
+   "layer": "penumbra",
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "arrive",
@@ -2266,7 +2270,8 @@
     3.4,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "exit",
@@ -2278,7 +2283,8 @@
     1.4,
     4.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "arrive",
@@ -2326,7 +2332,8 @@
     3.4,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "exit",
@@ -2338,7 +2345,8 @@
     3.4,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "arrive",
@@ -2362,7 +2370,8 @@
     1.4,
     4.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-lt-westgate"
   },
   {
    "kind": "arrive",

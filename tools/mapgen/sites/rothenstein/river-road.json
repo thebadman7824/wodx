@@ -629,7 +629,8 @@
     44.6,
     3.6,
     1.4
-   ]
+   ],
+   "arrive": "from-river-road"
   },
   {
    "kind": "arrive",
@@ -651,7 +652,8 @@
     29.7,
     1.4,
     2.6
-   ]
+   ],
+   "arrive": "from-river-road"
   },
   {
    "kind": "exit",
@@ -662,7 +664,8 @@
     8.5,
     1.4,
     3.0
-   ]
+   ],
+   "arrive": "from-river-road"
   },
   {
    "kind": "arrive",
@@ -706,7 +709,8 @@
     0.0,
     3.6,
     1.4
-   ]
+   ],
+   "arrive": "from-river-road"
   },
   {
    "kind": "exit",
@@ -718,7 +722,8 @@
     1.4,
     2.6
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-river-road"
   },
   {
    "kind": "exit",
@@ -730,7 +735,8 @@
     1.4,
     2.6
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-river-road"
   },
   {
    "kind": "exit",
@@ -742,7 +748,8 @@
     1.4,
     3.0
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-river-road"
   },
   {
    "kind": "exit",
@@ -754,7 +761,8 @@
     3.6,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-river-road"
   },
   {
    "kind": "arrive",
@@ -838,7 +846,8 @@
     1.4,
     3.0
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-river-road"
   },
   {
    "kind": "exit",
@@ -850,7 +859,8 @@
     3.6,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-river-road"
   },
   {
    "kind": "arrive",
@@ -874,7 +884,8 @@
     3.6,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-river-road"
   },
   {
    "kind": "arrive",
@@ -898,7 +909,8 @@
     3.6,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-river-road"
   }
  ],
  "eras": [

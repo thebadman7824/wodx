@@ -14,7 +14,7 @@ what the old seeding dropped:
   - "book": from the Book Check desk (sites/rothenstein/book-check.json), the parts the book names that are to be
     added to the map (not drawn yet), those already there, and the building and room ids kept as filler, from the
     book check's own list (BOOKCHECK.json, written by tools/blueprint/bookcheck.py).
-Every plan records where it came from ("migrated": the blueprint's sha256 and this step). inventory.json and
+Then every exit is given the arrival it lands on, by the rules in sitelinks.py (B8263). Every plan records where it came from ("migrated": the blueprint's sha256 and this step). inventory.json and
 catalogue.json are copied beside the plans. With --check, nothing is written: the run fails if any written plan
 differs from what it would write now.
 """
@@ -23,6 +23,7 @@ import copy, hashlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import siteplan as SP  # noqa: E402
+import sitelinks as SL  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 BLUE = os.path.join(ROOT, "tools", "blueprint")
@@ -113,15 +114,19 @@ def main(argv):
     inv = {m["id"]: m for m in json.load(open(os.path.join(BLUE, "inventory.json"), encoding="utf-8"))["maps"]}
     plans = os.path.join(BLUE, "plans", "rothenstein")
     all_types = SP._types()
-    n, layered, diff = 0, 0, []
+    n, layered, diff, built = 0, 0, [], {}
     for f in sorted(os.listdir(plans)):
         if not f.endswith(".json"): continue
         pid = f[:-5]
-        s = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check)
+        built[pid] = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check)
+    left = SL.pair_exits(built)                        # B8263: where every exit lands
+    for pid, s in built.items():
+        f = pid + ".json"
         probs = SP.check(s, all_types)
         if probs: raise SystemExit(f"{pid}: " + "; ".join(probs))
         back = SP.to_blueprint(s)                         # only the blueprint's own keys come back
-        back["exits"] = [e for e in back.get("exits", []) if "layer" not in e]
+        back["exits"] = [{k: v for k, v in e.items() if k not in ("arrive", "off_map")} for e in back.get("exits", []) if "layer" not in e]
+        if not back["exits"] and "exits" not in json.load(open(os.path.join(plans, f), encoding="utf-8")): back.pop("exits")
         if back != json.load(open(os.path.join(plans, f), encoding="utf-8")): raise SystemExit(f"{pid}: the plan does not come back whole")
         layered += sum(1 for e in s.get("exits", []) if "layer" in e)
         dst = os.path.join(OUT, f)
@@ -138,7 +143,8 @@ def main(argv):
         else:
             open(dst, "wb").write(open(src, "rb").read())
     if diff: raise SystemExit(f"differs from a fresh run: {', '.join(diff)}")
-    print(f"{n} plans{' checked' if only_check else ' written'}, {layered} Umbra exits recovered")
+    print(f"{n} plans{' checked' if only_check else ' written'}, {layered} Umbra exits recovered, "
+          f"{sum(1 for s in built.values() for e in s.get('exits', []) if e.get('arrive'))} exits paired, {len(left)} left for the desk")
     return 0
 
 

@@ -395,7 +395,8 @@
     0.0,
     4.0,
     1.4
-   ]
+   ],
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "exit",
@@ -406,7 +407,8 @@
     56.6,
     4.0,
     1.4
-   ]
+   ],
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "exit",
@@ -417,7 +419,8 @@
     43.2,
     1.4,
     3.6
-   ]
+   ],
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "arrive",
@@ -440,7 +443,8 @@
     1.4,
     3.6
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "arrive",
@@ -524,7 +528,8 @@
     4.0,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "exit",
@@ -536,7 +541,8 @@
     4.0,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "exit",
@@ -548,7 +554,8 @@
     4.0,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "exit",
@@ -560,7 +567,8 @@
     1.4,
     3.6
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-lt-keeproad"
   },
   {
    "kind": "exit",
@@ -572,7 +580,8 @@
     4.0,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-lt-keeproad"
   }
  ],
  "eras": [

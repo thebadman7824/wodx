@@ -101,7 +101,9 @@ def _exits(exits):
         name, n = base, 1
         while name in seen: n += 1; name = f"{base}-{n}"
         seen.add(name)
-        out.append({**copy.deepcopy(e), "name": name, "label": e.get("name", "")})
+        x = {**copy.deepcopy(e), "name": name, "label": e.get("name", "")}
+        if e.get("arrive"): x["arrive"] = re.sub(r"[^a-z0-9]+", "-", str(e["arrive"]).lower()).strip("-")[:70]   # B8263
+        out.append(x)
     return out
 
 

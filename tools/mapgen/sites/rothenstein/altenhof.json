@@ -814,7 +814,8 @@
     22.6,
     1.4,
     2.8
-   ]
+   ],
+   "arrive": "from-altenhof"
   },
   {
    "kind": "exit",
@@ -826,7 +827,8 @@
     1.4,
     2.8
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-altenhof"
   },
   {
    "kind": "arrive",
@@ -850,7 +852,8 @@
     1.4,
     2.8
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-altenhof"
   },
   {
    "kind": "arrive",

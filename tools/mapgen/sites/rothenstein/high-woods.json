@@ -1105,7 +1105,8 @@
     8.8,
     1.4,
     2.4
-   ]
+   ],
+   "arrive": "from-high-woods"
   },
   {
    "kind": "arrive",
@@ -1138,7 +1139,8 @@
     46.6,
     2.2,
     1.4
-   ]
+   ],
+   "arrive": "from-high-woods"
   },
   {
    "kind": "exit",
@@ -1149,7 +1151,8 @@
     46.6,
     2.6,
     1.4
-   ]
+   ],
+   "arrive": "from-high-woods"
   },
   {
    "kind": "exit",
@@ -1161,7 +1164,8 @@
     2.2,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-high-woods"
   },
   {
    "kind": "arrive",
@@ -1197,7 +1201,8 @@
     2.2,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-high-woods"
   },
   {
    "kind": "exit",
@@ -1209,7 +1214,8 @@
     1.4,
     2.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-high-woods"
   },
   {
    "kind": "exit",
@@ -1221,7 +1227,8 @@
     2.6,
     1.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-high-woods"
   },
   {
    "kind": "arrive",
@@ -1245,7 +1252,8 @@
     1.4,
     2.4
    ],
-   "layer": "shadowlands"
+   "layer": "shadowlands",
+   "arrive": "from-high-woods"
   },
   {
    "kind": "arrive",
@@ -1269,7 +1277,8 @@
     2.6,
     1.4
    ],
-   "layer": "penumbra"
+   "layer": "penumbra",
+   "arrive": "from-high-woods"
   },
   {
    "kind": "arrive",
