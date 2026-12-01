@@ -139,17 +139,6 @@
    "use": ""
   },
   {
-   "id": "the-mill-race",
-   "label": "The mill race",
-   "rect": [
-    8.509,
-    5.278,
-    1.336,
-    2.778
-   ],
-   "use": ""
-  },
-  {
    "id": "the-grain-sacks",
    "label": "The grain sacks",
    "rect": [
@@ -412,6 +401,10 @@
    8.4,
    5.0
   ],
-  "turn": 2
+  "turn": 2,
+  "at": [
+   1.7,
+   18.8
+  ]
  }
 }

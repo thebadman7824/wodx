@@ -1,0 +1,19 @@
+{
+ "desk": "https://claude.ai/artifact/XTkhuFEi7ZfbEGYcD5xbBW",
+ "decided": "2026-12-01T21:04Z",
+ "by": "Ben on the Inside Plan Redraw desk: all 10 = a (move each later piece to the nearest free spot in its room; move outdoor parts onto the street map beside the building)",
+ "nudge": [
+  "in-bakery",
+  "in-brewhouse",
+  "in-butcher",
+  "in-graff",
+  "in-ondrej"
+ ],
+ "move_out": [
+  "in-cooper",
+  "in-ivo",
+  "in-tannery",
+  "in-warehouse",
+  "in-watermill"
+ ]
+}

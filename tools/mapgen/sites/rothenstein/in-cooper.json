@@ -128,17 +128,6 @@
  "buildings": [],
  "rooms": [
   {
-   "id": "the-lumber-yard",
-   "label": "The lumber yard",
-   "rect": [
-    -4.5,
-    0.393,
-    3.0,
-    7.035
-   ],
-   "use": ""
-  },
-  {
    "id": "the-workbench",
    "label": "The workbench",
    "rect": [
@@ -173,20 +162,6 @@
   }
  ],
  "slots": [
-  {
-   "id": "the-lumber-yard",
-   "obj": "woodpile",
-   "label": "The lumber yard",
-   "rect": [
-    -3.3,
-    3.31,
-    0.6,
-    1.2
-   ],
-   "facing": "W",
-   "art": "todo",
-   "auto": true
-  },
   {
    "id": "the-workbench",
    "obj": "workbench",
@@ -421,6 +396,10 @@
    10.0,
    10.6
   ],
-  "turn": 1
+  "turn": 1,
+  "at": [
+   17.4,
+   4.8
+  ]
  }
 }

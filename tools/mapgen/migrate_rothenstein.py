@@ -242,11 +242,12 @@ def main(argv):
     fitted = json.load(open(os.path.join(OUT, "fitted.json"), encoding="utf-8"))
     notes = json.load(open(os.path.join(OUT, "notes.json"), encoding="utf-8"))
     inside = json.load(open(os.path.join(OUT, "inside.json"), encoding="utf-8"))
+    desk = json.load(open(os.path.join(OUT, "redraw.json"), encoding="utf-8"))
     ways = json.load(open(os.path.join(OUT, "waysback.json"), encoding="utf-8"))["ways"]
     inv = {m["id"]: m for m in json.load(open(os.path.join(BLUE, "inventory.json"), encoding="utf-8"))["maps"]}
     plans = os.path.join(BLUE, "plans", "rothenstein")
     all_types = SP._types()
-    n, layered, diff, built, redraw_faults = 0, 0, [], {}, []
+    n, layered, diff, built, redraw_faults, redraw_left = 0, 0, [], {}, [], []
     for f in sorted(os.listdir(plans)):
         if not f.endswith(".json"): continue
         pid = f[:-5]
@@ -276,6 +277,19 @@ def main(argv):
             s, faults = RD.redraw(s, host, next(b for b in host["buildings"] if b["id"] == s["building"]))
             built[pid] = s
             redraw_faults += [{"plan": pid, "kind": k, "what": w} for k, w in faults]
+    # B8297: the Inside Plan Redraw desk's picks, once every plan has passed its round trip
+    for pid in desk["nudge"]:
+        moved, stuck = RD.nudge(built[pid])
+        if stuck: raise SystemExit(f"{pid}: no free spot in its room for {', '.join(stuck)}")
+    for pid in desk["move_out"]:
+        s = built[pid]; host = built[s["on"]]
+        try: RD.move_out(s, host, next(b for b in host["buildings"] if b["id"] == s["building"]))
+        except ValueError as e: redraw_left.append(str(e))     # stays on the inside plan, listed for the owner
+    for pid in desk["nudge"] + desk["move_out"]:
+        probs = SP.check(built[pid], all_types) + SP.check(built[built[pid]["on"]], all_types)
+        if probs: raise SystemExit(f"{pid}: " + "; ".join(probs))
+    for pid, s in built.items():
+        f = pid + ".json"
         layered += sum(1 for e in s.get("exits", []) if "layer" in e)
         dst = os.path.join(OUT, f)
         text = json.dumps(s, indent=1, ensure_ascii=False) + "\n"
@@ -284,7 +298,7 @@ def main(argv):
         else:
             open(dst, "w", encoding="utf-8").write(text)
         n += 1
-    text = json.dumps({"step": "B8296", "faults": redraw_faults}, indent=1, ensure_ascii=False) + "\n"
+    text = json.dumps({"step": "B8296", "faults": redraw_faults, "left": redraw_left}, indent=1, ensure_ascii=False) + "\n"
     dst = os.path.join(OUT, "redraw-faults.json")
     if only_check:
         if not os.path.exists(dst) or open(dst, encoding="utf-8").read() != text: diff.append("redraw-faults.json")

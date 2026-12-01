@@ -194,17 +194,6 @@
  "buildings": [],
  "rooms": [
   {
-   "id": "the-quay",
-   "label": "The quay",
-   "rect": [
-    14.7,
-    4.71,
-    6.0,
-    3.43
-   ],
-   "use": ""
-  },
-  {
    "id": "the-bonded-store",
    "label": "The bonded store",
    "rect": [
@@ -354,6 +343,10 @@
    15.0,
    8.4
   ],
-  "turn": 3
+  "turn": 3,
+  "at": [
+   14.0,
+   18.9
+  ]
  }
 }
