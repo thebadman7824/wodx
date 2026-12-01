@@ -156,6 +156,8 @@ export function build(ctx) {
             instinct: n(v.selfcontrol?.permanent), courage: n(v.courage?.permanent), isVampire: P.detectProfile(t) === "kindred" };
         for (const a of K.ATTRS) out[a] = attr(t, a);
         for (const a of abilityList(t)) out[a.key.replace(/\s+/g, "")] = a.value;
+        // 30 Nov field audit: Putrefaction, Withering and Necrosis set the difficulty by the target's Stamina + Fortitude
+        out.fortitude = Math.max(0, ...sheetDisciplines(t).filter(d => /fortitude/i.test(d.name)).map(d => d.value));
         return out;
     }
     function traitValue(actor, key) {

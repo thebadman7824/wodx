@@ -33,7 +33,7 @@
    "p": 153,
    "c": "g1",
    "r": "manipulation+crafts",
-   "d": 6,
+   "d": "var",
    "t": "var",
    "e": "Made things of the chosen complexity within 50 feet stop working for two turns per success.",
    "book": "W20"
@@ -410,7 +410,7 @@
    "l": 2,
    "p": 162,
    "r": "wits+larceny",
-   "d": "tWits+Subterfuge",
+   "d": "t:intelligence+streetwise",
    "t": "instant",
    "e": "After a theft, three successes erase the victim's memory of ever owning the item.",
    "book": "W20"
@@ -422,7 +422,7 @@
    "l": 3,
    "p": 162,
    "r": "manipulation+intimidation",
-   "d": 6,
+   "d": "var",
    "t": "instant",
    "e": "Damages a machine; one success causes a fault and three break it for good.",
    "book": "W20"
@@ -485,7 +485,7 @@
    "r": "intelligence+animalken",
    "d": 6,
    "t": "scene",
-   "e": "Takes the shape of any ordinary animal; further changes this scene cost no more Gnosis.",
+   "e": "Takes the shape of any ordinary animal; further changes this scene cost no more Gnosis. A mythical form costs another Gnosis at difficulty 9.",
    "book": "W20"
   },
   {
@@ -602,7 +602,7 @@
    "l": 5,
    "p": 166,
    "r": "manipulation+performance",
-   "d": 7,
+   "d": "t:wits+enigmas",
    "t": "scene",
    "e": "Three successes leave the target dazed by the argument and unable to act with purpose (difficulty is the target's Wits + Enigmas).",
    "book": "W20"
@@ -946,7 +946,7 @@
    "p": 173,
    "c": "r1",
    "r": "manipulation+medicine",
-   "d": "var",
+   "d": "tMin:rage|willpower-3",
    "t": "turns",
    "e": "The target heals no damage by any means, one turn per success (difficulty is the lower of its Rage or Willpower minus 3).",
    "book": "W20"
@@ -1283,7 +1283,7 @@
    "p": 178,
    "c": "g1",
    "r": "intelligence+medicine",
-   "d": 6,
+   "d": "tMax:rage|willpower",
    "t": "instant",
    "e": "A warm touch heals one bashing or lethal level per success.",
    "book": "W20"
@@ -1322,7 +1322,7 @@
    "p": 178,
    "c": "g1",
    "r": "stamina+athletics",
-   "d": "var",
+   "d": "tSta+Athletics",
    "t": "var",
    "e": "Always outruns its pursuers, one scene per success.",
    "book": "W20"
@@ -1346,7 +1346,7 @@
    "p": 179,
    "c": "g1",
    "r": "wits+expression",
-   "d": "var",
+   "d": "t:wits+alertness",
    "t": "turns",
    "e": "The listener agrees with the Garou entirely, one turn per success (difficulty is the listener's Wits + Alertness).",
    "book": "W20"
@@ -1442,7 +1442,7 @@
    "l": 2,
    "p": 180,
    "r": "charisma+intimidation",
-   "d": "var",
+   "d": "t:wits+3",
    "t": "turns",
    "e": "A turn-long snarl: each success takes a die from the foe's pools for three turns (difficulty is the foe's Wits + 3).",
    "book": "W20"
@@ -1517,7 +1517,7 @@
    "p": 182,
    "c": "r1",
    "r": "strength+primalurge",
-   "d": "var",
+   "d": "tSta+3",
    "t": "instant",
    "e": "The next bite that hits cripples a limb and deals three automatic unsoakable aggravated levels (difficulty is the foe's Stamina + 3).",
    "book": "W20"
@@ -1632,7 +1632,7 @@
    "p": 183,
    "c": "g1",
    "t": "scene",
-   "e": "Swaps a natural sense for a machine one, such as radar hearing or infrared sight.",
+   "e": "Swaps a natural sense for a machine one, such as radar hearing or infrared sight. One Gnosis a sense.",
    "book": "W20"
   },
   {
@@ -1716,7 +1716,7 @@
    "r": "manipulation+science|computer",
    "d": 8,
    "t": "scene",
-   "e": "Takes control of a complex machine, such as a computer, for the scene.",
+   "e": "Takes control of a complex machine, such as a computer, for the scene. The Storyteller sets the difficulty by the machine (8 for a laptop).",
    "book": "W20"
   },
   {
@@ -1812,7 +1812,7 @@
    "r": "gnosis",
    "d": 6,
    "t": "instant",
-   "e": "Each success lets what the Garou eats also feed one more being.",
+   "e": "Each success lets what the Garou eats also feed one more being. Difficulty 6 for packmates, 7 for Kinfolk.",
    "book": "W20"
   },
   {
@@ -2237,7 +2237,7 @@
    "l": 4,
    "p": 194,
    "r": "charisma+leadership",
-   "d": "var",
+   "d": "t:wits+3",
    "t": "turns",
    "e": "One command a Garou must obey, one turn per success (difficulty is the target's Wits + 3).",
    "book": "W20"
@@ -2370,7 +2370,7 @@
    "p": 196,
    "c": "w1",
    "r": "dexterity+athletics",
-   "d": "var",
+   "d": "t:wits+melee",
    "t": "instant",
    "e": "Each success cancels one of a close attacker's successes; enough left over turns the blow back on the attacker.",
    "book": "W20"
@@ -2396,7 +2396,7 @@
    "p": 196,
    "c": "w1",
    "r": "wits+athletics",
-   "d": "var",
+   "d": "t:wits+3",
    "t": "turn",
    "e": "Each success dodges one attack perfectly or turns it onto another target.",
    "book": "W20"
@@ -2432,7 +2432,7 @@
    "l": 1,
    "p": 196,
    "r": "perception+enigmas",
-   "d": 6,
+   "d": "var",
    "t": "instant",
    "e": "Senses magic in use nearby; three successes hint at its kind.",
    "book": "W20"
@@ -2530,7 +2530,7 @@
    "r": "gnosis",
    "d": "var",
    "t": "scene",
-   "e": "A known pack loses its totem's Traits and cannot use pack tactics for the scene.",
+   "e": "A known pack loses its totem's Traits and cannot use pack tactics for the scene. Difficulty: the pack's combined Totem, at most 10 (set it by hand).",
    "book": "W20"
   },
   {
