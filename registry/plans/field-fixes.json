@@ -1,0 +1,62 @@
+{
+ "id": "field-fixes",
+ "title": "Fix the rules-table fields that differ from the V20 and W20 books, from Ben's picks on rules desks 1 and 2 (PRs #2725 and #2728)",
+ "plan": "D:/WoDX/audit/drafts/plan-field-fixes.md (rev. 2) and D:/WoDX/audit/drafts/plan-field-fixes-2.md (rev. 2), each with its independent review (-review.md)",
+ "tier": "AMBER",
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLCPeccWmAEyxab1G6H89u7N",
+  "at": "2026-12-01T00:45:46Z",
+  "words": "Yes. Build them",
+  "allowsRed": [
+   "changes registry/plans/field-fixes.json"
+  ],
+  "earlier": [
+   {
+    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLSYxtdGqyznmpDqZtb79Dfh",
+    "at": "2026-11-30T20:20:23Z",
+    "words": "All 20 items reviewed. I accept your recommendations."
+   },
+   {
+    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLA3MTdXsAydxLH2RqfkPdgn",
+    "at": "2026-11-30T20:44:05Z",
+    "words": "Yes, it's okay to leave Tempesta Scudo as is. You have my go ahead for the fix plan."
+   },
+   {
+    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLJB3VriXdJpdhmmpCk1YbrJ",
+    "at": "2026-11-30T20:44:53Z",
+    "words": "I approve your recommendations for the rules difference desk"
+   },
+   {
+    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcL7URJh6mU5e17mn54AkNwjz",
+    "at": "2026-11-30T20:55:47Z",
+    "words": "Proceed with this plan"
+   },
+   {
+    "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLBnUsBQaveuwqQKmDZP3y8u",
+    "at": "2026-11-30T23:08:20Z",
+    "words": "You have my ok for the reversal"
+   }
+  ]
+ },
+ "excludes": [
+  "Dark Ages books and every book not graded clean",
+  "fields not on desks 1 and 2",
+  "scheduled runs"
+ ],
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "scope": {
+  "paths": [
+   "modules/wodx-actions/**",
+   "modules/wodx-rules/**",
+   "docs/MODULES.md",
+   "docs/reviews/**",
+   "tools/gate/gate6b.mjs",
+   "tools/gate/fixtures/api-paths.json",
+   "tools/harness/**",
+   "proofs/**",
+   "registry/plans/field-fixes.json",
+   "changes/**"
+  ]
+ }
+}
