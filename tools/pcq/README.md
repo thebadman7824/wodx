@@ -103,8 +103,8 @@ DESKTOP-S6NV3Q9 runs a second runner from `C:\WoDX\pcq` with `runner.desktop-s6n
 `C:\WoDX\FoundryData-lane7`), its own status issue "PC runner status (second PC)" and alerts titled "Second PC alert".
 Both runners read the same queue; a claim comment decides which one takes a job. Name `--lane 7` to send a job there,
 or leave the lane out and the first free lane on either PC takes it. Book and Trove lookups stay on the main PC.
-It is slower (2 cores) and has no graphics card, so it suits short gate lists. It also watches https://wodx.online and
-the main runner's status issue and opens an alert when either goes quiet.
+It is slower (2 cores) and has no graphics card, so it suits short gate lists. It also watches
+the main runner's status issue and opens an alert when it goes quiet. (Its watch of https://wodx.online was removed on 1 December 2026, when the Live hosting was cancelled.)
 
 ## The PC watcher on the laptop (B7290)
 
