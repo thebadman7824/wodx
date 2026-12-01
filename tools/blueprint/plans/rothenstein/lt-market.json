@@ -10924,7 +10924,7 @@
   {
    "kind": "exit",
    "name": "to-lt-keeproad",
-   "to": "lt-keeproad",
+   "to": "keep-road",
    "rect": [
     51.7,
     0.0,
@@ -11071,5 +11071,5 @@
   }
  ],
  "open": [],
- "seeded": true
+ "seeded": false
 }

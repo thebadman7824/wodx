@@ -1,0 +1,392 @@
+{
+ "format": "wodx-blueprint-baseline",
+ "version": 1,
+ "date": "2026-12-01",
+ "main_commit": "5d58a080e741d4fe6b4f412603ea06945e268d87",
+ "note": "Frozen before the plans move into tools/mapgen. main_sha256 is the plan on main; sha256 differs only where this step changed it (lt-keeproad exit target corrected to keep-road in keep-bailey, lt-church, lt-market). New PC copy D:\\Claude Shares\\wodx-painted-sprites compared 1 Dec: 68 of 69 files same, ford.json older there (lacks b92c1f7 doorway), so main is the newest copy. lt-market set seeded:false so seed_all.py cannot undo the corrected exit.",
+ "scene_export": {
+  "path": "maps-ref/scenes-export",
+  "files": 83,
+  "tree_sha256": "f8dac4adf0ed7e34dc2210883205028cfbe03e0e6a1809e0dc488b6fe643236a"
+ },
+ "plans": {
+  "altenhof": {
+   "sha256": "55b405a35ec1d40d2b7078d674f447a35f9ece352ef3943295bf4454a6c76bef",
+   "main_sha256": "55b405a35ec1d40d2b7078d674f447a35f9ece352ef3943295bf4454a6c76bef",
+   "seeded": true,
+   "source": "pixelmap"
+  },
+  "burnt-farm": {
+   "sha256": "0766f51415c9357ff8ad182d104965b0a4c4d68c267ac758a1141f09930e64db",
+   "main_sha256": "0766f51415c9357ff8ad182d104965b0a4c4d68c267ac758a1141f09930e64db",
+   "seeded": false,
+   "source": "hand"
+  },
+  "dolany": {
+   "sha256": "70ee131ae0c87fcf93e414e3632cad402110539bca4c8c7687d3c8ffced8267e",
+   "main_sha256": "70ee131ae0c87fcf93e414e3632cad402110539bca4c8c7687d3c8ffced8267e",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "east-road": {
+   "sha256": "1e2aed2300acfdc28c1cb66128b2ef568b60262b249e77b81d38743a30f69df8",
+   "main_sha256": "1e2aed2300acfdc28c1cb66128b2ef568b60262b249e77b81d38743a30f69df8",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "far-shrine": {
+   "sha256": "7095a601564d29e77be3dae79d0202a8d9c22c2c988bed9cabd16be54ff7874e",
+   "main_sha256": "7095a601564d29e77be3dae79d0202a8d9c22c2c988bed9cabd16be54ff7874e",
+   "seeded": false,
+   "source": "hand"
+  },
+  "farmhouse": {
+   "sha256": "66f724eccc7abfb670502deff514c4044dcb42a7330ddaad194239773a87a40a",
+   "main_sha256": "66f724eccc7abfb670502deff514c4044dcb42a7330ddaad194239773a87a40a",
+   "seeded": true,
+   "source": "pixelmap"
+  },
+  "ferry": {
+   "sha256": "6676157a03f1437f78e77940a92011d31db28eef9f140d0e4ea5d784744a7fb8",
+   "main_sha256": "6676157a03f1437f78e77940a92011d31db28eef9f140d0e4ea5d784744a7fb8",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "ford": {
+   "sha256": "51b4491a7fab9d66101207ed72a1aa158f85e85d6d2dfeb45523d9e859e0a99e",
+   "main_sha256": "51b4491a7fab9d66101207ed72a1aa158f85e85d6d2dfeb45523d9e859e0a99e",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "forest-road": {
+   "sha256": "2c235f5329ec5a328f3c4f7442ef68c8d035405aba146f74ab9fed0db3592f77",
+   "main_sha256": "2c235f5329ec5a328f3c4f7442ef68c8d035405aba146f74ab9fed0db3592f77",
+   "seeded": true,
+   "source": "pixelmap"
+  },
+  "high-fold": {
+   "sha256": "3d837050a850585eb59d1d99826916e998f450792cdb1614e4c021a6aced9774",
+   "main_sha256": "3d837050a850585eb59d1d99826916e998f450792cdb1614e4c021a6aced9774",
+   "seeded": false,
+   "source": "hand"
+  },
+  "high-pass": {
+   "sha256": "db780ee2e15132b0ab8e9297f56357ed04d2df71e00152d928f502fdce073ba0",
+   "main_sha256": "db780ee2e15132b0ab8e9297f56357ed04d2df71e00152d928f502fdce073ba0",
+   "seeded": false,
+   "source": "hand"
+  },
+  "high-woods": {
+   "sha256": "b2211c3805e7d2b1ed991fdfe160d1e781dc0b1c1319c6a4dc85804d799934d1",
+   "main_sha256": "b2211c3805e7d2b1ed991fdfe160d1e781dc0b1c1319c6a4dc85804d799934d1",
+   "seeded": true,
+   "source": "pixelmap"
+  },
+  "in-anselm": {
+   "sha256": "d731928720fe39a610cdb251bb2164b7c14fd19afc9365d5739c2ff5357e5718",
+   "main_sha256": "d731928720fe39a610cdb251bb2164b7c14fd19afc9365d5739c2ff5357e5718",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-bakery": {
+   "sha256": "2453f067334080b85df7387e182bedf9a53e395c4aaa7f30e0670ff5949d750d",
+   "main_sha256": "2453f067334080b85df7387e182bedf9a53e395c4aaa7f30e0670ff5949d750d",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-barber": {
+   "sha256": "4fd2ee27a184e195f7a652a3a5437f3c86d44c1eb85507e1c6b34f62a5d10868",
+   "main_sha256": "4fd2ee27a184e195f7a652a3a5437f3c86d44c1eb85507e1c6b34f62a5d10868",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-bogdan": {
+   "sha256": "6fc4a8c1730ca6837b5198e4bcdec4978653756538900e1a10b1010b51ff6b6d",
+   "main_sha256": "6fc4a8c1730ca6837b5198e4bcdec4978653756538900e1a10b1010b51ff6b6d",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-brewhouse": {
+   "sha256": "45dd1b56ff763d0dff901b182ca369305166443cc4fac7de9d0dfaa3cf604268",
+   "main_sha256": "45dd1b56ff763d0dff901b182ca369305166443cc4fac7de9d0dfaa3cf604268",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-butcher": {
+   "sha256": "02ab3b53eb1bdc3da4c77f5980cab3f0c6274e65bef8fcdc3299c6186e1b86ae",
+   "main_sha256": "02ab3b53eb1bdc3da4c77f5980cab3f0c6274e65bef8fcdc3299c6186e1b86ae",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-cooper": {
+   "sha256": "d0a6731cc62819944b5aefb51205baf79332edd8279e4bc82cff74841c9add76",
+   "main_sha256": "d0a6731cc62819944b5aefb51205baf79332edd8279e4bc82cff74841c9add76",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-etienne": {
+   "sha256": "2fa3cb3b93a59e757385d86b22f21fde8c648598da17bd038dc1d7f9a275d7f8",
+   "main_sha256": "2fa3cb3b93a59e757385d86b22f21fde8c648598da17bd038dc1d7f9a275d7f8",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-gizela": {
+   "sha256": "8cad767de1d9975f71b4928cbd8c0160d09b67c10ae53db179cc79a2c56e33de",
+   "main_sha256": "8cad767de1d9975f71b4928cbd8c0160d09b67c10ae53db179cc79a2c56e33de",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-graff": {
+   "sha256": "ff4abe2e8d9fe431edd5e6c15c91358b4c08ae27316c0b4dd250047171e79df4",
+   "main_sha256": "ff4abe2e8d9fe431edd5e6c15c91358b4c08ae27316c0b4dd250047171e79df4",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-inn": {
+   "sha256": "3f1d2102f0b3da107654c16bf3ae4e2371e332e5cbaded26b4b95e1871d95882",
+   "main_sha256": "3f1d2102f0b3da107654c16bf3ae4e2371e332e5cbaded26b4b95e1871d95882",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-ivo": {
+   "sha256": "59999a997c3610c198c0f2cba6ef3e7d30224c409837fb9b55781819835bcf78",
+   "main_sha256": "59999a997c3610c198c0f2cba6ef3e7d30224c409837fb9b55781819835bcf78",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-kasimir": {
+   "sha256": "480e7b31094d53bdf20c94faf350708bd9d8f0c262cf06ca52a5121b95e9e09f",
+   "main_sha256": "480e7b31094d53bdf20c94faf350708bd9d8f0c262cf06ca52a5121b95e9e09f",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-konrad": {
+   "sha256": "2aa88bf284da24cce4bf6766ce2fae72448e6ac2a82e55e115c24180b2e1da22",
+   "main_sha256": "2aa88bf284da24cce4bf6766ce2fae72448e6ac2a82e55e115c24180b2e1da22",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-ludovic": {
+   "sha256": "c983bb20c38e404cb4131e96f3c88048e9479352bd3193d9b33aba81290f472c",
+   "main_sha256": "c983bb20c38e404cb4131e96f3c88048e9479352bd3193d9b33aba81290f472c",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-marta": {
+   "sha256": "01644152732eaf8526131d55b5023f7eb396f99bbb620033e01e6ac7d3c41a0f",
+   "main_sha256": "01644152732eaf8526131d55b5023f7eb396f99bbb620033e01e6ac7d3c41a0f",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-minecamp": {
+   "sha256": "be44a329a1541d14efd3ae212031a2755bc950fff7a42a2ce3a67b529daa6311",
+   "main_sha256": "be44a329a1541d14efd3ae212031a2755bc950fff7a42a2ce3a67b529daa6311",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-ondrej": {
+   "sha256": "ed27e950ef3752340134483fcafd1bf0c872aa49cbda83337217f8a4b805b6a7",
+   "main_sha256": "ed27e950ef3752340134483fcafd1bf0c872aa49cbda83337217f8a4b805b6a7",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-scriptorium": {
+   "sha256": "877eec5399071485275c23cf3021964d677d4802546932d9771cfc41949fd059",
+   "main_sha256": "877eec5399071485275c23cf3021964d677d4802546932d9771cfc41949fd059",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-sieglinde": {
+   "sha256": "676a30db9ce7395fe4d63b750c6c51e5011d7c9b957bb96e42ea2d607e60282b",
+   "main_sha256": "676a30db9ce7395fe4d63b750c6c51e5011d7c9b957bb96e42ea2d607e60282b",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-store": {
+   "sha256": "8e3a26c24247c285518011a25939e870b38b9a7cfb65e3153db9cf757ecfa367",
+   "main_sha256": "8e3a26c24247c285518011a25939e870b38b9a7cfb65e3153db9cf757ecfa367",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-tannery": {
+   "sha256": "ce492a23bc895aa76ce1852a5a241a3331380950d2a6cb8107dcd71feb014257",
+   "main_sha256": "ce492a23bc895aa76ce1852a5a241a3331380950d2a6cb8107dcd71feb014257",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-voss": {
+   "sha256": "1adfdd80ebbd7cdc7b4ba19eb42609a4fe0f8e98a8224df18f7e815b0b3be0ef",
+   "main_sha256": "1adfdd80ebbd7cdc7b4ba19eb42609a4fe0f8e98a8224df18f7e815b0b3be0ef",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "in-warehouse": {
+   "sha256": "b01575a665ff7e7eb85960cd418d5752479ab7821c0eb3b5b9ecfd5f5d098e5c",
+   "main_sha256": "b01575a665ff7e7eb85960cd418d5752479ab7821c0eb3b5b9ecfd5f5d098e5c",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-watch": {
+   "sha256": "a44c3c2fdf8e959adbb4ff4c21fd0522ccaab02945ac1aaa3aa0c8884d7c06b8",
+   "main_sha256": "a44c3c2fdf8e959adbb4ff4c21fd0522ccaab02945ac1aaa3aa0c8884d7c06b8",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-watermill": {
+   "sha256": "c72854d6ea2a7757868d4dd407faaf97324b269ed53d0be6714becc9bcc7c4df",
+   "main_sha256": "c72854d6ea2a7757868d4dd407faaf97324b269ed53d0be6714becc9bcc7c4df",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-weaver": {
+   "sha256": "e04bd75db923fce040b26d3eb4dc8756d0f60a7d8955bda523773433727e6673",
+   "main_sha256": "e04bd75db923fce040b26d3eb4dc8756d0f60a7d8955bda523773433727e6673",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-woodcutters": {
+   "sha256": "99c7c4c4caa1ceb89db9d3c5d8ae92ca56c801c4cf6284da920eb75f0fd3a762",
+   "main_sha256": "99c7c4c4caa1ceb89db9d3c5d8ae92ca56c801c4cf6284da920eb75f0fd3a762",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-yaroslava": {
+   "sha256": "2d841a10d2d089779fff401fd74ad46b9fffa8d4c3ddddc20d2a095558812fd2",
+   "main_sha256": "2d841a10d2d089779fff401fd74ad46b9fffa8d4c3ddddc20d2a095558812fd2",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "in-zdenka": {
+   "sha256": "fb489134dfd8efef0dcd6e7e21befa63252c8998811f21a193962c75b023c49e",
+   "main_sha256": "fb489134dfd8efef0dcd6e7e21befa63252c8998811f21a193962c75b023c49e",
+   "seeded": true,
+   "source": "foundry-scene-export"
+  },
+  "keep-bailey": {
+   "sha256": "b311ebce9158ce80f3e1dff7436853ce6f813310fda440138792b9e84f3fad94",
+   "main_sha256": "6a8a260261cb6adfe95868195cba3c44cc43c04dc43f2cf90a05fc87bb6e0d03",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "keep-floors": {
+   "sha256": "e400651e684ea85389559e3303b3a2cd0df80f816021d013e20179c195026595",
+   "main_sha256": "e400651e684ea85389559e3303b3a2cd0df80f816021d013e20179c195026595",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "keep-road": {
+   "sha256": "6e68421387ff4687e603140f084a733036cce869af5c883a1aaf6b0912ff2857",
+   "main_sha256": "6e68421387ff4687e603140f084a733036cce869af5c883a1aaf6b0912ff2857",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "keep-ward": {
+   "sha256": "1b11d9aa748997e44f865214eb0302a7269bb01af73c8e0261113c3202a250d5",
+   "main_sha256": "1b11d9aa748997e44f865214eb0302a7269bb01af73c8e0261113c3202a250d5",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "lower-mill": {
+   "sha256": "1129080a678df756d22e5d78b704c7232db4efea7d3c151f115e842deed8f0aa",
+   "main_sha256": "1129080a678df756d22e5d78b704c7232db4efea7d3c151f115e842deed8f0aa",
+   "seeded": false,
+   "source": "hand"
+  },
+  "lt-church": {
+   "sha256": "7602d3eb6a99b68b5e843f309e603aef30676f07b53a21815fe024e63ddee051",
+   "main_sha256": "afc785a14364b216738c2fbd67685f2fc89f39fb897418da64ab663700b4ec33",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "lt-crafts": {
+   "sha256": "555e1eda40f26ecd2f43d9461a664b1e7488272b619c1405cada4932e4c4f43b",
+   "main_sha256": "555e1eda40f26ecd2f43d9461a664b1e7488272b619c1405cada4932e4c4f43b",
+   "seeded": true,
+   "source": "pixelmap"
+  },
+  "lt-market-floors": {
+   "sha256": "ac3c72b99b4f74fd149f9b5dd3c1757059ef0968eba27e8df6f500df28b53480",
+   "main_sha256": "ac3c72b99b4f74fd149f9b5dd3c1757059ef0968eba27e8df6f500df28b53480",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "lt-market": {
+   "sha256": "c577ae0023386e52359164339bd022aec0cd28c5d7b61bfbae2b1468218abf63",
+   "main_sha256": "2e0f2e06b0d5038dee88582379a75d1669db7848691f75dbd245bef030420e96",
+   "seeded": false,
+   "source": "pixelmap"
+  },
+  "lt-quay": {
+   "sha256": "4b08c929733166210bf8d3139ed7a78cd4b116fbe5f90d58b463331daeb20484",
+   "main_sha256": "4b08c929733166210bf8d3139ed7a78cd4b116fbe5f90d58b463331daeb20484",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "lt-westgate": {
+   "sha256": "9cb28ee5bd032abdaaf6c5267d9a30d1a49f248e2fef7995c819f81602c34015",
+   "main_sha256": "9cb28ee5bd032abdaaf6c5267d9a30d1a49f248e2fef7995c819f81602c34015",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "minecamp": {
+   "sha256": "a531d1bd764582a4a5a39c4ca632cbe28055a2363d9e9e789583b556c360fcbe",
+   "main_sha256": "a531d1bd764582a4a5a39c4ca632cbe28055a2363d9e9e789583b556c360fcbe",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "mountain-trail": {
+   "sha256": "adb947ed70ab9cd6a35da15dd6ab8722554139b8f5f9a6e38c9980fee406fc13",
+   "main_sha256": "adb947ed70ab9cd6a35da15dd6ab8722554139b8f5f9a6e38c9980fee406fc13",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "old-grove": {
+   "sha256": "2c63b607dd6f7cdb75efb405a0868976e99aba9e722e126152d397eb494d9e04",
+   "main_sha256": "2c63b607dd6f7cdb75efb405a0868976e99aba9e722e126152d397eb494d9e04",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "player-camp": {
+   "sha256": "16ff2457d17d043a57b4d37d516915f48ae2241932abd08a876166a9077907fc",
+   "main_sha256": "16ff2457d17d043a57b4d37d516915f48ae2241932abd08a876166a9077907fc",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "player-haven": {
+   "sha256": "375b2f2e6c8c8951ce2ca73d7ccfbaf59132c9e8bae6072579301805f5d17e94",
+   "main_sha256": "375b2f2e6c8c8951ce2ca73d7ccfbaf59132c9e8bae6072579301805f5d17e94",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "radek-hollow": {
+   "sha256": "00c3a12cbebdf774cd8868798f7e7df2d5640e5517425c60b6089199332ee660",
+   "main_sha256": "00c3a12cbebdf774cd8868798f7e7df2d5640e5517425c60b6089199332ee660",
+   "seeded": false,
+   "source": "hand"
+  },
+  "red-field": {
+   "sha256": "4fe4da94b326205fb2a3b2741fbf200b37b6497806ef99028724054d37e6fcbb",
+   "main_sha256": "4fe4da94b326205fb2a3b2741fbf200b37b6497806ef99028724054d37e6fcbb",
+   "seeded": false,
+   "source": "hand"
+  },
+  "river-road": {
+   "sha256": "b1d0034081bc8a96b66658c5dcffdd4e95eed42ec6ec85487486bce9de3bfbc0",
+   "main_sha256": "b1d0034081bc8a96b66658c5dcffdd4e95eed42ec6ec85487486bce9de3bfbc0",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "silver-adit": {
+   "sha256": "869bc3d5c8694cea36d4d5a60fb871c29937f2cd3008439eb9813387ccbb4c93",
+   "main_sha256": "869bc3d5c8694cea36d4d5a60fb871c29937f2cd3008439eb9813387ccbb4c93",
+   "seeded": false,
+   "source": "foundry-scene-export"
+  },
+  "valley": {
+   "sha256": "bfb511b742a42ce4fbf4a2863f3212bedd52865150c30798ffbcc2876119eb99",
+   "main_sha256": "bfb511b742a42ce4fbf4a2863f3212bedd52865150c30798ffbcc2876119eb99",
+   "seeded": false,
+   "source": "hand"
+  }
+ }
+}
