@@ -73,7 +73,7 @@
    "oaths"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/main.mjs:389"
+   "modules/wodx-sheets/scripts/main.mjs:392"
   ]
  },
  {
@@ -83,7 +83,7 @@
    "state"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/main.mjs:388"
+   "modules/wodx-sheets/scripts/main.mjs:391"
   ]
  },
  {
@@ -92,7 +92,7 @@
    "domainDA"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/main.mjs:399"
+   "modules/wodx-sheets/scripts/main.mjs:402"
   ]
  },
  {
@@ -384,7 +384,7 @@
    "roadFaith"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/main.mjs:399"
+   "modules/wodx-sheets/scripts/main.mjs:402"
   ]
  },
  {
@@ -393,7 +393,7 @@
    "roadFaithInfo"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/main.mjs:387"
+   "modules/wodx-sheets/scripts/main.mjs:390"
   ]
  },
  {
@@ -1337,7 +1337,7 @@
    "modules/wodx-actions/scripts/main.js:2295",
    "modules/wodx-npc/scripts/family.mjs:32",
    "modules/wodx-npc/scripts/hearts.mjs:90",
-   "modules/wodx-sheets/scripts/main.mjs:501",
+   "modules/wodx-sheets/scripts/main.mjs:504",
    "modules/wodx-storyteller/scripts/wills.mjs:48"
   ]
  },
@@ -1361,7 +1361,7 @@
   "uses": [
    "modules/wodx-paperdoll/scripts/face64.mjs:44",
    "modules/wodx-paperdoll/scripts/main.mjs:92",
-   "modules/wodx-sheets/scripts/main.mjs:509"
+   "modules/wodx-sheets/scripts/main.mjs:512"
   ]
  },
  {
@@ -1371,7 +1371,7 @@
    "set"
   ],
   "uses": [
-   "modules/wodx-sheets/scripts/main.mjs:518"
+   "modules/wodx-sheets/scripts/main.mjs:521"
   ]
  },
  {

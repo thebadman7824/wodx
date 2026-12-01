@@ -2,6 +2,7 @@
 
 Newest first. Moved from the module table in docs/MODULES.md on 12 November 2026; add each new release at the top.
 
+- 0.26.4 (On the Core page an Ability's first dot now lowers it to 1 and then to 0, and the fifth dot sets 5, not 6 (#2497, B8280). A WoDX sheet no longer asks which kind of sheet to use: the sheet just opens, and the character is left as it was (#2498, B8281))
 - 0.26.3 (The book tables and helpers the rules package reads (the outside list: Creation, Chronicle, Library, NPC, Storyteller, Otherworlds and Actions data) moved into modules/wodx-rules, and every import points at their new place (B8069). Nothing changes in play)
 - 0.26.2 (This module's rules files moved to the rules core, modules/wodx-rules/sheets (B8065), and every import of them points there now. The rules themselves are unchanged. Files the solo-fix work is still editing stay in place until that work merges)
 - 0.26.1 (Plain words (B8142, #2503): the longest setting hints are cut to one plain line)

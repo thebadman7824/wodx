@@ -6,7 +6,7 @@ Decisions taken while building. The master plan's review table holds the design 
 
 Each block of numbers, what it covers and the modules it touches. Claim a block with tools/decisions/claim.mjs when work starts and write the decisions in a fragment under changes/decisions; tools/release/merge-stamp.mjs adds the row and the sections when the branch merges (docs/WORKFLOW.md, B3081, B3082); the harness (tools/harness/decisions-index.test.mjs) fails if a decision falls outside every row, rows overlap or the next free block is already used.
 
-Next free block: B8280
+Next free block: B8290
 
 <!-- decision-index:start -->
 | Block | Feature | Modules |
@@ -493,6 +493,7 @@ Next free block: B8280
 | B8250-B8259 | Map generator: Rothenstein building kinds and per-building floors (used B8250-B8251) | none (tools only) |
 | B8260-B8269 | Rothenstein site plans move into the map generator (used B8260-B8263) | Rules |
 | B8270-B8279 | Street buildings fitted to their outlines, fronts and ways back (used B8270-B8275) | none (tools only) |
+| B8280-B8289 | Solo test fixes 2497 and 2498: Ability dots and the sheet-type prompt (used B8280-B8281) | Sheets, Rules |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17615,3 +17616,23 @@ restores the usual 2-square gap after each such building. The walls drawn under 
 not redrawn here; the fitted building is drawn from the roof outline. All 109 street buildings now build.
 
 Reverse: remove the "building" entry from fitted.json and re-run migrate_rothenstein.py.
+
+## B8280. Ability dots on the Core page count from the first dot (2026-12-01)
+WoDX Sheets. The Core page's Ability rows hand their clicks to the system's own handler, which reads each step's
+data-index as counting from 0 and sets index + 1. The Core template numbered the steps from 1, so the first dot set 2
+and an Ability could not go below 2 (a secondary Ability never, a book Ability only by toggling between 1 and 2), and
+the fifth dot set 6. The steps now count from 0, as the system's own Ability rows do (#2497).
+
+Reverse: set the step's data-index back to `{{this.i}}` in modules/wodx-sheets/templates/core.hbs.
+
+## B8281. A WoDX sheet never asks which kind of sheet to use (2026-12-01)
+WoDX Sheets and Rules. The system opens its variant window each time a Vampire, Mortal, Wraith or Changeling sheet
+opens while the actor has no variant, which is how a solo arrival's character starts. A WoDX sheet now marks that
+window as already open before the system draws it (sheet-rules defaultVariant, VARIANT_DEFAULTS). Nothing is written to
+the actor: it keeps the empty variant solo characters have always played with, and WoDX reads the line from the actor
+itself. Saving a default was tried and dropped: it starts the system's full recompute on first open, which re-rendered
+a sheet under a click in gatesheet1, and the system's Mortal default turns off the power flags WoDX reads an Orpheus or
+a Discipline ghoul from. The other kinds the window offered (a Shadow Wraith, a kith, an Orpheus or sorcerer Mortal)
+are no longer picked there; WoDX sets ghouls and the Kindred of the East itself. A Fera's breed is still the system's (#2498).
+
+Reverse: drop the variantOpen line at the top of the WoDX sheet's getData in modules/wodx-sheets/scripts/main.mjs.
