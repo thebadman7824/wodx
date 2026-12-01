@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-01T20:45:05.544Z by tools/autonomy/status.mjs. Content hash d39a1c0d40a444bc.
+Generated 2026-12-01T21:00:05.612Z by tools/autonomy/status.mjs. Content hash 8ef4fe97e9c20161.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 4243 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 1142 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 1144 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 1144 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 4258 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 1157 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 1159 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 1159 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -32,13 +32,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2733 | no | failure | none | failure |  |
 - Open PC jobs: 7, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 156.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 157 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
 
 ## Sources
-- alerts: read, sha256 b2e8710563d6f556
+- alerts: read, sha256 afb6f396e868eacc
 - intake: read, sha256 06e945acd2ca0bbf
 - jobs: read, sha256 cf632260a01bc983
 - manifest: read, sha256 bc6424b226e7f14d
