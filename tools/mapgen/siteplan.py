@@ -182,7 +182,7 @@ def draw(s, out):
 
 def _types():
     here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-    import buildings as B, eratypes, cddatypes, firstgroup  # noqa: F401
+    import buildings as B, eratypes, cddatypes, firstgroup, medtypes  # noqa: F401
     return set(B.TYPES)
 
 

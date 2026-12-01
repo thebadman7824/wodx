@@ -16,7 +16,7 @@ FA = dict(bed=B.BED, bigbed=B.BIGBED, chest=B.CHEST, table=B.TABLE, stool=B.STOO
 MOD = dict(bed="BedTwin01.png", bigbed="BedDouble01.png", chest="Cabinet10.png", table="Table01.png", stool="Chair01.png",
            barrel="StoreShelf100.png", crate=B.CRATE, sack=B.CRATE, shelf="StoreShelf100.png", coffin="Coffin_Wood_Ashen_A_1x2.webp",
            stair="StairUp01.png")
-NO_CELLAR = ("barn", "coop", "hut", "goods-shed", "granary", "cdda-warehouse", "cdda-empty-warehouse", "cdda-empty-warehouse-2", "lift")
+NO_CELLAR = ("barn", "coop", "hut", "goods-shed", "granary", "cdda-warehouse", "cdda-empty-warehouse", "cdda-empty-warehouse-2", "lift", "wellhouse", "watermill")   # medtypes: a well shaft and a wheel pit, no cellar
 OPEN_ROOMS = ("Yard", "Court", "Arcade", "Gateway", "Stage", "Loading bay", "Porch")
 
 
@@ -108,12 +108,30 @@ def cellar(key, t, spot):
     return _base(t, key, f"{label}, {what.lower() if what != 'Cellar' else 'cellar'}", rooms, ops, with_stair(t, furnish, sp, True, False))
 
 
-def levels(key):
-    """[(level name, type)] for a building type: the ground floor (with its stair), the upper floors, the cellar."""
+def rename(t, names, where):
+    """The level with its rooms renamed ({room name: new name}), furnishing kept with each room. A name the level does
+    not have stops the run, so a book name is never dropped without a word (B8251)."""
+    have = [r[0] for r in t["rooms"]]
+    bad = [n for n in names if n not in have]
+    if bad: raise SystemExit(f"{where}: no room {', '.join(map(repr, bad))} (rooms: {', '.join(have)})")
+    return dict(t, rooms=[(names.get(r[0], r[0]),) + tuple(r[1:]) for r in t["rooms"]],
+                furnish={names.get(k, k): v for k, v in t["furnish"].items()})
+
+
+def levels(key, storeys=None, cellar_too=None, names=None):
+    """[(level name, type)] for a building type: the ground floor (with its stair), the upper floors, the cellar.
+    A site plan can say how many storeys this one building has and whether it has a cellar, over its type's own, and
+    give its rooms the names the book uses, per level ({"floor-2": {"Bedroom 1": "Solar"}}) (B8251)."""
     t = B.TYPES[key]
+    if storeys is not None: t = dict(t, storeys=storeys)
     spot = stair_spot(t)
     ground = dict(t, furnish=with_stair(t, t["furnish"], spot, True, True), level_of=key)
     out = [("ground", ground)]
     for n in range(2, min(t.get("storeys", 1), 5) + 1): out.append((f"floor-{n}", upper(key, t, n, spot)))
-    if key not in NO_CELLAR and t.get("role") not in ("farm",) and t["size"][0] * t["size"][1] >= 12: out.append(("cellar", cellar(key, t, spot)))
+    if cellar_too is None: cellar_too = key not in NO_CELLAR and t.get("role") not in ("farm",) and t["size"][0] * t["size"][1] >= 12
+    if cellar_too: out.append(("cellar", cellar(key, t, spot)))
+    names = names or {}
+    unknown = [lv for lv in names if lv not in dict(out)]
+    if unknown: raise SystemExit(f"{key}: no level {', '.join(map(repr, unknown))} (levels: {', '.join(l for l, _ in out)})")
+    out = [(lv, rename(lt, names[lv], f"{key} {lv}") if lv in names else lt) for lv, lt in out]
     return out, spot
