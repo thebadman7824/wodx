@@ -303,3 +303,95 @@ test("adopt: a turned thing keeps its turn, and an outlined region becomes a pol
   assert.equal(A.regionData(sc.data.regions[1], fr).data.shapes[0].type, "rectangle");
   assert.match(sc.errors.join(" "), /bad: its outline is not a shape on the map/);
 });
+
+/* ---------------- B8240: site plans (tools/mapgen/siteplan.py): plain walls, ways in and out, notes, light kinds ---------------- */
+
+const SITE = (site, exits) => ({format: "wodx-map", version: 1, name: site, cells: [10, 10], site, openings: [], features: [
+    {id: "lamp-1", label: "Lamp", rect: [1, 1, 1, 1], flags: {light: true}, light: {kind: "lamp", bright: 1, dim: 3, color: "#ffeeaa"}},
+    {id: "eerie-1", label: "Eerie light", rect: [3, 3, 1, 1], flags: {light: true}, light: {kind: "eerie", bright: 1, dim: 2, color: "#88ccff"}}],
+  regions: [], households: [],
+  walls: [{c: [0, 0, 10, 0], kind: "solid"}, {c: [0, 0, 0, 10], kind: "window"}, {c: [10, 0, 10, 10], kind: "fence"}, {c: [0, 10, 10, 10], kind: "hedge"}, {c: [0, 0, 99, 0], kind: "solid"}],
+  exits, notes: [{x: 5, y: 5, text: "the well, rope frayed"}, {x: 5, y: 6, text: ""}]});
+
+test("adopt: a site plan's walls, ways in and out, notes and light kinds are read and planned", () => {
+  const got = A.parseSidecar(SITE("a-road", [{kind: "exit", name: "to-b-yard", to: "b-yard", rect: [9, 4, 1, 2]}, {kind: "arrive", name: "from-b-yard", rect: [8, 4, 1, 2]},
+    {kind: "exit", name: "nowhere", rect: [1, 1, 1, 1]}]));
+  assert.ok(got.ok);
+  assert.equal(got.data.site, "a-road");
+  assert.equal(got.data.walls.length, 4, "the wall off the map is left out");
+  assert.equal(got.data.exits.length, 2, "an exit that names no map is left out");
+  assert.equal(got.data.notes.length, 1, "an empty note is left out");
+  const fr = A.frameOf(FRAME);
+  const p = A.plan(got.data, {walls: [], tiles: [], lights: [], regions: [], notes: []}, fr);
+  assert.deepEqual(p.plainWalls.map(w => [w.flags[MOD].wallKind, w.move, w.sight, w.light, w.sound]),
+    [["solid", 20, 20, 20, 20], ["window", 20, 0, 0, 10], ["fence", 20, 0, 0, 0], ["hedge", 20, 10, 10, 0]]);
+  assert.deepEqual(p.regions.map(r => r.name), ["Exit: to-b-yard → b-yard", "Arrive: from-b-yard"]);
+  assert.equal(p.mapNotes[0].text, "the well, rope frayed");
+  assert.equal(p.lights.find(l => l.featureId === "lamp-1").data.config.animation.type, null, "a lamp burns steady");
+  assert.equal(p.lights.find(l => l.featureId === "eerie-1").data.config.animation.type, "ghost");
+  assert.equal(p.site, "a-road");
+  assert.ok(A.summary(p).some(l => /4 walls drawn/.test(l)) && A.summary(p).some(l => /1 note put on the map/.test(l)));
+  // a scene that already has walls keeps them, and the plan's walls are left out
+  const q = A.plan(got.data, {walls: [{id: "w1", c: [0, 0, 100, 0], door: 0, flags: {}}], tiles: [], lights: [], regions: [], notes: []}, fr);
+  assert.equal(q.plainWalls.length, 0);
+  assert.ok(q.notes.some(n => /has walls already/.test(n)));
+});
+
+test("adopt: exits link to the arrival named for the map they come from, and only that", () => {
+  const reg = (uuid, kind, name, to = null, hasTeleport = false) => ({uuid, hasTeleport, flags: {[MOD]: {exit: {kind, name, to}}}});
+  const {links, unlinked} = A.linkExits([
+    {site: "a-road", regions: [reg("A1", "exit", "to-b-yard", "b-yard"), reg("A2", "arrive", "from-b-yard"), reg("A3", "exit", "to-c-hill", "c-hill")]},
+    {site: "b-yard", regions: [reg("B1", "exit", "to-a-road", "a-road"), reg("B2", "arrive", "from-a-road"), reg("B3", "exit", "to-a-road-2", "a-road", true)]},
+    {site: null, regions: [reg("X1", "exit", "to-a-road", "a-road")]}]);
+  assert.deepEqual(links, [{from: "A1", to: "B2"}, {from: "B1", to: "A2"}]);
+  assert.deepEqual(unlinked, [{site: "a-road", name: "to-c-hill", to: "c-hill"}]);
+});
+
+test("adopt: the runtime draws a site plan's walls and notes, links its exits both ways, and Undo takes it all back", async () => {
+  globalThis.foundry = {data: {operators: {}}};
+  globalThis.CONFIG = {RegionBehavior: {dataModels: Object.fromEntries(Object.values(A.BEHAVIORS).map(t => [t, {}]))}};
+  globalThis.Hooks = {on() {}};
+  const Ad = await import(join(root, "modules/wodx-interactables/scripts/adopt.mjs"));
+  let n = 0;
+  const mkScene = name => {
+    const s = mockScene([]);
+    s.name = name; s.notes = collection("Note", []);
+    const base = s.createEmbeddedDocuments;
+    s.createEmbeddedDocuments = async (t, data) => {
+      if ( t === "Note" ) return data.map(d => { const doc = {id: `note${++n}`, flags: {}, ...structuredClone(d)}; s.notes._m.set(doc.id, doc); return doc; });
+      const docs = await base(t, data);
+      if ( t === "Region" ) for ( const r of docs ) {
+        r.uuid = `Scene.${name}.Region.${r.id}`; r.behaviors = collection("RegionBehavior", []);
+        r.createEmbeddedDocuments = async (bt, bs) => bs.map(b => { const doc = {id: `beh${++n}`, ...structuredClone(b)}; r.behaviors._m.set(doc.id, doc); return doc; });
+        r.deleteEmbeddedDocuments = async (bt, ids) => ids.forEach(id => r.behaviors._m.delete(id));
+      }
+      return docs;
+    };
+    const del = s.deleteEmbeddedDocuments;
+    s.deleteEmbeddedDocuments = async (t, ids) => (t === "Note" ? ids.forEach(id => s.notes._m.delete(id)) : del(t, ids));
+    return s;
+  };
+  const a = mkScene("a"), b = mkScene("b");
+  globalThis.game = {scenes: collection("Scene", [a, b].map((s, i) => Object.assign(s, {id: `s${i}`})))};
+  try {
+    const ga = await Ad.planFor(a, JSON.stringify(SITE("a-road", [{kind: "exit", name: "to-b-yard", to: "b-yard", rect: [9, 4, 1, 2]}, {kind: "arrive", name: "from-b-yard", rect: [8, 4, 1, 2]}])));
+    const ra = await Ad.applyPlan(a, ga.p);
+    assert.equal(ra.linked, 0, "the other map is not adopted yet");
+    assert.equal(a.walls.contents.length, 4);
+    assert.equal(a.notes.contents.length, 1);
+    assert.equal(a.flags[MOD].site, "a-road");
+    const gb = await Ad.planFor(b, JSON.stringify(SITE("b-yard", [{kind: "exit", name: "to-a-road", to: "a-road", rect: [0, 4, 1, 2]}, {kind: "arrive", name: "from-a-road", rect: [1, 4, 1, 2]}])));
+    const rb = await Ad.applyPlan(b, gb.p);
+    assert.equal(rb.linked, 2, "both ways link once both maps are adopted");
+    const exitA = a.regions.contents.find(r => r.name.startsWith("Exit"));
+    const arriveB = b.regions.contents.find(r => r.name.startsWith("Arrive"));
+    assert.deepEqual(exitA.behaviors.contents[0].system.destinations, [arriveB.uuid]);
+    assert.equal(await Ad.linkAllExits(), 0, "linked exits are not linked twice");
+    // Undo on b takes its own things back and the link from a into b
+    assert.equal(await Ad.undoAdoption(b), true);
+    assert.equal(b.walls.contents.length + b.notes.contents.length + b.regions.contents.length, 0);
+    assert.equal(b.flags[MOD].site, undefined);
+    assert.equal(exitA.behaviors.contents.length, 0, "the way from a into b is gone with b's adoption");
+    assert.equal(a.walls.contents.length, 4, "a keeps its own adoption");
+  } finally { delete globalThis.game; }
+});

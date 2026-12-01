@@ -88,6 +88,19 @@ def _rid(s):
     return re.sub(r"[^A-Za-z0-9._-]+", "-", str(s))[:80].strip("-") or "x"
 
 
+def _exits(exits):
+    """Exits for the sidecar: each name made a plain id and unique on the map (two exits to the same map, or a travel
+    map's worded ones, keep their own wording as the label)."""
+    out, seen = [], set()
+    for e in exits:
+        base = re.sub(r"[^a-z0-9]+", "-", str(e.get("name", "")).lower()).strip("-")[:70] or e.get("kind", "exit")
+        name, n = base, 1
+        while name in seen: n += 1; name = f"{base}-{n}"
+        seen.add(name)
+        out.append({**copy.deepcopy(e), "name": name, "label": e.get("name", "")})
+    return out
+
+
 def sidecar(s):
     """The generator's wodx-map sidecar for a site plan (what Foundry's adopt reads), plus the plan's own parts."""
     openings, features, regions = [], [], []
@@ -101,7 +114,8 @@ def sidecar(s):
         bright, dim = float(l.get("bright", 1)), float(l.get("dim", 2))
         features.append({"id": f"light-{i + 1}", "label": {"fire": "Fire", "lamp": "Lamp", "eerie": "Eerie light"}.get(l.get("kind"), "Light"),
                          "rect": [round(l["x"] - .5, 3), round(l["y"] - .5, 3), 1, 1],
-                         "flags": {"light": True, "lightKind": l.get("kind", "fire"), "bright": bright, "dim": dim, "color": l.get("color", "")}})
+                         "flags": {"light": True},
+                         "light": {"kind": l.get("kind", "fire"), "bright": bright, "dim": dim, "color": l.get("color", ""), "on": True}})
     for k in ("buildings", "rooms"):
         for r in s.get(k, []):
             use = r.get("use", "")
@@ -115,7 +129,7 @@ def sidecar(s):
            "place": {"kind": "other"},
            # read by the importer from plan step 11 on; adopt leaves unknown keys alone
            "walls": [{"c": w["c"], "kind": w["kind"]} for w in s.get("walls", [])],
-           "exits": copy.deepcopy(s.get("exits", [])), "notes": copy.deepcopy(s.get("labels", [])),
+           "exits": _exits(s.get("exits", [])), "notes": copy.deepcopy(s.get("labels", [])),
            "layers": copy.deepcopy(s.get("layers", [])), "ground": copy.deepcopy(s.get("ground", []))}
     return out
 
