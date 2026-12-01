@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-01T22:45:05.874Z by tools/autonomy/status.mjs. Content hash 0d93f03bfb2f24f3.
+Generated 2026-12-01T23:00:04.775Z by tools/autonomy/status.mjs. Content hash 1c8c06fc05e473a2.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 4363 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 1262 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 1264 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 1264 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 4378 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 1277 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 1279 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 1279 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -32,13 +32,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2733 | no | failure | none | failure |  |
 - Open PC jobs: 7, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 158.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 159 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
 
 ## Sources
-- alerts: read, sha256 8c14528cef389385
+- alerts: read, sha256 2f53d9d9439692fa
 - intake: read, sha256 180cfb9ab7ae4650
 - jobs: read, sha256 cf632260a01bc983
 - manifest: read, sha256 4650d0b3d30de503
