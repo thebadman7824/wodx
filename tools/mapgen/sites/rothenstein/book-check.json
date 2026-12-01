@@ -1,0 +1,469 @@
+{
+ "desk": "https://claude.ai/artifact/BfV3CCwBnLQtqm3Qa7jAWA",
+ "decided": "2026-12-01T01:13:18Z",
+ "by": "Ben, in the thread: all recommendations approved",
+ "picks": [
+  {
+   "id": "b01",
+   "title": "The Ruins of Altenhof: an avenue of dead limes",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b02",
+   "title": "The Ruins of Altenhof: the bricked cellar under the tower",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b03",
+   "title": "Dolany Village: the green",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b04",
+   "title": "Dolany Village: the sheep-pens on the hill",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b05",
+   "title": "Dolany Village: the low pasture",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b06",
+   "title": "Dolany Village: the burnt farm with its old well",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b07",
+   "title": "The East Road and the Ashfield: The red hill",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b08",
+   "title": "The East Road and the Ashfield: grey",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b09",
+   "title": "The East Road and the Ashfield: a line of stakes that the village elders move a stride further back each new moon",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b10",
+   "title": "The East Road and the Ashfield: Marta's lantern",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b11",
+   "title": "The East Road and the Ashfield: No dead residue: whatever died there was eaten",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b12",
+   "title": "The Forest Road: The red hill",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b13",
+   "title": "Kranzfels, the Outer Bailey: The great hall",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b14",
+   "title": "Kranzfels, the Outer Bailey: The cellars",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b15",
+   "title": "Kranzfels, the Outer Bailey: The east tower undercroft",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b16",
+   "title": "Kranzfels, the Outer Bailey: Bogdan's soldier's room",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b17",
+   "title": "Kranzfels, the Outer Bailey: Konrad's cellar",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b18",
+   "title": "Kranzfels, the Outer Bailey: The flat tower roof",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b19",
+   "title": "Kranzfels, Upper Floor and Undercroft: The great hall",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b20",
+   "title": "Kranzfels, Upper Floor and Undercroft: The cellars",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b21",
+   "title": "Kranzfels, Upper Floor and Undercroft: The flat tower roof",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b22",
+   "title": "Kranzfels, Inner Ward and Great Hall: The great hall",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b23",
+   "title": "Kranzfels, Inner Ward and Great Hall: The cellars",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b24",
+   "title": "Kranzfels, Inner Ward and Great Hall: Bogdan's soldier's room",
+   "pick": "b",
+   "pick_label": "It is already there"
+  },
+  {
+   "id": "b25",
+   "title": "Kranzfels, Inner Ward and Great Hall: The flat tower roof",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b26",
+   "title": "Lower Town, Upper Floors and Cellars: The tavern",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b27",
+   "title": "The Old Grove: The red hill",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b28",
+   "title": "The Old Grove: a sudden border of birches",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "b29",
+   "title": "The Red Field and the dark field: The red hill",
+   "pick": "a",
+   "pick_label": "Add it to this map"
+  },
+  {
+   "id": "p01",
+   "title": "Dolany Village: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p02",
+   "title": "The First Field and the Far Shrine: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p03",
+   "title": "Farmhouse (pattern map): 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p04",
+   "title": "The Forest Road: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p05",
+   "title": "Brother Anselm's Hermitage: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p06",
+   "title": "The Bakery: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p07",
+   "title": "The Barber-Surgeon's Shop: 4 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p08",
+   "title": "Bogdan's Private Chambers: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p09",
+   "title": "The Brewhouse: 4 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p10",
+   "title": "The Butcher's Shop: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p11",
+   "title": "The Cooper's Workshop: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p12",
+   "title": "Etienne's Room at the Inn: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p13",
+   "title": "Gizela's Midwife House: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p14",
+   "title": "Richter Graff's House and Strongroom: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p15",
+   "title": "The Inn Upstairs and Cellar: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p16",
+   "title": "Ivo's Ferry Cabin: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p17",
+   "title": "Kasimir's Lair in the Adit: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p18",
+   "title": "Konrad's Undercroft Workshop: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p19",
+   "title": "Father Ludovic's Presbytery: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p20",
+   "title": "Sister Marta's Cell and the Keep Chapel: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p21",
+   "title": "The Mining Camp buildings: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p22",
+   "title": "Captain Ondrej's Barracks: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p23",
+   "title": "The Scriptorium and Brother Paval's Cell: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p24",
+   "title": "Sieglinde's Rooms: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p25",
+   "title": "The General Store: 4 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p26",
+   "title": "The Tannery: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p27",
+   "title": "Master Voss's Laboratory and Cellar: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p28",
+   "title": "The Warehouse and Customs House: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p29",
+   "title": "The Watch-house and Cells: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p30",
+   "title": "The Water Mill: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p31",
+   "title": "The Weaver's Workshop: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p32",
+   "title": "The Woodcutters' and Charcoal Camp: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p33",
+   "title": "Baba Yaroslava's House: 3 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p34",
+   "title": "Zdenka's Wellhouse: 4 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p35",
+   "title": "Kranzfels, the Outer Bailey: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p36",
+   "title": "Kranzfels, Upper Floor and Undercroft: 4 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p37",
+   "title": "Kranzfels, Inner Ward and Great Hall: 10 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p38",
+   "title": "Lower Town, Church Close: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p39",
+   "title": "Lower Town, Craftsmen's Lane: 4 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p40",
+   "title": "Lower Town, Upper Floors and Cellars: 6 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p41",
+   "title": "Lower Town, Market Square: 13 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p42",
+   "title": "Lower Town, Riverside Quay: 9 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p43",
+   "title": "Lower Town, West Gate and the Common: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p44",
+   "title": "The Mining Camp and Adit Mouth: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p45",
+   "title": "The Mountain Trail: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p46",
+   "title": "The River Road and Fields: 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p47",
+   "title": "The Silver Adit: 2 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  },
+  {
+   "id": "p48",
+   "title": "The Valley (travel map, to scale): 1 name(s) the book does not use",
+   "pick": "a",
+   "pick_label": "Keep as filler"
+  }
+ ]
+}

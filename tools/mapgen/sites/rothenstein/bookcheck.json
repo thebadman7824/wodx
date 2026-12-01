@@ -1,0 +1,5966 @@
+{
+ "format": "wodx-bookcheck",
+ "version": 1,
+ "omnibus": "omnibus-final-2026-11-18.md",
+ "maps": {
+  "altenhof": {
+   "name": "The Ruins of Altenhof",
+   "place": "Altenhof",
+   "book_parts": [
+    {
+     "part": "Altenhof",
+     "kind": "lead",
+     "keys": [
+      "altenhof"
+     ],
+     "matched": [
+      "altenhof"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "an avenue of dead limes",
+     "kind": "item",
+     "keys": [
+      "avenue",
+      "dead",
+      "limes"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "the fallen west tower",
+     "kind": "item",
+     "keys": [
+      "fallen",
+      "tower",
+      "west"
+     ],
+     "matched": [
+      "fallen",
+      "tower"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "the swept chapel nave where Adelheid kneels",
+     "kind": "item",
+     "keys": [
+      "adelheid",
+      "chapel",
+      "kneels",
+      "nave",
+      "swept"
+     ],
+     "matched": [
+      "chapel"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "the bricked cellar under the tower",
+     "kind": "item",
+     "keys": [
+      "bricked",
+      "cellar",
+      "tower"
+     ],
+     "matched": [
+      "tower"
+     ],
+     "state": "weak"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "chamber-roof",
+     "label": "Lady Adelheid's chamber",
+     "use": "",
+     "keys": [
+      "adelheid",
+      "chamber",
+      "lady"
+     ],
+     "matched": [
+      "adelheid",
+      "chamber",
+      "lady"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "chamber",
+     "label": "Lady Adelheid's chamber",
+     "use": "home",
+     "keys": [
+      "adelheid",
+      "chamber",
+      "lady"
+     ],
+     "matched": [
+      "adelheid",
+      "chamber",
+      "lady"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "burnt-farm": {
+   "name": "Dolany's Burnt Farm and the Old Well",
+   "place": "Dolany",
+   "book_parts": [
+    {
+     "part": "Dolany",
+     "kind": "lead",
+     "keys": [
+      "dolany"
+     ],
+     "matched": [
+      "dolany"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "farmhouse-shell-roofless",
+     "label": "Farmhouse shell, roofless",
+     "use": "ruin",
+     "keys": [
+      "farmhouse",
+      "roofless",
+      "shell"
+     ],
+     "matched": [
+      "shell"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "barn-shell",
+     "label": "Barn shell",
+     "use": "ruin",
+     "keys": [
+      "barn",
+      "shell"
+     ],
+     "matched": [
+      "shell"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "dolany": {
+   "name": "Dolany Village",
+   "place": "Dolany",
+   "book_parts": [
+    {
+     "part": "Dolany",
+     "kind": "lead",
+     "keys": [
+      "dolany"
+     ],
+     "matched": [
+      "dolany"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "Bohumil's granary",
+     "kind": "item",
+     "keys": [
+      "bohumil",
+      "granary"
+     ],
+     "matched": [
+      "bohumil"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "the green",
+     "kind": "item",
+     "keys": [
+      "green"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "Vlasta's hut at the edge",
+     "kind": "item",
+     "keys": [
+      "edge",
+      "vlasta"
+     ],
+     "matched": [
+      "vlasta"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "the sheep-pens on the hill",
+     "kind": "item",
+     "keys": [
+      "hill",
+      "pens",
+      "sheep"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "the low pasture",
+     "kind": "item",
+     "keys": [
+      "pasture"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "the burnt farm with its old well",
+     "kind": "item",
+     "keys": [
+      "burnt",
+      "farm",
+      "well"
+     ],
+     "matched": [],
+     "state": "missing"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "The Huntsman's House",
+     "use": "home",
+     "keys": [
+      "house",
+      "huntsman"
+     ],
+     "matched": [
+      "house",
+      "huntsman"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b02",
+     "label": "The Brezina Farmstead",
+     "use": "home",
+     "keys": [
+      "brezina",
+      "farmstead"
+     ],
+     "matched": [
+      "brezina"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b03",
+     "label": "The Village Mill",
+     "use": "home",
+     "keys": [
+      "mill",
+      "village"
+     ],
+     "matched": [
+      "mill",
+      "village"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b05",
+     "label": "Old Vlasta's Hut",
+     "use": "home",
+     "keys": [
+      "vlasta"
+     ],
+     "matched": [
+      "vlasta"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b08",
+     "label": "Anezka's Family Cottage",
+     "use": "home",
+     "keys": [
+      "anezka",
+      "cottage",
+      "family"
+     ],
+     "matched": [
+      "anezka",
+      "family"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b09",
+     "label": "The Novotny Cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "novotny"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b10",
+     "label": "The Herbwife's Cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "herbwife"
+     ],
+     "matched": [
+      "herbwife"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b11",
+     "label": "The Elder's House",
+     "use": "home",
+     "keys": [
+      "elder",
+      "house"
+     ],
+     "matched": [
+      "elder",
+      "house"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b13",
+     "label": "The Hajek Cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "hajek"
+     ],
+     "matched": [
+      "hajek"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b14",
+     "label": "The Reeve's House",
+     "use": "home",
+     "keys": [
+      "house",
+      "reeve"
+     ],
+     "matched": [
+      "house",
+      "reeve"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "east-road": {
+   "name": "The East Road and the Ashfield",
+   "place": "The red hill",
+   "book_parts": [
+    {
+     "part": "The red hill",
+     "kind": "lead",
+     "keys": [
+      "hill"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The Ashfield",
+     "kind": "part",
+     "keys": [
+      "ashfield"
+     ],
+     "matched": [
+      "ashfield"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "grey",
+     "kind": "sub",
+     "keys": [
+      "grey"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "a line of stakes that the village elders move a stride further back each new moon",
+     "kind": "sub",
+     "keys": [
+      "elders",
+      "further",
+      "line",
+      "moon",
+      "move",
+      "stakes",
+      "stride",
+      "village"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "a ring of charred stones at its heart",
+     "kind": "sub",
+     "keys": [
+      "charred",
+      "heart",
+      "ring",
+      "stones"
+     ],
+     "matched": [
+      "stones"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "Marta's lantern",
+     "kind": "sub",
+     "keys": [
+      "lantern",
+      "marta"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "No dead residue: whatever died there was eaten",
+     "kind": "sub",
+     "keys": [
+      "dead",
+      "died",
+      "eaten",
+      "residue",
+      "whatever"
+     ],
+     "matched": [],
+     "state": "missing"
+    }
+   ],
+   "plan_names": []
+  },
+  "far-shrine": {
+   "name": "The First Field and the Far Shrine",
+   "place": "The first field and the far shrine",
+   "book_parts": [
+    {
+     "part": "The first field and the far shrine",
+     "kind": "lead",
+     "keys": [
+      "field",
+      "shrine"
+     ],
+     "matched": [
+      "field",
+      "shrine"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "the-shrine-chapel",
+     "label": "The shrine chapel",
+     "use": "church",
+     "keys": [
+      "chapel",
+      "shrine"
+     ],
+     "matched": [
+      "chapel",
+      "shrine"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "the-monks-cell",
+     "label": "The monks' cell",
+     "use": "home",
+     "keys": [
+      "cell",
+      "monks'"
+     ],
+     "matched": [
+      "cell"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "herb-garden",
+     "label": "Herb garden",
+     "use": "garden",
+     "keys": [
+      "garden",
+      "herb"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "farmhouse": {
+   "name": "Farmhouse (pattern map)",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "house",
+     "label": "Farmhouse",
+     "use": "home",
+     "keys": [
+      "farmhouse"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "ferry": {
+   "name": "Toll-post and Ivo's Ferry",
+   "place": "The Toll-post and Ivo's Ferry",
+   "book_parts": [
+    {
+     "part": "The Toll-post and Ivo's Ferry",
+     "kind": "lead",
+     "keys": [
+      "ferry",
+      "ivo",
+      "post",
+      "toll"
+     ],
+     "matched": [
+      "ferry",
+      "post",
+      "toll"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "Pilgrims' Hut",
+     "use": "home",
+     "keys": [
+      "pilgrims'"
+     ],
+     "matched": [
+      "pilgrims'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b02",
+     "label": "Ivo's Cabin",
+     "use": "home",
+     "keys": [
+      "cabin",
+      "ivo"
+     ],
+     "matched": [
+      "ivo"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "ford": {
+   "name": "The Ford and Wenzel's Mill",
+   "place": "Wenzel's Mill at the Ford, and the Lower Mill",
+   "book_parts": [
+    {
+     "part": "Wenzel's Mill at the Ford, and the Lower Mill",
+     "kind": "lead",
+     "keys": [
+      "ford",
+      "lower",
+      "mill",
+      "wenzel"
+     ],
+     "matched": [
+      "ford",
+      "mill",
+      "wenzel"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "mill",
+     "label": "Wenzel's mill (roofless)",
+     "use": "mill",
+     "keys": [
+      "mill",
+      "roofless",
+      "wenzel"
+     ],
+     "matched": [
+      "mill",
+      "wenzel"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "forest-road": {
+   "name": "The Forest Road",
+   "place": "The red hill",
+   "book_parts": [
+    {
+     "part": "The red hill",
+     "kind": "lead",
+     "keys": [
+      "hill"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The Forest Road",
+     "kind": "part",
+     "keys": [
+      "forest",
+      "road"
+     ],
+     "matched": [
+      "forest",
+      "road"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "burners-hut-roof",
+     "label": "abandoned burner's hut",
+     "use": "",
+     "keys": [
+      "abandoned",
+      "burner"
+     ],
+     "matched": [
+      "abandoned",
+      "burner"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "woodcutters-hut-roof",
+     "label": "woodcutters' hut",
+     "use": "",
+     "keys": [
+      "woodcutters'"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "abandoned-burner-s-hut-home",
+     "label": "Abandoned burner's hut",
+     "use": "home",
+     "keys": [
+      "abandoned",
+      "burner"
+     ],
+     "matched": [
+      "abandoned",
+      "burner"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "woodcutters-hut-home",
+     "label": "Woodcutters' hut",
+     "use": "home",
+     "keys": [
+      "woodcutters'"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "camp",
+     "label": "Camp in the ravine",
+     "use": "camp",
+     "keys": [
+      "camp",
+      "ravine"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "high-fold": {
+   "name": "The High Fold and the warm spring",
+   "place": "The high woods and the high fold",
+   "book_parts": [
+    {
+     "part": "The high woods and the high fold",
+     "kind": "lead",
+     "keys": [
+      "fold",
+      "high",
+      "woods"
+     ],
+     "matched": [
+      "fold",
+      "high",
+      "woods"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "shepherd-s-hut",
+     "label": "Shepherd's hut",
+     "use": "home",
+     "keys": [
+      "shepherd"
+     ],
+     "matched": [
+      "shepherd"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-fold",
+     "label": "The fold",
+     "use": "pen",
+     "keys": [
+      "fold"
+     ],
+     "matched": [
+      "fold"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "old-tusk-s-wallow",
+     "label": "Old Tusk's wallow",
+     "use": "lair",
+     "keys": [
+      "tusk",
+      "wallow"
+     ],
+     "matched": [
+      "tusk"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "high-pass": {
+   "name": "The High Pass",
+   "place": "The High Pass",
+   "book_parts": [
+    {
+     "part": "The High Pass",
+     "kind": "lead",
+     "keys": [
+      "high",
+      "pass"
+     ],
+     "matched": [
+      "high",
+      "pass"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "old-breastwork-where-anselm-held-the-pass",
+     "label": "Old breastwork where Anselm held the pass",
+     "use": "ruin",
+     "keys": [
+      "anselm",
+      "breastwork",
+      "held",
+      "pass"
+     ],
+     "matched": [
+      "anselm",
+      "held",
+      "pass"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-ledge-of-the-second-light",
+     "label": "The ledge of the second light",
+     "use": "beacon",
+     "keys": [
+      "ledge",
+      "light",
+      "second"
+     ],
+     "matched": [
+      "light",
+      "second"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "high-woods": {
+   "name": "The High Woods",
+   "place": "The high woods and the high fold",
+   "book_parts": [
+    {
+     "part": "The high woods and the high fold",
+     "kind": "lead",
+     "keys": [
+      "fold",
+      "high",
+      "woods"
+     ],
+     "matched": [
+      "high",
+      "woods"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "egons-lodge-roof",
+     "label": "Egon's lodge",
+     "use": "",
+     "keys": [
+      "egon",
+      "lodge"
+     ],
+     "matched": [
+      "egon",
+      "lodge"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "game-reeves-lodge-roof",
+     "label": "game-reeve's lodge",
+     "use": "",
+     "keys": [
+      "game",
+      "lodge",
+      "reeve"
+     ],
+     "matched": [
+      "game",
+      "lodge",
+      "reeve"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "egon-s-lodge-home",
+     "label": "Egon's lodge",
+     "use": "home",
+     "keys": [
+      "egon",
+      "lodge"
+     ],
+     "matched": [
+      "egon",
+      "lodge"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "game-reeve-s-lodge-home",
+     "label": "Game-reeve's lodge",
+     "use": "home",
+     "keys": [
+      "game",
+      "lodge",
+      "reeve"
+     ],
+     "matched": [
+      "game",
+      "lodge",
+      "reeve"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-anselm": {
+   "name": "Brother Anselm's Hermitage",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-cot",
+     "label": "The cot",
+     "use": "",
+     "keys": [],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-floor-hatch",
+     "label": "The floor hatch",
+     "use": "",
+     "keys": [
+      "floor",
+      "hatch"
+     ],
+     "matched": [
+      "floor"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-letters",
+     "label": "The letters",
+     "use": "",
+     "keys": [
+      "letters"
+     ],
+     "matched": [
+      "letters"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-chapel-nook",
+     "label": "The chapel nook",
+     "use": "",
+     "keys": [
+      "chapel",
+      "nook"
+     ],
+     "matched": [
+      "chapel"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-bakery": {
+   "name": "The Bakery",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-ovens",
+     "label": "The ovens",
+     "use": "",
+     "keys": [
+      "ovens"
+     ],
+     "matched": [
+      "ovens"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-kneading-table",
+     "label": "The kneading table",
+     "use": "",
+     "keys": [
+      "kneading",
+      "table"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-shop-front",
+     "label": "The shop front",
+     "use": "",
+     "keys": [
+      "front",
+      "shop"
+     ],
+     "matched": [
+      "front",
+      "shop"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-sleeping-loft",
+     "label": "The sleeping loft",
+     "use": "",
+     "keys": [
+      "loft",
+      "sleeping"
+     ],
+     "matched": [
+      "loft",
+      "sleeping"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-barber": {
+   "name": "The Barber-Surgeon's Shop",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-bath-room",
+     "label": "The bath room",
+     "use": "",
+     "keys": [
+      "bath",
+      "room"
+     ],
+     "matched": [
+      "room"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-operating-table",
+     "label": "The operating table",
+     "use": "",
+     "keys": [
+      "operating",
+      "table"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-parlor",
+     "label": "The parlor",
+     "use": "",
+     "keys": [
+      "parlor"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-mortuary",
+     "label": "The mortuary",
+     "use": "",
+     "keys": [
+      "mortuary"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-bogdan": {
+   "name": "Bogdan's Private Chambers",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-guard-post",
+     "label": "The guard post",
+     "use": "",
+     "keys": [
+      "guard",
+      "post"
+     ],
+     "matched": [
+      "guard",
+      "post"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-bookcase-seam",
+     "label": "The bookcase seam",
+     "use": "",
+     "keys": [
+      "bookcase",
+      "seam"
+     ],
+     "matched": [
+      "seam"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-closet-altar",
+     "label": "The closet altar",
+     "use": "",
+     "keys": [
+      "altar",
+      "closet"
+     ],
+     "matched": [
+      "altar"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-study-desk",
+     "label": "The study desk",
+     "use": "",
+     "keys": [
+      "desk",
+      "study"
+     ],
+     "matched": [
+      "desk"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-chest-of-earth",
+     "label": "The chest of earth",
+     "use": "",
+     "keys": [
+      "chest",
+      "earth"
+     ],
+     "matched": [
+      "chest",
+      "earth"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-map-table",
+     "label": "The map table",
+     "use": "",
+     "keys": [
+      "table"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-brewhouse": {
+   "name": "The Brewhouse",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-kettles",
+     "label": "The kettles",
+     "use": "",
+     "keys": [
+      "kettles"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-malt-floor",
+     "label": "The malt floor",
+     "use": "",
+     "keys": [
+      "floor",
+      "malt"
+     ],
+     "matched": [
+      "floor"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-cellar",
+     "label": "The cellar",
+     "use": "",
+     "keys": [
+      "cellar"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-brewer-s-rooms",
+     "label": "The brewer's rooms",
+     "use": "",
+     "keys": [
+      "brewer",
+      "rooms"
+     ],
+     "matched": [
+      "rooms"
+     ],
+     "state": "weak"
+    }
+   ]
+  },
+  "in-butcher": {
+   "name": "The Butcher's Shop",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-slaughter-yard",
+     "label": "The slaughter yard",
+     "use": "",
+     "keys": [
+      "slaughter",
+      "yard"
+     ],
+     "matched": [
+      "yard"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-cellar-hatch",
+     "label": "The cellar hatch",
+     "use": "",
+     "keys": [
+      "cellar",
+      "hatch"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-hooks",
+     "label": "The hooks",
+     "use": "",
+     "keys": [
+      "hooks"
+     ],
+     "matched": [
+      "hooks"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-chopping-block",
+     "label": "The chopping block",
+     "use": "",
+     "keys": [
+      "block",
+      "chopping"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-cooper": {
+   "name": "The Cooper's Workshop",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-lumber-yard",
+     "label": "The lumber yard",
+     "use": "",
+     "keys": [
+      "lumber",
+      "yard"
+     ],
+     "matched": [
+      "yard"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-workbench",
+     "label": "The workbench",
+     "use": "",
+     "keys": [
+      "workbench"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-cooper-s-rooms",
+     "label": "The cooper's rooms",
+     "use": "",
+     "keys": [
+      "cooper",
+      "rooms"
+     ],
+     "matched": [
+      "cooper",
+      "rooms"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-barrels",
+     "label": "The barrels",
+     "use": "",
+     "keys": [
+      "barrels"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-etienne": {
+   "name": "Etienne's Room at the Inn",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-lute-on-the-desk",
+     "label": "The lute on the desk",
+     "use": "",
+     "keys": [
+      "desk",
+      "lute"
+     ],
+     "matched": [
+      "desk"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-song-chest",
+     "label": "The song chest",
+     "use": "",
+     "keys": [
+      "chest",
+      "song"
+     ],
+     "matched": [
+      "chest"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-bed",
+     "label": "The bed",
+     "use": "",
+     "keys": [],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-wardrobe",
+     "label": "The wardrobe",
+     "use": "",
+     "keys": [
+      "wardrobe"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-portrait",
+     "label": "The portrait",
+     "use": "",
+     "keys": [
+      "portrait"
+     ],
+     "matched": [
+      "portrait"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-gizela": {
+   "name": "Gizela's Midwife House",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-birthing-bed",
+     "label": "The birthing bed",
+     "use": "",
+     "keys": [
+      "birthing"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-register",
+     "label": "The register",
+     "use": "",
+     "keys": [
+      "register"
+     ],
+     "matched": [
+      "register"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-spare-bed",
+     "label": "The spare bed",
+     "use": "",
+     "keys": [
+      "spare"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-herb-shelves",
+     "label": "The herb shelves",
+     "use": "",
+     "keys": [
+      "herb",
+      "shelves"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-graff": {
+   "name": "Richter Graff's House and Strongroom",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-waiting-benches",
+     "label": "The waiting benches",
+     "use": "",
+     "keys": [
+      "benches",
+      "waiting"
+     ],
+     "matched": [
+      "waiting"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-reeve-s-desk",
+     "label": "The reeve's desk",
+     "use": "",
+     "keys": [
+      "desk",
+      "reeve"
+     ],
+     "matched": [
+      "desk",
+      "reeve"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-strongroom",
+     "label": "The strongroom",
+     "use": "",
+     "keys": [
+      "strongroom"
+     ],
+     "matched": [
+      "strongroom"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-bed",
+     "label": "The bed",
+     "use": "",
+     "keys": [],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-inn": {
+   "name": "The Inn Upstairs and Cellar",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-cellar",
+     "label": "The cellar",
+     "use": "",
+     "keys": [
+      "cellar"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-kitchen",
+     "label": "The kitchen",
+     "use": "",
+     "keys": [
+      "kitchen"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-guest-rooms",
+     "label": "The guest rooms",
+     "use": "",
+     "keys": [
+      "guest",
+      "rooms"
+     ],
+     "matched": [
+      "guest",
+      "rooms"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-landing-chest",
+     "label": "The landing chest",
+     "use": "",
+     "keys": [
+      "chest",
+      "landing"
+     ],
+     "matched": [
+      "chest"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-ivo": {
+   "name": "Ivo's Ferry Cabin",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-cabin-table",
+     "label": "The cabin table",
+     "use": "",
+     "keys": [
+      "cabin",
+      "table"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-boat-store",
+     "label": "The boat store",
+     "use": "",
+     "keys": [
+      "boat",
+      "store"
+     ],
+     "matched": [
+      "boat"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-jetty",
+     "label": "The jetty",
+     "use": "",
+     "keys": [
+      "jetty"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-loose-board",
+     "label": "The loose board",
+     "use": "",
+     "keys": [
+      "board",
+      "loose"
+     ],
+     "matched": [
+      "loose"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-kasimir": {
+   "name": "Kasimir's Lair in the Adit",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-old-gallery",
+     "label": "The old gallery",
+     "use": "",
+     "keys": [
+      "gallery"
+     ],
+     "matched": [
+      "gallery"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-hidden-store",
+     "label": "The hidden store",
+     "use": "",
+     "keys": [
+      "hidden",
+      "store"
+     ],
+     "matched": [
+      "hidden"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-flour-store",
+     "label": "The flour store",
+     "use": "",
+     "keys": [
+      "flour",
+      "store"
+     ],
+     "matched": [
+      "flour"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-coffin",
+     "label": "The coffin",
+     "use": "",
+     "keys": [
+      "coffin"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-listening-pipe",
+     "label": "The listening pipe",
+     "use": "",
+     "keys": [
+      "listening",
+      "pipe"
+     ],
+     "matched": [
+      "listening"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-ledger",
+     "label": "The ledger",
+     "use": "",
+     "keys": [
+      "ledger"
+     ],
+     "matched": [
+      "ledger"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-konrad": {
+   "name": "Konrad's Undercroft Workshop",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-secret-seam",
+     "label": "The secret seam",
+     "use": "",
+     "keys": [
+      "seam",
+      "secret"
+     ],
+     "matched": [
+      "seam",
+      "secret"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-jars",
+     "label": "The jars",
+     "use": "",
+     "keys": [
+      "jars"
+     ],
+     "matched": [
+      "jars"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-slab",
+     "label": "The slab",
+     "use": "",
+     "keys": [
+      "slab"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-lower-sanctum",
+     "label": "The lower sanctum",
+     "use": "",
+     "keys": [
+      "lower",
+      "sanctum"
+     ],
+     "matched": [
+      "lower"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-cells",
+     "label": "The cells",
+     "use": "",
+     "keys": [
+      "cells"
+     ],
+     "matched": [
+      "cells"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-earth-chest",
+     "label": "The earth-chest",
+     "use": "",
+     "keys": [
+      "chest",
+      "earth"
+     ],
+     "matched": [
+      "chest",
+      "earth"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-ludovic": {
+   "name": "Father Ludovic's Presbytery",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-study-desk",
+     "label": "The study desk",
+     "use": "",
+     "keys": [
+      "desk",
+      "study"
+     ],
+     "matched": [
+      "desk"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-parlor-table",
+     "label": "The parlor table",
+     "use": "",
+     "keys": [
+      "parlor",
+      "table"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-prie-dieu",
+     "label": "The prie-dieu",
+     "use": "",
+     "keys": [
+      "dieu",
+      "prie"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-cellar-hatch",
+     "label": "The cellar hatch",
+     "use": "",
+     "keys": [
+      "cellar",
+      "hatch"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    }
+   ]
+  },
+  "in-marta": {
+   "name": "Sister Marta's Cell and the Keep Chapel",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-cot",
+     "label": "The cot",
+     "use": "",
+     "keys": [],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-sealed-seam",
+     "label": "The sealed seam",
+     "use": "",
+     "keys": [
+      "sealed",
+      "seam"
+     ],
+     "matched": [
+      "sealed",
+      "seam"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-corner",
+     "label": "The corner",
+     "use": "",
+     "keys": [
+      "corner"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-crypt-hatch",
+     "label": "The crypt hatch",
+     "use": "",
+     "keys": [
+      "crypt",
+      "hatch"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-cell-desk",
+     "label": "The cell desk",
+     "use": "",
+     "keys": [
+      "cell",
+      "desk"
+     ],
+     "matched": [
+      "cell",
+      "desk"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-altar",
+     "label": "The altar",
+     "use": "",
+     "keys": [
+      "altar"
+     ],
+     "matched": [
+      "altar"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-minecamp": {
+   "name": "The Mining Camp buildings",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-bunkhouse",
+     "label": "The bunkhouse",
+     "use": "",
+     "keys": [
+      "bunkhouse"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-powder-store",
+     "label": "The powder store",
+     "use": "",
+     "keys": [
+      "powder",
+      "store"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-assay-shack",
+     "label": "The assay shack",
+     "use": "",
+     "keys": [
+      "assay",
+      "shack"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-adit-mouth",
+     "label": "The adit mouth",
+     "use": "",
+     "keys": [
+      "adit",
+      "mouth"
+     ],
+     "matched": [
+      "adit",
+      "mouth"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-ondrej": {
+   "name": "Captain Ondrej's Barracks",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-bunk-hall",
+     "label": "The bunk hall",
+     "use": "",
+     "keys": [
+      "bunk",
+      "hall"
+     ],
+     "matched": [
+      "hall"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-armory",
+     "label": "The armory",
+     "use": "",
+     "keys": [
+      "armory"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-pay-chests",
+     "label": "The pay chests",
+     "use": "",
+     "keys": [
+      "chests"
+     ],
+     "matched": [
+      "chests"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-captain-s-desk",
+     "label": "The captain's desk",
+     "use": "",
+     "keys": [
+      "captain",
+      "desk"
+     ],
+     "matched": [
+      "captain",
+      "desk"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-scriptorium": {
+   "name": "The Scriptorium and Brother Paval's Cell",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "paval-s-desk",
+     "label": "Paval's desk",
+     "use": "",
+     "keys": [
+      "desk",
+      "paval"
+     ],
+     "matched": [
+      "desk",
+      "paval"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-locked-press",
+     "label": "The locked press",
+     "use": "",
+     "keys": [
+      "locked",
+      "press"
+     ],
+     "matched": [
+      "press"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-scriptorium-desks",
+     "label": "The scriptorium desks",
+     "use": "",
+     "keys": [
+      "desks",
+      "scriptorium"
+     ],
+     "matched": [
+      "desks",
+      "scriptorium"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-library",
+     "label": "The library",
+     "use": "",
+     "keys": [
+      "library"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-sieglinde": {
+   "name": "Sieglinde's Rooms",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-bed-closet",
+     "label": "The bed-closet",
+     "use": "",
+     "keys": [
+      "closet"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-back-stair",
+     "label": "The back stair",
+     "use": "",
+     "keys": [
+      "stair"
+     ],
+     "matched": [
+      "stair"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-strongbox",
+     "label": "The strongbox",
+     "use": "",
+     "keys": [
+      "strongbox"
+     ],
+     "matched": [
+      "strongbox"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-salon",
+     "label": "The salon",
+     "use": "",
+     "keys": [
+      "salon"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-writing-desk",
+     "label": "The writing desk",
+     "use": "",
+     "keys": [
+      "desk",
+      "writing"
+     ],
+     "matched": [
+      "desk",
+      "writing"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-store": {
+   "name": "The General Store",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-shelves",
+     "label": "The shelves",
+     "use": "",
+     "keys": [
+      "shelves"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-cellar-hatch",
+     "label": "The cellar hatch",
+     "use": "",
+     "keys": [
+      "cellar",
+      "hatch"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-counter",
+     "label": "The counter",
+     "use": "",
+     "keys": [
+      "counter"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-back-room",
+     "label": "The back room",
+     "use": "",
+     "keys": [
+      "room"
+     ],
+     "matched": [
+      "room"
+     ],
+     "state": "weak"
+    }
+   ]
+  },
+  "in-tannery": {
+   "name": "The Tannery",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-drying-racks",
+     "label": "The drying racks",
+     "use": "",
+     "keys": [
+      "drying",
+      "racks"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-tanning-pits",
+     "label": "The tanning pits",
+     "use": "",
+     "keys": [
+      "pits",
+      "tanning"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-workshop",
+     "label": "The workshop",
+     "use": "",
+     "keys": [
+      "workshop"
+     ],
+     "matched": [
+      "workshop"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-stream",
+     "label": "The stream",
+     "use": "",
+     "keys": [
+      "stream"
+     ],
+     "matched": [
+      "stream"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-voss": {
+   "name": "Master Voss's Laboratory and Cellar",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-hidden-stair",
+     "label": "The hidden stair",
+     "use": "",
+     "keys": [
+      "hidden",
+      "stair"
+     ],
+     "matched": [
+      "hidden",
+      "stair"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-cellar-circle",
+     "label": "The cellar circle",
+     "use": "",
+     "keys": [
+      "cellar",
+      "circle"
+     ],
+     "matched": [
+      "cellar",
+      "circle"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-study",
+     "label": "The study",
+     "use": "",
+     "keys": [
+      "study"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-laboratory",
+     "label": "The laboratory",
+     "use": "",
+     "keys": [
+      "laboratory"
+     ],
+     "matched": [
+      "laboratory"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-warehouse": {
+   "name": "The Warehouse and Customs House",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-quay",
+     "label": "The quay",
+     "use": "",
+     "keys": [
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-bonded-store",
+     "label": "The bonded store",
+     "use": "",
+     "keys": [
+      "bonded",
+      "store"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-warehouse-floor",
+     "label": "The warehouse floor",
+     "use": "",
+     "keys": [
+      "floor",
+      "warehouse"
+     ],
+     "matched": [
+      "floor"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-customs-office",
+     "label": "The customs office",
+     "use": "",
+     "keys": [
+      "customs",
+      "office"
+     ],
+     "matched": [
+      "customs",
+      "office"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-watch": {
+   "name": "The Watch-house and Cells",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-sergeant-s-desk",
+     "label": "The sergeant's desk",
+     "use": "",
+     "keys": [
+      "desk",
+      "sergeant"
+     ],
+     "matched": [
+      "desk",
+      "sergeant"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-guardroom",
+     "label": "The guardroom",
+     "use": "",
+     "keys": [
+      "guardroom"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-cells",
+     "label": "The cells",
+     "use": "",
+     "keys": [
+      "cells"
+     ],
+     "matched": [
+      "cells"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-armory",
+     "label": "The armory",
+     "use": "",
+     "keys": [
+      "armory"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-watermill": {
+   "name": "The Water Mill",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-miller-s-rooms",
+     "label": "The miller's rooms",
+     "use": "",
+     "keys": [
+      "miller",
+      "rooms"
+     ],
+     "matched": [
+      "miller",
+      "rooms"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-mill-race",
+     "label": "The mill race",
+     "use": "",
+     "keys": [
+      "mill",
+      "race"
+     ],
+     "matched": [
+      "mill",
+      "race"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-grain-sacks",
+     "label": "The grain sacks",
+     "use": "",
+     "keys": [
+      "grain",
+      "sacks"
+     ],
+     "matched": [
+      "grain",
+      "sacks"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-millstones",
+     "label": "The millstones",
+     "use": "",
+     "keys": [
+      "millstones"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-weaver": {
+   "name": "The Weaver's Workshop",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-dye-vats",
+     "label": "The dye vats",
+     "use": "",
+     "keys": [
+      "vats"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-cloth-store",
+     "label": "The cloth store",
+     "use": "",
+     "keys": [
+      "cloth",
+      "store"
+     ],
+     "matched": [
+      "cloth"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-looms",
+     "label": "The looms",
+     "use": "",
+     "keys": [
+      "looms"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-weaver-s-rooms",
+     "label": "The weaver's rooms",
+     "use": "",
+     "keys": [
+      "rooms",
+      "weaver"
+     ],
+     "matched": [
+      "rooms",
+      "weaver"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "in-woodcutters": {
+   "name": "The Woodcutters' and Charcoal Camp",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-charcoal-clamps",
+     "label": "The charcoal clamps",
+     "use": "",
+     "keys": [
+      "charcoal",
+      "clamps"
+     ],
+     "matched": [
+      "charcoal"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-saw-pit",
+     "label": "The saw pit",
+     "use": "",
+     "keys": [],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-foreman-s-hut",
+     "label": "The foreman's hut",
+     "use": "",
+     "keys": [
+      "foreman"
+     ],
+     "matched": [
+      "foreman"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-bunk-hut",
+     "label": "The bunk hut",
+     "use": "",
+     "keys": [
+      "bunk"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-yaroslava": {
+   "name": "Baba Yaroslava's House",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-store-room",
+     "label": "The store room",
+     "use": "",
+     "keys": [
+      "room",
+      "store"
+     ],
+     "matched": [
+      "room"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-carved-chair",
+     "label": "The carved chair",
+     "use": "",
+     "keys": [
+      "carved",
+      "chair"
+     ],
+     "matched": [
+      "carved",
+      "chair"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-icon-corner",
+     "label": "The icon corner",
+     "use": "",
+     "keys": [
+      "corner",
+      "icon"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-loom",
+     "label": "The loom",
+     "use": "",
+     "keys": [
+      "loom"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "in-zdenka": {
+   "name": "Zdenka's Wellhouse",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-offering-table",
+     "label": "The offering table",
+     "use": "",
+     "keys": [
+      "offering",
+      "table"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-wall-shelf",
+     "label": "The wall shelf",
+     "use": "",
+     "keys": [
+      "shelf",
+      "wall"
+     ],
+     "matched": [
+      "wall"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-well",
+     "label": "The well",
+     "use": "",
+     "keys": [
+      "well"
+     ],
+     "matched": [
+      "well"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-chalk-marks",
+     "label": "The chalk marks",
+     "use": "",
+     "keys": [
+      "chalk",
+      "marks"
+     ],
+     "matched": [
+      "chalk",
+      "marks"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-nest",
+     "label": "The nest",
+     "use": "",
+     "keys": [
+      "nest"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "keep-bailey": {
+   "name": "Kranzfels, the Outer Bailey",
+   "place": "Kranzfels",
+   "book_parts": [
+    {
+     "part": "Kranzfels",
+     "kind": "lead",
+     "keys": [
+      "kranzfels"
+     ],
+     "matched": [
+      "kranzfels"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The great hall",
+     "kind": "part",
+     "keys": [
+      "great",
+      "hall"
+     ],
+     "matched": [
+      "great",
+      "hall"
+     ],
+     "state": "weak"
+    },
+    {
+     "part": "The cellars",
+     "kind": "part",
+     "keys": [
+      "cellars"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The east tower undercroft",
+     "kind": "part",
+     "keys": [
+      "east",
+      "tower",
+      "undercroft"
+     ],
+     "matched": [
+      "tower"
+     ],
+     "state": "weak"
+    },
+    {
+     "part": "Bogdan's soldier's room",
+     "kind": "part",
+     "keys": [
+      "bogdan",
+      "room",
+      "soldier"
+     ],
+     "matched": [
+      "room"
+     ],
+     "state": "weak"
+    },
+    {
+     "part": "Konrad's cellar",
+     "kind": "part",
+     "keys": [
+      "cellar",
+      "konrad"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The flat tower roof",
+     "kind": "part",
+     "keys": [
+      "flat",
+      "roof",
+      "tower"
+     ],
+     "matched": [
+      "tower"
+     ],
+     "state": "weak"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "Halvard's Tower",
+     "use": "home",
+     "keys": [
+      "halvard",
+      "tower"
+     ],
+     "matched": [
+      "tower"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "building",
+     "id": "b05",
+     "label": "The Keep Chapel",
+     "use": "home",
+     "keys": [
+      "chapel"
+     ],
+     "matched": [
+      "chapel"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b10",
+     "label": "The Barracks",
+     "use": "home",
+     "keys": [
+      "barracks"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "keep-floors": {
+   "name": "Kranzfels, Upper Floor and Undercroft",
+   "place": "Kranzfels",
+   "book_parts": [
+    {
+     "part": "Kranzfels",
+     "kind": "lead",
+     "keys": [
+      "kranzfels"
+     ],
+     "matched": [
+      "kranzfels"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The great hall",
+     "kind": "part",
+     "keys": [
+      "great",
+      "hall"
+     ],
+     "matched": [
+      "great",
+      "hall"
+     ],
+     "state": "weak"
+    },
+    {
+     "part": "The cellars",
+     "kind": "part",
+     "keys": [
+      "cellars"
+     ],
+     "matched": [
+      "cellars"
+     ],
+     "state": "weak"
+    },
+    {
+     "part": "The east tower undercroft",
+     "kind": "part",
+     "keys": [
+      "east",
+      "tower",
+      "undercroft"
+     ],
+     "matched": [
+      "undercroft"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "Bogdan's soldier's room",
+     "kind": "part",
+     "keys": [
+      "bogdan",
+      "room",
+      "soldier"
+     ],
+     "matched": [
+      "bogdan"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "Konrad's cellar",
+     "kind": "part",
+     "keys": [
+      "cellar",
+      "konrad"
+     ],
+     "matched": [
+      "cellar",
+      "konrad"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The flat tower roof",
+     "kind": "part",
+     "keys": [
+      "flat",
+      "roof",
+      "tower"
+     ],
+     "matched": [],
+     "state": "missing"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "great-chamber",
+     "label": "Great chamber",
+     "use": "hall",
+     "keys": [
+      "chamber",
+      "great"
+     ],
+     "matched": [
+      "chamber",
+      "great"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-voivode-s-bedchamber",
+     "label": "The Voivode's Bedchamber",
+     "use": "home",
+     "keys": [
+      "bedchamber",
+      "voivode"
+     ],
+     "matched": [
+      "voivode"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "guest-chamber",
+     "label": "Guest chamber",
+     "use": "home",
+     "keys": [
+      "chamber",
+      "guest"
+     ],
+     "matched": [
+      "chamber",
+      "guest"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "antechamber",
+     "label": "Antechamber",
+     "use": "hall",
+     "keys": [
+      "antechamber"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "wardrobe",
+     "label": "Wardrobe",
+     "use": "store",
+     "keys": [
+      "wardrobe"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "upper-hall",
+     "label": "Upper hall",
+     "use": "hall",
+     "keys": [
+      "hall",
+      "upper"
+     ],
+     "matched": [
+      "hall",
+      "upper"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "konrad-s-workshop",
+     "label": "Konrad's Workshop",
+     "use": "workshop",
+     "keys": [
+      "konrad",
+      "workshop"
+     ],
+     "matched": [
+      "konrad",
+      "workshop"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "konrad-s-day-rest",
+     "label": "Konrad's day-rest",
+     "use": "home",
+     "keys": [
+      "konrad",
+      "rest"
+     ],
+     "matched": [
+      "konrad",
+      "rest"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "store-cellar",
+     "label": "Store cellar",
+     "use": "store",
+     "keys": [
+      "cellar",
+      "store"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-cell",
+     "label": "The cell",
+     "use": "cell",
+     "keys": [
+      "cell"
+     ],
+     "matched": [
+      "cell"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "wood-and-coal-store",
+     "label": "Wood and coal store",
+     "use": "store",
+     "keys": [
+      "coal",
+      "store",
+      "wood"
+     ],
+     "matched": [
+      "wood"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "stair-foot-and-cistern",
+     "label": "Stair foot and cistern",
+     "use": "hall",
+     "keys": [
+      "cistern",
+      "foot",
+      "stair"
+     ],
+     "matched": [
+      "foot",
+      "stair"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "keep-road": {
+   "name": "The Keep Road",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "The Passau House",
+     "use": "home",
+     "keys": [
+      "house",
+      "passau"
+     ],
+     "matched": [
+      "house",
+      "passau"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "keep-ward": {
+   "name": "Kranzfels, Inner Ward and Great Hall",
+   "place": "Kranzfels",
+   "book_parts": [
+    {
+     "part": "Kranzfels",
+     "kind": "lead",
+     "keys": [
+      "kranzfels"
+     ],
+     "matched": [
+      "kranzfels"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The great hall",
+     "kind": "part",
+     "keys": [
+      "great",
+      "hall"
+     ],
+     "matched": [
+      "great",
+      "hall"
+     ],
+     "state": "weak"
+    },
+    {
+     "part": "The cellars",
+     "kind": "part",
+     "keys": [
+      "cellars"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The east tower undercroft",
+     "kind": "part",
+     "keys": [
+      "east",
+      "tower",
+      "undercroft"
+     ],
+     "matched": [
+      "undercroft"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "Bogdan's soldier's room",
+     "kind": "part",
+     "keys": [
+      "bogdan",
+      "room",
+      "soldier"
+     ],
+     "matched": [
+      "room"
+     ],
+     "state": "weak"
+    },
+    {
+     "part": "Konrad's cellar",
+     "kind": "part",
+     "keys": [
+      "cellar",
+      "konrad"
+     ],
+     "matched": [
+      "konrad"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The flat tower roof",
+     "kind": "part",
+     "keys": [
+      "flat",
+      "roof",
+      "tower"
+     ],
+     "matched": [],
+     "state": "missing"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "The Chancery",
+     "use": "home",
+     "keys": [
+      "chancery"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b02",
+     "label": "Kitchen and Buttery",
+     "use": "kitchen",
+     "keys": [
+      "buttery",
+      "kitchen"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b03",
+     "label": "Servants' Lodging",
+     "use": "lodging",
+     "keys": [
+      "lodging",
+      "servants'"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b04",
+     "label": "The Great Hall",
+     "use": "hall",
+     "keys": [
+      "great",
+      "hall"
+     ],
+     "matched": [
+      "great",
+      "hall"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "building",
+     "id": "b05",
+     "label": "Donjon, Guard Hall",
+     "use": "guardhall",
+     "keys": [
+      "donjon",
+      "guard",
+      "hall"
+     ],
+     "matched": [
+      "guard",
+      "hall"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "great-hall",
+     "label": "Great hall",
+     "use": "hall",
+     "keys": [
+      "great",
+      "hall"
+     ],
+     "matched": [
+      "great",
+      "hall"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "dais",
+     "label": "Dais",
+     "use": "dais",
+     "keys": [
+      "dais"
+     ],
+     "matched": [
+      "dais"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "kitchen",
+     "label": "Kitchen",
+     "use": "kitchen",
+     "keys": [
+      "kitchen"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "buttery",
+     "label": "Buttery",
+     "use": "store",
+     "keys": [
+      "buttery"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "pantry",
+     "label": "Pantry",
+     "use": "store",
+     "keys": [
+      "pantry"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "servants-hall",
+     "label": "Servants' hall",
+     "use": "home",
+     "keys": [
+      "hall",
+      "servants'"
+     ],
+     "matched": [
+      "hall"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "sleeping-room",
+     "label": "Sleeping room",
+     "use": "home",
+     "keys": [
+      "room",
+      "sleeping"
+     ],
+     "matched": [
+      "room",
+      "sleeping"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "guard-hall",
+     "label": "Guard hall",
+     "use": "guardhall",
+     "keys": [
+      "guard",
+      "hall"
+     ],
+     "matched": [
+      "guard",
+      "hall"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "writing-room",
+     "label": "Writing room",
+     "use": "office",
+     "keys": [
+      "room",
+      "writing"
+     ],
+     "matched": [
+      "room",
+      "writing"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "ottilie-s-room",
+     "label": "Ottilie's Room",
+     "use": "home",
+     "keys": [
+      "ottilie",
+      "room"
+     ],
+     "matched": [
+      "ottilie",
+      "room"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "herb-garden",
+     "label": "Herb garden",
+     "use": "garden",
+     "keys": [
+      "garden",
+      "herb"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "lower-mill": {
+   "name": "The Lower Mill and Otto's Dam",
+   "place": "Wenzel's Mill at the Ford, and the Lower Mill",
+   "book_parts": [
+    {
+     "part": "Wenzel's Mill at the Ford, and the Lower Mill",
+     "kind": "lead",
+     "keys": [
+      "ford",
+      "lower",
+      "mill",
+      "wenzel"
+     ],
+     "matched": [
+      "lower",
+      "mill"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "otto-s-mill",
+     "label": "Otto's Mill",
+     "use": "mill",
+     "keys": [
+      "mill",
+      "otto"
+     ],
+     "matched": [
+      "mill",
+      "otto"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "lt-church": {
+   "name": "Lower Town, Church Close",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b03",
+     "label": "Gizela's House",
+     "use": "home",
+     "keys": [
+      "gizela",
+      "house"
+     ],
+     "matched": [
+      "gizela",
+      "house"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b09",
+     "label": "The Scriptorium",
+     "use": "home",
+     "keys": [
+      "scriptorium"
+     ],
+     "matched": [
+      "scriptorium"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b10",
+     "label": "The Presbytery",
+     "use": "home",
+     "keys": [
+      "presbytery"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "lt-crafts": {
+   "name": "Lower Town, Craftsmen's Lane",
+   "place": "Rothenstein and the Lower Town",
+   "book_parts": [
+    {
+     "part": "Rothenstein and the Lower Town",
+     "kind": "lead",
+     "keys": [
+      "lower",
+      "rothenstein",
+      "town"
+     ],
+     "matched": [
+      "lower",
+      "town"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "Craftsmen's Lane",
+     "kind": "part",
+     "keys": [
+      "craftsmen",
+      "lane"
+     ],
+     "matched": [
+      "lane"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "the-smithy",
+     "label": "The Smithy",
+     "use": "",
+     "keys": [
+      "smithy"
+     ],
+     "matched": [
+      "smithy"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "the-stables",
+     "label": "The Stables",
+     "use": "",
+     "keys": [
+      "stables"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "the-weiss-cooperage",
+     "label": "The Weiss Cooperage",
+     "use": "",
+     "keys": [
+      "cooperage",
+      "weiss"
+     ],
+     "matched": [
+      "weiss"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "the-weavers-hall",
+     "label": "The Weavers' Hall",
+     "use": "",
+     "keys": [
+      "hall",
+      "weavers'"
+     ],
+     "matched": [
+      "hall",
+      "weavers'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "the-shuttered-house",
+     "label": "The Shuttered House",
+     "use": "",
+     "keys": [
+      "house",
+      "shuttered"
+     ],
+     "matched": [
+      "house",
+      "shuttered"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "the-dyers-workshop",
+     "label": "The Dyers' Workshop",
+     "use": "",
+     "keys": [
+      "dyers'",
+      "workshop"
+     ],
+     "matched": [
+      "dyers'",
+      "workshop"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "the-brewhouse",
+     "label": "The Brewhouse",
+     "use": "",
+     "keys": [
+      "brewhouse"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "cottage-west",
+     "label": "Cottage (west",
+     "use": "",
+     "keys": [
+      "cottage",
+      "west"
+     ],
+     "matched": [
+      "west"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "cottage-middle",
+     "label": "Cottage (middle",
+     "use": "",
+     "keys": [
+      "cottage",
+      "middle"
+     ],
+     "matched": [
+      "middle"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "cottage-east",
+     "label": "Cottage (east",
+     "use": "",
+     "keys": [
+      "cottage",
+      "east"
+     ],
+     "matched": [
+      "east"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-stables",
+     "label": "The Stables",
+     "use": "shop",
+     "keys": [
+      "stables"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-smithy",
+     "label": "The Smithy",
+     "use": "shop",
+     "keys": [
+      "smithy"
+     ],
+     "matched": [
+      "smithy"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-weiss-cooperage",
+     "label": "The Weiss Cooperage",
+     "use": "shop",
+     "keys": [
+      "cooperage",
+      "weiss"
+     ],
+     "matched": [
+      "weiss"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-weavers-hall",
+     "label": "The Weavers' Hall",
+     "use": "shop",
+     "keys": [
+      "hall",
+      "weavers'"
+     ],
+     "matched": [
+      "hall",
+      "weavers'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-shuttered-house",
+     "label": "The Shuttered House",
+     "use": "home",
+     "keys": [
+      "house",
+      "shuttered"
+     ],
+     "matched": [
+      "house",
+      "shuttered"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-dyers-workshop",
+     "label": "The Dyers' Workshop",
+     "use": "shop",
+     "keys": [
+      "dyers'",
+      "workshop"
+     ],
+     "matched": [
+      "dyers'",
+      "workshop"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-brewhouse",
+     "label": "The Brewhouse",
+     "use": "shop",
+     "keys": [
+      "brewhouse"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "cottage-west",
+     "label": "Cottage (west)",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "west"
+     ],
+     "matched": [
+      "west"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "cottage-middle",
+     "label": "Cottage (middle)",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "middle"
+     ],
+     "matched": [
+      "middle"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "cottage-east",
+     "label": "Cottage (east)",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "east"
+     ],
+     "matched": [
+      "east"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "lt-market-floors": {
+   "name": "Lower Town, Upper Floors and Cellars",
+   "place": "Rothenstein and the Lower Town",
+   "book_parts": [
+    {
+     "part": "Rothenstein and the Lower Town",
+     "kind": "lead",
+     "keys": [
+      "lower",
+      "rothenstein",
+      "town"
+     ],
+     "matched": [
+      "lower",
+      "town"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The tavern",
+     "kind": "part",
+     "keys": [
+      "tavern"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The town has shuttered at the vespers bell since midsummer 1200",
+     "kind": "item",
+     "keys": [
+      "bell",
+      "midsummer",
+      "shuttered",
+      "town",
+      "vespers"
+     ],
+     "matched": [
+      "town"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "etienne-s-room",
+     "label": "Etienne's Room",
+     "use": "home",
+     "keys": [
+      "etienne",
+      "room"
+     ],
+     "matched": [
+      "room"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "ctibor-s-room",
+     "label": "Ctibor's Room",
+     "use": "home",
+     "keys": [
+      "ctibor",
+      "room"
+     ],
+     "matched": [
+      "ctibor",
+      "room"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "ludwig-s-room",
+     "label": "Ludwig's Room",
+     "use": "home",
+     "keys": [
+      "ludwig",
+      "room"
+     ],
+     "matched": [
+      "ludwig",
+      "room"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "sir-reinhold-s-room",
+     "label": "Sir Reinhold's Room",
+     "use": "home",
+     "keys": [
+      "reinhold",
+      "room"
+     ],
+     "matched": [
+      "reinhold",
+      "room"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "upper-passage",
+     "label": "Upper passage",
+     "use": "hall",
+     "keys": [
+      "passage",
+      "upper"
+     ],
+     "matched": [
+      "passage",
+      "upper"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "linen-room",
+     "label": "Linen room",
+     "use": "store",
+     "keys": [
+      "linen",
+      "room"
+     ],
+     "matched": [
+      "linen",
+      "room"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "innkeeper-s-room",
+     "label": "Innkeeper's room",
+     "use": "home",
+     "keys": [
+      "innkeeper",
+      "room"
+     ],
+     "matched": [
+      "room"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "inn-cellar",
+     "label": "Inn cellar",
+     "use": "store",
+     "keys": [
+      "cellar"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "cider-cellar",
+     "label": "Cider cellar",
+     "use": "store",
+     "keys": [
+      "cellar",
+      "cider"
+     ],
+     "matched": [
+      "cellar"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "graff-s-bedchamber",
+     "label": "Graff's Bedchamber",
+     "use": "home",
+     "keys": [
+      "bedchamber",
+      "graff"
+     ],
+     "matched": [
+      "graff"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "upper-landing",
+     "label": "Upper landing",
+     "use": "hall",
+     "keys": [
+      "landing",
+      "upper"
+     ],
+     "matched": [
+      "upper"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "jan-s-garret",
+     "label": "Jan's Garret",
+     "use": "home",
+     "keys": [
+      "garret",
+      "jan"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "back-room-cellar",
+     "label": "Back-room cellar",
+     "use": "store",
+     "keys": [
+      "cellar",
+      "room"
+     ],
+     "matched": [
+      "cellar",
+      "room"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "master-voss-s-cellar",
+     "label": "Master Voss's Cellar",
+     "use": "workshop",
+     "keys": [
+      "cellar",
+      "master",
+      "voss"
+     ],
+     "matched": [
+      "cellar",
+      "master",
+      "voss"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "chalk-circle",
+     "label": "Chalk circle",
+     "use": "ritual",
+     "keys": [
+      "chalk",
+      "circle"
+     ],
+     "matched": [
+      "chalk",
+      "circle"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "skrik-s-niche",
+     "label": "Skrik's Niche",
+     "use": "home",
+     "keys": [
+      "niche",
+      "skrik"
+     ],
+     "matched": [
+      "skrik"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "trapdoor-stair",
+     "label": "Trapdoor stair",
+     "use": "hall",
+     "keys": [
+      "stair",
+      "trapdoor"
+     ],
+     "matched": [
+      "stair"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "lt-market": {
+   "name": "Lower Town, Market Square",
+   "place": "Rothenstein and the Lower Town",
+   "book_parts": [
+    {
+     "part": "Rothenstein and the Lower Town",
+     "kind": "lead",
+     "keys": [
+      "lower",
+      "rothenstein",
+      "town"
+     ],
+     "matched": [
+      "lower",
+      "town"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "Market Square",
+     "kind": "part",
+     "keys": [
+      "market",
+      "square"
+     ],
+     "matched": [
+      "market",
+      "square"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The tavern",
+     "kind": "part",
+     "keys": [
+      "tavern"
+     ],
+     "matched": [
+      "tavern"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The town has shuttered at the vespers bell since midsummer 1200",
+     "kind": "item",
+     "keys": [
+      "bell",
+      "midsummer",
+      "shuttered",
+      "town",
+      "vespers"
+     ],
+     "matched": [
+      "town"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "inn-at-the-crossing",
+     "label": "Inn at the Crossing",
+     "use": "",
+     "keys": [
+      "crossing"
+     ],
+     "matched": [
+      "crossing"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "inn-stables",
+     "label": "Inn stables",
+     "use": "",
+     "keys": [
+      "stables"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "bakery",
+     "label": "Bakery",
+     "use": "",
+     "keys": [
+      "bakery"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "richter-graff-s-house",
+     "label": "Richter Graff's house",
+     "use": "",
+     "keys": [
+      "graff",
+      "house",
+      "richter"
+     ],
+     "matched": [
+      "graff",
+      "house",
+      "richter"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "master-voss-apothecary",
+     "label": "Master Voss, apothecary",
+     "use": "",
+     "keys": [
+      "apothecary",
+      "master",
+      "voss"
+     ],
+     "matched": [
+      "apothecary",
+      "master",
+      "voss"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "barber-surgeon",
+     "label": "Barber-surgeon",
+     "use": "",
+     "keys": [
+      "barber",
+      "surgeon"
+     ],
+     "matched": [
+      "surgeon"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "butcher-s-shop",
+     "label": "Butcher's shop",
+     "use": "",
+     "keys": [
+      "butcher",
+      "shop"
+     ],
+     "matched": [
+      "shop"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "smokehouse",
+     "label": "Smokehouse",
+     "use": "",
+     "keys": [
+      "smokehouse"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "general-store",
+     "label": "General store",
+     "use": "",
+     "keys": [
+      "general",
+      "store"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "hatter-and-glover",
+     "label": "Hatter and glover",
+     "use": "",
+     "keys": [
+      "glover",
+      "hatter"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "lame-ox-tavern",
+     "label": "Lame Ox tavern",
+     "use": "",
+     "keys": [
+      "lame",
+      "tavern"
+     ],
+     "matched": [
+      "tavern"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "house-by-the-tavern",
+     "label": "House by the tavern",
+     "use": "",
+     "keys": [
+      "house",
+      "tavern"
+     ],
+     "matched": [
+      "house",
+      "tavern"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "chandler-s-house",
+     "label": "Chandler's house",
+     "use": "",
+     "keys": [
+      "chandler",
+      "house"
+     ],
+     "matched": [
+      "house"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "inn-at-the-crossing",
+     "label": "Inn at the Crossing",
+     "use": "shop",
+     "keys": [
+      "crossing"
+     ],
+     "matched": [
+      "crossing"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "bakery",
+     "label": "Bakery",
+     "use": "shop",
+     "keys": [
+      "bakery"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "richter-graff-s-house",
+     "label": "Richter Graff's house",
+     "use": "shop",
+     "keys": [
+      "graff",
+      "house",
+      "richter"
+     ],
+     "matched": [
+      "graff",
+      "house",
+      "richter"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "chandler-s-house",
+     "label": "Chandler's house",
+     "use": "home",
+     "keys": [
+      "chandler",
+      "house"
+     ],
+     "matched": [
+      "house"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "woodshed",
+     "label": "Woodshed",
+     "use": "shop",
+     "keys": [
+      "woodshed"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "master-voss-apothecary",
+     "label": "Master Voss, apothecary",
+     "use": "shop",
+     "keys": [
+      "apothecary",
+      "master",
+      "voss"
+     ],
+     "matched": [
+      "apothecary",
+      "master",
+      "voss"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "inn-stables",
+     "label": "Inn stables",
+     "use": "shop",
+     "keys": [
+      "stables"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "barber-surgeon",
+     "label": "Barber-surgeon",
+     "use": "shop",
+     "keys": [
+      "barber",
+      "surgeon"
+     ],
+     "matched": [
+      "surgeon"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "lame-ox-tavern",
+     "label": "Lame Ox tavern",
+     "use": "shop",
+     "keys": [
+      "lame",
+      "tavern"
+     ],
+     "matched": [
+      "tavern"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "house-by-the-tavern",
+     "label": "House by the tavern",
+     "use": "home",
+     "keys": [
+      "house",
+      "tavern"
+     ],
+     "matched": [
+      "house",
+      "tavern"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "hatter-and-glover",
+     "label": "Hatter and glover",
+     "use": "shop",
+     "keys": [
+      "glover",
+      "hatter"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "general-store",
+     "label": "General store",
+     "use": "shop",
+     "keys": [
+      "general",
+      "store"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "butcher-s-shop",
+     "label": "Butcher's shop",
+     "use": "shop",
+     "keys": [
+      "butcher",
+      "shop"
+     ],
+     "matched": [
+      "shop"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "smokehouse",
+     "label": "Smokehouse",
+     "use": "shop",
+     "keys": [
+      "smokehouse"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "lt-quay": {
+   "name": "Lower Town, Riverside Quay",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "The Warehouse and Customs House",
+     "use": "store",
+     "keys": [
+      "customs",
+      "house",
+      "warehouse"
+     ],
+     "matched": [
+      "customs",
+      "house"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b02",
+     "label": "Quay cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b03",
+     "label": "Quay cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b04",
+     "label": "Quay cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b05",
+     "label": "Quay cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b06",
+     "label": "Quay cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b07",
+     "label": "Quay cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b08",
+     "label": "The Town Mill",
+     "use": "mill",
+     "keys": [
+      "mill",
+      "town"
+     ],
+     "matched": [
+      "mill",
+      "town"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b09",
+     "label": "The Tannery",
+     "use": "tannery",
+     "keys": [
+      "tannery"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b10",
+     "label": "The Watch-house",
+     "use": "guardhall",
+     "keys": [
+      "house",
+      "watch"
+     ],
+     "matched": [
+      "house",
+      "watch"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b11",
+     "label": "Quay cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "quay"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "the-burnt-boathouse-roofless",
+     "label": "The Burnt Boathouse (roofless)",
+     "use": "ruin",
+     "keys": [
+      "boathouse",
+      "burnt",
+      "roofless"
+     ],
+     "matched": [
+      "burnt"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-riverside-quay",
+     "label": "The Riverside Quay",
+     "use": "quay",
+     "keys": [
+      "quay",
+      "riverside"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "lt-westgate": {
+   "name": "Lower Town, West Gate and the Common",
+   "place": "Rothenstein and the Lower Town",
+   "book_parts": [
+    {
+     "part": "Rothenstein and the Lower Town",
+     "kind": "lead",
+     "keys": [
+      "lower",
+      "rothenstein",
+      "town"
+     ],
+     "matched": [
+      "lower",
+      "town"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "The West Gate and the Common",
+     "kind": "part",
+     "keys": [
+      "common",
+      "gate",
+      "west"
+     ],
+     "matched": [
+      "common",
+      "gate",
+      "west"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "House inside the gate",
+     "use": "home",
+     "keys": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "matched": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b02",
+     "label": "House inside the gate",
+     "use": "home",
+     "keys": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "matched": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b03",
+     "label": "Gatehouse guard room (south)",
+     "use": "guardhall",
+     "keys": [
+      "gatehouse",
+      "guard",
+      "room",
+      "south"
+     ],
+     "matched": [
+      "gatehouse",
+      "guard",
+      "room",
+      "south"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b04",
+     "label": "Gatehouse guard room (north)",
+     "use": "guardhall",
+     "keys": [
+      "gatehouse",
+      "guard",
+      "north",
+      "room"
+     ],
+     "matched": [
+      "gatehouse",
+      "guard",
+      "north",
+      "room"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b05",
+     "label": "Alehouse by the gate",
+     "use": "inn",
+     "keys": [
+      "alehouse",
+      "gate"
+     ],
+     "matched": [
+      "gate"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "building",
+     "id": "b06",
+     "label": "House inside the gate",
+     "use": "home",
+     "keys": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "matched": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b07",
+     "label": "House inside the gate",
+     "use": "home",
+     "keys": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "matched": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b08",
+     "label": "House inside the gate",
+     "use": "home",
+     "keys": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "matched": [
+      "gate",
+      "house",
+      "inside"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-common",
+     "label": "The Common",
+     "use": "camp",
+     "keys": [
+      "common"
+     ],
+     "matched": [
+      "common"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "mikhal-the-tinker-s-camp",
+     "label": "Mikhal the Tinker's camp",
+     "use": "camp",
+     "keys": [
+      "camp",
+      "mikhal",
+      "tinker"
+     ],
+     "matched": [
+      "mikhal",
+      "tinker"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "sheep-pen",
+     "label": "Sheep pen",
+     "use": "pen",
+     "keys": [
+      "sheep"
+     ],
+     "matched": [
+      "sheep"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "minecamp": {
+   "name": "The Mining Camp and Adit Mouth",
+   "place": "The Silver Adit",
+   "book_parts": [
+    {
+     "part": "The Silver Adit",
+     "kind": "lead",
+     "keys": [
+      "adit",
+      "silver"
+     ],
+     "matched": [
+      "adit",
+      "silver"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "Miners' cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "miners'"
+     ],
+     "matched": [
+      "miners'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b02",
+     "label": "Miners' cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "miners'"
+     ],
+     "matched": [
+      "miners'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b03",
+     "label": "Miners' cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "miners'"
+     ],
+     "matched": [
+      "miners'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b04",
+     "label": "The Overseer's House",
+     "use": "home",
+     "keys": [
+      "house",
+      "overseer"
+     ],
+     "matched": [
+      "house",
+      "overseer"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b05",
+     "label": "Miners' cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "miners'"
+     ],
+     "matched": [
+      "miners'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b06",
+     "label": "Miners' cottage",
+     "use": "home",
+     "keys": [
+      "cottage",
+      "miners'"
+     ],
+     "matched": [
+      "miners'"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "building",
+     "id": "b07",
+     "label": "The Old Wellhouse (own plan: in-zdenka)",
+     "use": "home",
+     "keys": [
+      "plan",
+      "wellhouse",
+      "zdenka"
+     ],
+     "matched": [
+      "plan",
+      "zdenka"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "ore-shed",
+     "label": "Ore shed",
+     "use": "store",
+     "keys": [
+      "shed"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "tool-shed",
+     "label": "Tool shed",
+     "use": "store",
+     "keys": [
+      "shed",
+      "tool"
+     ],
+     "matched": [
+      "tool"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "spoil-heaps",
+     "label": "Spoil heaps",
+     "use": "spoil",
+     "keys": [
+      "heaps",
+      "spoil"
+     ],
+     "matched": [
+      "spoil"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "mountain-trail": {
+   "name": "The Mountain Trail",
+   "place": "The Ridge Road (Mountain Trail)",
+   "book_parts": [
+    {
+     "part": "The Ridge Road (Mountain Trail)",
+     "kind": "lead",
+     "keys": [
+      "mountain",
+      "ridge",
+      "road",
+      "trail"
+     ],
+     "matched": [
+      "mountain",
+      "trail"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "The Herdsman's Shelter",
+     "use": "home",
+     "keys": [
+      "herdsman",
+      "shelter"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "building",
+     "id": "b02",
+     "label": "The Penitent's Hermitage (own plan: in-anselm)",
+     "use": "home",
+     "keys": [
+      "anselm",
+      "hermitage",
+      "penitent",
+      "plan"
+     ],
+     "matched": [
+      "anselm",
+      "penitent",
+      "plan"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "sheepfold",
+     "label": "Sheepfold",
+     "use": "pen",
+     "keys": [
+      "sheepfold"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "old-grove": {
+   "name": "The Old Grove",
+   "place": "The red hill",
+   "book_parts": [
+    {
+     "part": "The red hill",
+     "kind": "lead",
+     "keys": [
+      "hill"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The Old Grove",
+     "kind": "part",
+     "keys": [
+      "grove"
+     ],
+     "matched": [
+      "grove"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "a sudden border of birches",
+     "kind": "sub",
+     "keys": [
+      "birches",
+      "border",
+      "sudden"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "twelve rider-high lichened stones carved with spirals",
+     "kind": "sub",
+     "keys": [
+      "carved",
+      "high",
+      "lichened",
+      "rider",
+      "spirals",
+      "stones",
+      "twelve"
+     ],
+     "matched": [
+      "high",
+      "stones"
+     ],
+     "state": "found"
+    },
+    {
+     "part": "a low stained altar",
+     "kind": "sub",
+     "keys": [
+      "altar",
+      "stained"
+     ],
+     "matched": [
+      "altar"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "stone-ring",
+     "label": "The stone ring",
+     "use": "ritual",
+     "keys": [
+      "ring",
+      "stone"
+     ],
+     "matched": [
+      "ring",
+      "stone"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "player-camp": {
+   "name": "Player Camp",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "camp-clearing",
+     "label": "Camp clearing",
+     "use": "camp",
+     "keys": [
+      "camp",
+      "clearing"
+     ],
+     "matched": [
+      "clearing"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "player-haven": {
+   "name": "Player Haven",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "chamber-i",
+     "label": "Chamber I",
+     "use": "home",
+     "keys": [
+      "chamber"
+     ],
+     "matched": [
+      "chamber"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "chamber-ii",
+     "label": "Chamber II",
+     "use": "home",
+     "keys": [
+      "chamber"
+     ],
+     "matched": [
+      "chamber"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "chamber-iii",
+     "label": "Chamber III",
+     "use": "home",
+     "keys": [
+      "chamber"
+     ],
+     "matched": [
+      "chamber"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "chamber-iv",
+     "label": "Chamber IV",
+     "use": "home",
+     "keys": [
+      "chamber"
+     ],
+     "matched": [
+      "chamber"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "haven-yard",
+     "label": "Haven yard",
+     "use": "yard",
+     "keys": [
+      "haven",
+      "yard"
+     ],
+     "matched": [
+      "haven",
+      "yard"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "radek-hollow": {
+   "name": "Radek's Hollow and the Ivy Cave",
+   "place": "The Ridge Road (Mountain Trail)",
+   "book_parts": [
+    {
+     "part": "The Ridge Road (Mountain Trail)",
+     "kind": "lead",
+     "keys": [
+      "mountain",
+      "ridge",
+      "road",
+      "trail"
+     ],
+     "matched": [
+      "mountain",
+      "trail"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-hollow",
+     "label": "The hollow",
+     "use": "camp",
+     "keys": [
+      "hollow"
+     ],
+     "matched": [
+      "hollow"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-ivy-cave",
+     "label": "The Ivy Cave",
+     "use": "cave",
+     "keys": [
+      "cave"
+     ],
+     "matched": [
+      "cave"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "red-field": {
+   "name": "The Red Field and the dark field",
+   "place": "The red hill",
+   "book_parts": [
+    {
+     "part": "The red hill",
+     "kind": "lead",
+     "keys": [
+      "hill"
+     ],
+     "matched": [],
+     "state": "missing"
+    },
+    {
+     "part": "The dark field",
+     "kind": "part",
+     "keys": [
+      "dark",
+      "field"
+     ],
+     "matched": [
+      "dark",
+      "field"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "the-rite-ground",
+     "label": "The rite ground",
+     "use": "ritual",
+     "keys": [
+      "ground",
+      "rite"
+     ],
+     "matched": [
+      "ground",
+      "rite"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "river-road": {
+   "name": "The River Road and Fields",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "building",
+     "id": "b01",
+     "label": "The Svoboda Farmstead",
+     "use": "home",
+     "keys": [
+      "farmstead",
+      "svoboda"
+     ],
+     "matched": [],
+     "state": "not in book"
+    }
+   ]
+  },
+  "silver-adit": {
+   "name": "The Silver Adit",
+   "place": "The Silver Adit",
+   "book_parts": [
+    {
+     "part": "The Silver Adit",
+     "kind": "lead",
+     "keys": [
+      "adit",
+      "silver"
+     ],
+     "matched": [
+      "adit",
+      "silver"
+     ],
+     "state": "found"
+    }
+   ],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "main-drift",
+     "label": "Main drift",
+     "use": "mine",
+     "keys": [
+      "drift",
+      "main"
+     ],
+     "matched": [
+      "drift",
+      "main"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-junction",
+     "label": "The junction: the last red mark",
+     "use": "mine",
+     "keys": [
+      "junction",
+      "mark"
+     ],
+     "matched": [
+      "mark"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "singing-chamber",
+     "label": "The singing chamber",
+     "use": "mine",
+     "keys": [
+      "chamber",
+      "singing"
+     ],
+     "matched": [
+      "chamber",
+      "singing"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "flooded-winze",
+     "label": "Flooded winze",
+     "use": "mine",
+     "keys": [
+      "flooded",
+      "winze"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "deepest-working",
+     "label": "The deepest working",
+     "use": "mine",
+     "keys": [
+      "deepest",
+      "working"
+     ],
+     "matched": [],
+     "state": "not in book"
+    },
+    {
+     "what": "room",
+     "id": "kasimirs-lair",
+     "label": "Kasimir's lair (own plan: in-kasimir)",
+     "use": "lair",
+     "keys": [
+      "kasimir",
+      "lair",
+      "plan"
+     ],
+     "matched": [
+      "kasimir",
+      "plan"
+     ],
+     "state": "named"
+    }
+   ]
+  },
+  "valley": {
+   "name": "The Valley (travel map, to scale)",
+   "place": null,
+   "book_parts": [],
+   "plan_names": [
+    {
+     "what": "room",
+     "id": "rothenstein-lower-town",
+     "label": "Rothenstein, Lower Town",
+     "use": "place",
+     "keys": [
+      "lower",
+      "rothenstein",
+      "town"
+     ],
+     "matched": [
+      "lower",
+      "rothenstein",
+      "town"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "kranzfels",
+     "label": "Kranzfels",
+     "use": "place",
+     "keys": [
+      "kranzfels"
+     ],
+     "matched": [
+      "kranzfels"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "river-road-crossroads",
+     "label": "River Road crossroads",
+     "use": "place",
+     "keys": [
+      "crossroads",
+      "river",
+      "road"
+     ],
+     "matched": [
+      "crossroads",
+      "river",
+      "road"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "toll-post-and-ivo-s-ferry",
+     "label": "Toll-post and Ivo's Ferry",
+     "use": "place",
+     "keys": [
+      "ferry",
+      "ivo",
+      "post",
+      "toll"
+     ],
+     "matched": [
+      "ferry",
+      "ivo",
+      "post",
+      "toll"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-ford-and-wenzel-s-mill",
+     "label": "The Ford and Wenzel's Mill",
+     "use": "place",
+     "keys": [
+      "ford",
+      "mill",
+      "wenzel"
+     ],
+     "matched": [
+      "ford",
+      "mill",
+      "wenzel"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "altenhof",
+     "label": "Altenhof",
+     "use": "place",
+     "keys": [
+      "altenhof"
+     ],
+     "matched": [
+      "altenhof"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-lower-mill",
+     "label": "The Lower Mill",
+     "use": "place",
+     "keys": [
+      "lower",
+      "mill"
+     ],
+     "matched": [
+      "lower",
+      "mill"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-ashfield",
+     "label": "The Ashfield",
+     "use": "place",
+     "keys": [
+      "ashfield"
+     ],
+     "matched": [
+      "ashfield"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-red-field",
+     "label": "The Red Field",
+     "use": "place",
+     "keys": [
+      "field"
+     ],
+     "matched": [
+      "field"
+     ],
+     "state": "weak"
+    },
+    {
+     "what": "room",
+     "id": "the-old-grove",
+     "label": "The Old Grove",
+     "use": "place",
+     "keys": [
+      "grove"
+     ],
+     "matched": [
+      "grove"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-forest-road",
+     "label": "The Forest Road",
+     "use": "place",
+     "keys": [
+      "forest",
+      "road"
+     ],
+     "matched": [
+      "forest",
+      "road"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "dolany",
+     "label": "Dolany",
+     "use": "place",
+     "keys": [
+      "dolany"
+     ],
+     "matched": [
+      "dolany"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-burnt-farm",
+     "label": "The burnt farm",
+     "use": "place",
+     "keys": [
+      "burnt",
+      "farm"
+     ],
+     "matched": [
+      "burnt",
+      "farm"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-high-woods",
+     "label": "The High Woods",
+     "use": "place",
+     "keys": [
+      "high",
+      "woods"
+     ],
+     "matched": [
+      "high",
+      "woods"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-high-fold",
+     "label": "The High Fold",
+     "use": "place",
+     "keys": [
+      "fold",
+      "high"
+     ],
+     "matched": [
+      "fold",
+      "high"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "radek-s-hollow",
+     "label": "Radek's Hollow",
+     "use": "place",
+     "keys": [
+      "hollow",
+      "radek"
+     ],
+     "matched": [
+      "hollow",
+      "radek"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-mountain-trail",
+     "label": "The Mountain Trail",
+     "use": "place",
+     "keys": [
+      "mountain",
+      "trail"
+     ],
+     "matched": [
+      "mountain",
+      "trail"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-mining-camp-and-the-adit",
+     "label": "The Mining Camp and the Adit",
+     "use": "place",
+     "keys": [
+      "adit",
+      "camp",
+      "mining"
+     ],
+     "matched": [
+      "adit",
+      "mining"
+     ],
+     "state": "named"
+    },
+    {
+     "what": "room",
+     "id": "the-high-pass",
+     "label": "The High Pass",
+     "use": "place",
+     "keys": [
+      "high",
+      "pass"
+     ],
+     "matched": [
+      "high",
+      "pass"
+     ],
+     "state": "named"
+    }
+   ]
+  }
+ }
+}

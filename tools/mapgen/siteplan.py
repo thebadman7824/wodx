@@ -12,8 +12,10 @@ Squares are 1.5 m (B8221); a blueprint's 5 ft squares are relabelled, not rescal
     python3 siteplan.py draw SITE.json OUTDIR                the WoDX sidecar (<id>.wodx.json) and a plan SVG (<id>-plan.svg)
 
 The sidecar is the generator's usual "wodx-map" file, so Foundry's "Adopt a generated map" reads its openings,
-features and regions as it does for any generated map. The parts it does not read yet (exits, notes, layers, walls
-other than door walls) are written under keys of their own for the importer to pick up (plan step 11).
+features and regions as it does for any generated map, and since B8240 its walls, exits and notes as well. Exits on
+an Umbra layer go under "layer_exits", which the importer does not read yet (plan step 8). The Rothenstein site plans
+are in sites/rothenstein, written by migrate_rothenstein.py (B8260); an interior map has the building type it is
+drawn from at the top ("type"), or "hand_drawn": true.
 """
 import copy, json, math, os, re, sys
 
@@ -81,6 +83,8 @@ def check(s, types=None):
     for e in s.get("exits", []):
         if e.get("kind") not in ("exit", "arrive"): p.append(f"exit {e.get('name')!r} of unknown kind")
         if e.get("kind") == "exit" and not e.get("to"): p.append(f"exit {e.get('name')!r} leads nowhere")
+        if e.get("layer") is not None and e["layer"] not in s.get("layers", []): p.append(f"exit {e.get('name')!r} on unknown layer {e['layer']!r}")
+    if s.get("type") is not None and types is not None and s["type"] not in types: p.append(f"no building type {s['type']!r}")
     return p
 
 
@@ -129,7 +133,9 @@ def sidecar(s):
            "place": {"kind": "other"},
            # read by the importer from plan step 11 on; adopt leaves unknown keys alone
            "walls": [{"c": w["c"], "kind": w["kind"]} for w in s.get("walls", [])],
-           "exits": _exits(s.get("exits", [])), "notes": copy.deepcopy(s.get("labels", [])),
+           "exits": _exits([e for e in s.get("exits", []) if not e.get("layer")]), "notes": copy.deepcopy(s.get("labels", [])),
+           # Penumbra and Shadowlands ways in and out (B8260): kept apart until the importer reads Umbra layers (step 8)
+           "layer_exits": _exits([e for e in s.get("exits", []) if e.get("layer")]),
            "layers": copy.deepcopy(s.get("layers", [])), "ground": copy.deepcopy(s.get("ground", []))}
     return out
 
@@ -183,7 +189,8 @@ def draw(s, out):
 def _types():
     here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
     import buildings as B, eratypes, cddatypes, firstgroup, medtypes  # noqa: F401
-    return set(B.TYPES)
+    import ddsite                                       # the castle's keep, great hall and gatehouse (ddsite.CASTLE)
+    return set(B.TYPES) | set(ddsite.CASTLE)
 
 
 def main(argv):
