@@ -68,12 +68,10 @@ test("#2498: every line the system's sheet asks about with an empty variant, and
   for ( const t of asked.map(cap).filter(t => drawn.includes(t)) ) assert.equal(SR.defaultVariant(t, {variant: ""}), "general", t);
 });
 
-test("#2498: the WoDX sheet marks the window as open before the system's getData runs, and saves as the window does", () => {
+test("#2498: the WoDX sheet marks the window as open before the system's getData runs, and writes nothing", () => {
   const g = main.indexOf("async getData() {");
   const body = main.slice(g, main.indexOf("const data = await super.getData();", g));
-  assert.match(body, /SR\.defaultVariant\(this\.actor\.type, this\.actor\.system\?\.settings\)/);
-  assert.match(body, /this\.variantOpen = true;/);
-  assert.match(body, /this\.actor\.isOwner/);
-  assert.match(main, /CreateHelper\.SetVampireVariant\(d, variant\)/);
-  assert.doesNotMatch(main, /CreateHelper\.SetMortalVariant\(/, "a Mortal's power flags (Orpheus, ghouls) must stay as they are");
+  assert.match(body, /SR\.defaultVariant\(this\.actor\.type, this\.actor\.system\?\.settings\)\) this\.variantOpen = true;/);
+  assert.doesNotMatch(body, /update\(/);
+  assert.doesNotMatch(main, /CreateHelper\.Set\w+Variant\(/, "the sheet must not change the actor's settings");
 });

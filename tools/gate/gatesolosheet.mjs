@@ -2,7 +2,7 @@
  * Solo sheet gate (#2497, #2498), in Foundry as a Gamemaster:
  *   await (await import(`/wodx-gate/gatesolosheet.mjs?${Date.now()}`)).run()
  * Makes its own Vampire with no sheet variant, as a solo arrival does. Opening its sheet must not open the system's
- * "which kind of sheet" window, twice over, and the sheet takes the plain line. On the Core page an Ability's dots go
+ * "which kind of sheet" window, twice over, and the actor is left as it was. On the Core page an Ability's dots go
  * down to 0 and up to the dot clicked, for a book Ability and for a secondary one. Deletes what it made.
  * Result: Data/wodx-gate/gatesolosheet-result.json.
  */
@@ -30,14 +30,13 @@ export async function run() {
   const actor = await Actor.create({ name: NAME, type: "Vampire" });
   const before = String(actor.system?.settings?.variant ?? "");
 
-  await step("a new Vampire with no variant: opening its sheet asks nothing, and the sheet takes the plain line", async () => {
+  await step("a new Vampire with no variant: opening its sheet asks nothing and changes nothing", async () => {
     const s = await open(actor);
-    await until(() => actor.system.settings.variant === "general", 5000);
-    await sleep(800);
+    await sleep(1500);
     const asked = variantWindows().length;
-    ok("a new Vampire with no variant: opening its sheet asks nothing, and the sheet takes the plain line",
-      before === "" && asked === 0 && actor.system.settings.variant === "general" && actor.system.settings.hasbloodpool === true && actor.system.settings.haspath === true,
-      { before, asked, variant: actor.system.settings.variant, hasbloodpool: actor.system.settings.hasbloodpool, haspath: actor.system.settings.haspath, sheet: s.constructor.name });
+    ok("a new Vampire with no variant: opening its sheet asks nothing and changes nothing",
+      before === "" && asked === 0 && !!el(s)?.querySelector(".tab.core") && String(actor.system.settings.variant ?? "") === "",
+      { before, asked, variant: actor.system.settings.variant, sheet: s.constructor.name });
     await s.close();
   });
   await step("opened again, the sheet still asks nothing", async () => {
@@ -59,20 +58,26 @@ export async function run() {
     await click(2); const three = await until(() => val() === 3, 3000);
     ok("Core page: a book Ability's first dot takes it from 3 to 1, then to 0; the third dot sets 3", one && zero && three, { key, one, zero, three, now: val() });
   });
-  await step("Core page: a secondary Ability's first dot takes it from 3 to 1, then to 0", async () => {
-    // A secondary row shows only for a name the sheet lists: Archery on the Dark Ages Kindred sheet
+  await step("Core page: a secondary Ability added by its dots goes from 3 to 1, then to 0", async () => {
+    // A secondary row shows only for a name the sheet lists: Archery on the Dark Ages Kindred sheet, added as a player does
     await actor.setFlag("wodx-sheets", "sheet", "kindredDA");
-    const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Archery", type: "Trait", system: { type: "wod.types.skillsecondability", value: 3, max: 5 } }]);
-    const sel = i => `.tab.core .resource-value-step[data-itemid='${item.id}'][data-index='${i}']`;
-    const shown = await until(() => el(actor.sheet)?.querySelector(sel(0)), 5000);
-    const val = () => Number(actor.items.get(item.id)?.system?.value);
+    await actor.sheet.render(true);
+    const add = "[data-add-ability='Archery'] .wodx-dot[data-i='3']";
+    const addRow = await until(() => el(actor.sheet)?.querySelector(`.tab.core ${add}`), 6000);
+    if ( addRow ) el(actor.sheet).querySelector(`.tab.core ${add}`).click();
+    const made = await until(() => actor.items.find(i => i.name === "Archery")?.system?.value === 3, 5000);
+    const item = actor.items.find(i => i.name === "Archery");
+    const sel = i => `.tab.core .resource-value-step[data-itemid='${item?.id}'][data-index='${i}']`;
+    const shown = !!item && await until(() => el(actor.sheet)?.querySelector(sel(0)), 6000);
+    const val = () => Number(actor.items.get(item?.id)?.system?.value);
     let one = false, zero = false;
     if ( shown ) {
       el(actor.sheet).querySelector(sel(0)).click(); one = await until(() => val() === 1, 3000);
       await until(() => el(actor.sheet)?.querySelector(sel(0)));
       el(actor.sheet).querySelector(sel(0)).click(); zero = await until(() => val() === 0, 3000);
     }
-    ok("Core page: a secondary Ability's first dot takes it from 3 to 1, then to 0", shown && one && zero, { shown: !!shown, one, zero, now: val() });
+    ok("Core page: a secondary Ability added by its dots goes from 3 to 1, then to 0", shown && one && zero,
+      { addRow: !!addRow, made, shown: !!shown, one, zero, now: val(), wodx: actor.sheet.wodxId ?? null });
   });
 
   try { await actor.sheet.close(); } catch (e) { R.errors.push(e.message); }

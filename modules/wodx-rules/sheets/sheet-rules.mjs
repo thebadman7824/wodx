@@ -260,8 +260,8 @@ export function track(perm = 0, temp = 0, max = 10) {
 export const dots = (v, max = 5) => Array.from({ length: max }, (_, k) => ({ i: k + 1, on: k < Number(v) }));
 /**
  * #2498: the system asks which kind of sheet to use (its variant window) each time a sheet opens while the actor's
- * settings.variant is empty. WoDX never asks: a WoDX sheet of these lines takes the system's first choice, "general"
- * (the plain line), when its owner opens it. A line that needs a real choice (a Fera's breed) is not listed.
+ * settings.variant is empty. WoDX never asks: a WoDX sheet of these lines marks the window as already open. The value
+ * is the system's first choice, "general" (the plain line). A line that needs a real choice (a Fera's breed) is not listed.
  */
 export const VARIANT_DEFAULTS = Object.freeze({ Vampire: "general", Mortal: "general", Wraith: "general", Changeling: "general" });
 /** The variant to set for an actor of this type with these settings, or null when none is needed. */

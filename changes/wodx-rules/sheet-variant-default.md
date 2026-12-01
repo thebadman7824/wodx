@@ -1,4 +1,4 @@
 ---
 bump: patch
 ---
-Sheet rules: defaultVariant and VARIANT_DEFAULTS give the plain line ("general") to a Vampire, Mortal, Wraith or Changeling with no sheet variant, so the WoDX sheet never shows the system's sheet-type window (#2498, B8281).
+Sheet rules: defaultVariant and VARIANT_DEFAULTS name the lines (Vampire, Mortal, Wraith, Changeling) whose empty sheet variant makes the system ask, so the WoDX sheet never shows the system's sheet-type window (#2498, B8281).
