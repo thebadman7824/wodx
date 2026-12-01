@@ -361,6 +361,16 @@ print("ok")`;
   assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 600000}), /ok/);
 });
 
+test("mapgen: the twelve base building types (no built years) get floors maps, with an index", {skip}, () => {
+  const out = mkdtempSync(join(tmpdir(), "wodx-basefloors-"));
+  const base = ["byre-house", "barn", "coop", "cottage", "smithy", "tavern", "chapel", "townhouse", "workshop", "bakehouse", "storehouse", "guardhouse"];
+  for ( const tk of base ) {
+    const r = run([join(gen, "ddsite.py"), "--kind", "floors", "--type", tk, "--seed", "7", "--assets", ASSETS, "--out", out], out);
+    assert.match(r, /levels: ground/, tk);
+  }
+  assert.equal(readdirSync(out).filter(f => f.endsWith("-levels.json")).length, base.length);
+});
+
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */
 
 test("mapgen: the later ages' sixteen building types furnish in every facing, with every door and window on a wall", {skip: skip || (!existsSync(NEW_ASSETS) && "needs the new asset list")}, () => {

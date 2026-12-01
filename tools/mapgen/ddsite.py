@@ -503,7 +503,8 @@ def building_site(seed, name, tk):
     st.region("road", "Road", road, "street", area="street")
     st.svg.append(f'<polygon points="{pl(road)}" fill="#b3aa98"/>')
     era = tdef.get("era") or "dark-ages"
-    if tdef["built"][1] >= 1950 and tdef["built"][0] >= 1900:      # a car park beside the way in
+    built = tdef.get("built") or (0, 0)                        # the 12 base types in buildings.py carry no built years
+    if built[1] >= 1950 and built[0] >= 1900:                     # a car park beside the way in
         px = fx + 3 if fx < st.cols / 2 else fx - 3 - 12
         lot = [(px, y0 + h + 2), (px + 12, y0 + h + 2), (px + 12, road_y), (px, road_y)]
         if all(0 <= q[0] <= st.cols for q in lot) and st.clear_of(lot, .5):
