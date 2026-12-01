@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-01T19:45:05.560Z by tools/autonomy/status.mjs. Content hash 4f3056154408cb83.
+Generated 2026-12-01T20:00:06.115Z by tools/autonomy/status.mjs. Content hash a312a15ab4168bec.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 4183 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 1082 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 1084 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 1084 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 4198 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 1097 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 1099 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 1099 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -32,13 +32,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2733 | no | failure | none | failure |  |
 - Open PC jobs: 7, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 155.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 156 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
 
 ## Sources
-- alerts: read, sha256 927c59bdb32cbd32
+- alerts: read, sha256 b2e8710563d6f556
 - intake: read, sha256 06e945acd2ca0bbf
 - jobs: read, sha256 cf632260a01bc983
 - manifest: read, sha256 96e966e26470e893
