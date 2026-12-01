@@ -1,0 +1,15 @@
+✔ a per-unit Gift cost counts no Rage from its unit (Gift of Salt, Semblance, Gate of the Moon) (4.2813ms)
+✔ Gift difficulties from the target's traits: t: sums, tMax and tMin (0.4989ms)
+✔ every W20 Gift difficulty code reads to a number with a full target, or is var/gauntlet/opposed (0.5018ms)
+✔ V20 Discipline difficulties set by the target's traits read with Fortitude and Self-Control or Instinct (0.2408ms)
+✔ every V20 power the game lists is in the Dark Ages library by name or in the V20 library (B3746) (1.5736ms)
+✔ V20 entries are well formed: level, cost, duration, pool, page and text (B3746) (0.5886ms)
+✔ later eras use the V20 powers in place of the Dark Ages ones at the same level; the Dark Ages keeps its own (B3746) (10.794ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.7642

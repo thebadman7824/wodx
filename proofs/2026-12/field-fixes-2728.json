@@ -1,0 +1,252 @@
+{
+ "schema": 1,
+ "class": "repo-change",
+ "tier": "AMBER",
+ "plan": "field-fixes",
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "result": "pass",
+ "id": "field-fixes-2728",
+ "started": "2026-11-30T20:55:47Z",
+ "ended": "2026-12-01T00:37:03Z",
+ "commit": "566700a79260df57c3d30d43233390c55b857490",
+ "base": "5d58a080e741d4fe6b4f412603ea06945e268d87",
+ "inputs": [
+  {
+   "path": "D:/WoDX/audit/table-fields-2026-11-30/hand-check.tsv",
+   "sha256": "5d1ee09eac2563734caa3110f66f10f6900f8e29a42e4248e920d150ec4c6280"
+  },
+  {
+   "path": "D:/WoDX/audit/table-fields-2026-11-30/hand-check-review.tsv",
+   "sha256": "03f0e2a533226b4ad6130a220fe734550b7bac63b1995886e74034e28f607a2e"
+  },
+  {
+   "path": "D:/WoDX/audit/drafts/plan-field-fixes-2.md",
+   "sha256": "d93ea7c49f3ff146a0ff131f33bf12309140bb5ea0991bc8c8245f4d790c7653"
+  },
+  {
+   "path": "D:/WoDX/audit/drafts/plan-field-fixes-2-review.md",
+   "sha256": "225f536b02d5ebb65c2871690e2d6b06f61e7649216eda692bd0476ef8c3a6c2"
+  },
+  {
+   "path": "D:/WoDX/audit/table-fields-2026-11-30/compare-after-fix2/results.tsv",
+   "sha256": "f92b821dd566699b234fae4cb64a442b7abc59210ad51ba042642494c59e535f"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "modules/wodx-actions/data/gifts-w20.json",
+   "sha256": "a231d7a1863a092f2c0af30493cae24e45c586f82c2063e3fdbad0a8f1ac1a6a"
+  },
+  {
+   "path": "modules/wodx-actions/data/disciplines-v20.json",
+   "sha256": "744513beb251e448e289f3bbaab6e61310a1b29497a47e47c02d05c25789a807"
+  },
+  {
+   "path": "modules/wodx-rules/actions/garou-rules.js",
+   "sha256": "559a980e8854e61baa7efcfee317b5719bde4053d62ac3e116285e2a57d09057"
+  },
+  {
+   "path": "modules/wodx-actions/scripts/book-rituals.js",
+   "sha256": "1b088a66ec1e8c5dd34bb44f3ea0bc55a53666a329e7465eb7d945207e1ba3e4"
+  },
+  {
+   "path": "tools/harness/field-audit-fixes.test.mjs",
+   "sha256": "03172c382a3bbfeb85408e0e73e1356b12c86521b374e3a4b784b8971baaf926"
+  },
+  {
+   "path": "docs/reviews/claude-field-fixes-2.jsonl",
+   "sha256": "79b64deee533c485742991cf59bc4ca6eec1131a9bfada92aac8a7cc50835f02"
+  }
+ ],
+ "checks": [
+  {
+   "name": "tests",
+   "command": "node --test field-audit-fixes.test.mjs v20-disciplines.test.mjs (in tools/harness)",
+   "exit": 0,
+   "log": "proofs/2026-12/logs/field-fixes-2728/tests.log",
+   "logSha256": "eb3b86e26bfe9deff0d5bf9142eb906c06089f30032138f62ebde05b393f6dd0"
+  },
+  {
+   "name": "merge-rules",
+   "command": "node tools/release/merge-rules.mjs --base origin/main",
+   "exit": 0,
+   "log": "proofs/2026-12/logs/field-fixes-2728/merge-rules.log",
+   "logSha256": "0a1dd152a5540f6e866e7501d73dc788609b557c48665a86918ecfed7e495123"
+  }
+ ],
+ "pagesOpened": [
+  {
+   "book": "v20",
+   "page": 156,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 180,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 197,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 225,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 246,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 462,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 479,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 480,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 481,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "v20",
+   "page": 484,
+   "bookSha256": "5b0d29fee3a126cfda47919f5e020a427b2b186518423166f5c50723e4415c4c"
+  },
+  {
+   "book": "w20",
+   "page": 155,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 161,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 164,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 165,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 168,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 174,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 175,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 180,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 181,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 182,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 184,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 186,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 188,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 196,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 198,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 200,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 206,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 207,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  },
+  {
+   "book": "w20",
+   "page": 221,
+   "bookSha256": "981be6a43cfc5dfc1d962056f1aa8e6bdd60b6c848640481786365b8f3fbf92c"
+  }
+ ],
+ "claims": [
+  {
+   "text": "PR #2728 merged through the merge train at d3493c9b (merge commit 566700a7) on 2026-12-01T00:37:03Z, after CI, the PC gates and the book gates passed",
+   "label": "verified",
+   "source": "https://github.com/thebadman7824/wodx/pull/2728"
+  },
+  {
+   "text": "7 tests pass and 0 fail on main with both fixes in",
+   "label": "verified",
+   "source": "proofs/2026-12/logs/field-fixes-2728/tests.log"
+  },
+  {
+   "text": "the field compare after the fix changed only the planned rows",
+   "label": "verified",
+   "source": "D:/WoDX/audit/table-fields-2026-11-30/compare-after-fix2/results.tsv"
+  },
+  {
+   "text": "a second reader re-read every flagged row: 5 labels changed, no call reversed",
+   "label": "verified",
+   "source": "D:/WoDX/audit/table-fields-2026-11-30/hand-check-review.tsv"
+  },
+  {
+   "text": "Clenched Jaw's pool change was dropped with Ben's OK",
+   "label": "verified",
+   "source": "cmsg_01KdbQ42xdsXoiatTz7WdKcLBnUsBQaveuwqQKmDZP3y8u"
+  }
+ ],
+ "report": "PR #2728 merged at d3493c9b [V] the PR page\nTests: 7 pass, 0 fail [V] tests.log\nMerge rules exit 0 [V] merge-rules.log\n29 book pages opened [V] hand-check.tsv\nSecond reader: 5 labels changed, 0 calls reversed [V] hand-check-review.tsv"
+}
