@@ -157,7 +157,7 @@
    "use": "church",
    "roof": true,
    "type": "chapel",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "the-monks-cell",
@@ -171,7 +171,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   }
  ],
  "rooms": [
@@ -435,7 +435,45 @@
     2.5,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-far-shrine"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-east-road",
+   "to": null,
+   "rect": [
+    2.6,
+    3.3,
+    1.4,
+    1.4
+   ],
+   "added": "x02"
+  },
+  {
+   "kind": "exit",
+   "name": "to-valley",
+   "to": "valley",
+   "rect": [
+    0.0,
+    18.5,
+    1.4,
+    3.0
+   ],
+   "added": "x09",
+   "arrive": "from-far-shrine"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-valley",
+   "to": null,
+   "rect": [
+    2.5,
+    19.3,
+    1.4,
+    1.4
+   ],
+   "added": "x09"
   }
  ],
  "eras": [

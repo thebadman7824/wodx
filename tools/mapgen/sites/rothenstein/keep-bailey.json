@@ -1184,7 +1184,7 @@
    "use": "home",
    "roof": true,
    "type": "keep",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b02",
@@ -1198,7 +1198,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b03",
@@ -1212,7 +1212,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b04",
@@ -1226,7 +1226,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b05",
@@ -1240,7 +1240,7 @@
    "use": "home",
    "roof": true,
    "type": "chapel",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b06",
@@ -1254,7 +1254,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b07",
@@ -1268,7 +1268,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b08",
@@ -1282,7 +1282,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b09",
@@ -1296,7 +1296,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b10",
@@ -1310,7 +1310,7 @@
    "use": "home",
    "roof": true,
    "type": "barracks",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b11",
@@ -1324,7 +1324,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   }
  ],
  "rooms": [],

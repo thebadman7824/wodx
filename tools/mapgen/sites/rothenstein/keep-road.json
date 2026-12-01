@@ -239,7 +239,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [],

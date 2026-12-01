@@ -442,7 +442,7 @@ print("ok", n)`;
 const SCENES = process.env.WODX_SCENES_EXPORT ?? "/mnt/project-files/maps-ref/scenes-export";
 test("mapgen: the Rothenstein site plans are what the migration writes from the blueprints and the desks, every one keeps the rules, and the Umbra exits sit apart in the sidecar (B8260)", {skip: (!py && "needs Python 3") || (!existsSync(SCENES) && "needs the 15 Nov scene export")}, () => {
   const sites = join(gen, "sites", "rothenstein");
-  assert.match(run([join(gen, "migrate_rothenstein.py"), SCENES, join(sites, "bookcheck.json"), "--check"], gen), /63 plans checked, 248 Umbra exits recovered, 186 exits paired, 12 left for the desk/);
+  assert.match(run([join(gen, "migrate_rothenstein.py"), SCENES, join(sites, "bookcheck.json"), "--check"], gen), /63 plans checked, 248 Umbra exits recovered, 207 exits paired, 0 left for the desk/);
   const code = `
 import sys, json, glob
 sys.path.insert(0, ${JSON.stringify(gen)})
@@ -457,6 +457,39 @@ for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
     assert not any(e.get("layer") for e in sc["exits"]), s["id"]
 print("ok", n, typed, hand, layer)`;
   assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /ok 63 28 3 248/);
+});
+
+test("mapgen: every Rothenstein street building fits its outline facing the nearest road or Ben's pick, every way out lands and has a way back (B8270-B8272)", {skip: !py && "needs Python 3"}, () => {
+  const sites = join(gen, "sites", "rothenstein");
+  const code = `
+import sys, json, glob, collections
+sys.path.insert(0, ${JSON.stringify(gen)})
+import ddcore as C, buildings as B, eratypes, cddatypes, firstgroup, medtypes, ddsite, fit as FT, sitelinks as SL
+C.init(3, ${JSON.stringify(ASSETS)})
+T = dict(B.TYPES); T.update(ddsite.CASTLE)
+plans = {}
+for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
+    s = json.load(open(f, encoding="utf-8"))
+    if s.get("format") == "wodx-site": plans[s["id"]] = s
+fronts = json.load(open(${JSON.stringify(sites)} + "/fronts.json", encoding="utf-8"))
+n = ruled = left = 0
+for s in plans.values():
+    for b in s.get("buildings", []):
+        f = FT.front(s, b)
+        assert b["facing"] == (f or fronts["facing"][s["id"]][b["id"]]), (s["id"], b["id"])
+        ruled += f is not None
+        bl, out = FT.building(b, T)
+        assert abs(bl.w - b["rect"][2]) < 1e-6 and abs(bl.h - b["rect"][3]) < 1e-6, (s["id"], b["id"])
+        assert not out or b.get("fit"), (s["id"], b["id"], out)
+        n += 1; left += bool(out)
+bad = [(p, e["name"]) for p, s in plans.items() for e in s["exits"] if e["kind"] == "exit" and not e.get("off_map") and not e.get("arrive")]
+print("ok", n, ruled, left, bad, SL.returns(plans))
+try:
+    FT.fit(T["cottage"], 1.2, 1.2); print("no stop")
+except SystemExit as e: print("stops:", e)`;
+  const r = execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000});
+  assert.match(r, /ok 109 79 4 \[\] \[\]/);
+  assert.match(r, /stops: .*under 1.5/);
 });
 
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */

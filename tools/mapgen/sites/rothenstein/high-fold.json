@@ -156,7 +156,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [
@@ -416,7 +416,20 @@
     6.5,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-high-fold"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-high-woods",
+   "to": null,
+   "rect": [
+    2.6,
+    7.3,
+    1.4,
+    1.4
+   ],
+   "added": "x03"
   }
  ],
  "eras": [

@@ -1,0 +1,64 @@
+{
+ "desk": "https://claude.ai/artifact/GcLCiUJXff3ypdWFJtAHLH",
+ "decided": "2026-12-01T04:12:02Z",
+ "by": "Ben in the thread 04:12Z: I approve all your recommendations for both desks.",
+ "rule": "Ben 1 Dec 03:39Z: each street building's front faces the nearest road or path; these are the buildings that rule cannot settle",
+ "facing": {
+  "keep-ward": {
+   "b01": "S",
+   "b02": "S",
+   "b03": "E",
+   "b04": "S",
+   "b05": "S"
+  },
+  "lt-church": {
+   "b02": "S",
+   "b05": "S"
+  },
+  "lt-crafts": {
+   "the-smithy": "S",
+   "the-stables": "S",
+   "the-weiss-cooperage": "W",
+   "the-weavers-hall": "E",
+   "the-shuttered-house": "E",
+   "the-dyers-workshop": "N",
+   "the-brewhouse": "W",
+   "cottage-west": "E",
+   "cottage-middle": "E",
+   "cottage-east": "E"
+  },
+  "lt-market": {
+   "inn-at-the-crossing": "E",
+   "inn-stables": "S",
+   "bakery": "E",
+   "richter-graff-s-house": "W",
+   "master-voss-apothecary": "S",
+   "barber-surgeon": "N",
+   "butcher-s-shop": "E",
+   "smokehouse": "E",
+   "general-store": "W",
+   "hatter-and-glover": "W",
+   "lame-ox-tavern": "N",
+   "house-by-the-tavern": "N",
+   "chandler-s-house": "N"
+  }
+ },
+ "leave_out": [
+  {
+   "plan": "dolany",
+   "building": "b02"
+  },
+  {
+   "plan": "lt-market",
+   "building": "house-by-the-tavern"
+  },
+  {
+   "plan": "lt-westgate",
+   "building": "b05"
+  },
+  {
+   "plan": "river-road",
+   "building": "b01"
+  }
+ ]
+}

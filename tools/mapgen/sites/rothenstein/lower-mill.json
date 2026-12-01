@@ -120,7 +120,7 @@
    "use": "mill",
    "roof": true,
    "type": "watermill",
-   "facing": "S"
+   "facing": "N"
   }
  ],
  "rooms": [],
@@ -308,7 +308,8 @@
     1,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-lower-mill"
   },
   {
    "kind": "exit",
@@ -319,7 +320,20 @@
     1.5,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-lower-mill"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-lt-crafts",
+   "to": null,
+   "rect": [
+    44.0,
+    1.8,
+    1.4,
+    1.4
+   ],
+   "added": "x05"
   }
  ],
  "eras": [

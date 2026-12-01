@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import siteplan as SP  # noqa: E402
 import sitelinks as SL  # noqa: E402
+import fit as FT  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 BLUE = os.path.join(ROOT, "tools", "blueprint")
@@ -62,7 +63,7 @@ def umbra_exits(scene_path, plan):
     return out
 
 
-def migrate(pid, bp_path, scenes, inv, types, book, check):
+def migrate(pid, bp_path, scenes, inv, types, book, check, fronts):
     bp = json.load(open(bp_path, encoding="utf-8"))
     s = SP.from_blueprint(bp)
     picks = types.get(pid, {})
@@ -83,8 +84,76 @@ def migrate(pid, bp_path, scenes, inv, types, book, check):
     if pid in book["filler"]:
         bk["filler"] = sorted(x["id"] for x in check["maps"][pid]["plan_names"] if x["state"] == "not in book")
     if any(bk.values()): s["book"] = bk
+    for b in s.get("buildings", []):                   # B8271: the front faces the nearest road or path, else the desk
+        f = FT.front(s, b) or fronts["facing"].get(pid, {}).get(b["id"])
+        if f is None: raise SystemExit(f"{pid}: building {b['id']} has no road to face and no pick on the Building Fronts desk")
+        b["facing"] = f
+        if {"plan": pid, "building": b["id"]} in fronts["leave_out"]: b["fit"] = "leave out what will not fit"
     s["migrated"] = {"step": "B8260", "from": f"tools/blueprint/plans/rothenstein/{pid}.json", "sha256": sha(bp_path)}
     return s
+
+
+EDGE_RECT = {"north": lambda W, H, L: ([W / 2 - L / 2, 0.0, L, 1.4], [W / 2 - .7, 2.5, 1.4, 1.4]),
+             "south": lambda W, H, L: ([W / 2 - L / 2, H - 1.4, L, 1.4], [W / 2 - .7, H - 3.9, 1.4, 1.4]),
+             "west": lambda W, H, L: ([0.0, H / 2 - L / 2, 1.4, L], [2.5, H / 2 - .7, 1.4, 1.4]),
+             "east": lambda W, H, L: ([W - 1.4, H / 2 - L / 2, 1.4, L], [W - 3.9, H / 2 - .7, 1.4, 1.4])}
+
+
+def _overlap(a, b):
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+
+
+def ways_back(built, ways):
+    """B8272: the ways back Ben picked on the Map Ways Back desk. On the map a way leads to, an arrival from the map it
+    comes from and a way back to it, at the middle of the edge he picked; the same on each Umbra layer where the way
+    out has an Umbra twin and the map has that layer. The run stops if the new way would sit on another."""
+    for w in ways:
+        s = built[w["to"]]
+        W, H = s["cells"]
+        src = [e for e in built[w["from"]]["exits"] if e["kind"] == "exit" and e.get("to") == w["to"]]
+        if not src: raise SystemExit(f"{w['id']}: {w['from']} has no way to {w['to']}")
+        layers = [None] + sorted({e["layer"] for e in src if e.get("layer") and e["layer"] in s.get("layers", [])})
+        ex, ar = EDGE_RECT[w["edge"]](W, H, 3.0)
+        # the middle of the edge, or where another way already holds it, the nearest free stretch of the same edge
+        # (one square clear of every other way), checked on the contact sheet like the rest
+        along = 1 if w["edge"] in ("west", "east") else 0
+        pad = lambda r: [r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2]
+        taken = [pad(e["rect"]) for e in s["exits"] if not e.get("layer")]
+        for k in range(0, 2 * int(max(W, H))):
+            d = (k + 1) // 2 * (1 if k % 2 else -1) * .5
+            ex2, ar2 = list(ex), list(ar)
+            ex2[along] += d; ar2[along] += d
+            if ex2[along] < 0 or ex2[along] + ex2[along + 2] > (H if along else W): continue
+            if not any(_overlap(t, ex2) or _overlap(t, ar2) for t in taken): break
+        else: raise SystemExit(f"{w['id']}: no free stretch on {w['to']}'s {w['edge']} edge for the way back")
+        if d: print(f"{w['id']}: the middle of {w['to']}'s {w['edge']} edge is taken; the way back sits {abs(d):g} squares {'south' if along and d > 0 else 'north' if along else 'east' if d > 0 else 'west'} of it")
+        ex, ar = ex2, ar2
+        for layer in layers:
+            for e in ({"kind": "exit", "name": f"to-{w['from']}", "to": w["from"], "rect": list(ex)},
+                      {"kind": "arrive", "name": f"from-{w['from']}", "to": None, "rect": list(ar)}):
+                if any(x["kind"] == e["kind"] and x["name"] == e["name"] and x.get("layer") == layer for x in s["exits"]):
+                    raise SystemExit(f"{w['id']}: {w['to']} already has {e['name']}")
+                if layer: e["layer"] = layer
+                e["added"] = w["id"]
+                s["exits"].append(e)
+        # the way back lands beside the way out it answers, one square in from it, as the old scenes placed arrivals
+        f = built[w["from"]]
+        FW, FH = f["cells"]
+        for o in src:
+            x, y, ow, oh = o["rect"]
+            if x <= .01: r = [x + ow + 1.1, y + oh / 2 - .7]
+            elif x + ow >= FW - .01: r = [x - 2.5, y + oh / 2 - .7]
+            elif y <= .01: r = [x + ow / 2 - .7, y + oh + 1.1]
+            elif y + oh >= FH - .01: r = [x + ow / 2 - .7, y - 2.5]
+            else:                                       # a way set inside the map (the valley's): beside it, toward the middle
+                cx, cy = x + ow / 2 - FW / 2, y + oh / 2 - FH / 2
+                if abs(cx) >= abs(cy): r = [x - 2.5, y + oh / 2 - .7] if cx > 0 else [x + ow + 1.1, y + oh / 2 - .7]
+                else: r = [x + ow / 2 - .7, y - 2.5] if cy > 0 else [x + ow / 2 - .7, y + oh + 1.1]
+            name = f"from-{w['to']}"
+            if any(a["kind"] == "arrive" and a["name"] == name and a.get("layer") == o.get("layer") for a in f["exits"]): continue
+            a = {"kind": "arrive", "name": name, "to": None, "rect": [round(r[0], 3), round(r[1], 3), 1.4, 1.4], "added": w["id"]}
+            if o.get("layer"): a["layer"] = o["layer"]
+            f["exits"].append(a)
 
 
 def load_desks(check):
@@ -111,6 +180,8 @@ def main(argv):
     scenes, check_path, only_check = argv[0], argv[1], "--check" in argv
     check = json.load(open(check_path, encoding="utf-8"))
     types, book = load_desks(check)
+    fronts = json.load(open(os.path.join(OUT, "fronts.json"), encoding="utf-8"))
+    ways = json.load(open(os.path.join(OUT, "waysback.json"), encoding="utf-8"))["ways"]
     inv = {m["id"]: m for m in json.load(open(os.path.join(BLUE, "inventory.json"), encoding="utf-8"))["maps"]}
     plans = os.path.join(BLUE, "plans", "rothenstein")
     all_types = SP._types()
@@ -118,13 +189,19 @@ def main(argv):
     for f in sorted(os.listdir(plans)):
         if not f.endswith(".json"): continue
         pid = f[:-5]
-        built[pid] = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check)
+        built[pid] = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check, fronts)
+    ways_back(built, ways)
     left = SL.pair_exits(built)                        # B8263: where every exit lands
     for pid, s in built.items():
         f = pid + ".json"
         probs = SP.check(s, all_types)
         if probs: raise SystemExit(f"{pid}: " + "; ".join(probs))
-        back = SP.to_blueprint(s)                         # only the blueprint's own keys come back
+        orig = json.load(open(os.path.join(plans, f), encoding="utf-8"))
+        was = {b["id"]: b.get("facing") for b in orig.get("buildings", [])}
+        s0 = copy.deepcopy(s)                             # the desks' changes undone, to check nothing else moved
+        for b in s0.get("buildings", []): b["facing"] = was[b["id"]]; b.pop("fit", None)
+        s0["exits"] = [e for e in s0.get("exits", []) if "added" not in e]
+        back = SP.to_blueprint(s0)                        # only the blueprint's own keys come back
         back["exits"] = [{k: v for k, v in e.items() if k not in ("arrive", "off_map")} for e in back.get("exits", []) if "layer" not in e]
         if not back["exits"] and "exits" not in json.load(open(os.path.join(plans, f), encoding="utf-8")): back.pop("exits")
         if back != json.load(open(os.path.join(plans, f), encoding="utf-8")): raise SystemExit(f"{pid}: the plan does not come back whole")

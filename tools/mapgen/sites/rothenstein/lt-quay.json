@@ -1616,7 +1616,7 @@
    "use": "store",
    "roof": true,
    "type": "storehouse",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b02",
@@ -1658,7 +1658,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b05",
@@ -1672,7 +1672,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b06",
@@ -1700,7 +1700,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b08",
@@ -1714,7 +1714,7 @@
    "use": "mill",
    "roof": true,
    "type": "watermill",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b09",
@@ -1728,7 +1728,7 @@
    "use": "tannery",
    "roof": true,
    "type": "workshop",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b10",
@@ -1742,7 +1742,7 @@
    "use": "guardhall",
    "roof": true,
    "type": "guardhouse",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b11",
@@ -1756,7 +1756,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   }
  ],
  "rooms": [

@@ -1590,7 +1590,7 @@
    "use": "",
    "roof": true,
    "type": "workshop",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "the-weavers-hall",
@@ -1604,7 +1604,7 @@
    "use": "",
    "roof": true,
    "type": "workshop",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "the-shuttered-house",
@@ -1618,7 +1618,7 @@
    "use": "",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "the-dyers-workshop",
@@ -1632,7 +1632,7 @@
    "use": "",
    "roof": true,
    "type": "workshop",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "the-brewhouse",
@@ -1646,7 +1646,7 @@
    "use": "",
    "roof": true,
    "type": "workshop",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "cottage-west",
@@ -1660,7 +1660,7 @@
    "use": "",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "cottage-middle",
@@ -1674,7 +1674,7 @@
    "use": "",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "cottage-east",
@@ -1688,7 +1688,7 @@
    "use": "",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   }
  ],
  "rooms": [
@@ -6473,6 +6473,31 @@
     1.4
    ],
    "layer": "penumbra"
+  },
+  {
+   "kind": "exit",
+   "name": "to-lower-mill",
+   "to": "lower-mill",
+   "rect": [
+    64.6,
+    23.5,
+    1.4,
+    3.0
+   ],
+   "added": "x05",
+   "arrive": "from-lt-crafts"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-lower-mill",
+   "to": null,
+   "rect": [
+    62.1,
+    24.3,
+    1.4,
+    1.4
+   ],
+   "added": "x05"
   }
  ],
  "eras": [
