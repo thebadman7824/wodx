@@ -23,6 +23,10 @@ def fit(t, W, H):
     """A copy of type t (a buildings.TYPES entry, drawn facing south) fitted to an outline W x H squares."""
     w, h = t["size"]
     if W <= 0 or H <= 0: raise SystemExit(f"{t['label']}: outline {W} x {H} is empty")
+    if abs(W - w) < 1e-6 and abs(H - h) < 1e-6 and t.get("chronicle"):
+        # a type made to one plan's own measure (rothtypes) is that plan's walls already: nothing moves, nothing snaps
+        out = copy.deepcopy(t); out["fitted"] = {"from": list(t["size"]), "to": [W, H]}
+        return out
     sx, sy = W / w, H / h
 
     def fx(x):
@@ -72,6 +76,9 @@ def fit(t, W, H):
             if hi - lo < 2 * EDGE: raise SystemExit(f"{t['label']}: the wall for a {kind} at ({x}, {y}) is too short fitted to {W} x {H}")
         ops.append((kind, X, Y, along))
     out["openings"] = ops
+    if t.get("outline"): out["outline"] = [(fx(x), fy(y)) for x, y in t["outline"]]   # a building that is not a box
+    if t.get("parts"):
+        out["parts"] = [(fx(x), fy(y), fx(x + pw) - fx(x), fy(y + ph) - fy(y)) for x, y, pw, ph in t["parts"]]
     out["size"] = (W, H)
     out["fitted"] = {"from": list(t["size"]), "to": [W, H]}
     return out

@@ -351,7 +351,7 @@
   {
    "x": 14.0,
    "y": 10.5,
-   "text": "GM: Father Ludovic's presbytery...."
+   "text": "GM: Father Ludovic's presbytery. Ludovic is old, tired and kind, and spends the night in the church. Trespassers usually find the house empty."
   }
  ],
  "exits": [],
@@ -414,5 +414,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-ludovic.json",
   "sha256": "c983bb20c38e404cb4131e96f3c88048e9479352bd3193d9b33aba81290f472c"
- }
+ },
+ "building": "b10"
 }

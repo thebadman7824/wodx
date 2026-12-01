@@ -486,5 +486,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-scriptorium.json",
   "sha256": "877eec5399071485275c23cf3021964d677d4802546932d9771cfc41949fd059"
- }
+ },
+ "building": "b09"
 }

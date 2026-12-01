@@ -434,5 +434,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-cooper.json",
   "sha256": "d0a6731cc62819944b5aefb51205baf79332edd8279e4bc82cff74841c9add76"
- }
+ },
+ "building": "the-weiss-cooperage"
 }

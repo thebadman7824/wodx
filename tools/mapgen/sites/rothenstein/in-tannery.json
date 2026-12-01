@@ -304,7 +304,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "lt-crafts",
+ "on": "lt-quay",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-tannery",
@@ -323,5 +323,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-tannery.json",
   "sha256": "ce492a23bc895aa76ce1852a5a241a3331380950d2a6cb8107dcd71feb014257"
- }
+ },
+ "building": "b09"
 }

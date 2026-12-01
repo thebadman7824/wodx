@@ -1,0 +1,146 @@
+{
+ "desk": "https://claude.ai/artifact/Y7mZ6VTUAiPox82srKqq9e",
+ "decided": "2026-12-01T17:44:42Z",
+ "by": "Ben on the Inside Plans desk: all 28 = a (recommended); 'Inside plans desk reviewed.'",
+ "link": {
+  "in-anselm": {
+   "on": "mountain-trail",
+   "building": "b02",
+   "on_was": "high-woods"
+  },
+  "in-bakery": {
+   "on": "lt-market",
+   "building": "bakery",
+   "on_was": "lt-market"
+  },
+  "in-barber": {
+   "on": "lt-market",
+   "building": "barber-surgeon",
+   "on_was": "lt-market"
+  },
+  "in-bogdan": {
+   "on": "keep-ward",
+   "building": "b05",
+   "on_was": "keep-floors"
+  },
+  "in-brewhouse": {
+   "on": "lt-crafts",
+   "building": "the-brewhouse",
+   "on_was": "lt-crafts"
+  },
+  "in-butcher": {
+   "on": "lt-market",
+   "building": "butcher-s-shop",
+   "on_was": "lt-market"
+  },
+  "in-cooper": {
+   "on": "lt-crafts",
+   "building": "the-weiss-cooperage",
+   "on_was": "lt-crafts"
+  },
+  "in-etienne": {
+   "on": "lt-market",
+   "building": "inn-at-the-crossing",
+   "on_was": "lt-market-floors"
+  },
+  "in-gizela": {
+   "on": "lt-church",
+   "building": "b03",
+   "on_was": "lt-church"
+  },
+  "in-graff": {
+   "on": "lt-market",
+   "building": "richter-graff-s-house",
+   "on_was": "lt-market"
+  },
+  "in-inn": {
+   "on": "lt-market",
+   "building": "inn-at-the-crossing",
+   "on_was": "lt-market-floors"
+  },
+  "in-ivo": {
+   "on": "ferry",
+   "building": "b02",
+   "on_was": "ferry"
+  },
+  "in-konrad": {
+   "on": "keep-ward",
+   "building": "b05",
+   "on_was": "keep-floors"
+  },
+  "in-ludovic": {
+   "on": "lt-church",
+   "building": "b10",
+   "on_was": "lt-church"
+  },
+  "in-marta": {
+   "on": "keep-bailey",
+   "building": "b05",
+   "on_was": "keep-ward"
+  },
+  "in-ondrej": {
+   "on": "keep-bailey",
+   "building": "b10",
+   "on_was": "keep-bailey"
+  },
+  "in-scriptorium": {
+   "on": "lt-church",
+   "building": "b09",
+   "on_was": "lt-church"
+  },
+  "in-sieglinde": {
+   "on": "keep-road",
+   "building": "b01",
+   "on_was": "keep-floors"
+  },
+  "in-store": {
+   "on": "lt-market",
+   "building": "general-store",
+   "on_was": "lt-market"
+  },
+  "in-tannery": {
+   "on": "lt-quay",
+   "building": "b09",
+   "on_was": "lt-crafts"
+  },
+  "in-voss": {
+   "on": "lt-market",
+   "building": "master-voss-apothecary",
+   "on_was": "lt-market"
+  },
+  "in-warehouse": {
+   "on": "lt-quay",
+   "building": "b01",
+   "on_was": "lt-quay"
+  },
+  "in-watch": {
+   "on": "lt-quay",
+   "building": "b10",
+   "on_was": "lt-westgate"
+  },
+  "in-watermill": {
+   "on": "lt-quay",
+   "building": "b08",
+   "on_was": "ford"
+  },
+  "in-weaver": {
+   "on": "lt-crafts",
+   "building": "the-weavers-hall",
+   "on_was": "lt-crafts"
+  },
+  "in-yaroslava": {
+   "on": "dolany",
+   "building": "b11",
+   "on_was": "dolany"
+  },
+  "in-zdenka": {
+   "on": "minecamp",
+   "building": "b07",
+   "on_was": "lt-westgate"
+  },
+  "farmhouse": {
+   "hand_drawn": true,
+   "on_was": "river-road"
+  }
+ }
+}

@@ -405,5 +405,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-graff.json",
   "sha256": "ff4abe2e8d9fe431edd5e6c15c91358b4c08ae27316c0b4dd250047171e79df4"
- }
+ },
+ "building": "richter-graff-s-house"
 }

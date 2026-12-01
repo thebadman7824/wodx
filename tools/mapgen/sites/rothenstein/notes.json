@@ -1,5 +1,5 @@
 {
- "by": "Plan v2.1 step 9 (go 1 Dec 2026 00:06Z): full text for the notes the blueprint seeding shortened, from the 15 Nov scene export. 'restore' is the export text unchanged (33 notes with no gendered wording or long dash). 'rewrite' holds neutral rewrites of the other 40 once the Note Rewrites desk passes them.",
+ "by": "Plan v2.1 step 9 (go 1 Dec 2026 00:06Z): full text for the notes the blueprint seeding shortened, from the 15 Nov scene export. 'restore' is the export text unchanged (33 notes with no gendered wording or long dash). 'rewrite' holds neutral rewrites of the other 40, each passed on the Note Rewrites desk (all 40 'use the suggested wording', 1 Dec 2026 17:42Z).",
  "restore": {
   "east-road": [
    {
@@ -252,5 +252,306 @@
    }
   ]
  },
- "rewrite": {}
+ "rewrite": {
+  "dolany": [
+   {
+    "x": 22.6,
+    "y": 18.0,
+    "short": "Baba Yaroslava does not rise for anyone....",
+    "text": "Baba Yaroslava does not rise for anyone, and hears everything from the chair by the hearth."
+   },
+   {
+    "x": 15.2,
+    "y": 32.4,
+    "short": "Marketa's room is as...",
+    "text": "Marketa's room is as Marketa left it: the wedding wreath still on the bed."
+   },
+   {
+    "x": 61.2,
+    "y": 36.0,
+    "short": "Old Vlasta, hedge-witch and midwife....",
+    "text": "Old Vlasta, hedge-witch and midwife, has delivered half the village and laid out the other half, and knows who is lying."
+   },
+   {
+    "x": 54.0,
+    "y": 30.2,
+    "short": "Bohuslav Brezina, the groom's father, waits here for news of...",
+    "text": "Bohuslav Brezina, the groom's father, waits here for news of the missing bride."
+   }
+  ],
+  "ferry": [
+   {
+    "x": 41.0,
+    "y": 12.8,
+    "short": "Under the boards by the bed: letters...",
+    "text": "Under the boards by the bed: letters Ivo has read and sealed again, and a list of who crossed, when."
+   },
+   {
+    "x": 18.8,
+    "y": 14.3,
+    "short": "Hildegard lies here with a lung-fever and a cough. The ferryman leaves...",
+    "text": "Hildegard lies here with a lung-fever and a cough. The ferryman leaves food at the door."
+   }
+  ],
+  "ford": [
+   {
+    "x": 16.6,
+    "y": 10.6,
+    "short": "The mill has no roof left to hide under. By day Wenzel wedges himself into the d",
+    "text": "The mill has no roof left to hide under. By day Wenzel wedges into the dry wheel-pit beneath these boards, with sacking stuffed into every crack."
+   }
+  ],
+  "in-anselm": [
+   {
+    "x": 12.0,
+    "y": 3.5,
+    "short": "GM: A hermitage half a day from town.",
+    "text": "GM: A hermitage half a day from town. Anselm rarely sleeps indoors and watches the road, and will not attack without cause, but knows what a vampire is."
+   }
+  ],
+  "in-barber": [
+   {
+    "x": 14.0,
+    "y": 14.6,
+    "short": "GM: The barber-surgeon's shop....",
+    "text": "GM: The barber-surgeon's shop. The barber sleeps over the parlor and keeps a lock on the mortuary; the cat is a better alarm than any lock."
+   }
+  ],
+  "in-etienne": [
+   {
+    "x": 14.0,
+    "y": 13.5,
+    "short": "GM: A room in the inn above the",
+    "text": "GM: A room in the inn above the tavern. Etienne is a showman and a coward who sleeps by day and sings by night, so the room is empty at dusk."
+   }
+  ],
+  "in-gizela": [
+   {
+    "x": 14.0,
+    "y": 13.0,
+    "short": "GM: The midwife's house, Lower Town.",
+    "text": "GM: The midwife's house, Lower Town. Gizela is a gossip who reports to Ludovic. A stranger in the house at night will be noticed by the neighbors."
+   }
+  ],
+  "in-ivo": [
+   {
+    "x": 10.0,
+    "y": 13.0,
+    "short": "GM: Ivo's river cabin below the town.",
+    "text": "GM: Ivo's river cabin below the town. Ivo is often on the ferry; a hired lad minds the cabin and sleeps lightly."
+   }
+  ],
+  "in-kasimir": [
+   {
+    "x": 14.0,
+    "y": 10.6,
+    "short": "GM: Kasimir's lair, a side drift off",
+    "text": "GM: Kasimir's lair, a side drift off the Silver Adit. The way in is a narrow gallery; Kasimir's two ghoul miners sleep in the flour store."
+   }
+  ],
+  "in-konrad": [
+   {
+    "x": 15.0,
+    "y": 11.4,
+    "short": "GM: Konrad keeps...",
+    "text": "GM: Konrad keeps a private workshop below the keep, and is a charming host. If anyone is caught inside, the charm fails."
+   }
+  ],
+  "in-ludovic": [
+   {
+    "x": 14.0,
+    "y": 10.5,
+    "short": "GM: Father Ludovic's presbytery....",
+    "text": "GM: Father Ludovic's presbytery. Ludovic is old, tired and kind, and spends the night in the church. Trespassers usually find the house empty."
+   }
+  ],
+  "in-marta": [
+   {
+    "x": 14.0,
+    "y": 12.0,
+    "short": "GM: The keep chapel and Marta's cell.",
+    "text": "GM: The keep chapel and Marta's cell. Marta is gentle and observant, and will hear a thief but will not strike first."
+   }
+  ],
+  "in-ondrej": [
+   {
+    "x": 14.0,
+    "y": 10.6,
+    "short": "GM: A company barn used as a barracks.",
+    "text": "GM: A company barn used as a barracks. Ondrej's door is locked and Ondrej sleeps lightly. The soldiers are professionals, not thugs."
+   }
+  ],
+  "in-sieglinde": [
+   {
+    "x": 14.0,
+    "y": 11.4,
+    "short": "GM: Rooms above a draper's shop,",
+    "text": "GM: Rooms above a draper's shop, rented by Sieglinde, who is out at court most nights; a maid keeps the fire."
+   }
+  ],
+  "in-store": [
+   {
+    "x": 14.0,
+    "y": 13.5,
+    "short": "GM: A general store in the Lower Town.",
+    "text": "GM: A general store in the Lower Town. The shopkeeper is a widow and a gossip; a nephew sleeps in the back store and is a deep sleeper."
+   }
+  ],
+  "in-voss": [
+   {
+    "x": 14.0,
+    "y": 10.6,
+    "short": "GM: The back rooms and cellar of the",
+    "text": "GM: The back rooms and cellar of the apothecary's shop (see the Counting-room and Apothecary battlemaps). Voss is in the shop by day and works below at night."
+   }
+  ],
+  "in-watermill": [
+   {
+    "x": 12.0,
+    "y": 15.6,
+    "short": "GM: The grain mill below the dam. The",
+    "text": "GM: The grain mill below the dam. The miller and the miller's boy live here; flour makes noise and light, so sneak with care."
+   }
+  ],
+  "in-yaroslava": [
+   {
+    "x": 14.0,
+    "y": 11.4,
+    "short": "GM: The elder's house. A child or two",
+    "text": "GM: The elder's house. A child or two is usually about; the village notices a stranger within minutes. Waking Yaroslava is a mistake, not a danger."
+   }
+  ],
+  "in-zdenka": [
+   {
+    "x": 14.5,
+    "y": 14.8,
+    "short": "GM: The old wellhouse at the village",
+    "text": "GM: The old wellhouse at the village edge. Zdenka is rarely alone and often awake, and knows who comes and goes, whatever Zdenka lets on."
+   }
+  ],
+  "keep-bailey": [
+   {
+    "x": 55.0,
+    "y": 4.2,
+    "short": "Halvard sleeps by day in a nest of wolf furs on earth...",
+    "text": "Halvard sleeps by day in a nest of wolf furs on earth hauled up the stair in sacks, the arrow-slits stuffed with sod. Gnawed bones by the door. Halvard's pay is counted twice and kept under the furs."
+   },
+   {
+    "x": 50.3,
+    "y": 16.7,
+    "short": "A trapdoor under the pallet: a ladder down to the crypt below the chapel, where ",
+    "text": "A trapdoor under the pallet: a ladder down to the crypt below the chapel, where Marta lies by day in a stone niche behind a curtain of black wool."
+   }
+  ],
+  "keep-floors": [
+   {
+    "x": 21.5,
+    "y": 5.0,
+    "short": "There is no bed. Bogdan lies by day in a long iron-bound chest of Carpathian ear",
+    "text": "There is no bed. Bogdan lies by day in a long iron-bound chest of Carpathian earth, the soil of Bogdan's Embrace, with the lid propped against the wall. The bedchamber has no windows: the old arrow-slits were walled up the year Bogdan came."
+   },
+   {
+    "x": 46.0,
+    "y": 19.5,
+    "short": "A captured villager, alive, does not remember...",
+    "text": "A captured villager, alive, cannot remember their own name."
+   },
+   {
+    "x": 53.0,
+    "y": 6.0,
+    "short": "Konrad's day-rest: a long chest of native earth...",
+    "text": "Konrad's day-rest: a long chest of native earth carried from the hills of Konrad's master, packed tight and smoothed every dusk. Beside it Konrad's tools lie in a row, as neat as a tailor's."
+   }
+  ],
+  "keep-road": [
+   {
+    "x": 30.0,
+    "y": 51.6,
+    "short": "...",
+    "text": "Sieglinde's bedchamber has no window: the old one is bricked up behind a Passau tapestry, and the bed is closed in blue velvet. On the desk is a list of every monk, nun and lay brother in the valley, with their hours. Sieglinde can feed only on those who have taken vows."
+   }
+  ],
+  "keep-ward": [
+   {
+    "x": 48.0,
+    "y": 10.6,
+    "short": "Ottilie's room has no window....",
+    "text": "Ottilie's room has no window. By day Ottilie sleeps in a box-bed built by hand from old ledger boards, the gaps pasted over with spoiled vellum."
+   }
+  ],
+  "lt-church": [
+   {
+    "x": 36.2,
+    "y": 36.8,
+    "short": "Under the dresser: a box of birth and death records in...",
+    "text": "Under the dresser: a box of birth and death records in Gizela's own hand."
+   },
+   {
+    "x": 23.8,
+    "y": 35.9,
+    "short": "Blind Havel lives here: a pallet under the almshouse eaves. Of an evening...",
+    "text": "Blind Havel lives here: a pallet under the almshouse eaves. Of an evening Havel sits by the lych gate until the last of the crowd has gone."
+   }
+  ],
+  "lt-westgate": [
+   {
+    "x": 26.6,
+    "y": 6.6,
+    "short": "Mikhal the Tinker lives here (...",
+    "text": "Mikhal the Tinker lives here (a cart and a lean-to). Pots, ribbons, needles, and a false bottom in the cart."
+   }
+  ],
+  "minecamp": [
+   {
+    "x": 51.0,
+    "y": 37.4,
+    "short": "The water listens. So does...",
+    "text": "The water listens. So does Zdenka, who hears the Adit as speech."
+   }
+  ],
+  "mountain-trail": [
+   {
+    "x": 11.0,
+    "y": 16.4,
+    "short": "A bed of boards, and a sword...",
+    "text": "A bed of boards, and a sword Anselm thinks should have been buried."
+   },
+   {
+    "x": 37.5,
+    "y": 32.8,
+    "short": "The herdsman shares...",
+    "text": "The herdsman shares the fire and the news. The wind will not leave you alone."
+   }
+  ],
+  "old-grove": [
+   {
+    "x": 50.4,
+    "y": 8.4,
+    "short": "Old Radu lives here: a hollow under the roots of the great oak, dry, smelling of",
+    "text": "Old Radu lives here: a hollow under the roots of the great oak, dry, smelling of earth and wolf. There is no bed. At dawn Radu sinks into the earth itself; the nest of furs is for the hours before."
+   }
+  ],
+  "river-road": [
+   {
+    "x": 18.6,
+    "y": 28.4,
+    "short": "Zofie's shrine at the field edge. People leave ribbons and bread....",
+    "text": "Zofie's shrine at the field edge. People leave ribbons and bread. Zofie says the white woman stood here."
+   }
+  ],
+  "silver-adit": [
+   {
+    "x": 55.0,
+    "y": 13.0,
+    "short": "Kasimir the Pale Miller lives here...",
+    "text": "Kasimir the Pale Miller lives here, grinding flour no one eats. The rails run down into the red rock, and the air coming up is warm."
+   },
+   {
+    "x": 58.3,
+    "y": 10.0,
+    "short": "Kasimir sleeps by day in a black coffin, deep in the rock where no daylight has ",
+    "text": "Kasimir sleeps by day in a black coffin, deep in the rock where no daylight has ever reached. There is no mirror, and Kasimir needs no lamp. An old drain-pipe runs up through the rock to the miners' bunkhouse, so every word said there reaches Kasimir."
+   }
+  ]
+ }
 }

@@ -370,7 +370,7 @@
   {
    "x": 14.0,
    "y": 11.4,
-   "text": "GM: Rooms above a draper's shop,"
+   "text": "GM: Rooms above a draper's shop, rented by Sieglinde, who is out at court most nights; a maid keeps the fire."
   }
  ],
  "exits": [],
@@ -414,7 +414,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "keep-floors",
+ "on": "keep-road",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-sieglinde",
@@ -433,5 +433,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-sieglinde.json",
   "sha256": "676a30db9ce7395fe4d63b750c6c51e5011d7c9b957bb96e42ea2d607e60282b"
- }
+ },
+ "building": "b01"
 }

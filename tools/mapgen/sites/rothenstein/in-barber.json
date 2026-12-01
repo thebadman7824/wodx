@@ -304,7 +304,7 @@
   {
    "x": 14.0,
    "y": 14.6,
-   "text": "GM: The barber-surgeon's shop...."
+   "text": "GM: The barber-surgeon's shop. The barber sleeps over the parlor and keeps a lock on the mortuary; the cat is a better alarm than any lock."
   }
  ],
  "exits": [],
@@ -368,5 +368,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-barber.json",
   "sha256": "4fd2ee27a184e195f7a652a3a5437f3c86d44c1eb85507e1c6b34f62a5d10868"
- }
+ },
+ "building": "barber-surgeon"
 }

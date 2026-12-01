@@ -423,7 +423,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "lt-westgate",
+ "on": "lt-quay",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-watch",
@@ -442,5 +442,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-watch.json",
   "sha256": "a44c3c2fdf8e959adbb4ff4c21fd0522ccaab02945ac1aaa3aa0c8884d7c06b8"
- }
+ },
+ "building": "b10"
 }

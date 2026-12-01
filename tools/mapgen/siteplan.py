@@ -221,8 +221,8 @@ def drawn(s):
     walls = [w for w in s.get("walls", []) if w["kind"] in ("fence", "hedge") or not any(_inside(w["c"], r) for r in roofs)]
     doors = [d for d in s.get("doors", []) if not any(_inside(d["c"], r) for r in roofs)]
     for b, bl, _ in fb:
-        x, y, w, h = bl.rect
-        segs = [((x, y), (x + w, y)), ((x + w, y), (x + w, y + h)), ((x, y + h), (x + w, y + h)), ((x, y), (x, y + h))]
+        ol = bl.outline                                  # the box, or the type's own outline (rothtypes' church)
+        segs = list(zip(ol, ol[1:] + ol[:1]))
         segs += [(a, c) for a, c in bl.partitions]
         for (ax, ay), (cx, cy) in segs:
             hz = abs(ay - cy) < 1e-6

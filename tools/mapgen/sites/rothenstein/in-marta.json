@@ -366,7 +366,7 @@
   {
    "x": 14.0,
    "y": 12.0,
-   "text": "GM: The keep chapel and Marta's cell."
+   "text": "GM: The keep chapel and Marta's cell. Marta is gentle and observant, and will hear a thief but will not strike first."
   }
  ],
  "exits": [],
@@ -410,7 +410,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "keep-ward",
+ "on": "keep-bailey",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-marta",
@@ -430,5 +430,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-marta.json",
   "sha256": "01644152732eaf8526131d55b5023f7eb396f99bbb620033e01e6ac7d3c41a0f"
- }
+ },
+ "building": "b05"
 }

@@ -1071,5 +1071,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/farmhouse.json",
   "sha256": "66f724eccc7abfb670502deff514c4044dcb42a7330ddaad194239773a87a40a"
- }
+ },
+ "hand_drawn": true
 }

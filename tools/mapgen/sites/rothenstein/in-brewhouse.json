@@ -424,5 +424,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-brewhouse.json",
   "sha256": "45dd1b56ff763d0dff901b182ca369305166443cc4fac7de9d0dfaa3cf604268"
- }
+ },
+ "building": "the-brewhouse"
 }

@@ -399,5 +399,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-bakery.json",
   "sha256": "2453f067334080b85df7387e182bedf9a53e395c4aaa7f30e0670ff5949d750d"
- }
+ },
+ "building": "bakery"
 }

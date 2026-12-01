@@ -309,7 +309,7 @@
   {
    "x": 14.0,
    "y": 10.6,
-   "text": "GM: The back rooms and cellar of the"
+   "text": "GM: The back rooms and cellar of the apothecary's shop (see the Counting-room and Apothecary battlemaps). Voss is in the shop by day and works below at night."
   }
  ],
  "exits": [],
@@ -371,5 +371,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-voss.json",
   "sha256": "1adfdd80ebbd7cdc7b4ba19eb42609a4fe0f8e98a8224df18f7e815b0b3be0ef"
- }
+ },
+ "building": "master-voss-apothecary"
 }

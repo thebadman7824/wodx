@@ -431,7 +431,7 @@
   {
    "x": 14.0,
    "y": 10.6,
-   "text": "GM: A company barn used as a barracks."
+   "text": "GM: A company barn used as a barracks. Ondrej's door is locked and Ondrej sleeps lightly. The soldiers are professionals, not thugs."
   }
  ],
  "exits": [],
@@ -493,5 +493,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-ondrej.json",
   "sha256": "ed27e950ef3752340134483fcafd1bf0c872aa49cbda83337217f8a4b805b6a7"
- }
+ },
+ "building": "b10"
 }
