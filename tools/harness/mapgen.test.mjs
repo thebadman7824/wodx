@@ -1,7 +1,7 @@
 import "./win-paths.mjs";
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {existsSync, mkdtempSync, readdirSync, readFileSync} from "node:fs";
+import {existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {tmpdir} from "node:os";
 import {fileURLToPath} from "node:url";
@@ -369,6 +369,40 @@ test("mapgen: the twelve base building types (no built years) get floors maps, w
     assert.match(r, /levels: ground/, tk);
   }
   assert.equal(readdirSync(out).filter(f => f.endsWith("-levels.json")).length, base.length);
+});
+
+test("mapgen: the five Rothenstein building kinds furnish facing every way and get floors maps (B8250)", {skip}, () => {
+  const out = mkdtempSync(join(tmpdir(), "wodx-medtypes-"));
+  const r = run(["-c", `
+import ddcore as C, buildings as B, medtypes
+bad = []
+for seed in range(1, 11):
+    C.init(seed, ${JSON.stringify(ASSETS)})
+    for key in medtypes.TYPES:
+        for f in "SWNE":
+            b = B.place(f"{key}-{f}", key, 1 + seed * .5, 1 + seed * 1.5, f).furnish()
+            for kind, ox, oy, al in b.openings:
+                if not any(abs(ox - r.x) < .01 or abs(ox - r.x - r.w) < .01 or abs(oy - r.y) < .01 or abs(oy - r.y - r.h) < .01 for r in b.rooms): bad.append((key, f, kind))
+print(sorted(medtypes.TYPES), bad)`], gen);
+  assert.match(r, /\['barracks', 'castle-kitchen', 'ruin', 'watermill', 'wellhouse'\] \[\]/);
+  for ( const tk of ["watermill", "barracks", "castle-kitchen", "wellhouse", "ruin"] )
+    assert.match(run([join(gen, "ddsite.py"), "--kind", "floors", "--type", tk, "--seed", "3", "--assets", ASSETS, "--out", out], out), /levels: ground/, tk);
+  assert.match(readFileSync(join(out, "wellhouse-levels.json"), "utf8"), /"ground"/);
+  assert.doesNotMatch(readFileSync(join(out, "wellhouse-levels.json"), "utf8"), /cellar/, "a wellhouse has a well shaft, not a cellar");
+});
+
+test("mapgen: a site plan building can set its storeys, cellar and book room names per level; an unknown room or level stops the run (B8251)", {skip}, () => {
+  const out = mkdtempSync(join(tmpdir(), "wodx-floornames-"));
+  writeFileSync(join(out, "names.json"), JSON.stringify({"floor-2": {"Guest room 1": "The common sleeping room"}, cellar: {"Cellar 1": "Ale cellar"}}));
+  const r = run([join(gen, "ddsite.py"), "--kind", "floors", "--type", "tavern", "--storeys", "2", "--rooms", join(out, "names.json"), "--seed", "3", "--assets", ASSETS, "--out", out], out);
+  assert.match(r, /levels: ground, floor-2, cellar/);
+  assert.match(readFileSync(join(out, "tavern-floor-2.wodx.json"), "utf8"), /The common sleeping room/);
+  assert.match(readFileSync(join(out, "tavern-cellar.wodx.json"), "utf8"), /Ale cellar/);
+  assert.match(run([join(gen, "ddsite.py"), "--kind", "floors", "--type", "cottage", "--cellar", "yes", "--assets", ASSETS, "--out", out], out), /levels: ground, cellar/);
+  for ( const bad of [{"floor-3": {}}, {"floor-2": {"Solar": "x"}}] ) {
+    writeFileSync(join(out, "bad.json"), JSON.stringify(bad));
+    assert.throws(() => execFileSync(py, [join(gen, "ddsite.py"), "--kind", "floors", "--type", "tavern", "--storeys", "2", "--rooms", join(out, "bad.json"), "--assets", ASSETS, "--out", out], {cwd: out, encoding: "utf8", stdio: "pipe"}), /no (level|room)/);
+  }
 });
 
 /* Site plans (siteplan.py, B8220): the map blueprints in the map generator's own format */

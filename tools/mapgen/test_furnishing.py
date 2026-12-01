@@ -161,7 +161,7 @@ class PaletteTest(unittest.TestCase):
 
 
 def _all_types():
-    import buildings as B, eratypes, firstgroup, latertypes, cddatypes  # noqa: F401  (they register their types)
+    import buildings as B, eratypes, firstgroup, latertypes, cddatypes, medtypes  # noqa: F401  (they register their types)
     return B
 
 

@@ -481,7 +481,7 @@ class Placed(B.Building):
 
 
 def building_site(seed, name, tk):
-    import cddatypes, firstgroup, eratypes          # noqa: F401  (they add their types to buildings.TYPES)
+    import cddatypes, firstgroup, eratypes, medtypes          # noqa: F401  (they add their types to buildings.TYPES)
     if tk not in B.TYPES: raise SystemExit(f"no building type {tk!r}")
     R = C.R
     tdef = B.TYPES[tk]
@@ -524,13 +524,13 @@ def building_site(seed, name, tk):
     return st, ["Gravel_Light_A.webp", "Dirt_A_01.webp", "Grass_A_03.webp", "Grass_A_03.webp"], weights, era
 
 
-def floors_site(seed, name, tk, out, assets_day):
+def floors_site(seed, name, tk, out, assets_day, storeys=None, cellar_too=None, names=None):
     """Every level of one building as its own map: the ground floor on its grounds, each upper floor and the cellar
     on a bare map of the same size, the stair in the same spot on each, plus an index (<name>-levels.json)."""
-    import cddatypes, firstgroup, eratypes          # noqa: F401
+    import cddatypes, firstgroup, eratypes, medtypes          # noqa: F401
     import floors as FL
     if tk not in B.TYPES: raise SystemExit(f"no building type {tk!r}")
-    lv, spot = FL.levels(tk)
+    lv, spot = FL.levels(tk, storeys, cellar_too, names)
     base_name = name or B.TYPES[tk]["label"]
     index = {"format": "wodx-levels", "version": 1, "name": base_name, "type": tk, "levels": []}
     for i, (lname, tdef) in enumerate(lv):
@@ -607,6 +607,9 @@ def main():
     ap.add_argument("--kind", choices=("castle", "mine", "arcology", "building", "floors", "plan"), required=True)
     ap.add_argument("--plan", help="--kind plan: a site plan (siteplan.py, B8220) to draw as its sidecar and plan view")
     ap.add_argument("--type", help="--kind building: the building type, e.g. cdda-hospital, cdda-mansion, cdda-cathedral, general-hospital")
+    ap.add_argument("--storeys", type=int, help="--kind floors: this building's storeys, over its type's (B8251)")
+    ap.add_argument("--cellar", choices=("yes", "no"), help="--kind floors: whether this building has a cellar, over its type's")
+    ap.add_argument("--rooms", help="--kind floors: a JSON file of book room names per level, {\"floor-2\": {\"Bedroom 1\": \"Solar\"}}")
     ap.add_argument("--seed", type=int, default=1197)
     ap.add_argument("--name")
     ap.add_argument("--assets", default="/mnt/project-files/maps/farmstead-dd/fa-asset-paths.txt")
@@ -629,7 +632,8 @@ def main():
         import furnishing as F
         F.DEFAULT.update(year=a.year, region=a.region, wealth=a.wealth, trade=a.trade, seed=a.seed)
     if a.kind == "floors":
-        return floors_site(a.seed, a.name, a.type or "burgher-palace", a.out, "ffffffff" if a.day else "ff6a7aa8")
+        return floors_site(a.seed, a.name, a.type or "burgher-palace", a.out, "ffffffff" if a.day else "ff6a7aa8", a.storeys,
+                           None if a.cellar is None else a.cellar == "yes", json.load(open(a.rooms, encoding="utf-8")) if a.rooms else None)
     if a.kind == "building": st, terrain, weights, era = building_site(a.seed, a.name, a.type or "cdda-hospital")
     else: st, terrain, weights, era = {"castle": castle, "mine": mine, "arcology": arcology}[a.kind](a.seed, a.name)
     amb = "ffffffff" if a.day else {"castle": "ff6a7aa8", "mine": "ff3a3a48", "arcology": "ffc8d0e0"}.get(a.kind, "ff6a7aa8")
