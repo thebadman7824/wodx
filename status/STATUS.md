@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-01T14:45:07.066Z by tools/autonomy/status.mjs. Content hash 2cab2a85ee2d0b0e.
+Generated 2026-12-01T15:00:10.644Z by tools/autonomy/status.mjs. Content hash 92236e26ea2ed392.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 3883 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 782 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 784 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 784 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 3898 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 797 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 799 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 799 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -33,13 +33,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2747 | yes | success | none | success |  |
 - Open PC jobs: 7, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 150.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 151 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
 
 ## Sources
-- alerts: read, sha256 fbe307cfb4c6607a
+- alerts: read, sha256 ed574633105e3c62
 - intake: read, sha256 76a8b40d7fd1b10c
 - jobs: read, sha256 cf632260a01bc983
 - manifest: read, sha256 29ca2c305f791675
