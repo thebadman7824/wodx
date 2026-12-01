@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  16,
+  8
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,136 +22,136 @@
  "walls": [
   {
    "c": [
-    21.0,
-    6.0,
-    21.0,
-    10.0
+    0.25,
+    0.0,
+    0.25,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    21.0,
-    2.0,
-    21.0,
-    5.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    2.0,
-    2.0,
-    2.0,
-    15.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    2.0,
-    2.0,
-    28.0,
-    2.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
-    13.0,
-    14.0,
-    15.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    21.0,
-    15.0,
-    28.0,
-    15.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    28.0,
-    2.0,
-    28.0,
-    6.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    2.0,
-    10.0,
+    0.25,
+    0.0,
     5.0,
-    10.0
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    14.0,
-    10.0,
-    14.0,
-    12.0
+    0.25,
+    2.25,
+    4.0,
+    2.25
    ],
    "kind": "solid"
   },
   {
    "c": [
-    17.0,
-    10.0,
-    23.0,
-    10.0
+    0.25,
+    8.0,
+    15.75,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    2.0,
-    15.0,
-    7.0,
-    15.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    24.0,
-    10.0,
-    28.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    9.0,
-    15.0,
-    20.0,
-    15.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    28.0,
-    7.0,
-    28.0,
-    15.0
+    5.0,
+    2.25,
+    9.75,
+    2.25
    ],
    "kind": "solid"
   },
   {
    "c": [
     6.0,
-    10.0,
-    16.0,
-    10.0
+    0.0,
+    15.75,
+    0.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    9.75,
+    0.0,
+    9.75,
+    1.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    9.75,
+    2.0,
+    9.75,
+    3.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    9.75,
+    4.0,
+    9.75,
+    6.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    9.75,
+    4.25,
+    12.25,
+    4.25
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    9.75,
+    7.5,
+    9.75,
+    8.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    13.25,
+    4.25,
+    15.75,
+    4.25
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    15.75,
+    0.0,
+    15.75,
+    1.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    15.75,
+    2.75,
+    15.75,
+    5.25
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    15.75,
+    7.25,
+    15.75,
+    8.0
    ],
    "kind": "solid"
   }
@@ -159,82 +159,82 @@
  "doors": [
   {
    "c": [
-    7.0,
-    15.0,
-    9.0,
-    15.0
+    4.0,
+    2.25,
+    5.0,
+    2.25
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    5.0,
+    0.0,
+    6.0,
+    0.0
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
+    9.75,
+    1.0,
+    9.75,
+    2.0
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
+    9.75,
+    3.0,
+    9.75,
+    4.0
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    9.75,
+    6.5,
+    9.75,
+    7.5
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    12.25,
+    4.25,
+    13.25,
+    4.25
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    15.75,
+    1.75,
+    15.75,
+    2.75
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    15.75,
+    5.25,
+    15.75,
+    7.25
    ],
    "kind": "gate",
-   "locked": false
-  },
-  {
-   "c": [
-    21.0,
-    5.0,
-    21.0,
-    6.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    20.0,
-    15.0,
-    21.0,
-    15.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    23.0,
-    10.0,
-    24.0,
-    10.0
-   ],
-   "kind": "door",
-   "locked": true
-  },
-  {
-   "c": [
-    14.0,
-    12.0,
-    14.0,
-    13.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    16.0,
-    10.0,
-    17.0,
-    10.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    28.0,
-    6.0,
-    28.0,
-    7.0
-   ],
-   "kind": "door",
-   "locked": true
-  },
-  {
-   "c": [
-    5.0,
-    10.0,
-    6.0,
-    10.0
-   ],
-   "kind": "door",
    "locked": false
   }
  ],
@@ -244,10 +244,10 @@
    "id": "the-bunk-hall",
    "label": "The bunk hall",
    "rect": [
-    2.6,
-    2.4,
-    17.4,
-    7.4
+    0.68,
+    2.462,
+    8.88,
+    5.354
    ],
    "use": ""
   },
@@ -255,10 +255,10 @@
    "id": "the-armory",
    "label": "The armory",
    "rect": [
-    3.0,
-    10.4,
-    10.6,
-    4.6
+    10.28,
+    4.431,
+    5.52,
+    3.262
    ],
    "use": ""
   },
@@ -266,10 +266,10 @@
    "id": "the-pay-chests",
    "label": "The pay chests",
    "rect": [
-    15.0,
     11.0,
-    6.0,
-    1.0
+    2.154,
+    1.2,
+    1.846
    ],
    "use": ""
   },
@@ -277,10 +277,10 @@
    "id": "the-captain-s-desk",
    "label": "The captain's desk",
    "rect": [
-    22.5,
-    7.0,
-    3.0,
-    1.5
+    6.2,
+    0.769,
+    1.8,
+    0.923
    ],
    "use": ""
   }
@@ -291,12 +291,12 @@
    "obj": "cot",
    "label": "The bunk hall",
    "rect": [
-    10.9,
-    5.45,
-    0.8,
-    1.3
+    4.47,
+    4.738,
+    1.3,
+    0.8
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "todo",
    "auto": true
   },
@@ -305,12 +305,12 @@
    "obj": "weapon-rack",
    "label": "The armory",
    "rect": [
-    7.8,
-    12.55,
-    1.0,
-    0.3
+    12.89,
+    5.562,
+    0.3,
+    1.0
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "todo",
    "auto": true
   },
@@ -319,12 +319,12 @@
    "obj": "chest",
    "label": "The pay chests 1",
    "rect": [
-    15.25,
-    11.2,
-    1.0,
-    0.6
+    11.3,
+    3.269,
+    0.6,
+    1.0
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "keep",
    "auto": true
   },
@@ -333,12 +333,12 @@
    "obj": "chest",
    "label": "The pay chests 2",
    "rect": [
-    16.75,
-    11.2,
-    1.0,
-    0.6
+    11.3,
+    2.808,
+    0.6,
+    1.0
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "keep",
    "auto": true
   },
@@ -347,12 +347,12 @@
    "obj": "chest",
    "label": "The pay chests 3",
    "rect": [
-    18.25,
-    11.2,
-    1.0,
-    0.6
+    11.3,
+    2.346,
+    0.6,
+    1.0
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "keep",
    "auto": true
   },
@@ -361,12 +361,12 @@
    "obj": "chest",
    "label": "The pay chests 4",
    "rect": [
-    19.75,
-    11.2,
-    1.0,
-    0.6
+    11.3,
+    1.885,
+    0.6,
+    1.0
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "keep",
    "auto": true
   },
@@ -375,52 +375,52 @@
    "obj": "desk",
    "label": "The captain's desk",
    "rect": [
-    23.6,
-    7.5,
-    0.8,
-    0.5
+    6.85,
+    0.831,
+    0.5,
+    0.8
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 20.0,
-   "y": 3.4,
+   "x": 1.88,
+   "y": 2.462,
    "kind": "fire",
    "bright": 1.0,
    "dim": 6.0,
    "color": "#ffb35a"
   },
   {
-   "x": 19.0,
-   "y": 13.8,
+   "x": 14.36,
+   "y": 2.769,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.0,
    "color": "#ffe9a8"
   },
   {
-   "x": 8.0,
-   "y": 9.6,
+   "x": 9.32,
+   "y": 6.154,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.72,
    "color": "#ffe9a8"
   },
   {
-   "x": 24.0,
-   "y": 7.6,
+   "x": 6.92,
+   "y": 1.231,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.28,
    "color": "#ffe9a8"
   },
   {
-   "x": 20.0,
-   "y": 3.4,
+   "x": 1.88,
+   "y": 2.462,
    "kind": "fire",
    "bright": 0.72,
    "dim": 6.0,
@@ -429,8 +429,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 10.6,
+   "x": 10.52,
+   "y": 4.308,
    "text": "GM: A company barn used as a barracks. Ondrej's door is locked and Ondrej sleeps lightly. The soldiers are professionals, not thugs."
   }
  ],
@@ -494,5 +494,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-ondrej.json",
   "sha256": "ed27e950ef3752340134483fcafd1bf0c872aa49cbda83337217f8a4b805b6a7"
  },
- "building": "b10"
+ "building": "b10",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   2.0,
+   2.0,
+   26.0,
+   13.0
+  ],
+  "to": [
+   15.6,
+   8.0
+  ],
+  "turn": 3
+ }
 }

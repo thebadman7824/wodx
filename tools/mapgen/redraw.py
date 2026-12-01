@@ -1,0 +1,222 @@
+"""An inside plan redrawn at its street building's size (B8296).
+
+The owner, 1 Dec 2026, on the maps thread's card: "Shrink each plan's own drawing". Each inside plan ("on" a street plan,
+naming its "building") keeps its own drawing (walls, doors, windows, named spots, furniture slots, lights and notes),
+turned and stretched by one rule so that its walls land on the street building's walls:
+
+  turn     the side of the drawing with the most outer doors (ties: S, then E, N, W) is turned to face the way the
+           street building faces, by quarter turns
+  stretch  the box round the drawing's walls is stretched or squeezed to the building's wall box (fit.outline), each
+           way on its own; every wall line and opening centre moves in proportion and lands on a quarter square
+  keep     a door or window keeps its own width, and a furniture slot its own size (things do not shrink); a named
+           spot shrinks with the drawing but never below 0.5 squares; lights keep their reach; a note or light that
+           lands just past the walls is brought onto the canvas
+  canvas   the plan's squares become the wall box rounded up, with the drawing in the middle, so it is never larger
+           than the street building's roof
+
+Nothing is guessed: what the stretch makes doubtful is listed, not mended. A passage or room squeezed under MIN
+squares between two walls, a door or window that no longer fits its wall, a slot that now crosses a wall or
+another slot, and a yard, jetty or other outdoor part that lies outside the building each come back as a fault for
+the desk.
+
+redraw(s, host, b) returns the redrawn plan (a copy) and its faults.
+"""
+import copy, math
+
+import fit as FT
+
+STEP = 4            # quarter squares
+MIN = 1.5           # the narrowest passage or room, in squares
+SPOT_MIN = .5
+SIDES = "SENW"      # tie order for the door side
+TURN = {"S": 0, "W": 1, "N": 2, "E": 3}   # quarter turns clockwise from facing south (buildings.FACINGS)
+
+
+def _q(v): return round(v * STEP) / STEP
+
+
+def _box(s):
+    """The box round the building's own walls and doors (fences and hedges round a yard are not the building)."""
+    xs, ys = [], []
+    for w in [w for w in s.get("walls", []) if w["kind"] not in ("fence", "hedge")] + s.get("doors", []):
+        xs += [w["c"][0], w["c"][2]]; ys += [w["c"][1], w["c"][3]]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def door_side(s):
+    x0, y0, x1, y1 = _box(s)
+    n = {k: 0 for k in SIDES}
+    for d in s.get("doors", []):
+        c = d["c"]
+        if c[1] == c[3] == y0: n["N"] += 1
+        elif c[1] == c[3] == y1: n["S"] += 1
+        elif c[0] == c[2] == x0: n["W"] += 1
+        elif c[0] == c[2] == x1: n["E"] += 1
+    best = max(n.values())
+    return next(k for k in SIDES if n[k] == best) if best else "S"
+
+
+def _touch(c, f):
+    """Door c continues fence f on the same line (they share an end)."""
+    if (abs(c[1] - c[3]) < 1e-6) != (abs(f[1] - f[3]) < 1e-6): return False
+    ends = [(c[0], c[1]), (c[2], c[3])]
+    return any(abs(p[0] - q[0]) < 1e-6 and abs(p[1] - q[1]) < 1e-6 for p in ends for q in ((f[0], f[1]), (f[2], f[3])))
+
+
+def _runs(segs):
+    """Merge segments on one line into runs: {(axis, at): [(lo, hi)]}; axis "h" runs along x."""
+    lines = {}
+    for c in segs:
+        hz = abs(c[1] - c[3]) < 1e-6
+        at, lo, hi = (c[1], min(c[0], c[2]), max(c[0], c[2])) if hz else (c[0], min(c[1], c[3]), max(c[1], c[3]))
+        lines.setdefault(("h" if hz else "v", round(at, 4)), []).append((lo, hi))
+    out = {}
+    for k, iv in lines.items():
+        iv.sort(); m = [list(iv[0])]
+        for lo, hi in iv[1:]:
+            if lo <= m[-1][1] + 1e-6: m[-1][1] = max(m[-1][1], hi)
+            else: m.append([lo, hi])
+        out[k] = [tuple(x) for x in m]
+    return out
+
+
+def redraw(s, host, b):
+    s = copy.deepcopy(s)
+    x0, y0, x1, y1 = _box(s)
+    W0, H0 = x1 - x0, y1 - y0
+    k = (TURN[b["facing"]] - TURN[door_side(s)]) % 4        # turn the door side to the building's front
+    ox, oy, bw, bh = FT.outline(host, b)
+    cw, ch = math.ceil(bw - 1e-6), math.ceil(bh - 1e-6)
+    mx, my = (cw - bw) / 2, (ch - bh) / 2
+    tw, th = (W0, H0) if k % 2 == 0 else (H0, W0)            # the drawing's size once turned
+    sx, sy = bw / tw, bh / th
+
+    def turn(x, y):                                          # local (from the box corner), turned clockwise k times
+        u, v = x - x0, y - y0
+        for _ in range(k): u, v = (H0 if _ % 2 == 0 else W0) - v, u
+        return u, v
+
+    def pt(x, y, snap=True):
+        u, v = turn(x, y)
+        X, Y = mx + u * sx, my + v * sy
+        return (_q(X), _q(Y)) if snap else (X, Y)
+
+    faults = []
+    # walls, doors and windows: whole wall lines stretch; openings keep their width about their moved middle
+    # a short fence piece lying in a wall line is how the blueprint drew a window; a fence or hedge anywhere else
+    # (a yard, a well's ring, a pen) is a line of its own and stretches with the drawing
+    solid = [w["c"] for w in s.get("walls", []) if w["kind"] not in ("fence", "hedge")]
+    base = _runs(solid + [d["c"] for d in s.get("doors", [])])
+
+    def in_wall(c):
+        hz = abs(c[1] - c[3]) < 1e-6
+        if not hz and abs(c[0] - c[2]) > 1e-6: return False
+        at, lo, hi = (c[1], min(c[0], c[2]), max(c[0], c[2])) if hz else (c[0], min(c[1], c[3]), max(c[1], c[3]))
+        return any(a - 1e-6 <= lo and hi <= b + 1e-6 for a, b in base.get(("h" if hz else "v", round(at, 4)), []))
+
+    fence = [w for w in s.get("walls", []) if w["kind"] in ("fence", "hedge")]
+    opens = [(w["c"], "window", w) for w in fence if in_wall(w["c"])]
+    yard = [w for w in fence if not in_wall(w["c"])]
+    opens += [(d["c"], "door", d) for d in s.get("doors", [])]
+    lines = _runs(solid + [c for c, kind, _ in opens if not (kind == "door" and any(_touch(c, w["c"]) for w in yard))])
+    new_lines = {}
+    for (ax, at), runs in lines.items():
+        for lo, hi in runs:
+            a = pt(*((lo, at) if ax == "h" else (at, lo))); c = pt(*((hi, at) if ax == "h" else (at, hi)))
+            hz = abs(a[1] - c[1]) < 1e-6
+            new_lines.setdefault(("h" if hz else "v", a[1] if hz else a[0]), []).append(
+                (min(a[0], c[0]), max(a[0], c[0])) if hz else (min(a[1], c[1]), max(a[1], c[1])))
+    cuts = {key: [] for key in new_lines}
+    new_doors, new_walls = [], []
+    for c, kind, orig in opens:
+        L = math.hypot(c[2] - c[0], c[3] - c[1])
+        m = pt((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, snap=False)
+        a, e = pt(c[0], c[1], snap=False), pt(c[2], c[3], snap=False)
+        hz = abs(a[1] - e[1]) < 1e-6
+        at = _q(m[1] if hz else m[0]); pos = _q(m[0] if hz else m[1])
+        run = next(((lo, hi) for lo, hi in new_lines.get(("h" if hz else "v", at), []) if lo - 1e-6 <= pos <= hi + 1e-6), None)
+        gate = kind == "door" and any(_touch(c, w["c"]) for w in yard)
+        if gate:                                             # a gate in a yard fence: the fence stretches, the gate keeps its width
+            g0, g1 = round(pos - L / 2, 3), round(pos + L / 2, 3)
+            new_doors.append(dict(orig, c=[g0, at, g1, at] if hz else [at, g0, at, g1])); continue
+        if run is None or run[1] - run[0] < L - 1e-6:
+            faults.append(("opening", f"{kind} at ({c[0]:g}, {c[1]:g}) no longer fits its wall")); continue
+        pos = min(max(pos, run[0] + L / 2), run[1] - L / 2)
+        g0, g1 = round(pos - L / 2, 3), round(pos + L / 2, 3)
+        cuts[("h" if hz else "v", at)].append((g0, g1))
+        cc = [g0, at, g1, at] if hz else [at, g0, at, g1]
+        if kind == "door": new_doors.append(dict(orig, c=cc))
+        else: new_walls.append(dict(orig, c=cc))
+    for (ax, at), runs in new_lines.items():
+        for lo, hi in runs:
+            u = lo
+            for g0, g1 in sorted(g for g in cuts[(ax, at)] if lo - 1e-6 <= g[0] and g[1] <= hi + 1e-6):
+                if g0 - u > 1e-6: new_walls.append({"c": [u, at, g0, at] if ax == "h" else [at, u, at, g0], "kind": "solid"})
+                u = max(u, g1)
+            if hi - u > 1e-6: new_walls.append({"c": [u, at, hi, at] if ax == "h" else [at, u, at, hi], "kind": "solid"})
+    for w in yard:
+        a, c = pt(w["c"][0], w["c"][1]), pt(w["c"][2], w["c"][3])
+        if not all(-1e-6 <= v <= lim + 1e-6 for v, lim in ((a[0], cw), (a[1], ch), (c[0], cw), (c[1], ch))):
+            faults.append(("yard", f"{w['kind']} from ({w['c'][0]:g}, {w['c'][1]:g}) to ({w['c'][2]:g}, {w['c'][3]:g}) is outside the building"))
+            continue
+        new_walls.append(dict(w, c=[a[0], a[1], c[0], c[1]]))
+    for w in new_walls: w["c"] = [round(v, 3) for v in w["c"]]
+    s["walls"], s["doors"] = sorted(new_walls, key=lambda w: w["c"]), sorted(new_doors, key=lambda d: d["c"])
+    # a passage or room squeezed under MIN: two parallel wall lines closer than MIN that face each other
+    for ax in "hv":
+        ls = sorted((at, lo, hi) for (a, at), runs in new_lines.items() if a == ax for lo, hi in runs)
+        for i, (at, lo, hi) in enumerate(ls):
+            for at2, lo2, hi2 in ls[i + 1:]:
+                if 1e-6 < at2 - at < MIN - 1e-6 and min(hi, hi2) - max(lo, lo2) > 1e-6:
+                    faults.append(("narrow", f"walls {at2 - at:g} squares apart at {'y' if ax == 'h' else 'x'} {at:g} to {at2:g}"))
+
+    def rect(r, keep):
+        x, y, w, h = r
+        a, c = pt(x, y, snap=False), pt(x + w, y + h, snap=False)
+        X0, Y0, X1, Y1 = min(a[0], c[0]), min(a[1], c[1]), max(a[0], c[0]), max(a[1], c[1])
+        if keep:                                             # true size, turned with the plan, about its moved middle
+            w2, h2 = (w, h) if k % 2 == 0 else (h, w)
+            return [round((X0 + X1 - w2) / 2, 3), round((Y0 + Y1 - h2) / 2, 3), w2, h2]
+        w2, h2 = max(X1 - X0, SPOT_MIN), max(Y1 - Y0, SPOT_MIN)
+        return [round((X0 + X1 - w2) / 2, 3), round((Y0 + Y1 - h2) / 2, 3), round(w2, 3), round(h2, 3)]
+
+    for r in s.get("rooms", []): r["rect"] = rect(r["rect"], False)
+    face = {0: {}, 1: dict(zip("NESW", "ESWN")), 2: dict(zip("NESW", "SWNE")), 3: dict(zip("NESW", "WNES"))}[k]
+    for sl in s.get("slots", []):
+        sl["rect"] = rect(sl["rect"], True)
+        if "facing" in sl: sl["facing"] = face.get(sl["facing"], sl["facing"])
+    for l in s.get("lights", []): l["x"], l["y"] = (round(v, 3) for v in pt(l["x"], l["y"], snap=False))
+    for t in s.get("labels", []):
+        if "x" in t: t["x"], t["y"] = (round(v, 3) for v in pt(t["x"], t["y"], snap=False))
+    for sl in s.get("slots", []):
+        x, y, w, h = sl["rect"]
+        for wl in s["walls"]:
+            c = wl["c"]
+            if abs(c[1] - c[3]) < 1e-6 and y + 1e-6 < c[1] < y + h - 1e-6 and min(c[0], c[2]) < x + w - 1e-6 and max(c[0], c[2]) > x + 1e-6 \
+                    or abs(c[0] - c[2]) < 1e-6 and x + 1e-6 < c[0] < x + w - 1e-6 and min(c[1], c[3]) < y + h - 1e-6 and max(c[1], c[3]) > y + 1e-6:
+                faults.append(("slot", f"{sl['label']} crosses a wall")); break
+    sl = s.get("slots", [])
+    for i, a in enumerate(sl):
+        for c in sl[i + 1:]:
+            if FT_overlap(a["rect"], c["rect"]): faults.append(("slot", f"{a['label']} and {c['label']} overlap"))
+    # a note or light just past the walls (the old canvas had room round the building) comes onto the canvas; a
+    # named spot or slot outside the building (a yard, a jetty, a stream) is listed, not moved
+    for kind in ("labels", "lights"):
+        for o in s.get(kind, []):
+            if "x" not in o: continue
+            x, y = min(max(o["x"], .25), cw - .25), min(max(o["y"], .25), ch - .25)
+            if kind == "lights" and math.hypot(x - o["x"], y - o["y"]) > 1e-6:
+                faults.append(("outside", f"a {o.get('kind', 'light')} light outside the building, moved onto its edge"))
+            o["x"], o["y"] = round(x, 3), round(y, 3)
+    for kind in ("rooms", "slots"):
+        for r in s.get(kind, []):
+            x, y, w, h = r["rect"]
+            if x < -1e-6 or y < -1e-6 or x + w > cw + 1e-6 or y + h > ch + 1e-6:
+                faults.append(("outside", f"{r.get('label', r.get('id'))} lies outside the building"))
+    s["cells"] = [cw, ch] + list(s["cells"][2:])
+    s["redrawn"] = {"step": "B8296", "from": [x0, y0, W0, H0], "to": [round(bw, 3), round(bh, 3)], "turn": k}
+    return s, sorted(set(faults))
+
+
+def FT_overlap(a, b):
+    return a[0] < b[0] + b[2] - 1e-6 and b[0] < a[0] + a[2] - 1e-6 and a[1] < b[1] + b[3] - 1e-6 and b[1] < a[1] + a[3] - 1e-6

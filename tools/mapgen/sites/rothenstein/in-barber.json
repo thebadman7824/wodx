@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  10,
+  7
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,109 +22,109 @@
  "walls": [
   {
    "c": [
+    0.25,
+    0.0,
+    0.25,
+    7.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.25,
+    0.0,
+    2.0,
+    0.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.25,
+    3.75,
+    2.25,
+    3.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.25,
+    7.0,
+    9.75,
+    7.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
     3.0,
-    14.0,
+    0.0,
+    6.25,
+    0.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    3.25,
+    3.75,
+    5.0,
+    3.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    0.0,
+    5.0,
+    4.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    2.0,
+    7.0,
+    2.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    5.75,
+    5.0,
+    7.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
     8.0,
-    14.0
+    2.0,
+    9.75,
+    2.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    3.0,
-    3.0,
-    3.0,
-    14.0
+    8.25,
+    0.0,
+    9.75,
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    15.0,
-    3.0,
-    15.0,
-    5.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    3.0,
-    3.0,
-    27.0,
-    3.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    22.0,
-    14.0,
-    27.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    15.0,
-    6.0,
-    15.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    10.0,
-    14.0,
-    21.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    27.0,
-    3.0,
-    27.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    9.0,
-    11.0,
-    15.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    15.0,
-    8.0,
-    20.0,
-    8.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    21.0,
-    8.0,
-    27.0,
-    8.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    3.0,
-    11.0,
-    8.0,
-    11.0
+    9.75,
+    0.0,
+    9.75,
+    7.0
    ],
    "kind": "solid"
   }
@@ -132,52 +132,52 @@
  "doors": [
   {
    "c": [
-    8.0,
-    11.0,
-    9.0,
-    11.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    20.0,
-    8.0,
-    21.0,
-    8.0
+    2.0,
+    0.0,
+    3.0,
+    0.0
    ],
    "kind": "door",
    "locked": true
   },
   {
    "c": [
-    15.0,
+    2.25,
+    3.75,
+    3.25,
+    3.75
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
     5.0,
-    15.0,
-    6.0
+    4.75,
+    5.0,
+    5.75
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    21.0,
-    14.0,
-    22.0,
-    14.0
-   ],
-   "kind": "door",
-   "locked": true
-  },
-  {
-   "c": [
-    8.0,
-    14.0,
-    10.0,
-    14.0
+    6.25,
+    0.0,
+    8.25,
+    0.0
    ],
    "kind": "gate",
+   "locked": false
+  },
+  {
+   "c": [
+    7.0,
+    2.0,
+    8.0,
+    2.0
+   ],
+   "kind": "door",
    "locked": false
   }
  ],
@@ -187,10 +187,10 @@
    "id": "the-bath-room",
    "label": "The bath room",
    "rect": [
-    16.0,
-    8.4,
-    7.4,
-    5.6
+    1.71,
+    0.1,
+    2.898,
+    3.462
    ],
    "use": ""
   },
@@ -198,10 +198,10 @@
    "id": "the-operating-table",
    "label": "The operating table",
    "rect": [
-    17.4,
-    4.0,
-    4.0,
-    2.4
+    2.493,
+    4.798,
+    1.567,
+    1.484
    ],
    "use": ""
   },
@@ -209,10 +209,10 @@
    "id": "the-parlor",
    "label": "The parlor",
    "rect": [
-    3.4,
-    3.4,
-    11.6,
-    7.6
+    5.0,
+    1.955,
+    4.543,
+    4.698
    ],
    "use": ""
   },
@@ -220,10 +220,10 @@
    "id": "the-mortuary",
    "label": "The mortuary",
    "rect": [
-    22.8,
-    8.4,
-    4.2,
-    5.6
+    0.3,
+    0.1,
+    1.645,
+    3.462
    ],
    "use": ""
   }
@@ -234,12 +234,12 @@
    "obj": "washtub",
    "label": "The bath room",
    "rect": [
-    19.4,
-    10.9,
+    2.859,
+    1.531,
     0.6,
     0.6
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "keep",
    "auto": true
   },
@@ -248,52 +248,52 @@
    "obj": "workbench",
    "label": "The operating table",
    "rect": [
-    18.7,
-    4.95,
+    2.577,
+    5.29,
     1.4,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 21.0,
-   "y": 12.8,
+   "x": 2.65,
+   "y": 0.842,
    "kind": "fire",
    "bright": 0.14,
    "dim": 2.86,
    "color": "#ffe9a8"
   },
   {
-   "x": 3.6,
-   "y": 7.0,
+   "x": 9.465,
+   "y": 4.427,
    "kind": "fire",
    "bright": 0.58,
    "dim": 3.72,
    "color": "#ffb35a"
   },
   {
-   "x": 9.0,
-   "y": 6.6,
+   "x": 7.35,
+   "y": 4.675,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.86,
    "color": "#ffe9a8"
   },
   {
-   "x": 19.0,
-   "y": 4.0,
+   "x": 3.433,
+   "y": 6.282,
    "kind": "fire",
    "bright": 0.58,
    "dim": 4.58,
    "color": "#ffe9a8"
   },
   {
-   "x": 3.6,
-   "y": 7.0,
+   "x": 9.465,
+   "y": 4.427,
    "kind": "fire",
    "bright": 1.0,
    "dim": 6.0,
@@ -302,8 +302,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 14.6,
+   "x": 5.392,
+   "y": 0.25,
    "text": "GM: The barber-surgeon's shop. The barber sleeps over the parlor and keeps a lock on the mortuary; the cat is a better alarm than any lock."
   }
  ],
@@ -369,5 +369,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-barber.json",
   "sha256": "4fd2ee27a184e195f7a652a3a5437f3c86d44c1eb85507e1c6b34f62a5d10868"
  },
- "building": "barber-surgeon"
+ "building": "barber-surgeon",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   3.0,
+   3.0,
+   24.0,
+   11.0
+  ],
+  "to": [
+   9.4,
+   6.8
+  ],
+  "turn": 2
+ }
 }

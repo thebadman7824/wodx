@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  8,
+  7
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,114 +22,114 @@
  "walls": [
   {
    "c": [
-    14.5,
-    6.8,
-    16.1,
-    8.4
-   ],
-   "kind": "fence"
-  },
-  {
-   "c": [
-    8.0,
-    14.0,
-    13.0,
-    14.0
+    0.0,
+    0.0,
+    0.0,
+    7.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    12.9,
-    8.4,
-    14.5,
-    6.8
-   ],
-   "kind": "fence"
-  },
-  {
-   "c": [
-    8.0,
-    9.0,
-    8.0,
-    14.0
+    0.0,
+    0.0,
+    3.25,
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
+    0.0,
+    7.0,
     8.0,
+    7.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    3.0,
     4.0,
-    21.0,
+    4.0,
+    2.75
+   ],
+   "kind": "fence"
+  },
+  {
+   "c": [
+    4.0,
+    2.75,
+    5.0,
     4.0
    ],
-   "kind": "solid"
+   "kind": "fence"
   },
   {
    "c": [
-    21.0,
     4.0,
-    21.0,
-    14.0
+    5.0,
+    3.0,
+    4.0
+   ],
+   "kind": "fence"
+  },
+  {
+   "c": [
+    5.0,
+    4.0,
+    4.0,
+    5.0
+   ],
+   "kind": "fence"
+  },
+  {
+   "c": [
+    5.25,
+    0.0,
+    8.0,
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
     8.0,
-    4.0,
+    0.0,
     8.0,
-    8.0
+    3.25
    ],
    "kind": "solid"
   },
   {
    "c": [
-    16.1,
-    8.4,
-    14.5,
-    10.0
-   ],
-   "kind": "fence"
-  },
-  {
-   "c": [
-    15.0,
-    14.0,
-    21.0,
-    14.0
+    8.0,
+    4.25,
+    8.0,
+    7.0
    ],
    "kind": "solid"
-  },
-  {
-   "c": [
-    14.5,
-    10.0,
-    12.9,
-    8.4
-   ],
-   "kind": "fence"
   }
  ],
  "doors": [
   {
    "c": [
-    8.0,
-    8.0,
-    8.0,
-    9.0
+    3.25,
+    0.0,
+    5.25,
+    0.0
    ],
-   "kind": "door",
+   "kind": "gate",
    "locked": false
   },
   {
    "c": [
-    13.0,
-    14.0,
-    15.0,
-    14.0
+    8.0,
+    3.25,
+    8.0,
+    4.25
    ],
-   "kind": "gate",
+   "kind": "door",
    "locked": false
   }
  ],
@@ -139,10 +139,10 @@
    "id": "the-offering-table",
    "label": "The offering table",
    "rect": [
-    17.4,
-    12.4,
-    3.0,
-    1.0
+    0.369,
+    0.42,
+    1.846,
+    0.7
    ],
    "use": ""
   },
@@ -150,10 +150,10 @@
    "id": "the-wall-shelf",
    "label": "The wall shelf",
    "rect": [
-    8.4,
-    4.4,
-    0.6,
-    3.2
+    7.319,
+    4.48,
+    0.5,
+    2.24
    ],
    "use": ""
   },
@@ -161,10 +161,10 @@
    "id": "the-well",
    "label": "The well",
    "rect": [
-    11.5,
-    5.5,
-    6.0,
-    6.0
+    2.154,
+    1.75,
+    3.692,
+    4.2
    ],
    "use": ""
   },
@@ -172,10 +172,10 @@
    "id": "the-chalk-marks",
    "label": "The chalk marks",
    "rect": [
-    9.3,
-    7.0,
-    11.1,
-    3.4
+    0.369,
+    2.52,
+    6.831,
+    2.38
    ],
    "use": ""
   },
@@ -183,10 +183,10 @@
    "id": "the-nest",
    "label": "The nest",
    "rect": [
-    9.0,
-    10.4,
-    2.0,
-    2.8
+    6.154,
+    0.56,
+    1.231,
+    1.96
    ],
    "use": ""
   }
@@ -197,12 +197,12 @@
    "obj": "table",
    "label": "The offering table",
    "rect": [
-    18.0,
-    12.45,
+    0.392,
+    0.32,
     1.8,
     0.9
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -211,12 +211,12 @@
    "obj": "shelf",
    "label": "The wall shelf",
    "rect": [
-    8.575,
-    5.5,
+    7.444,
+    5.1,
     0.25,
     1.0
    ],
-   "facing": "E",
+   "facing": "W",
    "art": "keep",
    "auto": true
   },
@@ -225,28 +225,28 @@
    "obj": "well",
    "label": "The well",
    "rect": [
-    14.1,
-    8.1,
+    3.6,
+    3.45,
     0.8,
     0.8
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 14.5,
-   "y": 8.4,
+   "x": 4.0,
+   "y": 3.92,
    "kind": "eerie",
    "bright": 0.0,
    "dim": 4.58,
    "color": "#6ab0ff"
   },
   {
-   "x": 18.4,
-   "y": 12.8,
+   "x": 1.6,
+   "y": 0.84,
    "kind": "fire",
    "bright": 0.14,
    "dim": 3.14,
@@ -255,8 +255,8 @@
  ],
  "labels": [
   {
-   "x": 14.5,
-   "y": 14.8,
+   "x": 4.0,
+   "y": 0.25,
    "text": "GM: The old wellhouse at the village edge. Zdenka is rarely alone and often awake, and knows who comes and goes, whatever Zdenka lets on."
   }
  ],
@@ -321,5 +321,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-zdenka.json",
   "sha256": "fb489134dfd8efef0dcd6e7e21befa63252c8998811f21a193962c75b023c49e"
  },
- "building": "b07"
+ "building": "b07",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   8.0,
+   4.0,
+   13.0,
+   10.0
+  ],
+  "to": [
+   8.0,
+   7.0
+  ],
+  "turn": 2
+ }
 }

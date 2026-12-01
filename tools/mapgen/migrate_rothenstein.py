@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 import siteplan as SP  # noqa: E402
 import sitelinks as SL  # noqa: E402
 import fit as FT  # noqa: E402
+import redraw as RD  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 BLUE = os.path.join(ROOT, "tools", "blueprint")
@@ -245,7 +246,7 @@ def main(argv):
     inv = {m["id"]: m for m in json.load(open(os.path.join(BLUE, "inventory.json"), encoding="utf-8"))["maps"]}
     plans = os.path.join(BLUE, "plans", "rothenstein")
     all_types = SP._types()
-    n, layered, diff, built = 0, 0, [], {}
+    n, layered, diff, built, redraw_faults = 0, 0, [], {}, []
     for f in sorted(os.listdir(plans)):
         if not f.endswith(".json"): continue
         pid = f[:-5]
@@ -270,6 +271,11 @@ def main(argv):
         back["exits"] = [{k: v for k, v in e.items() if k not in ("arrive", "off_map")} for e in back.get("exits", []) if "layer" not in e]
         if not back["exits"] and "exits" not in json.load(open(os.path.join(plans, f), encoding="utf-8")): back.pop("exits")
         if back != json.load(open(os.path.join(plans, f), encoding="utf-8")): raise SystemExit(f"{pid}: the plan does not come back whole")
+        if s.get("on") and s.get("building") and not s.get("hand_drawn"):   # B8296: drawn at its building's size
+            host = built[s["on"]]
+            s, faults = RD.redraw(s, host, next(b for b in host["buildings"] if b["id"] == s["building"]))
+            built[pid] = s
+            redraw_faults += [{"plan": pid, "kind": k, "what": w} for k, w in faults]
         layered += sum(1 for e in s.get("exits", []) if "layer" in e)
         dst = os.path.join(OUT, f)
         text = json.dumps(s, indent=1, ensure_ascii=False) + "\n"
@@ -278,6 +284,11 @@ def main(argv):
         else:
             open(dst, "w", encoding="utf-8").write(text)
         n += 1
+    text = json.dumps({"step": "B8296", "faults": redraw_faults}, indent=1, ensure_ascii=False) + "\n"
+    dst = os.path.join(OUT, "redraw-faults.json")
+    if only_check:
+        if not os.path.exists(dst) or open(dst, encoding="utf-8").read() != text: diff.append("redraw-faults.json")
+    else: open(dst, "w", encoding="utf-8").write(text)
     for name in ("inventory.json", "catalogue.json"):
         src, dst = os.path.join(BLUE, name), os.path.join(OUT, name)
         if only_check:

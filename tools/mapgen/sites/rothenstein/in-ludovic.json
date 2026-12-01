@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  10,
+  9
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,118 +22,109 @@
  "walls": [
   {
    "c": [
+    0.0,
+    0.0,
+    0.0,
+    9.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.0,
+    0.0,
+    1.75,
+    0.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.0,
+    4.5,
+    2.25,
+    4.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.0,
+    9.0,
+    7.25,
+    9.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    2.75,
+    0.0,
+    10.0,
+    0.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    3.25,
+    4.5,
+    7.25,
+    4.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    0.0,
+    5.0,
+    1.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    2.75,
+    5.0,
+    6.25
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    7.25,
+    5.0,
+    9.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    8.25,
+    4.5,
+    10.0,
+    4.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    8.25,
     9.0,
     10.0,
-    18.0,
-    10.0
+    9.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    9.0,
-    3.0,
-    24.0,
-    3.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    3.0,
-    4.0,
-    17.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    20.0,
-    17.0,
-    24.0,
-    17.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    19.0,
     10.0,
-    24.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
+    0.0,
     10.0,
-    8.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    3.0,
-    8.0,
-    3.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
-    3.0,
-    14.0,
-    6.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
-    14.0,
-    14.0,
-    17.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    17.0,
-    19.0,
-    17.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
-    10.0,
-    14.0,
-    13.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
-    7.0,
-    14.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    24.0,
-    3.0,
-    24.0,
-    17.0
+    9.0
    ],
    "kind": "solid"
   }
@@ -141,60 +132,60 @@
  "doors": [
   {
    "c": [
-    18.0,
-    10.0,
-    19.0,
-    10.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    14.0,
-    13.0,
-    14.0,
-    14.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    19.0,
-    17.0,
-    20.0,
-    17.0
+    1.75,
+    0.0,
+    2.75,
+    0.0
    ],
    "kind": "door",
    "locked": true
   },
   {
    "c": [
-    8.0,
-    3.0,
-    9.0,
-    3.0
+    2.25,
+    4.5,
+    3.25,
+    4.5
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    14.0,
-    6.0,
-    14.0,
-    7.0
+    5.0,
+    1.75,
+    5.0,
+    2.75
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    8.0,
-    10.0,
+    5.0,
+    6.25,
+    5.0,
+    7.25
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    7.25,
+    4.5,
+    8.25,
+    4.5
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    7.25,
     9.0,
-    10.0
+    8.25,
+    9.0
    ],
    "kind": "door",
    "locked": false
@@ -206,10 +197,10 @@
    "id": "the-study-desk",
    "label": "The study desk",
    "rect": [
-    19.0,
-    7.2,
-    3.0,
-    1.5
+    1.0,
+    5.336,
+    1.5,
+    0.964
    ],
    "use": ""
   },
@@ -217,10 +208,10 @@
    "id": "the-parlor-table",
    "label": "The parlor table",
    "rect": [
-    7.0,
-    5.8,
-    3.5,
-    1.6
+    6.75,
+    6.171,
+    1.75,
+    1.029
    ],
    "use": ""
   },
@@ -228,10 +219,10 @@
    "id": "the-prie-dieu",
    "label": "The prie-dieu",
    "rect": [
-    21.2,
-    5.2,
-    2.2,
-    1.0
+    0.3,
+    6.943,
+    1.1,
+    0.643
    ],
    "use": ""
   },
@@ -239,10 +230,10 @@
    "id": "the-cellar-hatch",
    "label": "The cellar hatch",
    "rect": [
-    17.0,
-    12.0,
-    1.0,
-    1.0
+    3.0,
+    2.571,
+    0.5,
+    0.643
    ],
    "use": ""
   }
@@ -253,12 +244,12 @@
    "obj": "desk",
    "label": "The study desk",
    "rect": [
-    20.1,
-    7.7,
+    1.35,
+    5.568,
     0.8,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -267,12 +258,12 @@
    "obj": "table",
    "label": "The parlor table",
    "rect": [
-    7.85,
-    6.15,
+    6.725,
+    6.236,
     1.8,
     0.9
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -281,12 +272,12 @@
    "obj": "prie-dieu",
    "label": "The prie-dieu",
    "rect": [
-    22.1,
-    5.45,
+    0.65,
+    7.014,
     0.4,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -295,52 +286,52 @@
    "obj": "hatch",
    "label": "The cellar hatch",
    "rect": [
-    17.2,
-    12.2,
+    2.95,
+    2.593,
     0.6,
     0.6
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 11.5,
-   "y": 14.6,
+   "x": 6.25,
+   "y": 1.543,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.14,
    "color": "#ffb35a"
   },
   {
-   "x": 4.7,
-   "y": 6.3,
+   "x": 9.65,
+   "y": 6.879,
    "kind": "fire",
    "bright": 1.0,
    "dim": 6.0,
    "color": "#ffb35a"
   },
   {
-   "x": 4.7,
-   "y": 6.3,
+   "x": 9.65,
+   "y": 6.879,
    "kind": "fire",
    "bright": 0.86,
    "dim": 5.72,
    "color": "#ffb35a"
   },
   {
-   "x": 11.5,
-   "y": 14.686,
+   "x": 6.25,
+   "y": 1.488,
    "kind": "fire",
    "bright": 0.58,
    "dim": 4.28,
    "color": "#ffb35a"
   },
   {
-   "x": 21.0,
-   "y": 7.7,
+   "x": 1.5,
+   "y": 5.979,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.42,
@@ -349,8 +340,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 10.5,
+   "x": 5.0,
+   "y": 4.179,
    "text": "GM: Father Ludovic's presbytery. Ludovic is old, tired and kind, and spends the night in the church. Trespassers usually find the house empty."
   }
  ],
@@ -415,5 +406,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-ludovic.json",
   "sha256": "c983bb20c38e404cb4131e96f3c88048e9479352bd3193d9b33aba81290f472c"
  },
- "building": "b10"
+ "building": "b10",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   4.0,
+   3.0,
+   20.0,
+   14.0
+  ],
+  "to": [
+   10.0,
+   9.0
+  ],
+  "turn": 2
+ }
 }

@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  11,
+  8
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,109 +22,109 @@
  "walls": [
   {
    "c": [
-    9.0,
-    17.0,
-    27.0,
-    17.0
+    0.0,
+    0.0,
+    0.0,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    3.0,
-    3.0,
-    27.0,
-    3.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    21.0,
-    7.0,
-    21.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    18.0,
+    0.0,
+    0.0,
     11.0,
-    27.0,
-    11.0
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    14.0,
-    11.0,
-    14.0,
-    13.0
+    0.0,
+    4.5,
+    2.0,
+    4.5
    ],
    "kind": "solid"
   },
   {
    "c": [
-    3.0,
-    17.0,
+    0.0,
     8.0,
-    17.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    27.0,
-    3.0,
-    27.0,
-    17.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
-    14.0,
-    14.0,
-    17.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    9.0,
-    11.0,
-    17.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    21.0,
-    3.0,
-    21.0,
-    6.0
+    2.0,
+    8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
     3.0,
-    3.0,
-    3.0,
-    17.0
+    4.5,
+    6.25,
+    4.5
    ],
    "kind": "solid"
   },
   {
    "c": [
     3.0,
-    11.0,
     8.0,
-    11.0
+    11.0,
+    8.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    4.5,
+    5.0,
+    5.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    5.0,
+    6.5,
+    5.0,
+    8.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    7.25,
+    4.5,
+    11.0,
+    4.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    8.25,
+    0.0,
+    8.25,
+    1.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    8.25,
+    2.5,
+    8.25,
+    4.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    11.0,
+    0.0,
+    11.0,
+    8.0
    ],
    "kind": "solid"
   }
@@ -132,50 +132,50 @@
  "doors": [
   {
    "c": [
-    21.0,
-    6.0,
-    21.0,
-    7.0
+    2.0,
+    4.5,
+    3.0,
+    4.5
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    14.0,
-    13.0,
-    14.0,
-    14.0
-   ],
-   "kind": "door",
-   "locked": true
-  },
-  {
-   "c": [
-    17.0,
-    11.0,
-    18.0,
-    11.0
-   ],
-   "kind": "door",
-   "locked": true
-  },
-  {
-   "c": [
+    2.0,
     8.0,
-    11.0,
-    9.0,
-    11.0
+    3.0,
+    8.0
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    8.0,
-    17.0,
-    9.0,
-    17.0
+    5.0,
+    5.5,
+    5.0,
+    6.5
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
+    6.25,
+    4.5,
+    7.25,
+    4.5
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
+    8.25,
+    1.5,
+    8.25,
+    2.5
    ],
    "kind": "door",
    "locked": false
@@ -187,10 +187,10 @@
    "id": "paval-s-desk",
    "label": "Paval's desk",
    "rect": [
-    24.4,
-    4.4,
-    2.2,
-    1.2
+    9.808,
+    0.8,
+    1.008,
+    0.686
    ],
    "use": ""
   },
@@ -198,10 +198,10 @@
    "id": "the-locked-press",
    "label": "The locked press",
    "rect": [
-    14.2,
-    11.2,
-    12.8,
-    5.8
+    5.133,
+    4.686,
+    5.867,
+    3.314
    ],
    "use": ""
   },
@@ -209,10 +209,10 @@
    "id": "the-scriptorium-desks",
    "label": "The scriptorium desks",
    "rect": [
-    4.5,
-    4.0,
-    17.5,
-    5.5
+    0.688,
+    0.571,
+    8.021,
+    3.143
    ],
    "use": ""
   },
@@ -220,10 +220,10 @@
    "id": "the-library",
    "label": "The library",
    "rect": [
-    3.4,
-    11.5,
-    10.2,
-    5.3
+    0.183,
+    4.857,
+    4.675,
+    3.029
    ],
    "use": ""
   }
@@ -234,8 +234,8 @@
    "obj": "desk",
    "label": "Paval's desk",
    "rect": [
-    25.1,
-    4.75,
+    9.912,
+    0.893,
     0.8,
     0.5
    ],
@@ -248,8 +248,8 @@
    "obj": "cupboard",
    "label": "The locked press",
    "rect": [
-    20.2,
-    13.9,
+    7.667,
+    6.143,
     0.8,
     0.4
    ],
@@ -262,8 +262,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 1",
    "rect": [
-    6.287,
-    5.125,
+    1.29,
+    1.107,
     0.8,
     0.5
    ],
@@ -276,8 +276,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 2",
    "rect": [
-    6.287,
-    7.875,
+    1.29,
+    2.679,
     0.8,
     0.5
    ],
@@ -290,8 +290,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 3",
    "rect": [
-    10.662,
-    5.125,
+    3.295,
+    1.107,
     0.8,
     0.5
    ],
@@ -304,8 +304,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 4",
    "rect": [
-    10.662,
-    7.875,
+    3.295,
+    2.679,
     0.8,
     0.5
    ],
@@ -318,8 +318,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 5",
    "rect": [
-    15.037,
-    5.125,
+    5.3,
+    1.107,
     0.8,
     0.5
    ],
@@ -332,8 +332,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 6",
    "rect": [
-    15.037,
-    7.875,
+    5.3,
+    2.679,
     0.8,
     0.5
    ],
@@ -346,8 +346,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 7",
    "rect": [
-    19.413,
-    5.125,
+    7.306,
+    1.107,
     0.8,
     0.5
    ],
@@ -360,8 +360,8 @@
    "obj": "desk",
    "label": "The scriptorium desks 8",
    "rect": [
-    19.413,
-    7.875,
+    7.306,
+    2.679,
     0.8,
     0.5
    ],
@@ -372,48 +372,48 @@
  ],
  "lights": [
   {
-   "x": 6.0,
-   "y": 6.0,
+   "x": 1.375,
+   "y": 1.714,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.28,
    "color": "#ffe9a8"
   },
   {
-   "x": 8.0,
-   "y": 13.8,
+   "x": 2.292,
+   "y": 6.171,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.0,
    "color": "#ffe9a8"
   },
   {
-   "x": 13.0,
-   "y": 6.0,
+   "x": 4.583,
+   "y": 1.714,
    "kind": "fire",
    "bright": 0.58,
    "dim": 5.42,
    "color": "#ffe9a8"
   },
   {
-   "x": 26.4,
-   "y": 9.0,
+   "x": 10.725,
+   "y": 3.429,
    "kind": "fire",
    "bright": 0.58,
    "dim": 4.28,
    "color": "#ffb35a"
   },
   {
-   "x": 26.4,
-   "y": 9.0,
+   "x": 10.725,
+   "y": 3.429,
    "kind": "fire",
    "bright": 0.42,
    "dim": 3.72,
    "color": "#ffb35a"
   },
   {
-   "x": 20.4,
-   "y": 14.6,
+   "x": 7.975,
+   "y": 6.629,
    "kind": "eerie",
    "bright": 0.0,
    "dim": 3.14,
@@ -422,8 +422,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 10.6,
+   "x": 5.042,
+   "y": 4.343,
    "text": "GM: The monastery's scriptorium and\nPaval's cell, beside the church. It is\nsilent by night; the bell for matins\nis the only certain sound."
   }
  ],
@@ -487,5 +487,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-scriptorium.json",
   "sha256": "877eec5399071485275c23cf3021964d677d4802546932d9771cfc41949fd059"
  },
- "building": "b09"
+ "building": "b09",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   3.0,
+   3.0,
+   24.0,
+   14.0
+  ],
+  "to": [
+   11.0,
+   8.0
+  ],
+  "turn": 0
+ }
 }

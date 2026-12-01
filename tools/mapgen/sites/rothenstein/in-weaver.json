@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  14,
+  13
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,118 +22,118 @@
  "walls": [
   {
    "c": [
-    17.0,
-    8.0,
-    21.0,
-    8.0
+    0.5,
+    0.25,
+    0.5,
+    12.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.5,
+    0.25,
+    13.5,
+    0.25
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.5,
+    5.5,
+    3.0,
+    5.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.5,
+    12.75,
+    13.5,
+    12.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    4.0,
+    5.5,
+    10.0,
+    5.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    6.5,
+    0.25,
+    6.5,
+    2.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    6.5,
+    3.5,
+    6.5,
+    5.5
    ],
    "kind": "solid"
   },
   {
    "c": [
     10.0,
-    11.0,
-    17.0,
-    11.0
+    5.5,
+    10.0,
+    8.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    3.0,
-    3.0,
-    3.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    3.0,
-    14.0,
-    9.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    3.0,
-    11.0,
-    8.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    17.0,
-    6.0,
-    17.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    3.0,
-    3.0,
-    27.0,
-    3.0
+    10.0,
+    10.75,
+    10.0,
+    12.75
    ],
    "kind": "solid"
   },
   {
    "c": [
     11.0,
-    14.0,
-    22.0,
-    14.0
+    5.5,
+    13.5,
+    5.5
    ],
    "kind": "solid"
   },
   {
    "c": [
-    22.0,
-    8.0,
-    27.0,
+    13.5,
+    0.25,
+    13.5,
+    2.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    13.5,
+    3.0,
+    13.5,
     8.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    17.0,
-    12.0,
-    17.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    23.0,
-    14.0,
-    27.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    17.0,
-    3.0,
-    17.0,
-    5.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    27.0,
-    3.0,
-    27.0,
-    14.0
+    13.5,
+    10.0,
+    13.5,
+    12.75
    ],
    "kind": "solid"
   }
@@ -141,60 +141,60 @@
  "doors": [
   {
    "c": [
-    21.0,
-    8.0,
-    22.0,
-    8.0
+    3.0,
+    5.5,
+    4.0,
+    5.5
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    22.0,
-    14.0,
-    23.0,
-    14.0
+    6.5,
+    2.5,
+    6.5,
+    3.5
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    17.0,
-    5.0,
-    17.0,
-    6.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    17.0,
+    10.0,
+    5.5,
     11.0,
-    17.0,
-    12.0
+    5.5
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    9.0,
-    14.0,
-    11.0,
-    14.0
+    10.0,
+    8.75,
+    10.0,
+    10.75
    ],
    "kind": "gate",
    "locked": false
   },
   {
    "c": [
+    13.5,
+    2.0,
+    13.5,
+    3.0
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    13.5,
     8.0,
-    11.0,
-    10.0,
-    11.0
+    13.5,
+    10.0
    ],
    "kind": "gate",
    "locked": false
@@ -206,10 +206,10 @@
    "id": "the-dye-vats",
    "label": "The dye vats",
    "rect": [
-    17.2,
-    8.2,
-    9.8,
-    5.8
+    6.64,
+    0.2,
+    6.96,
+    5.145
    ],
    "use": ""
   },
@@ -217,10 +217,10 @@
    "id": "the-cloth-store",
    "label": "The cloth store",
    "rect": [
-    3.4,
-    10.4,
-    13.6,
-    3.6
+    9.28,
+    5.45,
+    4.32,
+    7.14
    ],
    "use": ""
   },
@@ -228,10 +228,10 @@
    "id": "the-looms",
    "label": "The looms",
    "rect": [
-    4.0,
-    3.6,
-    12.0,
-    2.6
+    1.12,
+    5.975,
+    3.12,
+    6.3
    ],
    "use": ""
   },
@@ -239,10 +239,10 @@
    "id": "the-weaver-s-rooms",
    "label": "The weaver's rooms",
    "rect": [
-    17.2,
-    3.2,
-    9.8,
-    4.6
+    0.64,
+    0.2,
+    5.52,
+    5.145
    ],
    "use": ""
   }
@@ -253,12 +253,12 @@
    "obj": "vat",
    "label": "The dye vats 1",
    "rect": [
-    18.85,
-    10.3,
+    9.32,
+    3.259,
     1.6,
     1.6
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "todo",
    "auto": true
   },
@@ -267,12 +267,12 @@
    "obj": "vat",
    "label": "The dye vats 2",
    "rect": [
-    23.75,
-    10.3,
+    9.32,
+    0.686,
     1.6,
     1.6
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "todo",
    "auto": true
   },
@@ -281,12 +281,12 @@
    "obj": "loom",
    "label": "The looms 1",
    "rect": [
-    6.1,
-    4.3,
-    1.8,
-    1.2
+    2.08,
+    9.8,
+    1.2,
+    1.8
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "keep",
    "auto": true
   },
@@ -295,44 +295,44 @@
    "obj": "loom",
    "label": "The looms 2",
    "rect": [
-    12.1,
-    4.3,
-    1.8,
-    1.2
+    2.08,
+    6.65,
+    1.2,
+    1.8
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "keep",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 21.8,
-   "y": 9.0,
+   "x": 7.6,
+   "y": 2.93,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.14,
    "color": "#ff9a4a"
   },
   {
-   "x": 19.0,
-   "y": 5.0,
+   "x": 2.8,
+   "y": 4.4,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.42,
    "color": "#ffe9a8"
   },
   {
-   "x": 10.0,
-   "y": 7.0,
+   "x": 5.2,
+   "y": 9.125,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.86,
    "color": "#ffe9a8"
   },
   {
-   "x": 22.3,
-   "y": 8.8,
+   "x": 7.36,
+   "y": 2.667,
    "kind": "fire",
    "bright": 0.72,
    "dim": 3.72,
@@ -341,8 +341,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 13.6,
+   "x": 13.12,
+   "y": 7.025,
    "text": "GM: A weaver's workshop. At night the\nhall is quiet and the dye-room fire is\nbanked; the weaver sleeps lightly\nbecause of cloth thieves."
   }
  ],
@@ -407,5 +407,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-weaver.json",
   "sha256": "e04bd75db923fce040b26d3eb4dc8756d0f60a7d8955bda523773433727e6673"
  },
- "building": "the-weavers-hall"
+ "building": "the-weavers-hall",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   3.0,
+   3.0,
+   24.0,
+   11.0
+  ],
+  "to": [
+   13.2,
+   12.6
+  ],
+  "turn": 3
+ }
 }

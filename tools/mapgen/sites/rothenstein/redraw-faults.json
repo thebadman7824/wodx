@@ -1,0 +1,135 @@
+{
+ "step": "B8296",
+ "faults": [
+  {
+   "plan": "in-bakery",
+   "kind": "slot",
+   "what": "The ovens 1 and The ovens 2 overlap"
+  },
+  {
+   "plan": "in-brewhouse",
+   "kind": "slot",
+   "what": "The kettles 1 and The kettles 2 overlap"
+  },
+  {
+   "plan": "in-butcher",
+   "kind": "slot",
+   "what": "The cellar hatch crosses a wall"
+  },
+  {
+   "plan": "in-butcher",
+   "kind": "slot",
+   "what": "The hooks 1 and The chopping block overlap"
+  },
+  {
+   "plan": "in-cooper",
+   "kind": "outside",
+   "what": "The lumber yard lies outside the building"
+  },
+  {
+   "plan": "in-graff",
+   "kind": "slot",
+   "what": "The waiting benches 1 and The waiting benches 2 overlap"
+  },
+  {
+   "plan": "in-ivo",
+   "kind": "outside",
+   "what": "The jetty lies outside the building"
+  },
+  {
+   "plan": "in-ivo",
+   "kind": "outside",
+   "what": "a fire light outside the building, moved onto its edge"
+  },
+  {
+   "plan": "in-ondrej",
+   "kind": "slot",
+   "what": "The pay chests 1 and The pay chests 2 overlap"
+  },
+  {
+   "plan": "in-ondrej",
+   "kind": "slot",
+   "what": "The pay chests 1 and The pay chests 3 overlap"
+  },
+  {
+   "plan": "in-ondrej",
+   "kind": "slot",
+   "what": "The pay chests 1 crosses a wall"
+  },
+  {
+   "plan": "in-ondrej",
+   "kind": "slot",
+   "what": "The pay chests 2 and The pay chests 3 overlap"
+  },
+  {
+   "plan": "in-ondrej",
+   "kind": "slot",
+   "what": "The pay chests 2 and The pay chests 4 overlap"
+  },
+  {
+   "plan": "in-ondrej",
+   "kind": "slot",
+   "what": "The pay chests 3 and The pay chests 4 overlap"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "outside",
+   "what": "The drying racks 1 lies outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "outside",
+   "what": "The drying racks 2 lies outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "outside",
+   "what": "The drying racks lies outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "outside",
+   "what": "The stream lies outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "outside",
+   "what": "The tanning pits 1 lies outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "outside",
+   "what": "The tanning pits 2 lies outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "outside",
+   "what": "The tanning pits lies outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "yard",
+   "what": "fence from (14, 10) to (3, 10) is outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "yard",
+   "what": "fence from (3, 10) to (3, 3) is outside the building"
+  },
+  {
+   "plan": "in-tannery",
+   "kind": "yard",
+   "what": "fence from (3, 3) to (14, 3) is outside the building"
+  },
+  {
+   "plan": "in-warehouse",
+   "kind": "outside",
+   "what": "The quay lies outside the building"
+  },
+  {
+   "plan": "in-watermill",
+   "kind": "outside",
+   "what": "The mill race lies outside the building"
+  }
+ ]
+}

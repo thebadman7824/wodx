@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  9,
+  5
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,100 +22,73 @@
  "walls": [
   {
    "c": [
-    20.0,
-    6.0,
-    20.0,
-    10.0
+    0.25,
+    0.0,
+    0.25,
+    5.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    4.0,
-    6.0,
-    4.0,
-    15.0
+    0.25,
+    0.0,
+    1.25,
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
-    11.0,
-    20.0,
-    15.0
+    0.25,
+    5.0,
+    8.75,
+    5.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    10.0,
-    15.0,
-    20.0,
-    15.0
+    2.25,
+    0.0,
+    5.75,
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    4.0,
-    6.0,
-    20.0,
-    6.0
+    2.5,
+    0.0,
+    2.5,
+    2.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
-    15.0,
-    22.0,
-    15.0
+    2.5,
+    3.0,
+    2.5,
+    5.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
-    6.0,
-    20.0,
-    15.0
+    7.75,
+    0.0,
+    8.75,
+    0.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
-    6.0,
-    26.0,
-    6.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    23.0,
-    15.0,
-    26.0,
-    15.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    26.0,
-    6.0,
-    26.0,
-    15.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    15.0,
-    8.0,
-    15.0
+    8.75,
+    0.0,
+    8.75,
+    5.0
    ],
    "kind": "solid"
   }
@@ -123,30 +96,30 @@
  "doors": [
   {
    "c": [
-    22.0,
-    15.0,
-    23.0,
-    15.0
+    1.25,
+    0.0,
+    2.25,
+    0.0
    ],
    "kind": "door",
    "locked": true
   },
   {
    "c": [
-    20.0,
-    10.0,
-    20.0,
-    11.0
+    2.5,
+    2.0,
+    2.5,
+    3.0
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    8.0,
-    15.0,
-    10.0,
-    15.0
+    5.75,
+    0.0,
+    7.75,
+    0.0
    ],
    "kind": "gate",
    "locked": false
@@ -158,10 +131,10 @@
    "id": "the-miller-s-rooms",
    "label": "The miller's rooms",
    "rect": [
-    20.2,
-    6.2,
-    5.8,
-    8.6
+    0.3,
+    0.111,
+    2.215,
+    4.778
    ],
    "use": ""
   },
@@ -169,10 +142,10 @@
    "id": "the-mill-race",
    "label": "The mill race",
    "rect": [
-    1.0,
-    0.5,
-    3.5,
-    5.0
+    8.509,
+    5.278,
+    1.336,
+    2.778
    ],
    "use": ""
   },
@@ -180,10 +153,10 @@
    "id": "the-grain-sacks",
    "label": "The grain sacks",
    "rect": [
-    5.0,
-    12.6,
-    14.0,
-    2.0
+    2.973,
+    0.222,
+    5.345,
+    1.111
    ],
    "use": ""
   },
@@ -191,10 +164,10 @@
    "id": "the-millstones",
    "label": "The millstones",
    "rect": [
-    7.0,
-    8.0,
-    9.0,
-    3.0
+    4.118,
+    2.222,
+    3.436,
+    1.667
    ],
    "use": ""
   }
@@ -205,12 +178,12 @@
    "obj": "sack",
    "label": "The grain sacks 1",
    "rect": [
-    6.575,
-    12.85,
+    7.475,
+    0.806,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -219,12 +192,12 @@
    "obj": "sack",
    "label": "The grain sacks 2",
    "rect": [
-    6.575,
-    13.85,
+    7.475,
+    0.25,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -233,12 +206,12 @@
    "obj": "sack",
    "label": "The grain sacks 3",
    "rect": [
-    10.075,
-    12.85,
+    6.139,
+    0.806,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -247,12 +220,12 @@
    "obj": "sack",
    "label": "The grain sacks 4",
    "rect": [
-    10.075,
-    13.85,
+    6.139,
+    0.25,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -261,12 +234,12 @@
    "obj": "sack",
    "label": "The grain sacks 5",
    "rect": [
-    13.575,
-    12.85,
+    4.802,
+    0.806,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -275,12 +248,12 @@
    "obj": "sack",
    "label": "The grain sacks 6",
    "rect": [
-    13.575,
-    13.85,
+    4.802,
+    0.25,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -289,12 +262,12 @@
    "obj": "sack",
    "label": "The grain sacks 7",
    "rect": [
-    17.075,
-    12.85,
+    3.466,
+    0.806,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -303,12 +276,12 @@
    "obj": "sack",
    "label": "The grain sacks 8",
    "rect": [
-    17.075,
-    13.85,
+    3.466,
+    0.25,
     0.35,
     0.5
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -317,12 +290,12 @@
    "obj": "millstones",
    "label": "The millstones 1",
    "rect": [
-    8.65,
-    8.9,
+    6.095,
+    2.456,
     1.2,
     1.2
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   },
@@ -331,28 +304,28 @@
    "obj": "millstones",
    "label": "The millstones 2",
    "rect": [
-    13.15,
-    8.9,
+    4.377,
+    2.456,
     1.2,
     1.2
    ],
-   "facing": "S",
+   "facing": "N",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 23.5,
-   "y": 9.0,
+   "x": 1.255,
+   "y": 3.333,
    "kind": "fire",
    "bright": 0.42,
    "dim": 3.72,
    "color": "#ffb35a"
   },
   {
-   "x": 11.5,
-   "y": 9.5,
+   "x": 5.836,
+   "y": 3.056,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.86,
@@ -361,8 +334,8 @@
  ],
  "labels": [
   {
-   "x": 12.0,
-   "y": 15.6,
+   "x": 5.645,
+   "y": 0.25,
    "text": "GM: The grain mill below the dam. The miller and the miller's boy live here; flour makes noise and light, so sneak with care."
   }
  ],
@@ -426,5 +399,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-watermill.json",
   "sha256": "c72854d6ea2a7757868d4dd407faaf97324b269ed53d0be6714becc9bcc7c4df"
  },
- "building": "b08"
+ "building": "b08",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   4.0,
+   6.0,
+   22.0,
+   9.0
+  ],
+  "to": [
+   8.4,
+   5.0
+  ],
+  "turn": 2
+ }
 }

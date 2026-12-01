@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  7,
+  8
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,100 +22,100 @@
  "walls": [
   {
    "c": [
-    16.0,
+    0.0,
+    0.5,
+    0.0,
+    7.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.0,
+    0.5,
     7.0,
-    16.0,
-    11.0
+    0.5
    ],
    "kind": "solid"
   },
   {
    "c": [
-    4.0,
-    11.0,
-    8.0,
-    11.0
+    0.0,
+    3.75,
+    1.75,
+    3.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    14.0,
-    14.0,
-    22.0,
-    14.0
+    0.0,
+    7.5,
+    7.0,
+    7.5
    ],
    "kind": "solid"
   },
   {
    "c": [
-    26.0,
-    3.0,
-    26.0,
-    14.0
+    2.75,
+    3.75,
+    5.0,
+    3.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    4.0,
-    14.0,
-    12.0,
-    14.0
+    5.0,
+    0.5,
+    5.0,
+    1.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    4.0,
-    3.0,
-    4.0,
-    14.0
+    5.0,
+    2.75,
+    5.0,
+    5.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    16.0,
-    3.0,
-    16.0,
-    6.0
+    5.0,
+    7.0,
+    5.0,
+    7.5
    ],
    "kind": "solid"
   },
   {
    "c": [
-    21.0,
-    11.0,
-    26.0,
-    11.0
+    7.0,
+    0.5,
+    7.0,
+    1.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    10.0,
-    11.0,
-    20.0,
-    11.0
+    7.0,
+    2.0,
+    7.0,
+    3.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    23.0,
-    14.0,
-    26.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    3.0,
-    26.0,
-    3.0
+    7.0,
+    5.75,
+    7.0,
+    7.5
    ],
    "kind": "solid"
   }
@@ -123,50 +123,50 @@
  "doors": [
   {
    "c": [
-    20.0,
-    11.0,
-    21.0,
-    11.0
+    1.75,
+    3.75,
+    2.75,
+    3.75
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    22.0,
-    14.0,
-    23.0,
-    14.0
+    5.0,
+    1.75,
+    5.0,
+    2.75
    ],
    "kind": "door",
-   "locked": true
+   "locked": false
   },
   {
    "c": [
-    16.0,
-    6.0,
-    16.0,
+    5.0,
+    5.0,
+    5.0,
     7.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    12.0,
-    14.0,
-    14.0,
-    14.0
    ],
    "kind": "gate",
    "locked": false
   },
   {
    "c": [
-    8.0,
-    11.0,
-    10.0,
-    11.0
+    7.0,
+    1.0,
+    7.0,
+    2.0
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
+    7.0,
+    3.75,
+    7.0,
+    5.75
    ],
    "kind": "gate",
    "locked": false
@@ -178,10 +178,10 @@
    "id": "the-ovens",
    "label": "The ovens",
    "rect": [
-    5.5,
-    4.6,
-    8.5,
-    2.8
+    1.018,
+    4.327,
+    1.782,
+    2.782
    ],
    "use": ""
   },
@@ -189,10 +189,10 @@
    "id": "the-kneading-table",
    "label": "The kneading table",
    "rect": [
-    5.0,
-    8.6,
-    10.4,
-    1.4
+    3.564,
+    3.869,
+    0.891,
+    3.404
    ],
    "use": ""
   },
@@ -200,10 +200,10 @@
    "id": "the-shop-front",
    "label": "The shop front",
    "rect": [
-    4.4,
-    11.4,
-    21.6,
-    2.4
+    5.345,
+    0.4,
+    1.527,
+    7.069
    ],
    "use": ""
   },
@@ -211,10 +211,10 @@
    "id": "the-sleeping-loft",
    "label": "The sleeping loft",
    "rect": [
-    20.2,
-    3.2,
-    5.8,
-    7.6
+    0.127,
+    0.4,
+    4.836,
+    1.898
    ],
    "use": ""
   }
@@ -225,12 +225,12 @@
    "obj": "oven-bread",
    "label": "The ovens 1",
    "rect": [
-    6.925,
-    5.3,
+    1.209,
+    5.714,
     1.4,
     1.4
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "pending",
    "auto": true
   },
@@ -239,12 +239,12 @@
    "obj": "oven-bread",
    "label": "The ovens 2",
    "rect": [
-    11.175,
-    5.3,
+    1.209,
+    4.323,
     1.4,
     1.4
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "pending",
    "auto": true
   },
@@ -253,12 +253,12 @@
    "obj": "workbench",
    "label": "The kneading table",
    "rect": [
-    9.5,
-    9.05,
-    1.4,
-    0.5
+    3.759,
+    4.871,
+    0.5,
+    1.4
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "todo",
    "auto": true
   },
@@ -267,12 +267,12 @@
    "obj": "counter",
    "label": "The shop front",
    "rect": [
-    14.4,
-    12.35,
-    1.6,
-    0.5
+    5.859,
+    3.135,
+    0.5,
+    1.6
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "pending",
    "auto": true
   },
@@ -281,52 +281,52 @@
    "obj": "cot",
    "label": "The sleeping loft",
    "rect": [
-    22.7,
-    6.35,
-    0.8,
-    1.3
+    1.895,
+    0.949,
+    1.3,
+    0.8
    ],
-   "facing": "S",
+   "facing": "E",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 12.5,
-   "y": 6.086,
+   "x": 1.964,
+   "y": 4.818,
    "kind": "fire",
    "bright": 0.58,
    "dim": 4.28,
    "color": "#ffb35a"
   },
   {
-   "x": 18.0,
-   "y": 5.0,
+   "x": 1.273,
+   "y": 3.018,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.42,
    "color": "#ffe9a8"
   },
   {
-   "x": 7.0,
-   "y": 6.086,
+   "x": 1.964,
+   "y": 6.618,
    "kind": "fire",
    "bright": 0.58,
    "dim": 4.28,
    "color": "#ffb35a"
   },
   {
-   "x": 12.5,
-   "y": 6.0,
+   "x": 1.909,
+   "y": 4.818,
    "kind": "fire",
    "bright": 0.58,
    "dim": 4.58,
    "color": "#ff9a4a"
   },
   {
-   "x": 7.0,
-   "y": 6.0,
+   "x": 1.909,
+   "y": 6.618,
    "kind": "fire",
    "bright": 0.72,
    "dim": 5.72,
@@ -335,8 +335,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 13.6,
+   "x": 6.745,
+   "y": 4.327,
    "text": "GM: A bakery. Flour on the floor makes\nevery footprint a clue; the baker\nwakes before dawn."
   }
  ],
@@ -400,5 +400,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-bakery.json",
   "sha256": "2453f067334080b85df7387e182bedf9a53e395c4aaa7f30e0670ff5949d750d"
  },
- "building": "bakery"
+ "building": "bakery",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   4.0,
+   3.0,
+   22.0,
+   11.0
+  ],
+  "to": [
+   7.0,
+   7.2
+  ],
+  "turn": 3
+ }
 }

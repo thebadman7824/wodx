@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  12,
+  8
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,112 +22,85 @@
  "walls": [
   {
    "c": [
-    14.0,
-    10.0,
-    17.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    22.0,
-    3.0,
-    22.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    14.0,
-    3.0,
-    22.0,
+    0.25,
+    0.25,
+    0.25,
     3.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    3.0,
-    3.0,
-    14.0,
-    3.0
-   ],
-   "kind": "fence"
-  },
-  {
-   "c": [
-    14.0,
-    3.0,
-    14.0,
-    6.0
+    0.25,
+    0.25,
+    2.5,
+    0.25
    ],
    "kind": "solid"
   },
   {
    "c": [
-    14.0,
-    3.0,
-    14.0,
-    10.0
-   ],
-   "kind": "fence"
-  },
-  {
-   "c": [
-    14.0,
-    7.0,
-    14.0,
-    10.0
+    0.25,
+    4.0,
+    0.25,
+    7.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    18.0,
-    10.0,
-    22.0,
-    10.0
+    0.25,
+    7.75,
+    11.75,
+    7.75
    ],
    "kind": "solid"
   },
   {
    "c": [
-    14.0,
-    10.0,
-    3.0,
-    10.0
+    2.5,
+    0.25,
+    9.5,
+    0.25
    ],
    "kind": "fence"
   },
   {
    "c": [
-    3.0,
-    10.0,
-    3.0,
-    3.0
+    9.5,
+    0.25,
+    11.75,
+    0.25
    ],
-   "kind": "fence"
+   "kind": "solid"
+  },
+  {
+   "c": [
+    11.75,
+    0.25,
+    11.75,
+    7.75
+   ],
+   "kind": "solid"
   }
  ],
  "doors": [
   {
    "c": [
-    17.0,
-    10.0,
-    18.0,
-    10.0
+    0.25,
+    3.0,
+    0.25,
+    4.0
    ],
    "kind": "door",
    "locked": false
   },
   {
    "c": [
-    14.0,
-    6.0,
-    14.0,
-    7.0
+    5.5,
+    0.25,
+    6.5,
+    0.25
    ],
    "kind": "door",
    "locked": false
@@ -139,10 +112,10 @@
    "id": "the-drying-racks",
    "label": "The drying racks",
    "rect": [
-    3.4,
-    11.0,
-    10.2,
-    3.0
+    -6.214,
+    -9.505,
+    4.886,
+    9.435
    ],
    "use": ""
   },
@@ -150,10 +123,10 @@
    "id": "the-tanning-pits",
    "label": "The tanning pits",
    "rect": [
-    3.4,
-    3.4,
-    10.2,
-    6.2
+    0.951,
+    -9.505,
+    10.097,
+    9.435
    ],
    "use": ""
   },
@@ -161,10 +134,10 @@
    "id": "the-workshop",
    "label": "The workshop",
    "rect": [
-    14.2,
-    3.2,
-    7.8,
-    6.8
+    0.3,
+    0.485,
+    11.074,
+    7.215
    ],
    "use": ""
   },
@@ -172,10 +145,10 @@
    "id": "the-stream",
    "label": "The stream",
    "rect": [
-    21.0,
-    0.0,
-    9.0,
-    20.0
+    -15.986,
+    6.775,
+    32.571,
+    8.325
    ],
    "use": ""
   }
@@ -186,12 +159,12 @@
    "obj": "rack",
    "label": "The drying racks 1",
    "rect": [
-    5.35,
-    12.3,
-    1.2,
-    0.4
+    -3.971,
+    -7.746,
+    0.4,
+    1.2
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -200,12 +173,12 @@
    "obj": "rack",
    "label": "The drying racks 2",
    "rect": [
-    10.45,
-    12.3,
-    1.2,
-    0.4
+    -3.971,
+    -3.029,
+    0.4,
+    1.2
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -214,12 +187,12 @@
    "obj": "vat",
    "label": "The tanning pits 1",
    "rect": [
-    5.15,
-    5.7,
+    5.2,
+    -7.946,
     1.6,
     1.6
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -228,28 +201,28 @@
    "obj": "vat",
    "label": "The tanning pits 2",
    "rect": [
-    10.25,
-    5.7,
+    5.2,
+    -3.229,
     1.6,
     1.6
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 17.0,
-   "y": 4.7,
+   "x": 8.931,
+   "y": 3.075,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.42,
    "color": "#ffe9a8"
   },
   {
-   "x": 17.6,
-   "y": 7.2,
+   "x": 4.86,
+   "y": 3.63,
    "kind": "fire",
    "bright": 0.14,
    "dim": 2.28,
@@ -258,8 +231,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 10.6,
+   "x": 0.25,
+   "y": 0.3,
    "text": "GM: The tannery at the edge of the\nLower Town. Few people come near;\nthose who do are wearing cloth over\ntheir faces."
   }
  ],
@@ -324,5 +297,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-tannery.json",
   "sha256": "ce492a23bc895aa76ce1852a5a241a3331380950d2a6cb8107dcd71feb014257"
  },
- "building": "b09"
+ "building": "b09",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   14.0,
+   3.0,
+   8.0,
+   7.0
+  ],
+  "to": [
+   11.4,
+   7.4
+  ],
+  "turn": 1
+ }
 }

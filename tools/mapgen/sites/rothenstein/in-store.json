@@ -7,8 +7,8 @@
  "chronicle": "rothenstein",
  "tier": 3,
  "cells": [
-  30,
-  20
+  11,
+  7
  ],
  "art_grid_px": 128,
  "source": {
@@ -22,100 +22,100 @@
  "walls": [
   {
    "c": [
-    12.0,
-    14.0,
-    26.0,
-    14.0
+    0.25,
+    0.0,
+    0.25,
+    1.25
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
+    0.25,
+    0.0,
+    10.75,
+    0.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.25,
+    3.25,
+    0.25,
+    7.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    0.25,
     7.0,
-    20.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    14.0,
-    10.0,
-    14.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
     3.0,
-    4.0,
-    14.0
+    7.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    17.0,
-    11.0,
-    20.0,
-    11.0
+    3.0,
+    0.0,
+    3.0,
+    0.75
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    3.0,
+    1.75,
+    3.0,
+    3.5
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    3.0,
+    4.5,
+    3.0,
+    5.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    3.0,
+    5.0,
+    7.0,
+    5.0
+   ],
+   "kind": "solid"
+  },
+  {
+   "c": [
+    4.0,
+    7.0,
+    10.75,
+    7.0
    ],
    "kind": "solid"
   },
   {
    "c": [
     8.0,
-    11.0,
-    16.0,
-    11.0
+    5.0,
+    10.75,
+    5.0
    ],
    "kind": "solid"
   },
   {
    "c": [
-    20.0,
-    3.0,
-    20.0,
-    6.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    26.0,
-    3.0,
-    26.0,
-    10.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    3.0,
-    26.0,
-    3.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    4.0,
-    11.0,
-    7.0,
-    11.0
-   ],
-   "kind": "solid"
-  },
-  {
-   "c": [
-    26.0,
-    11.0,
-    26.0,
-    14.0
+    10.75,
+    0.0,
+    10.75,
+    7.0
    ],
    "kind": "solid"
   }
@@ -123,10 +123,40 @@
  "doors": [
   {
    "c": [
-    26.0,
-    10.0,
-    26.0,
-    11.0
+    0.25,
+    1.25,
+    0.25,
+    3.25
+   ],
+   "kind": "gate",
+   "locked": false
+  },
+  {
+   "c": [
+    3.0,
+    0.75,
+    3.0,
+    1.75
+   ],
+   "kind": "door",
+   "locked": false
+  },
+  {
+   "c": [
+    3.0,
+    3.5,
+    3.0,
+    4.5
+   ],
+   "kind": "door",
+   "locked": true
+  },
+  {
+   "c": [
+    3.0,
+    7.0,
+    4.0,
+    7.0
    ],
    "kind": "door",
    "locked": true
@@ -134,41 +164,11 @@
   {
    "c": [
     7.0,
-    11.0,
+    5.0,
     8.0,
-    11.0
+    5.0
    ],
    "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    20.0,
-    6.0,
-    20.0,
-    7.0
-   ],
-   "kind": "door",
-   "locked": false
-  },
-  {
-   "c": [
-    16.0,
-    11.0,
-    17.0,
-    11.0
-   ],
-   "kind": "door",
-   "locked": true
-  },
-  {
-   "c": [
-    10.0,
-    14.0,
-    12.0,
-    14.0
-   ],
-   "kind": "gate",
    "locked": false
   }
  ],
@@ -178,10 +178,10 @@
    "id": "the-shelves",
    "label": "The shelves",
    "rect": [
-    4.3,
-    3.3,
-    15.4,
-    7.3
+    3.476,
+    0.193,
+    7.035,
+    4.76
    ],
    "use": ""
   },
@@ -189,10 +189,10 @@
    "id": "the-cellar-hatch",
    "label": "The cellar hatch",
    "rect": [
-    18.2,
-    11.6,
-    0.8,
-    0.8
+    1.742,
+    4.363,
+    0.771,
+    0.5
    ],
    "use": ""
   },
@@ -200,10 +200,10 @@
    "id": "the-counter",
    "label": "The counter",
    "rect": [
-    6.0,
-    5.6,
-    8.0,
-    1.2
+    7.138,
+    0.718,
+    1.156,
+    2.473
    ],
    "use": ""
   },
@@ -211,10 +211,10 @@
    "id": "the-back-room",
    "label": "The back room",
    "rect": [
-    20.2,
-    3.2,
-    5.8,
-    7.6
+    3.284,
+    5.107,
+    7.324,
+    1.793
    ],
    "use": ""
   }
@@ -225,12 +225,12 @@
    "obj": "shelf",
    "label": "The shelves",
    "rect": [
-    11.5,
-    6.825,
-    1.0,
-    0.25
+    6.869,
+    2.073,
+    0.25,
+    1.0
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "keep",
    "auto": true
   },
@@ -239,12 +239,12 @@
    "obj": "hatch",
    "label": "The cellar hatch",
    "rect": [
-    18.3,
-    11.7,
+    1.827,
+    4.313,
     0.6,
     0.6
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "todo",
    "auto": true
   },
@@ -253,36 +253,36 @@
    "obj": "counter",
    "label": "The counter",
    "rect": [
-    9.2,
-    5.95,
-    1.6,
-    0.5
+    7.466,
+    1.155,
+    0.5,
+    1.6
    ],
-   "facing": "S",
+   "facing": "W",
    "art": "pending",
    "auto": true
   }
  ],
  "lights": [
   {
-   "x": 9.0,
-   "y": 12.6,
+   "x": 1.549,
+   "y": 1.645,
    "kind": "fire",
    "bright": 0.14,
    "dim": 2.86,
    "color": "#ffe9a8"
   },
   {
-   "x": 22.4,
-   "y": 8.8,
+   "x": 5.211,
+   "y": 5.787,
    "kind": "fire",
    "bright": 0.28,
    "dim": 3.42,
    "color": "#ffe9a8"
   },
   {
-   "x": 10.0,
-   "y": 5.8,
+   "x": 8.102,
+   "y": 1.955,
    "kind": "fire",
    "bright": 0.42,
    "dim": 4.86,
@@ -291,8 +291,8 @@
  ],
  "labels": [
   {
-   "x": 14.0,
-   "y": 13.5,
+   "x": 0.682,
+   "y": 3.191,
    "text": "GM: A general store in the Lower Town. The shopkeeper is a widow and a gossip; a nephew sleeps in the back store and is a deep sleeper."
   }
  ],
@@ -357,5 +357,19 @@
   "from": "tools/blueprint/plans/rothenstein/in-store.json",
   "sha256": "8e3a26c24247c285518011a25939e870b38b9a7cfb65e3153db9cf757ecfa367"
  },
- "building": "general-store"
+ "building": "general-store",
+ "redrawn": {
+  "step": "B8296",
+  "from": [
+   4.0,
+   3.0,
+   22.0,
+   11.0
+  ],
+  "to": [
+   10.6,
+   6.8
+  ],
+  "turn": 1
+ }
 }
