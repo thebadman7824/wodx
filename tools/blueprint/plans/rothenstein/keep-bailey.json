@@ -2093,7 +2093,7 @@
   {
    "kind": "exit",
    "name": "to-lt-keeproad",
-   "to": "lt-keeproad",
+   "to": "keep-road",
    "rect": [
     28.0,
     46.6,

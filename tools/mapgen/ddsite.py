@@ -503,7 +503,8 @@ def building_site(seed, name, tk):
     st.region("road", "Road", road, "street", area="street")
     st.svg.append(f'<polygon points="{pl(road)}" fill="#b3aa98"/>')
     era = tdef.get("era") or "dark-ages"
-    if tdef["built"][1] >= 1950 and tdef["built"][0] >= 1900:      # a car park beside the way in
+    built = tdef.get("built") or (0, 0)                        # the 12 base types in buildings.py carry no built years
+    if built[1] >= 1950 and built[0] >= 1900:                     # a car park beside the way in
         px = fx + 3 if fx < st.cols / 2 else fx - 3 - 12
         lot = [(px, y0 + h + 2), (px + 12, y0 + h + 2), (px + 12, road_y), (px, road_y)]
         if all(0 <= q[0] <= st.cols for q in lot) and st.clear_of(lot, .5):
@@ -603,7 +604,8 @@ def sector(st, kind, q, x0, y0, x1, y1, cut, R):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", choices=("castle", "mine", "arcology", "building", "floors"), required=True)
+    ap.add_argument("--kind", choices=("castle", "mine", "arcology", "building", "floors", "plan"), required=True)
+    ap.add_argument("--plan", help="--kind plan: a site plan (siteplan.py, B8220) to draw as its sidecar and plan view")
     ap.add_argument("--type", help="--kind building: the building type, e.g. cdda-hospital, cdda-mansion, cdda-cathedral, general-hospital")
     ap.add_argument("--seed", type=int, default=1197)
     ap.add_argument("--name")
@@ -615,6 +617,13 @@ def main():
     ap.add_argument("--region", default="moravia", help="with --year: the world region (WORLD_REGIONS id)")
     ap.add_argument("--trade", help="with --year: the owner's trade, e.g. 'cloth merchant'")
     a = ap.parse_args()
+    if a.kind == "plan":                                     # a hand-placed map: no assets, seed or households needed
+        import siteplan as SP
+        if not a.plan: raise SystemExit("--kind plan needs --plan SITE.json")
+        s = json.load(open(a.plan, encoding="utf-8"))
+        probs = SP.check(s, set(B.TYPES) | SP._types())
+        if probs: raise SystemExit(f"{a.plan}: " + "; ".join(probs))
+        SP.draw(s, a.out); print(f"ok: {s['id']}, site plan, {s['cells'][0]} x {s['cells'][1]} squares"); return
     C.init(a.seed, a.assets)
     if a.year:
         import furnishing as F

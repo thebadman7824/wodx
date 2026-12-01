@@ -6,7 +6,7 @@ Decisions taken while building. The master plan's review table holds the design 
 
 Each block of numbers, what it covers and the modules it touches. Claim a block with tools/decisions/claim.mjs when work starts and write the decisions in a fragment under changes/decisions; tools/release/merge-stamp.mjs adds the row and the sections when the branch merges (docs/WORKFLOW.md, B3081, B3082); the harness (tools/harness/decisions-index.test.mjs) fails if a decision falls outside every row, rows overlap or the next free block is already used.
 
-Next free block: B8220
+Next free block: B8240
 
 <!-- decision-index:start -->
 | Block | Feature | Modules |
@@ -488,6 +488,7 @@ Next free block: B8220
 | B8170-B8179 | Merge train batches of up to five (used B8170-B8172) | Repository workflow |
 | B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
 | B8190-B8219 | Citation gate reads Mage 20th and the Cyberpunk 2020 sourcebooks as themselves (used B8190-B8208) | tools |
+| B8220-B8239 | Map blueprints fold into the map generator (site plans, 1.5 m squares, floors) (used B8220-B8225) | none (tools only) |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17421,3 +17422,51 @@ name is broken across two comment lines ("Mage" / "20th"), which the gate cannot
 pull request rather than guessed by the gate. The ref-audit alias test now uses a made-up name for its made-up book.
 
 Reverse: remove the five names.
+
+## B8220. The map blueprints fold into the map generator (2026-12-01)
+tools/blueprint becomes part of tools/mapgen: a hand-placed map is a site plan that mapgen reads, holding everything a
+blueprint holds today (free walls, doors, rooms, layers, eras, slots, exits, notes, ground) plus buildings placed by
+mapgen building type. One tool draws every map, so a building on a street map and on its own floor maps come from the
+same type. This replaces the split of roles in B7780 and B7783 (blueprint for hand-made chronicle maps, mapgen for
+pattern maps); the plan is registry/blueprint-into-mapgen-plan-2026-11-30.md, approved 1 Dec 2026 00:06Z. Until the
+move lands, tools/blueprint stays as it is and its plans are frozen in tools/blueprint/baseline-2026-12-01.json.
+
+Reverse: keep tools/blueprint as its own tool and read building types from mapgen.
+
+## B8221. One square size: 1.5 m (2026-12-01)
+Every map square is 1.5 m, the map generator's square. Blueprint plans were drawn on 5 ft squares (1.524 m); they are
+relabelled, not rescaled, so no wall moves off the grid. The valley travel map keeps its 250 m squares (B7810).
+
+Reverse: keep 5 ft squares for blueprint plans.
+
+## B8222. The repo holds the newest copy of the plans (2026-12-01)
+The New PC checkout (D:\Claude Shares\wodx-painted-sprites, at 70b7573f0) was compared file by file with main at
+5d58a080e on 1 Dec: 68 of 69 files under tools/blueprint match and ford.json is older on the PC (it lacks the mill
+doorway of b92c1f7). Nothing on the PC is newer, so main stays the one home and nothing is copied back.
+
+Reverse: none needed; a later PC edit goes through a branch.
+
+## B8223. Building types without built years still draw (2026-12-01)
+The twelve base types in buildings.py carry no built years, so `ddsite.py --kind building` and `--kind floors`
+stopped on them (KeyError at the car park check). A type with no built years now gets no car park, and every base
+type draws its ground floor and cellar. A harness test runs floors for all twelve.
+
+Reverse: give the base types built years instead.
+
+## B8224. The Keep Road exit id (2026-12-01)
+Three plans (keep-bailey, lt-church, lt-market) sent their Keep Road exit to lt-keeproad, the scene export's name,
+where the plan is keep-road. The target is corrected; lt-market is marked hand-edited so a re-seed cannot undo it.
+
+Reverse: set the three targets back to lt-keeproad.
+
+## B8225. The site plan format and its sidecar (2026-12-01)
+tools/mapgen/siteplan.py defines "wodx-site" 1: a map blueprint's every key, carried across unchanged, with squares
+in metres (square_m) and, on each building, the building type it is (null until chosen) and its facing. A test turns
+all 63 blueprints into site plans and back and gets them byte for byte. `ddsite.py --kind plan` draws a site plan as
+the generator's usual sidecar and an art-free plan view. In the sidecar, rooms and buildings become regions whose
+place kind comes from their use (home, workplace, tavern, church, docks, yard, haven; anything else "other", with the
+use kept beside it), doors become openings with no lock grade (the plan says only locked or not), and lights become
+light features. Exits, notes, layers, walls and ground ride in keys of their own until the importer reads them.
+All 63 sidecars pass Foundry's adopt parser with nothing dropped.
+
+Reverse: draw site plans with tools/blueprint's renderer instead.
