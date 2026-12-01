@@ -407,7 +407,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "ford",
+ "on": "lt-quay",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-watermill",
@@ -425,5 +425,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-watermill.json",
   "sha256": "c72854d6ea2a7757868d4dd407faaf97324b269ed53d0be6714becc9bcc7c4df"
- }
+ },
+ "building": "b08"
 }

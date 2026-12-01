@@ -336,5 +336,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-yaroslava.json",
   "sha256": "2d841a10d2d089779fff401fd74ad46b9fffa8d4c3ddddc20d2a095558812fd2"
- }
+ },
+ "building": "b11"
 }

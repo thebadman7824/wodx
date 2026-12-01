@@ -493,5 +493,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-ondrej.json",
   "sha256": "ed27e950ef3752340134483fcafd1bf0c872aa49cbda83337217f8a4b805b6a7"
- }
+ },
+ "building": "b10"
 }

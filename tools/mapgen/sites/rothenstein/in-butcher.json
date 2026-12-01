@@ -378,5 +378,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-butcher.json",
   "sha256": "02ab3b53eb1bdc3da4c77f5980cab3f0c6274e65bef8fcdc3299c6186e1b86ae"
- }
+ },
+ "building": "butcher-s-shop"
 }

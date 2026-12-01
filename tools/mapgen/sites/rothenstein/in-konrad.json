@@ -408,7 +408,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "keep-floors",
+ "on": "keep-ward",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-konrad",
@@ -426,5 +426,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-konrad.json",
   "sha256": "2aa88bf284da24cce4bf6766ce2fae72448e6ac2a82e55e115c24180b2e1da22"
- }
+ },
+ "building": "b05"
 }

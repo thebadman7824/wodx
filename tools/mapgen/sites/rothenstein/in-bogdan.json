@@ -456,7 +456,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "keep-floors",
+ "on": "keep-ward",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-bogdan",
@@ -474,5 +474,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-bogdan.json",
   "sha256": "6fc4a8c1730ca6837b5198e4bcdec4978653756538900e1a10b1010b51ff6b6d"
- }
+ },
+ "building": "b05"
 }

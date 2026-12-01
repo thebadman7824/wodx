@@ -503,7 +503,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "lt-market-floors",
+ "on": "lt-market",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-inn",
@@ -521,5 +521,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-inn.json",
   "sha256": "3f1d2102f0b3da107654c16bf3ae4e2371e332e5cbaded26b4b95e1871d95882"
- }
+ },
+ "building": "inn-at-the-crossing"
 }

@@ -456,7 +456,8 @@ for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
     sc = SP.sidecar(s); n += 1; typed += bool(s.get("type")); hand += bool(s.get("hand_drawn")); layer += len(sc["layer_exits"])
     assert not any(e.get("layer") for e in sc["exits"]), s["id"]
 print("ok", n, typed, hand, layer)`;
-  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /ok 63 28 3 248/);
+  // four hand-drawn: three inside plans with no type, and the pattern farmhouse (Inside Plans desk, B8294)
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /ok 63 28 4 248/);
 });
 
 test("mapgen: every Rothenstein street building fits the walls under its roof, faces the nearest road or Ben's pick, and every way out lands and has a way back (B8270-B8274)", {skip: !py && "needs Python 3"}, () => {
@@ -561,17 +562,18 @@ test("mapgen: the Rothenstein notes the blueprint seeding shortened have their f
   assert.equal(n, 73);
 });
 
-test("mapgen: the cross-map checker finds only the inside plans still waiting on the Inside Plans desk (B8292)", {skip: !py && "needs Python 3"}, () => {
+test("mapgen: the cross-map checker finds only the inside plans still to be redrawn at their street building's size (B8292, B8294)", {skip: !py && "needs Python 3"}, () => {
   const code = `
 import sys
 sys.path.insert(0, ${JSON.stringify(gen)})
 import sitecheck as K
 f = K.faults(K.load(${JSON.stringify(join(gen, "sites", "rothenstein"))}))
-other = [x for x in f if not (x[0] == "inside" and "names no building" in x[2])]
+other = [x for x in f if not (x[0] == "inside" and "larger than" in x[2])]
 print("faults", len(f), "other", other)`;
   // every exit lands and has a way back, every plan is on 1.5 m squares (the travel map to its own scale), every
-  // building has a type and every plan its migration record; the 28 inside plans name no building until the desk
-  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /faults 28 other \[\]/);
+  // building has a type and every plan its migration record; every inside plan names its building (B8294), and the
+  // 27 linked ones are still drawn larger than it until they are redrawn
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /faults 27 other \[\]/);
 });
 
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */

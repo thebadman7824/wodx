@@ -301,7 +301,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "lt-westgate",
+ "on": "minecamp",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-zdenka",
@@ -320,5 +320,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-zdenka.json",
   "sha256": "fb489134dfd8efef0dcd6e7e21befa63252c8998811f21a193962c75b023c49e"
- }
+ },
+ "building": "b07"
 }

@@ -336,5 +336,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-ivo.json",
   "sha256": "59999a997c3610c198c0f2cba6ef3e7d30224c409837fb9b55781819835bcf78"
- }
+ },
+ "building": "b02"
 }

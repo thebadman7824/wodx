@@ -351,7 +351,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "lt-market-floors",
+ "on": "lt-market",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-etienne",
@@ -370,5 +370,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-etienne.json",
   "sha256": "2fa3cb3b93a59e757385d86b22f21fde8c648598da17bd038dc1d7f9a275d7f8"
- }
+ },
+ "building": "inn-at-the-crossing"
 }

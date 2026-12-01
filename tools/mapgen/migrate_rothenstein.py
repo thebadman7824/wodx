@@ -96,6 +96,21 @@ def migrate(pid, bp_path, scenes, inv, types, book, check, fronts, fitted):
     return s
 
 
+def link_inside(s, inside, undo=False):
+    """B8294: an inside plan names the street building it is the inside of ("on" its plan, "building" its id), as the
+    owner picked on the Inside Plans desk (1 Dec 2026); a pattern drawing that is no one building is "hand_drawn".
+    undo puts the blueprint's own "on" back, for the round trip."""
+    k = inside["link"].get(s["id"])
+    if not k: return
+    if s.get("on") != (k["on_was"] if not undo else k.get("on", k["on_was"])): raise SystemExit(f"{s['id']}: not on the plan inside.json expects")
+    if undo:
+        s["on"] = k["on_was"]; s.pop("building", None)
+        if k.get("hand_drawn"): s.pop("hand_drawn", None)
+        return
+    if k.get("hand_drawn"): s["hand_drawn"] = True
+    else: s["on"], s["building"] = k["on"], k["building"]
+
+
 def full_notes(s, notes, undo=False):
     """B8291: a note the blueprint seeding shortened gets its full text back (notes.json "restore", the 15 Nov
     scene export's own words), or its neutral rewrite once the Note Rewrites desk has passed it ("rewrite"). Each is
@@ -199,6 +214,7 @@ def main(argv):
     fronts = json.load(open(os.path.join(OUT, "fronts.json"), encoding="utf-8"))
     fitted = json.load(open(os.path.join(OUT, "fitted.json"), encoding="utf-8"))
     notes = json.load(open(os.path.join(OUT, "notes.json"), encoding="utf-8"))
+    inside = json.load(open(os.path.join(OUT, "inside.json"), encoding="utf-8"))
     ways = json.load(open(os.path.join(OUT, "waysback.json"), encoding="utf-8"))["ways"]
     inv = {m["id"]: m for m in json.load(open(os.path.join(BLUE, "inventory.json"), encoding="utf-8"))["maps"]}
     plans = os.path.join(BLUE, "plans", "rothenstein")
@@ -209,6 +225,7 @@ def main(argv):
         pid = f[:-5]
         built[pid] = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check, fronts, fitted)
         full_notes(built[pid], notes)
+        link_inside(built[pid], inside)
     ways_back(built, ways)
     left = SL.pair_exits(built)                        # B8263: where every exit lands
     for pid, s in built.items():
@@ -221,6 +238,7 @@ def main(argv):
         for b in s0.get("buildings", []): b["facing"] = was[b["id"]]; b.pop("fit", None); b.pop("walls", None); b.pop("bed_fire_gap", None)
         s0["exits"] = [e for e in s0.get("exits", []) if "added" not in e]
         full_notes(s0, notes, undo=True)
+        link_inside(s0, inside, undo=True)
         back = SP.to_blueprint(s0)                        # only the blueprint's own keys come back
         back["exits"] = [{k: v for k, v in e.items() if k not in ("arrive", "off_map")} for e in back.get("exits", []) if "layer" not in e]
         if not back["exits"] and "exits" not in json.load(open(os.path.join(plans, f), encoding="utf-8")): back.pop("exits")

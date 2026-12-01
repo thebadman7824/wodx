@@ -356,5 +356,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-store.json",
   "sha256": "8e3a26c24247c285518011a25939e870b38b9a7cfb65e3153db9cf757ecfa367"
- }
+ },
+ "building": "general-store"
 }

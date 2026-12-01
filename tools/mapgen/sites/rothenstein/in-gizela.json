@@ -415,5 +415,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-gizela.json",
   "sha256": "8cad767de1d9975f71b4928cbd8c0160d09b67c10ae53db179cc79a2c56e33de"
- }
+ },
+ "building": "b03"
 }

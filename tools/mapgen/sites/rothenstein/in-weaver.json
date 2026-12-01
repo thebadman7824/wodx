@@ -406,5 +406,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-weaver.json",
   "sha256": "e04bd75db923fce040b26d3eb4dc8756d0f60a7d8955bda523773433727e6673"
- }
+ },
+ "building": "the-weavers-hall"
 }

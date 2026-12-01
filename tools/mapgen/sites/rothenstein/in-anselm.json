@@ -298,7 +298,7 @@
  ],
  "open": [],
  "seeded": true,
- "on": "high-woods",
+ "on": "mountain-trail",
  "from": {
   "format": "wodx-blueprint",
   "id": "in-anselm",
@@ -316,5 +316,6 @@
   "step": "B8260",
   "from": "tools/blueprint/plans/rothenstein/in-anselm.json",
   "sha256": "d731928720fe39a610cdb251bb2164b7c14fd19afc9365d5739c2ff5357e5718"
- }
+ },
+ "building": "b02"
 }
