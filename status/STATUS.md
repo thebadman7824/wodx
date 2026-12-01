@@ -1,11 +1,11 @@
 # WoDX status
 
-Generated 2026-12-01T21:33:12.813Z by tools/autonomy/status.mjs. Content hash 2e6d8e4975752759.
+Generated 2026-12-01T21:48:15.015Z by tools/autonomy/status.mjs. Content hash f6e43fc1090f998a.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
 - Manifest rows: 1669
-- Reading-order grades: not graded 461, ok 239, re-OCR passed 160, partly interleaved 13, interleaved 363, too little text 41, other 392
+- Reading-order grades: not graded 457, ok 239, re-OCR passed 160, partly interleaved 13, interleaved 367, too little text 41, other 392
 - Same text under several titles: 304
 - Ok or re-OCR passed and not a suspect: 276 (the strict clean rule, Ben's decision A, also needs an intake proof for a re-OCR grade and an unflagged page)
 - Re-OCR intake: 317 taken, 119 refused, 2 not swapped; last entry 2026-12-01T21:14:18Z; last refusal 2026-11-30T03:01:34Z
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 4291 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 1190 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 1192 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 1192 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 4306 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 1205 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 1207 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 1207 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -30,21 +30,21 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2671 | yes | failure | none | failure |  |
 | #2693 | yes | failure | none | failure |  |
 | #2733 | no | failure | none | failure |  |
-| #2763 | no | none | none | pending | merge-train |
+| #2763 | no | success | none | pending | merge-train |
 - Open PC jobs: 7, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 3 (#1532, #2666, #2667)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 157.5 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 157.8 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
 
 ## Sources
-- alerts: read, sha256 afb6f396e868eacc
+- alerts: read, sha256 8c14528cef389385
 - intake: read, sha256 180cfb9ab7ae4650
 - jobs: read, sha256 cf632260a01bc983
-- manifest: read, sha256 506a89330b520869
+- manifest: read, sha256 4650d0b3d30de503
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 dd52945b793353d7
 - pcStatus: read, sha256 693a754c3b315077
 - proofs: read
-- prs: read, sha256 9ce874d7b8fb5ad2
+- prs: read, sha256 bc36c470bf5e2142
