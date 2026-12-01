@@ -1,0 +1,1267 @@
+{
+ "desk": "https://claude.ai/artifact/HRZi88fGvY7YgXcFWxpjZU",
+ "decided": "2026-12-01T01:30:14Z",
+ "by": "Ben, in the thread: all recommendations accepted",
+ "picks": [
+  {
+   "id": "t001",
+   "plan": "altenhof",
+   "building": "chamber-roof",
+   "type": "ruin",
+   "pick": "a",
+   "pick_label": "ruin",
+   "new_type": true
+  },
+  {
+   "id": "t002",
+   "plan": "dolany",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t003",
+   "plan": "dolany",
+   "building": "b02",
+   "type": "byre-house",
+   "pick": "a",
+   "pick_label": "byre-house",
+   "new_type": false
+  },
+  {
+   "id": "t004",
+   "plan": "dolany",
+   "building": "b03",
+   "type": "watermill",
+   "pick": "a",
+   "pick_label": "watermill",
+   "new_type": true
+  },
+  {
+   "id": "t005",
+   "plan": "dolany",
+   "building": "b04",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t006",
+   "plan": "dolany",
+   "building": "b05",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t007",
+   "plan": "dolany",
+   "building": "b06",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t008",
+   "plan": "dolany",
+   "building": "b07",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t009",
+   "plan": "dolany",
+   "building": "b08",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t010",
+   "plan": "dolany",
+   "building": "b09",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t011",
+   "plan": "dolany",
+   "building": "b10",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t012",
+   "plan": "dolany",
+   "building": "b11",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t013",
+   "plan": "dolany",
+   "building": "b12",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t014",
+   "plan": "dolany",
+   "building": "b13",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t015",
+   "plan": "dolany",
+   "building": "b14",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t016",
+   "plan": "east-road",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t017",
+   "plan": "east-road",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t018",
+   "plan": "far-shrine",
+   "building": "the-shrine-chapel",
+   "type": "chapel",
+   "pick": "a",
+   "pick_label": "chapel",
+   "new_type": false
+  },
+  {
+   "id": "t019",
+   "plan": "far-shrine",
+   "building": "the-monks-cell",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t020",
+   "plan": "ferry",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t021",
+   "plan": "ferry",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t022",
+   "plan": "ferry",
+   "building": "b03",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t023",
+   "plan": "ford",
+   "building": "mill",
+   "type": "watermill",
+   "pick": "a",
+   "pick_label": "watermill",
+   "new_type": true
+  },
+  {
+   "id": "t024",
+   "plan": "forest-road",
+   "building": "burners-hut-roof",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t025",
+   "plan": "forest-road",
+   "building": "woodcutters-hut-roof",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t026",
+   "plan": "high-fold",
+   "building": "shepherd-s-hut",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t027",
+   "plan": "high-woods",
+   "building": "egons-lodge-roof",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t028",
+   "plan": "high-woods",
+   "building": "game-reeves-lodge-roof",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t029",
+   "plan": "keep-bailey",
+   "building": "b01",
+   "type": "keep",
+   "pick": "a",
+   "pick_label": "keep",
+   "new_type": false
+  },
+  {
+   "id": "t030",
+   "plan": "keep-bailey",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t031",
+   "plan": "keep-bailey",
+   "building": "b03",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t032",
+   "plan": "keep-bailey",
+   "building": "b04",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t033",
+   "plan": "keep-bailey",
+   "building": "b05",
+   "type": "chapel",
+   "pick": "a",
+   "pick_label": "chapel",
+   "new_type": false
+  },
+  {
+   "id": "t034",
+   "plan": "keep-bailey",
+   "building": "b06",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t035",
+   "plan": "keep-bailey",
+   "building": "b07",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t036",
+   "plan": "keep-bailey",
+   "building": "b08",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t037",
+   "plan": "keep-bailey",
+   "building": "b09",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t038",
+   "plan": "keep-bailey",
+   "building": "b10",
+   "type": "barracks",
+   "pick": "a",
+   "pick_label": "barracks",
+   "new_type": true
+  },
+  {
+   "id": "t039",
+   "plan": "keep-bailey",
+   "building": "b11",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t040",
+   "plan": "keep-road",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t041",
+   "plan": "keep-ward",
+   "building": "b01",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t042",
+   "plan": "keep-ward",
+   "building": "b02",
+   "type": "castle-kitchen",
+   "pick": "a",
+   "pick_label": "castle-kitchen",
+   "new_type": true
+  },
+  {
+   "id": "t043",
+   "plan": "keep-ward",
+   "building": "b03",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t044",
+   "plan": "keep-ward",
+   "building": "b04",
+   "type": "hall",
+   "pick": "a",
+   "pick_label": "hall",
+   "new_type": false
+  },
+  {
+   "id": "t045",
+   "plan": "keep-ward",
+   "building": "b05",
+   "type": "guardhouse",
+   "pick": "a",
+   "pick_label": "guardhouse",
+   "new_type": false
+  },
+  {
+   "id": "t046",
+   "plan": "lower-mill",
+   "building": "otto-s-mill",
+   "type": "watermill",
+   "pick": "a",
+   "pick_label": "watermill",
+   "new_type": true
+  },
+  {
+   "id": "t047",
+   "plan": "lt-church",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t048",
+   "plan": "lt-church",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t049",
+   "plan": "lt-church",
+   "building": "b03",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t050",
+   "plan": "lt-church",
+   "building": "b04",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t051",
+   "plan": "lt-church",
+   "building": "b05",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t052",
+   "plan": "lt-church",
+   "building": "b06",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t053",
+   "plan": "lt-church",
+   "building": "b07",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t054",
+   "plan": "lt-church",
+   "building": "b08",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t055",
+   "plan": "lt-church",
+   "building": "b09",
+   "type": "monastery-library",
+   "pick": "a",
+   "pick_label": "monastery-library",
+   "new_type": false
+  },
+  {
+   "id": "t056",
+   "plan": "lt-church",
+   "building": "b10",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t057",
+   "plan": "lt-crafts",
+   "building": "the-smithy",
+   "type": "smithy",
+   "pick": "a",
+   "pick_label": "smithy",
+   "new_type": false
+  },
+  {
+   "id": "t058",
+   "plan": "lt-crafts",
+   "building": "the-stables",
+   "type": "barn",
+   "pick": "a",
+   "pick_label": "barn",
+   "new_type": false
+  },
+  {
+   "id": "t059",
+   "plan": "lt-crafts",
+   "building": "the-weiss-cooperage",
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t060",
+   "plan": "lt-crafts",
+   "building": "the-weavers-hall",
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t061",
+   "plan": "lt-crafts",
+   "building": "the-shuttered-house",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t062",
+   "plan": "lt-crafts",
+   "building": "the-dyers-workshop",
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t063",
+   "plan": "lt-crafts",
+   "building": "the-brewhouse",
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t064",
+   "plan": "lt-crafts",
+   "building": "cottage-west",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t065",
+   "plan": "lt-crafts",
+   "building": "cottage-middle",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t066",
+   "plan": "lt-crafts",
+   "building": "cottage-east",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t067",
+   "plan": "lt-market",
+   "building": "inn-at-the-crossing",
+   "type": "tavern",
+   "pick": "a",
+   "pick_label": "tavern",
+   "new_type": false
+  },
+  {
+   "id": "t068",
+   "plan": "lt-market",
+   "building": "inn-stables",
+   "type": "barn",
+   "pick": "a",
+   "pick_label": "barn",
+   "new_type": false
+  },
+  {
+   "id": "t069",
+   "plan": "lt-market",
+   "building": "bakery",
+   "type": "bakehouse",
+   "pick": "a",
+   "pick_label": "bakehouse",
+   "new_type": false
+  },
+  {
+   "id": "t070",
+   "plan": "lt-market",
+   "building": "richter-graff-s-house",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t071",
+   "plan": "lt-market",
+   "building": "master-voss-apothecary",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t072",
+   "plan": "lt-market",
+   "building": "barber-surgeon",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t073",
+   "plan": "lt-market",
+   "building": "butcher-s-shop",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t074",
+   "plan": "lt-market",
+   "building": "smokehouse",
+   "type": "storehouse",
+   "pick": "a",
+   "pick_label": "storehouse",
+   "new_type": false
+  },
+  {
+   "id": "t075",
+   "plan": "lt-market",
+   "building": "general-store",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t076",
+   "plan": "lt-market",
+   "building": "hatter-and-glover",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t077",
+   "plan": "lt-market",
+   "building": "lame-ox-tavern",
+   "type": "tavern",
+   "pick": "a",
+   "pick_label": "tavern",
+   "new_type": false
+  },
+  {
+   "id": "t078",
+   "plan": "lt-market",
+   "building": "house-by-the-tavern",
+   "type": "tavern",
+   "pick": "a",
+   "pick_label": "tavern",
+   "new_type": false
+  },
+  {
+   "id": "t079",
+   "plan": "lt-market",
+   "building": "chandler-s-house",
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t080",
+   "plan": "lt-quay",
+   "building": "b01",
+   "type": "storehouse",
+   "pick": "a",
+   "pick_label": "storehouse",
+   "new_type": false
+  },
+  {
+   "id": "t081",
+   "plan": "lt-quay",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t082",
+   "plan": "lt-quay",
+   "building": "b03",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t083",
+   "plan": "lt-quay",
+   "building": "b04",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t084",
+   "plan": "lt-quay",
+   "building": "b05",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t085",
+   "plan": "lt-quay",
+   "building": "b06",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t086",
+   "plan": "lt-quay",
+   "building": "b07",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t087",
+   "plan": "lt-quay",
+   "building": "b08",
+   "type": "watermill",
+   "pick": "a",
+   "pick_label": "watermill",
+   "new_type": true
+  },
+  {
+   "id": "t088",
+   "plan": "lt-quay",
+   "building": "b09",
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t089",
+   "plan": "lt-quay",
+   "building": "b10",
+   "type": "guardhouse",
+   "pick": "a",
+   "pick_label": "guardhouse",
+   "new_type": false
+  },
+  {
+   "id": "t090",
+   "plan": "lt-quay",
+   "building": "b11",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t091",
+   "plan": "lt-westgate",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t092",
+   "plan": "lt-westgate",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t093",
+   "plan": "lt-westgate",
+   "building": "b03",
+   "type": "guardhouse",
+   "pick": "a",
+   "pick_label": "guardhouse",
+   "new_type": false
+  },
+  {
+   "id": "t094",
+   "plan": "lt-westgate",
+   "building": "b04",
+   "type": "guardhouse",
+   "pick": "a",
+   "pick_label": "guardhouse",
+   "new_type": false
+  },
+  {
+   "id": "t095",
+   "plan": "lt-westgate",
+   "building": "b05",
+   "type": "tavern",
+   "pick": "a",
+   "pick_label": "tavern",
+   "new_type": false
+  },
+  {
+   "id": "t096",
+   "plan": "lt-westgate",
+   "building": "b06",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t097",
+   "plan": "lt-westgate",
+   "building": "b07",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t098",
+   "plan": "lt-westgate",
+   "building": "b08",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t099",
+   "plan": "minecamp",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t100",
+   "plan": "minecamp",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t101",
+   "plan": "minecamp",
+   "building": "b03",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t102",
+   "plan": "minecamp",
+   "building": "b04",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t103",
+   "plan": "minecamp",
+   "building": "b05",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t104",
+   "plan": "minecamp",
+   "building": "b06",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t105",
+   "plan": "minecamp",
+   "building": "b07",
+   "type": "wellhouse",
+   "pick": "a",
+   "pick_label": "wellhouse",
+   "new_type": true
+  },
+  {
+   "id": "t106",
+   "plan": "mountain-trail",
+   "building": "b01",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t107",
+   "plan": "mountain-trail",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t108",
+   "plan": "river-road",
+   "building": "b01",
+   "type": "byre-house",
+   "pick": "a",
+   "pick_label": "byre-house",
+   "new_type": false
+  },
+  {
+   "id": "t109",
+   "plan": "river-road",
+   "building": "b02",
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t110",
+   "plan": "in-anselm",
+   "building": null,
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t111",
+   "plan": "in-bakery",
+   "building": null,
+   "type": "bakehouse",
+   "pick": "a",
+   "pick_label": "bakehouse",
+   "new_type": false
+  },
+  {
+   "id": "t112",
+   "plan": "in-barber",
+   "building": null,
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t113",
+   "plan": "in-bogdan",
+   "building": null,
+   "type": "keep",
+   "pick": "a",
+   "pick_label": "keep",
+   "new_type": false
+  },
+  {
+   "id": "t114",
+   "plan": "in-brewhouse",
+   "building": null,
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t115",
+   "plan": "in-butcher",
+   "building": null,
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t116",
+   "plan": "in-cooper",
+   "building": null,
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t117",
+   "plan": "in-etienne",
+   "building": null,
+   "type": "tavern",
+   "pick": "a",
+   "pick_label": "tavern",
+   "new_type": false
+  },
+  {
+   "id": "t118",
+   "plan": "in-gizela",
+   "building": null,
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t119",
+   "plan": "in-graff",
+   "building": null,
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t120",
+   "plan": "in-inn",
+   "building": null,
+   "type": "tavern",
+   "pick": "a",
+   "pick_label": "tavern",
+   "new_type": false
+  },
+  {
+   "id": "t121",
+   "plan": "in-ivo",
+   "building": null,
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t122",
+   "plan": "in-kasimir",
+   "building": null,
+   "type": null,
+   "pick": "c",
+   "pick_label": "Keep it as a hand-drawn layout",
+   "new_type": false
+  },
+  {
+   "id": "t123",
+   "plan": "in-konrad",
+   "building": null,
+   "type": "keep",
+   "pick": "a",
+   "pick_label": "keep",
+   "new_type": false
+  },
+  {
+   "id": "t124",
+   "plan": "in-ludovic",
+   "building": null,
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t125",
+   "plan": "in-marta",
+   "building": null,
+   "type": "chapel",
+   "pick": "a",
+   "pick_label": "chapel",
+   "new_type": false
+  },
+  {
+   "id": "t126",
+   "plan": "in-minecamp",
+   "building": null,
+   "type": null,
+   "pick": "c",
+   "pick_label": "Keep it as a hand-drawn layout",
+   "new_type": false
+  },
+  {
+   "id": "t127",
+   "plan": "in-ondrej",
+   "building": null,
+   "type": "barracks",
+   "pick": "a",
+   "pick_label": "barracks",
+   "new_type": true
+  },
+  {
+   "id": "t128",
+   "plan": "in-scriptorium",
+   "building": null,
+   "type": "monastery-library",
+   "pick": "a",
+   "pick_label": "monastery-library",
+   "new_type": false
+  },
+  {
+   "id": "t129",
+   "plan": "in-sieglinde",
+   "building": null,
+   "type": "keep",
+   "pick": "a",
+   "pick_label": "keep",
+   "new_type": false
+  },
+  {
+   "id": "t130",
+   "plan": "in-store",
+   "building": null,
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t131",
+   "plan": "in-tannery",
+   "building": null,
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t132",
+   "plan": "in-voss",
+   "building": null,
+   "type": "townhouse",
+   "pick": "a",
+   "pick_label": "townhouse",
+   "new_type": false
+  },
+  {
+   "id": "t133",
+   "plan": "in-warehouse",
+   "building": null,
+   "type": "storehouse",
+   "pick": "a",
+   "pick_label": "storehouse",
+   "new_type": false
+  },
+  {
+   "id": "t134",
+   "plan": "in-watch",
+   "building": null,
+   "type": "guardhouse",
+   "pick": "a",
+   "pick_label": "guardhouse",
+   "new_type": false
+  },
+  {
+   "id": "t135",
+   "plan": "in-watermill",
+   "building": null,
+   "type": "watermill",
+   "pick": "a",
+   "pick_label": "watermill",
+   "new_type": true
+  },
+  {
+   "id": "t136",
+   "plan": "in-weaver",
+   "building": null,
+   "type": "workshop",
+   "pick": "a",
+   "pick_label": "workshop",
+   "new_type": false
+  },
+  {
+   "id": "t137",
+   "plan": "in-woodcutters",
+   "building": null,
+   "type": null,
+   "pick": "c",
+   "pick_label": "Keep it as a hand-drawn layout",
+   "new_type": false
+  },
+  {
+   "id": "t138",
+   "plan": "in-yaroslava",
+   "building": null,
+   "type": "cottage",
+   "pick": "a",
+   "pick_label": "cottage",
+   "new_type": false
+  },
+  {
+   "id": "t139",
+   "plan": "in-zdenka",
+   "building": null,
+   "type": "wellhouse",
+   "pick": "a",
+   "pick_label": "wellhouse",
+   "new_type": true
+  },
+  {
+   "id": "t140",
+   "plan": "farmhouse",
+   "building": null,
+   "type": "byre-house",
+   "pick": "a",
+   "pick_label": "byre-house",
+   "new_type": false
+  }
+ ]
+}

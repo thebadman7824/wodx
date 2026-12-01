@@ -439,6 +439,26 @@ print("ok", n)`;
   assert.deepEqual(offMap, {"silver-adit.wodx.json": 6});
 });
 
+const SCENES = process.env.WODX_SCENES_EXPORT ?? "/mnt/project-files/maps-ref/scenes-export";
+test("mapgen: the Rothenstein site plans are what the migration writes from the blueprints and the desks, every one keeps the rules, and the Umbra exits sit apart in the sidecar (B8260)", {skip: (!py && "needs Python 3") || (!existsSync(SCENES) && "needs the 15 Nov scene export")}, () => {
+  const sites = join(gen, "sites", "rothenstein");
+  assert.match(run([join(gen, "migrate_rothenstein.py"), SCENES, join(sites, "bookcheck.json"), "--check"], gen), /63 plans checked, 248 Umbra exits recovered, 186 exits paired, 12 left for the desk/);
+  const code = `
+import sys, json, glob
+sys.path.insert(0, ${JSON.stringify(gen)})
+import siteplan as SP
+types = SP._types(); n = typed = hand = layer = 0
+for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
+    s = json.load(open(f, encoding="utf-8"))
+    if s.get("format") != "wodx-site": continue
+    assert SP.check(s, types) == [], (s["id"], SP.check(s, types))
+    assert all(b["type"] in types for b in s.get("buildings", [])), s["id"]
+    sc = SP.sidecar(s); n += 1; typed += bool(s.get("type")); hand += bool(s.get("hand_drawn")); layer += len(sc["layer_exits"])
+    assert not any(e.get("layer") for e in sc["exits"]), s["id"]
+print("ok", n, typed, hand, layer)`;
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /ok 63 28 3 248/);
+});
+
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */
 
 test("mapgen: the later ages' sixteen building types furnish in every facing, with every door and window on a wall", {skip: skip || (!existsSync(NEW_ASSETS) && "needs the new asset list")}, () => {

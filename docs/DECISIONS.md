@@ -6,7 +6,7 @@ Decisions taken while building. The master plan's review table holds the design 
 
 Each block of numbers, what it covers and the modules it touches. Claim a block with tools/decisions/claim.mjs when work starts and write the decisions in a fragment under changes/decisions; tools/release/merge-stamp.mjs adds the row and the sections when the branch merges (docs/WORKFLOW.md, B3081, B3082); the harness (tools/harness/decisions-index.test.mjs) fails if a decision falls outside every row, rows overlap or the next free block is already used.
 
-Next free block: B8260
+Next free block: B8270
 
 <!-- decision-index:start -->
 | Block | Feature | Modules |
@@ -491,6 +491,7 @@ Next free block: B8260
 | B8220-B8239 | Map blueprints fold into the map generator (site plans, 1.5 m squares, floors) (used B8220-B8225) | none (tools only) |
 | B8240-B8249 | Adopt reads site plans: walls, exits linked across maps, notes, light kinds (used B8240) | Interactables, Rules |
 | B8250-B8259 | Map generator: Rothenstein building kinds and per-building floors (used B8250-B8251) | none (tools only) |
+| B8260-B8269 | Rothenstein site plans move into the map generator (used B8260-B8263) | Rules |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17507,3 +17508,44 @@ the same as --storeys, --cellar and --rooms. Base kinds gain no role either: rol
 not use them. This replaces plan step 5's "base types get storeys".
 
 Reverse: drop the three arguments; every building takes its type's storeys and generic room names again.
+
+## B8260. The 63 Rothenstein maps are site plans in the map generator (2026-12-01)
+tools/mapgen/migrate_rothenstein.py writes tools/mapgen/sites/rothenstein/<id>.json from each blueprint, nothing left
+out (each converts back to its blueprint exactly). On top it adds only what the two desks of 1 Dec decided: each of
+the 109 street buildings gets its map generator type, 28 interior maps the type they are drawn from ("type" at the
+top), and the three Ben kept hand-drawn (Kasimir, the mine camp, the woodcutters) "hand_drawn": true. A "book" list
+on 50 maps holds the 20 parts the book names that are still to be drawn, the 9 already there, and the 99 building and
+room ids kept as filler. inventory.json and catalogue.json are copied beside them. The desk picks and the book check
+it read are kept with the plans, and `--check` fails if any plan differs from a fresh run. The blueprints stay in
+tools/blueprint, unchanged, until that tool is retired (plan step 10, on Ben's go). Replaces B7780 (blueprint format)
+and B7782 (inventory lives in tools/blueprint) for these maps.
+
+Reverse: delete tools/mapgen/sites/rothenstein and the script; the blueprints are untouched.
+
+## B8261. The Umbra ways in and out come back (2026-12-01)
+Seeding skipped every Penumbra and Shadowlands exit and arrival. The migration reads them from the 15 Nov scene export:
+248 on the maps the inventory seeds from a scene (the export's other 8 belong to scenes no plan comes from). Each sits
+exactly where its material twin does, in the scene and on the plan, which the run checks rather than assumes; each
+carries its "layer". The sidecar lists them apart, as "layer_exits", so Foundry's import does not link an Umbra exit to
+a material arrival before Umbra layers are read (plan step 8).
+
+Reverse: drop exits with a layer from the plans; the sidecar's layer_exits is then empty.
+
+## B8262. The castle's keep, great hall and gatehouse count as building types (2026-12-01)
+The type desk gave the Kranzfels towers and halls the types "keep" and "hall", which the castle generator defines
+(ddsite.CASTLE) beside the shared list. Site plan checks now accept those three as well.
+
+Reverse: take ddsite.CASTLE out of siteplan._types; plans typed keep or hall then fail the check.
+
+## B8263. Every exit names where it lands (2026-12-01)
+B8240 said floors link by their stair exits the same way roads do; that was wrong. The import linked an exit on map A
+only to an arrival named "from-A", and the old scenes named stair arrivals after the stair ("inn-up", "keep-under"),
+so no stair linked, nor the Keep Road's way into the market (its arrival kept the old id, "from-lt-keeproad").
+tools/mapgen/sitelinks.py now gives each exit the arrival it lands on ("arrive"), by fixed rules: "from-A" (or A's old
+id); stairs by building stem, then by the up and down their nearest notes say, then the last left with the last left;
+a crossing on one map (the ferry) by the one arrival sharing a word with it; an Umbra exit where its material twin
+lands. 186 of 202 exits pair, including every stair and all 124 Umbra exits. 4 lead off the valley map's edge and are
+marked off_map. The 12 left (9 places with no way back) went to the Map Ways Back desk. The import reads "arrive" and
+falls back to "from-A" for maps that do not name one.
+
+Reverse: drop "arrive" and "off_map" from the plans and the import's reading of them; exits link by "from-A" alone.
