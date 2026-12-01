@@ -6,7 +6,7 @@ Decisions taken while building. The master plan's review table holds the design 
 
 Each block of numbers, what it covers and the modules it touches. Claim a block with tools/decisions/claim.mjs when work starts and write the decisions in a fragment under changes/decisions; tools/release/merge-stamp.mjs adds the row and the sections when the branch merges (docs/WORKFLOW.md, B3081, B3082); the harness (tools/harness/decisions-index.test.mjs) fails if a decision falls outside every row, rows overlap or the next free block is already used.
 
-Next free block: B8250
+Next free block: B8260
 
 <!-- decision-index:start -->
 | Block | Feature | Modules |
@@ -490,6 +490,7 @@ Next free block: B8250
 | B8190-B8219 | Citation gate reads Mage 20th and the Cyberpunk 2020 sourcebooks as themselves (used B8190-B8208) | tools |
 | B8220-B8239 | Map blueprints fold into the map generator (site plans, 1.5 m squares, floors) (used B8220-B8225) | none (tools only) |
 | B8240-B8249 | Adopt reads site plans: walls, exits linked across maps, notes, light kinds (used B8240) | Interactables, Rules |
+| B8250-B8259 | Map generator: Rothenstein building kinds and per-building floors (used B8250-B8251) | none (tools only) |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17485,3 +17486,24 @@ light used to take a torch flicker. Doors keep no lock grade, since a plan says 
 by their stair exits, the same way, so no separate levels index is read.
 
 Reverse: drop the site plan keys from the parser; adopted scenes keep what was made until undone.
+
+## B8250. Five building kinds for Rothenstein the map generator lacked (2026-12-01)
+Picked on the Map Building Types desk: a water mill (grinding floor and miller's room), a barracks (bunk room and
+armoury), a castle kitchen (kitchen and buttery), a wellhouse (one well room) and a ruin (one roofless hall, earth
+floor). Each has its own rooms, doors, windows and furnishing (tools/mapgen/medtypes.py) and stands from 1100; all but
+the ruin stand through the Renaissance, and the ruin stays standing in every era after. The art packs hold no millstone
+or well, so the mill floor carries its grain sacks and the wellhouse its buckets, rope and trough until those objects
+are drawn. The water mill and wellhouse get no cellar (a wheel pit and a well shaft). Every type furnishes facing all
+four ways under 40 seeds.
+
+Reverse: delete medtypes.py and its imports; no plan uses these keys until the migration (plan step 7).
+
+## B8251. A building on a site plan sets its own storeys, cellar and book room names (2026-12-01)
+The twelve base building kinds keep no storey count of their own: how many floors a Rothenstein building has comes
+from its own plan (the inn and the Voss house have stairs, most cottages do not), so the site plan sets storeys and a
+cellar for each building over its type, and names its rooms per level as the book does ({"floor-2": {"Guest room 1":
+"..."}}). A room or level name the building lacks stops the run instead of being dropped. ddsite.py --kind floors takes
+the same as --storeys, --cellar and --rooms. Base kinds gain no role either: role only steers town growth, which does
+not use them. This replaces plan step 5's "base types get storeys".
+
+Reverse: drop the three arguments; every building takes its type's storeys and generic room names again.
