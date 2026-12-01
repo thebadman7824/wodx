@@ -300,7 +300,7 @@
    "use": "",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   }
  ],
  "rooms": [
@@ -1303,6 +1303,31 @@
     1.4
    ],
    "layer": "penumbra"
+  },
+  {
+   "kind": "exit",
+   "name": "to-high-fold",
+   "to": "high-fold",
+   "rect": [
+    0.0,
+    22.5,
+    1.4,
+    3.0
+   ],
+   "added": "x03",
+   "arrive": "from-high-woods"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-high-fold",
+   "to": null,
+   "rect": [
+    2.5,
+    23.3,
+    1.4,
+    1.4
+   ],
+   "added": "x03"
   }
  ],
  "eras": [

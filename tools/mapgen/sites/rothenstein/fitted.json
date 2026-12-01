@@ -1,0 +1,32 @@
+{
+ "desk": "https://claude.ai/artifact/L5prEaPsznShzGTkbRn6XU",
+ "decided": "2026-12-01T04:45:19Z",
+ "by": "Ben on the Fitted Buildings desk (k05 b, k08 note) and in the thread 04:45Z: do the any-wall fallback, see my answers for Halvard and the Inn",
+ "facing": {
+  "lt-market": {
+   "inn-at-the-crossing": "S"
+  }
+ },
+ "type": {
+  "keep-bailey": {
+   "b01": "halvard-tower"
+  }
+ },
+ "building": {
+  "lt-church": {
+   "b02": {
+    "walls": "out to the roof edge",
+    "bed_fire_gap": 1
+   },
+   "b04": {
+    "walls": "out to the roof edge",
+    "bed_fire_gap": 1
+   },
+   "b05": {
+    "walls": "out to the roof edge",
+    "bed_fire_gap": 1
+   }
+  }
+ },
+ "building_by": "Ben on the Fitted Buildings desk round two (m01-m03 c, 15:14Z: for this building only the bed may be one square from the pit) and in the thread 15:18Z: walls out to the roof edge"
+}

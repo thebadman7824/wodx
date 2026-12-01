@@ -1166,7 +1166,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b03",
@@ -1180,7 +1180,7 @@
    "use": "guardhall",
    "roof": true,
    "type": "guardhouse",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b04",
@@ -1208,7 +1208,8 @@
    "use": "inn",
    "roof": true,
    "type": "tavern",
-   "facing": "S"
+   "facing": "S",
+   "fit": "leave out what will not fit"
   },
   {
    "id": "b06",
@@ -1222,7 +1223,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "N"
   },
   {
    "id": "b07",

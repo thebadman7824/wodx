@@ -347,7 +347,20 @@
     50.4,
     3,
     3
-   ]
+   ],
+   "arrive": "from-valley"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-far-shrine",
+   "to": null,
+   "rect": [
+    83.9,
+    51.2,
+    1.4,
+    1.4
+   ],
+   "added": "x09"
   }
  ],
  "eras": [

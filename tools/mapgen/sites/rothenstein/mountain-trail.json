@@ -229,7 +229,7 @@
    "use": "home",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "W"
   },
   {
    "id": "b02",
@@ -536,6 +536,56 @@
     1.4
    ],
    "layer": "shadowlands"
+  },
+  {
+   "kind": "exit",
+   "name": "to-high-pass",
+   "to": "high-pass",
+   "rect": [
+    27.5,
+    0.0,
+    3.0,
+    1.4
+   ],
+   "added": "x04",
+   "arrive": "from-mountain-trail"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-high-pass",
+   "to": null,
+   "rect": [
+    28.3,
+    2.5,
+    1.4,
+    1.4
+   ],
+   "added": "x04"
+  },
+  {
+   "kind": "exit",
+   "name": "to-radek-hollow",
+   "to": "radek-hollow",
+   "rect": [
+    0.0,
+    23.5,
+    1.4,
+    3.0
+   ],
+   "added": "x06",
+   "arrive": "from-mountain-trail"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-radek-hollow",
+   "to": null,
+   "rect": [
+    2.5,
+    24.3,
+    1.4,
+    1.4
+   ],
+   "added": "x06"
   }
  ],
  "eras": [

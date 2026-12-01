@@ -1330,7 +1330,7 @@
    "use": "lodging",
    "roof": true,
    "type": "cottage",
-   "facing": "S"
+   "facing": "E"
   },
   {
    "id": "b04",

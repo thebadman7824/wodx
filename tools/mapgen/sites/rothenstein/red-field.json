@@ -162,7 +162,8 @@
     29,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-red-field"
   },
   {
    "kind": "exit",
@@ -173,7 +174,8 @@
     29,
     1.5,
     3
-   ]
+   ],
+   "arrive": "from-red-field"
   },
   {
    "kind": "exit",
@@ -184,7 +186,32 @@
     0,
     3,
     1.5
-   ]
+   ],
+   "arrive": "from-red-field"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-east-road",
+   "to": null,
+   "rect": [
+    2.6,
+    29.8,
+    1.4,
+    1.4
+   ],
+   "added": "x07"
+  },
+  {
+   "kind": "arrive",
+   "name": "from-old-grove",
+   "to": null,
+   "rect": [
+    30.8,
+    2.6,
+    1.4,
+    1.4
+   ],
+   "added": "x08"
   }
  ],
  "eras": [
