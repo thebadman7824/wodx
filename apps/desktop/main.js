@@ -1,0 +1,117 @@
+/**
+ * WoDX desktop (phase 1 trial): one window, no network. The page and the WoDX code are served by a custom
+ * wodx:// protocol so the modules' own paths resolve:
+ *   /systems/worldofdarkness/...  -> <repo>/system/worldofdarkness/...
+ *   /modules/<id>/...             -> <repo>/modules/<id>/...
+ *   /modules/                     -> a JSON list of the module folders
+ *   /stand-in/...                 -> apps/desktop/stand-in/...
+ *   /app/... and /                -> apps/desktop/renderer/...
+ * The world is a folder of JSON files (WODX_WORLD_DIR, or "world" in the app's user-data folder).
+ */
+const {app, BrowserWindow, protocol, session, ipcMain} = require("electron");
+const path = require("node:path");
+const fs = require("node:fs");
+
+const REPO = path.resolve(__dirname, "..", "..");
+const ROOTS = {
+  system: path.join(REPO, "system"),
+  modules: path.join(REPO, "modules"),
+  standIn: path.join(__dirname, "stand-in"),
+  renderer: path.join(__dirname, "renderer")
+};
+const SCHEME = "wodx";
+const ORIGIN = `${SCHEME}://app`;
+const MIME = {".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".html": "text/html",
+  ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
+  ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".txt": "text/plain", ".md": "text/plain"};
+
+protocol.registerSchemesAsPrivileged([{scheme: SCHEME, privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true}}]);
+
+const worldDir = () => process.env.WODX_WORLD_DIR || path.join(app.getPath("userData"), "world");
+
+/** Map a request path to a file inside one of the allowed roots, or null. */
+function resolvePath(urlPath) {
+  const p = decodeURIComponent(urlPath);
+  const pick = (root, rest) => {
+    const file = path.resolve(root, "." + path.sep + rest);
+    return file === root || file.startsWith(root + path.sep) ? file : null;
+  };
+  let m;
+  if ( (m = p.match(/^\/systems\/(.+)$/)) ) return pick(ROOTS.system, m[1]);
+  if ( (m = p.match(/^\/modules\/(.+)$/)) ) return pick(ROOTS.modules, m[1]);
+  if ( (m = p.match(/^\/stand-in\/(.+)$/)) ) return pick(ROOTS.standIn, m[1]);
+  if ( (m = p.match(/^\/app\/(.+)$/)) ) return pick(ROOTS.renderer, m[1]);
+  if ( p === "/" || p === "/index.html" ) return path.join(ROOTS.renderer, "index.html");
+  return null;
+}
+
+async function serve(request) {
+  const url = new URL(request.url);
+  if ( url.host !== "app" ) return new Response("Not found", {status: 404});
+  if ( url.pathname === "/modules/" ) {
+    const ids = fs.readdirSync(ROOTS.modules, {withFileTypes: true}).filter(d => d.isDirectory()).map(d => d.name).sort();
+    return new Response(JSON.stringify(ids), {headers: {"content-type": "application/json"}});
+  }
+  const file = resolvePath(url.pathname);
+  if ( !file ) return new Response("Not found", {status: 404});
+  try {
+    const body = await fs.promises.readFile(file);
+    return new Response(body, {headers: {"content-type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream"}});
+  } catch {
+    return new Response("Not found", {status: 404});
+  }
+}
+
+/* The world folder: read every .json file in it, write the files the page sends */
+const NAME_OK = /^[a-z0-9][a-z0-9_-]*\.json$/;
+ipcMain.handle("world:load", async () => {
+  const dir = worldDir();
+  fs.mkdirSync(dir, {recursive: true});
+  const files = {};
+  for ( const name of fs.readdirSync(dir) ) {
+    if ( !NAME_OK.test(name) ) continue;
+    files[name] = JSON.parse(await fs.promises.readFile(path.join(dir, name), "utf8"));
+  }
+  return {files, dir};
+});
+ipcMain.handle("world:save", async (_event, files) => {
+  const dir = worldDir();
+  fs.mkdirSync(dir, {recursive: true});
+  const written = [];
+  for ( const [name, data] of Object.entries(files ?? {}) ) {
+    if ( !NAME_OK.test(name) ) throw new Error(`Refused world file name: ${name}`);
+    const file = path.join(dir, name);
+    const tmp = `${file}.tmp`;
+    await fs.promises.writeFile(tmp, JSON.stringify(data, null, 1));
+    await fs.promises.rename(tmp, file);
+    written.push(name);
+  }
+  return written;
+});
+
+/** Only the app's own scheme and in-page data may load: everything else is blocked. */
+const LOCAL = /^(wodx|devtools|data|blob|chrome-extension):/i;
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 900, height: 640, title: "WoDX",
+    webPreferences: {preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false}
+  });
+  win.webContents.setWindowOpenHandler(() => ({action: "deny"}));
+  win.webContents.on("will-navigate", (ev, url) => { if ( !url.startsWith(ORIGIN) ) ev.preventDefault(); });
+  win.loadURL(`${ORIGIN}/`);
+  return win;
+}
+
+app.whenReady().then(() => {
+  protocol.handle(SCHEME, serve);
+  session.defaultSession.webRequest.onBeforeRequest({urls: ["<all_urls>"]}, (details, callback) => {
+    const ok = LOCAL.test(details.url);
+    if ( !ok ) console.log(`WoDX | blocked a network request: ${details.url}`);
+    callback({cancel: !ok});
+  });
+  session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  createWindow();
+});
+
+app.on("window-all-closed", () => app.quit());

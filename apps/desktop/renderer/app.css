@@ -1,0 +1,14 @@
+:root { color-scheme: dark; --bg: #16120f; --fg: #e8dfd2; --muted: #a69a88; --accent: #8c1c1c; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, "Times New Roman", serif; }
+main { max-width: 40rem; margin: 3rem auto; padding: 0 1.5rem; }
+h1 { font-weight: normal; letter-spacing: .08em; margin: 0 0 .5rem; }
+.status { color: var(--muted); margin: 0 0 2rem; }
+.clock { border-top: 1px solid #3a2f27; border-bottom: 1px solid #3a2f27; padding: 1.25rem 0; margin-bottom: 1.5rem; }
+.date { font-size: 1.6rem; margin: 0; }
+.stamp { color: var(--muted); font-family: Consolas, monospace; margin: .25rem 0 0; }
+button { background: var(--accent); color: var(--fg); border: 0; padding: .6rem 1.1rem; font: inherit; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+#toasts { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem; max-width: 24rem; }
+.toast { background: #2a221c; border-left: 3px solid var(--muted); padding: .5rem .75rem; font-size: .9rem; }
+.toast.warn { border-color: #c08a2b; }
+.toast.error { border-color: #c0392b; }

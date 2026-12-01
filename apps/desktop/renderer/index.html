@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' wodx:; script-src 'self' wodx:; style-src 'self' wodx: 'unsafe-inline'; img-src 'self' wodx: data: blob:; connect-src 'self' wodx:; font-src 'self' wodx:">
+  <title>WoDX</title>
+  <link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+  <main>
+    <h1>WoDX</h1>
+    <p class="status" id="status">Loading the chronicle...</p>
+    <section class="clock" aria-live="polite">
+      <p class="date" id="date"></p>
+      <p class="stamp" id="stamp"></p>
+    </section>
+    <button id="advance" type="button" disabled>Advance 1 hour</button>
+  </main>
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="/app/app.mjs"></script>
+</body>
+</html>
