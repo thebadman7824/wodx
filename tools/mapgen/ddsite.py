@@ -604,7 +604,8 @@ def sector(st, kind, q, x0, y0, x1, y1, cut, R):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", choices=("castle", "mine", "arcology", "building", "floors"), required=True)
+    ap.add_argument("--kind", choices=("castle", "mine", "arcology", "building", "floors", "plan"), required=True)
+    ap.add_argument("--plan", help="--kind plan: a site plan (siteplan.py, B8220) to draw as its sidecar and plan view")
     ap.add_argument("--type", help="--kind building: the building type, e.g. cdda-hospital, cdda-mansion, cdda-cathedral, general-hospital")
     ap.add_argument("--seed", type=int, default=1197)
     ap.add_argument("--name")
@@ -616,6 +617,13 @@ def main():
     ap.add_argument("--region", default="moravia", help="with --year: the world region (WORLD_REGIONS id)")
     ap.add_argument("--trade", help="with --year: the owner's trade, e.g. 'cloth merchant'")
     a = ap.parse_args()
+    if a.kind == "plan":                                     # a hand-placed map: no assets, seed or households needed
+        import siteplan as SP
+        if not a.plan: raise SystemExit("--kind plan needs --plan SITE.json")
+        s = json.load(open(a.plan, encoding="utf-8"))
+        probs = SP.check(s, set(B.TYPES) | SP._types())
+        if probs: raise SystemExit(f"{a.plan}: " + "; ".join(probs))
+        SP.draw(s, a.out); print(f"ok: {s['id']}, site plan, {s['cells'][0]} x {s['cells'][1]} squares"); return
     C.init(a.seed, a.assets)
     if a.year:
         import furnishing as F

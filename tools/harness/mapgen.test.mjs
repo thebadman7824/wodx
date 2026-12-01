@@ -371,6 +371,34 @@ test("mapgen: the twelve base building types (no built years) get floors maps, w
   assert.equal(readdirSync(out).filter(f => f.endsWith("-levels.json")).length, base.length);
 });
 
+/* Site plans (siteplan.py, B8220): the map blueprints in the map generator's own format */
+
+test("mapgen: every map blueprint converts to a site plan and back with nothing lost, keeps the rules, and adopts with nothing dropped", {skip: !py && "needs Python 3"}, () => {
+  const out = mkdtempSync(join(tmpdir(), "wodx-site-"));
+  const code = `
+import sys, json, glob, os
+sys.path.insert(0, ${JSON.stringify(gen)})
+import siteplan as SP
+types = SP._types(); n = 0
+for f in sorted(glob.glob(${JSON.stringify(join(root, "tools/blueprint/plans/rothenstein"))} + "/*.json")):
+    bp = json.load(open(f, encoding="utf-8")); s = SP.from_blueprint(bp)
+    assert SP.to_blueprint(s) == bp, bp["id"]
+    assert SP.check(s, types) == [], (bp["id"], SP.check(s, types))
+    assert s["square_m"] == 1.5 or bp["id"] == "valley", bp["id"]
+    SP.draw(s, ${JSON.stringify(out)}); n += 1
+print("ok", n)`;
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /ok 63/);
+  for ( const f of readdirSync(out).filter(f => f.endsWith(".wodx.json")) ) {
+    const d = JSON.parse(readFileSync(join(out, f), "utf8"));
+    const r = A.parseSidecar(d);
+    assert.ok(r.ok, f);
+    assert.deepEqual(r.errors, [], f);
+    assert.equal(r.data.regions.length, d.regions.length, f);
+    assert.equal(r.data.openings.length, d.openings.length, f);
+    assert.equal(r.data.features.length, d.features.length, f);
+  }
+});
+
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */
 
 test("mapgen: the later ages' sixteen building types furnish in every facing, with every door and window on a wall", {skip: skip || (!existsSync(NEW_ASSETS) && "needs the new asset list")}, () => {
