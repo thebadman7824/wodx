@@ -13,6 +13,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const rowId = li => li?.dataset?.entryId ?? li?.[0]?.dataset?.entryId ?? li?.dataset?.documentId ?? li?.[0]?.dataset?.documentId;
 const arr = c => c?.contents ?? [...(c?.values?.() ?? [])];
 const plainOf = d => ({id: d.id, c: d.c ? [...d.c] : undefined, door: d.door, flags: d.flags ?? {}});
+const TELEPORT = "teleportToken";
 const unsetKey = path => {
   const Del = globalThis.foundry?.data?.operators?.ForcedDeletion;
   return Del ? {[path]: new Del()} : {[path.replace(/\.([^.]+)$/, ".-=$1")]: null};
@@ -65,13 +66,13 @@ export async function planFor(scene, text, {from = null} = {}) {
   if ( !parsed.ok ) throw new Error(parsed.errors.join(" "));
   const types = new Set(Object.keys(CONFIG.RegionBehavior?.dataModels ?? {}));
   const fr = A.frameOf(scene);
-  const p = A.plan(parsed.data, {walls: arr(scene.walls).map(plainOf), tiles: arr(scene.tiles).map(plainOf), lights: arr(scene.lights).map(plainOf), regions: arr(scene.regions).map(plainOf), artBase: A.artBase(from || backgroundOf(scene)), placeKind: scene.flags?.["wodx-npc"]?.place?.kind ?? null, faith: await faithOf(scene)}, fr, types);
+  const p = A.plan(parsed.data, {walls: arr(scene.walls).map(plainOf), tiles: arr(scene.tiles).map(plainOf), lights: arr(scene.lights).map(plainOf), regions: arr(scene.regions).map(plainOf), notes: arr(scene.notes).map(plainOf), artBase: A.artBase(from || backgroundOf(scene)), placeKind: scene.flags?.["wodx-npc"]?.place?.kind ?? null, faith: await faithOf(scene)}, fr, types);
   return {sc: parsed.data, p, errors: parsed.errors};
 }
 
 /** Carry out a plan on a scene and keep what Undo needs on the scene. */
 export async function applyPlan(scene, p) {
-  const made = {Wall: [], Tile: [], AmbientLight: [], Region: []};
+  const made = {Wall: [], Tile: [], AmbientLight: [], Region: [], Note: []};
   const ids = docs => docs.map(d => d.id);
   if ( p.wallUpdates.length ) await scene.updateEmbeddedDocuments("Wall", p.wallUpdates.map(u => ({_id: u._id, door: u.door, flags: u.flags})));
   if ( p.wallCreates.length ) made.Wall = ids(await scene.createEmbeddedDocuments("Wall", p.wallCreates.map(({label, ...d}) => d)));
@@ -96,22 +97,55 @@ export async function applyPlan(scene, p) {
   }).filter(Boolean);
   if ( fol.length ) made.Tile = [...made.Tile, ...ids(await scene.createEmbeddedDocuments("Tile", fol))];
   if ( p.regions.length ) made.Region = ids(await scene.createEmbeddedDocuments("Region", p.regions));
+  // B8240: a site plan's plain walls and notes
+  if ( p.plainWalls?.length ) made.Wall = [...made.Wall, ...ids(await scene.createEmbeddedDocuments("Wall", p.plainWalls))];
+  if ( p.mapNotes?.length ) made.Note = ids(await scene.createEmbeddedDocuments("Note", p.mapNotes));
   const prev = scene.flags?.[MOD]?.adopted;
   const rec = A.record(made, p, Date.now());
   // A second adoption on the same scene adds to the first, so one Undo takes back both
   const merged = prev ? {at: rec.at, made: Object.fromEntries(Object.keys(made).map(k => [k, [...(prev.made?.[k] ?? []), ...made[k]]])), walls: [...(prev.walls ?? []), ...rec.walls]} : rec;
   if ( prev?.placeSet ) merged.placeSet = true;
+  if ( prev?.siteSet ) merged.siteSet = true;
   const up = {[`flags.${MOD}.adopted`]: merged};
   if ( p.scenePlace?.kind ) { up["flags.wodx-npc.place.kind"] = p.scenePlace.kind; merged.placeSet = true; }
+  if ( p.site && !scene.flags?.[MOD]?.site ) { up[`flags.${MOD}.site`] = p.site; merged.siteSet = true; }
   await scene.update(up);
+  merged.linked = await linkAllExits();
   return merged;
+}
+
+/**
+ * B8240: link every adopted exit in the world to the arrival it leads to, on whichever adopted map holds it, with a
+ * teleport behaviour marked as made by adoption. Returns how many links were made; unlinked exits wait for their map.
+ */
+export async function linkAllExits() {
+  if ( !globalThis.game?.scenes ) return 0;
+  const scenes = arr(game.scenes).map(sc => ({doc: sc, site: sc.flags?.[MOD]?.site ?? null,
+    regions: arr(sc.regions).map(r => ({uuid: r.uuid, doc: r, flags: r.flags ?? {}, hasTeleport: arr(r.behaviors).some(b => b.type === TELEPORT)}))}));
+  const {links} = A.linkExits(scenes);
+  const byUuid = new Map(scenes.flatMap(s => s.regions.map(r => [r.uuid, r.doc])));
+  for ( const l of links ) {
+    await byUuid.get(l.from)?.createEmbeddedDocuments("RegionBehavior", [{type: TELEPORT, name: "Way to the next map",
+      system: {destinations: [l.to], choice: false}, flags: {[MOD]: {adoptLink: true}}}]);
+  }
+  return links.length;
+}
+
+/** B8240: remove the adoption's teleport links that lead into this scene, from exits on other maps. */
+async function unlinkInto(scene) {
+  const here = new Set(arr(scene.regions).map(r => r.uuid));
+  for ( const sc of arr(globalThis.game?.scenes) ) for ( const r of arr(sc.regions) ) {
+    const gone = arr(r.behaviors).filter(b => b.type === TELEPORT && b.flags?.[MOD]?.adoptLink && (b.system?.destinations ?? []).some(d => here.has(String(d)))).map(b => b.id);
+    if ( gone.length ) await r.deleteEmbeddedDocuments("RegionBehavior", gone);
+  }
 }
 
 /** Take an adoption back: remove what it made and put the door walls back as they were. */
 export async function undoAdoption(scene) {
   const rec = scene?.flags?.[MOD]?.adopted;
   if ( !rec ) return false;
-  for ( const [type, coll] of [["Region", scene.regions], ["Tile", scene.tiles], ["AmbientLight", scene.lights], ["Wall", scene.walls]] ) {
+  await unlinkInto(scene);
+  for ( const [type, coll] of [["Region", scene.regions], ["Tile", scene.tiles], ["AmbientLight", scene.lights], ["Wall", scene.walls], ["Note", scene.notes]] ) {
     const there = (rec.made?.[type] ?? []).filter(id => coll?.get?.(id));
     if ( there.length ) await scene.deleteEmbeddedDocuments(type, there);
   }
@@ -122,6 +156,7 @@ export async function undoAdoption(scene) {
     if ( w.flags ) await doc.update({[`flags.${MOD}`]: w.flags});
   }
   if ( rec.placeSet ) await scene.update(unsetKey("flags.wodx-npc.place.kind"));
+  if ( rec.siteSet ) await scene.update(unsetKey(`flags.${MOD}.site`));
   await scene.update(unsetKey(`flags.${MOD}.adopted`));
   return true;
 }
@@ -147,7 +182,7 @@ export async function adoptDialog(scene) {
     yes: {label: "Adopt it"}, no: {label: "Cancel"}, rejectClose: false});
   if ( !ok ) return null;
   const rec = await applyPlan(scene, got.p);
-  ui.notifications.info(`${got.sc.name} adopted on ${scene.name}.`);
+  ui.notifications.info(`${got.sc.name} adopted on ${scene.name}.${rec.linked ? ` ${rec.linked} ${rec.linked === 1 ? "way" : "ways"} linked to the maps they lead to.` : ""}`);
   return rec;
 }
 

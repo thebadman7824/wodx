@@ -2,6 +2,7 @@
 
 Newest first. Add each new release at the top.
 
+- 0.4.0 (Adoption rules for site plans: walls by kind, exits and their links, notes, light kinds (B8240))
 - 0.3.2 (giftDifficulty reads trait sums ("t:wits+3"), the higher or lower of two traits ("tMax:", "tMin:"), and giftCost no longer counts the unit of a per-unit cost as Rage (Gift of Salt, Semblance and Gate of the Moon charged 20, 10 and 100 Rage))
 - 0.3.1 (giftCost reads an "opt" cost as optional: Use a Gift charges it only when the player ticks it, instead of always)
 - 0.3.0 (Sprite rules: SCALE, scaleOf(name) and rectOf(frame, k) for sheets drawn finer than 96 by 112)

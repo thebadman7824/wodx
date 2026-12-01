@@ -15,6 +15,9 @@
  *             drawer (tools/pixelmap) writes: files relative to the map's picture. A feature's tile then shows the
  *             picture for its state; an opening gets a tile of its own that follows its door wall, so a door, a
  *             shutter, a chest or a cask is seen shut or open by everyone, and changes when it is opened
+ *   site plans (B8240, tools/mapgen/siteplan.py) add: site (the plan's id, kept on the scene), walls (plain walls,
+ *             windows, fences and hedges, drawn only on a scene with no walls of its own), exits (ways in and out,
+ *             linked across adopted maps by linkExits) and notes (text on the map); a light may name its kind
  * Positions in the sidecar are grid cells from the map's top-left corner, so the scale the map was imported at does
  * not matter. Everything made is marked with the sidecar's id for it: adopting again skips what is already there, and
  * Undo removes what was made and puts the door walls back as they were.
@@ -29,6 +32,15 @@ export const MATCH_CELLS = 0.5;
 /** The tile flags a feature may carry, and which of them mark its kind. */
 export const TILE_KINDS = ["container", "trap", "clue", "light", "hide", "hazard", "sacred", "watch", "mount", "climb", "isTarget", "cover"];
 const OPENING_KEYS = new Set(["kind", "material", "build", "lock", "electronic", "keyName", "barred", "stuck", "wall"]);
+/** B8240: what each kind of plain wall in a site plan stops (Foundry's wall restriction values: 0 none, 10 limited, 20 normal). */
+export const WALL_SENSES = {
+  solid: {move: 20, sight: 20, light: 20, sound: 20},
+  window: {move: 20, sight: 0, light: 0, sound: 10},
+  fence: {move: 20, sight: 0, light: 0, sound: 0},
+  hedge: {move: 20, sight: 10, light: 10, sound: 0}
+};
+/** B8240: how a light of each kind moves; a lamp burns steady. */
+export const LIGHT_ANIMATION = {fire: {type: "torch", speed: 3, intensity: 3}, lamp: {type: null}, eerie: {type: "ghost", speed: 2, intensity: 4}};
 /**
  * Houses of worship by the faith of the place (B3200): the town generator draws a chapel, and a scene in Cairo, Lhasa
  * or a Jewish quarter adopts it as a mosque, a temple or a synagogue. Faiths are WoDX Chronicle's (faith-rules.mjs).
@@ -108,7 +120,8 @@ export function parseSidecar(input) {
     const kinds = TILE_KINDS.filter(k => flags[k] === true);
     if ( kinds.length !== 1 ) { errors.push(`${f.id}: it must be exactly one kind of thing (a container, a hiding place, a light ...).`); continue; }
     const light = kinds[0] === "light" && plain(f.light) ? {dim: Math.max(0, Math.min(60, Number(f.light.dim) || 3)), bright: Math.max(0, Math.min(60, Number(f.light.bright) || 1)),
-      color: /^#[0-9a-fA-F]{6}$/.test(String(f.light.color ?? "")) ? f.light.color : "#ff9a3c", on: f.light.on !== false} : null;
+      color: /^#[0-9a-fA-F]{6}$/.test(String(f.light.color ?? "")) ? f.light.color : "#ff9a3c", on: f.light.on !== false,
+      kind: LIGHT_ANIMATION[f.light.kind] ? f.light.kind : "fire"} : null;
     const clean = Object.fromEntries(Object.entries(flags).filter(([k, v]) => /^[A-Za-z]{1,30}$/.test(k) && ["string", "number", "boolean"].includes(typeof v)));
     // 0.22.0: a thing turned with its building (organic towns): degrees about its middle; the rect is its unturned size
     const rotation = Number.isFinite(num(f.rotation)) ? ((f.rotation % 360) + 360) % 360 : 0;
@@ -155,7 +168,28 @@ export function parseSidecar(input) {
   if ( d.place !== undefined && !place ) errors.push("The map's kind of place is not one WoDX knows, so it was left out.");
   // 0.35.2: the settlement the map is part of (the town generator's --settle), for the plan to say where its record goes
   const settlement = plain(d.settlement) && idOk(d.settlement.id) ? {id: d.settlement.id, name: String(d.settlement.name ?? d.name ?? "").slice(0, 120), year: Math.round(Number(d.settlement.year)) || 0} : null;
-  return {ok: true, errors, data: {name: String(d.name ?? "Generated map").slice(0, 120), map: String(d.map ?? ""), cells, openings, features, regions, households, place, settlement}};
+  // B8240: a site plan's own parts (tools/mapgen/siteplan.py): its id, plain walls, exits and arrivals, and notes
+  const site = idOk(d.site) ? d.site : null;
+  const walls = [];
+  for ( const w of Array.isArray(d.walls) ? d.walls : [] ) {
+    if ( !plain(w) || !WALL_SENSES[w.kind] || !isSeg(w.c) || !onMap(w.c) || !onMap(w.c.slice(2)) ) { errors.push("A wall is not a line on the map of a known kind, so it was left out."); continue; }
+    walls.push({c: w.c.map(Number), kind: w.kind});
+  }
+  const exits = [], exitNames = new Set();
+  for ( const e of Array.isArray(d.exits) ? d.exits : [] ) {
+    if ( !plain(e) || !["exit", "arrive"].includes(e.kind) || !idOk(e.name) || exitNames.has(e.name) ) { errors.push("A way in or out has no usable name, or shares one, so it was left out."); continue; }
+    if ( !isRect(e.rect) || !onMap(e.rect, e.rect[2], e.rect[3]) ) { errors.push(`${e.name}: its place is not on the map.`); continue; }
+    if ( e.kind === "exit" && !idOk(e.to) ) { errors.push(`${e.name}: it does not say which map it leads to, so it was left out.`); continue; }
+    exitNames.add(e.name);
+    exits.push({kind: e.kind, name: e.name, to: e.kind === "exit" ? e.to : null, rect: e.rect.map(Number)});
+  }
+  const notes = [];
+  for ( const n of Array.isArray(d.notes) ? d.notes : [] ) {
+    if ( !plain(n) || !Number.isFinite(num(n.x)) || !Number.isFinite(num(n.y)) || !onMap([n.x, n.y]) || !String(n.text ?? "").trim() ) continue;
+    notes.push({x: Number(n.x), y: Number(n.y), text: String(n.text).slice(0, 2000)});
+  }
+  return {ok: true, errors, data: {name: String(d.name ?? "Generated map").slice(0, 120), map: String(d.map ?? ""), cells, openings, features, regions, households, place, settlement,
+    site, walls, exits, notes}};
 }
 
 /**
@@ -246,7 +280,7 @@ export function followerData(o, fr, base = "") {
 export function lightData(f, fr) {
   const [x, y] = px(fr, f.rect[0] + f.rect[2] / 2, f.rect[1] + f.rect[3] / 2);
   return {x: Math.round(x), y: Math.round(y), hidden: !f.light.on,
-    config: {dim: f.light.dim * fr.distance, bright: f.light.bright * fr.distance, color: f.light.color, animation: {type: "torch", speed: 3, intensity: 3}},
+    config: {dim: f.light.dim * fr.distance, bright: f.light.bright * fr.distance, color: f.light.color, animation: {...(LIGHT_ANIMATION[f.light.kind] ?? LIGHT_ANIMATION.fire)}},
     flags: {[MOD]: {adoptId: `${f.id}.light`}}};
 }
 
@@ -273,7 +307,7 @@ export function regionData(r, fr, types = new Set()) {
 export function plan(sc, scene, fr, types = new Set()) {
   const base = scene.artBase ?? "";
   const have = new Set();
-  for ( const k of ["walls", "tiles", "lights", "regions"] ) for ( const d of scene[k] ?? [] ) { const a = d.flags?.[MOD]?.adoptId; if ( a ) have.add(`${k}:${a}`); }
+  for ( const k of ["walls", "tiles", "lights", "regions", "notes"] ) for ( const d of scene[k] ?? [] ) { const a = d.flags?.[MOD]?.adoptId; if ( a ) have.add(`${k}:${a}`); }
   const notes = [];
   const warn = sizeWarning(sc, fr); if ( warn ) notes.push(warn);
   const todo = sc.openings.filter(o => !have.has(`walls:${o.id}`));
@@ -307,7 +341,61 @@ export function plan(sc, scene, fr, types = new Set()) {
   if ( sc.place && scene.placeKind && scene.placeKind !== sc.place.kind ) notes.push(`The scene is already tagged as ${scene.placeKind}; the map's ${sc.place.kind} was left out.`);
   if ( sc.settlement && regions.some(r => r.flags?.[MOD]?.household) )
     notes.push(`This map is part of ${sc.settlement.name || "a settlement"}${sc.settlement.year ? ` as it stands in ${sc.settlement.year}` : ""}. Bring in its record under Settlements in the Storyteller's hand before seeding the residents.`);
-  return {wallUpdates, wallCreates, tiles, followers, lights, regions, notes, scenePlace};
+  // B8240: a site plan's plain walls, drawn only on a scene with no walls of its own (an imported map brings its own)
+  const plainWalls = [];
+  const sceneWalls = (scene.walls ?? []).filter(w => !w.flags?.[MOD]?.adoptId);
+  if ( (sc.walls ?? []).length && !sceneWalls.length ) {
+    sc.walls.forEach((w, i) => { if ( !have.has(`walls:wall-${i}`) ) plainWalls.push(plainWallData(w, i, fr)); });
+  } else if ( (sc.walls ?? []).length ) notes.push(`The scene has walls already, so the plan's ${sc.walls.length} walls were left out.`);
+  // B8240: ways in and out as regions named as the old scenes named them; linking them across maps is linkExits' job
+  for ( const e of sc.exits ?? [] ) if ( !have.has(`regions:${exitId(e)}`) ) regions.push(exitRegionData(e, fr));
+  const mapNotes = (sc.notes ?? []).map((n, i) => ({n, i})).filter(({i}) => !have.has(`notes:note-${i}`)).map(({n, i}) => noteData(n, i, fr));
+  const site = sc.site ?? null;
+  return {wallUpdates, wallCreates, tiles, followers, lights, regions, notes, scenePlace, plainWalls, mapNotes, site};
+}
+
+/** B8240: a plain wall of a site plan as Foundry wall data. */
+export function plainWallData(w, i, fr) {
+  const c = [...px(fr, w.c[0], w.c[1]), ...px(fr, w.c[2], w.c[3])].map(Math.round);
+  return {c, door: 0, ...WALL_SENSES[w.kind], flags: {[MOD]: {adoptId: `wall-${i}`, wallKind: w.kind}}};
+}
+
+export const exitId = e => `${e.kind}-${e.name}`;
+
+/** B8240: the region for a way in or out, named "Exit: <name> → <map>" or "Arrive: <name>" as in the old scenes. */
+export function exitRegionData(e, fr) {
+  const [x, y] = px(fr, e.rect[0], e.rect[1]);
+  return {name: e.kind === "exit" ? `Exit: ${e.name} → ${e.to}` : `Arrive: ${e.name}`, color: e.kind === "exit" ? "#1f618d" : "#5d8aa8",
+    shapes: [{type: "rectangle", x: Math.round(x), y: Math.round(y), width: Math.round(e.rect[2] * fr.size), height: Math.round(e.rect[3] * fr.size), rotation: 0, hole: false}],
+    behaviors: [], flags: {[MOD]: {adoptId: exitId(e), exit: {kind: e.kind, name: e.name, to: e.to}}}};
+}
+
+/** B8240: a map note as a Foundry note: its text on the map at its place, with no journal entry behind it. */
+export function noteData(n, i, fr) {
+  const [x, y] = px(fr, n.x, n.y);
+  return {x: Math.round(x), y: Math.round(y), text: n.text, entryId: null, iconSize: 32,
+    texture: {src: "icons/svg/book.svg", tint: "#d8c58a"}, flags: {[MOD]: {adoptId: `note-${i}`}}};
+}
+
+/**
+ * B8240: which exits lead where. scenes: [{site, regions: [{uuid, flags, hasTeleport}]}]. An exit on map A leading to
+ * map B goes to B's arrival named "from-A"; with none there it stays unlinked and is listed. Exits that already move
+ * tokens are left alone. Returns {links: [{from, to}], unlinked: [{site, name, to}]}.
+ */
+export function linkExits(scenes) {
+  const arrive = new Map();
+  for ( const s of scenes ) for ( const r of s.regions ?? [] ) {
+    const e = r.flags?.[MOD]?.exit;
+    if ( s.site && e?.kind === "arrive" ) arrive.set(`${s.site}|${e.name}`, r.uuid);
+  }
+  const links = [], unlinked = [];
+  for ( const s of scenes ) for ( const r of s.regions ?? [] ) {
+    const e = r.flags?.[MOD]?.exit;
+    if ( !s.site || e?.kind !== "exit" || r.hasTeleport ) continue;
+    const to = arrive.get(`${e.to}|from-${s.site}`);
+    if ( to ) links.push({from: r.uuid, to}); else unlinked.push({site: s.site, name: e.name, to: e.to});
+  }
+  return {links, unlinked};
 }
 
 /** One plain line for each part of a plan, for the Storyteller to read before saying yes. */
@@ -328,6 +416,10 @@ export function summary(p) {
   const hh = p.regions.flatMap(r => r.flags?.[MOD]?.households ?? r.flags?.[MOD]?.household ?? []).filter(Boolean);
   if ( hh.length ) out.push(`${n(hh.length, "household", "households")} of ${hh.reduce((s, h) => s + h.people.length, 0)} people noted on their buildings, for WoDX NPC to seed later`);
   if ( p.scenePlace ) out.push(`the scene tagged as a kind of place: ${p.scenePlace.kind}`);
+  if ( p.plainWalls?.length ) out.push(`${n(p.plainWalls.length, "wall", "walls")} drawn (walls, windows, fences and hedges)`);
+  if ( p.mapNotes?.length ) out.push(`${n(p.mapNotes.length, "note", "notes")} put on the map`);
+  const ways = p.regions.filter(r => r.flags?.[MOD]?.exit).length;
+  if ( ways ) out.push(`${n(ways, "way in or out", "ways in and out")} marked, to link with the maps they lead to`);
   return out;
 }
 const KIND_WORDS = {container: "containers", trap: "traps", clue: "clues", light: "lights", hide: "hiding places", hazard: "hazards", sacred: "sacred things",

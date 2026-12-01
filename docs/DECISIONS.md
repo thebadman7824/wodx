@@ -6,7 +6,7 @@ Decisions taken while building. The master plan's review table holds the design 
 
 Each block of numbers, what it covers and the modules it touches. Claim a block with tools/decisions/claim.mjs when work starts and write the decisions in a fragment under changes/decisions; tools/release/merge-stamp.mjs adds the row and the sections when the branch merges (docs/WORKFLOW.md, B3081, B3082); the harness (tools/harness/decisions-index.test.mjs) fails if a decision falls outside every row, rows overlap or the next free block is already used.
 
-Next free block: B8240
+Next free block: B8250
 
 <!-- decision-index:start -->
 | Block | Feature | Modules |
@@ -489,6 +489,7 @@ Next free block: B8240
 | B8180-B8189 | Plain words for action menus, module by module (#2503) (used B8180-B8181) | wodx-actions, wodx-chronicle, wodx-combat, wodx-library, wodx-npc, wodx-otherworlds, wodx-paperdoll, wodx-solo, wodx-storyteller |
 | B8190-B8219 | Citation gate reads Mage 20th and the Cyberpunk 2020 sourcebooks as themselves (used B8190-B8208) | tools |
 | B8220-B8239 | Map blueprints fold into the map generator (site plans, 1.5 m squares, floors) (used B8220-B8225) | none (tools only) |
+| B8240-B8249 | Adopt reads site plans: walls, exits linked across maps, notes, light kinds (used B8240) | Interactables, Rules |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17470,3 +17471,17 @@ light features. Exits, notes, layers, walls and ground ride in keys of their own
 All 63 sidecars pass Foundry's adopt parser with nothing dropped.
 
 Reverse: draw site plans with tools/blueprint's renderer instead.
+
+## B8240. Adopting a site plan brings its walls, ways in and out, notes and lights (2026-12-01)
+WoDX Interactables. "Adopt a generated map" now reads the parts a site plan (tools/mapgen/siteplan.py, B8225) adds to
+the sidecar. Plain walls, windows, fences and hedges are drawn as Foundry walls, each stopping what that kind stops
+(a window lets sight and light through, a fence stops only movement, a hedge half hides), but only on a scene with no
+walls of its own, since an imported map brings its own. Each way in or out becomes a region named as the old scenes
+named them ("Exit: to-keep-bailey → keep-bailey", "Arrive: from-keep-road"). The scene remembers which site plan it is,
+and every adopted exit is linked with a teleport to the arrival on the map it leads to that is named for the map it
+comes from, as soon as both maps are adopted; Undo removes the links into a map with the map's own adoption. Map notes
+become Foundry notes with their text. A lamp burns steady and an eerie light flickers like a ghost light, where every
+light used to take a torch flicker. Doors keep no lock grade, since a plan says only locked or not. Floors are linked
+by their stair exits, the same way, so no separate levels index is read.
+
+Reverse: drop the site plan keys from the parser; adopted scenes keep what was made until undone.
