@@ -55,16 +55,17 @@ test("Hooks pass their arguments and an error in one hook does not stop the rest
   assert.deepEqual(got, [1, 2]);
 });
 
-test("settings: get returns the default until set; set saves, calls onChange and fires updateSetting", async () => {
-  let changed = null; let hooked = null;
+test("settings: get returns the default until set; set saves, calls onChange, fires createSetting then updateSetting", async () => {
+  let changed = null; const hooked = [];
   game.settings.register("wodx-chronicle", "mode", {scope: "world", config: false, type: String, default: "a", onChange: v => { changed = v; }});
-  Hooks.on("updateSetting", s => { hooked = s; });
+  Hooks.on("createSetting", s => { hooked.push(["create", s.key, s.value]); });
+  Hooks.on("updateSetting", s => { hooked.push(["update", s.key, s.value]); });
   assert.equal(game.settings.get("wodx-chronicle", "mode"), "a");
   await game.settings.set("wodx-chronicle", "mode", "b");
   assert.equal(game.settings.get("wodx-chronicle", "mode"), "b");
   assert.equal(changed, "b");
-  assert.equal(hooked.key, "wodx-chronicle.mode");
-  assert.equal(hooked.value, "b");
+  await game.settings.set("wodx-chronicle", "mode", "c");
+  assert.deepEqual(hooked, [["create", "wodx-chronicle.mode", "b"], ["update", "wodx-chronicle.mode", "c"]]);
 });
 
 test("settings: reading an unregistered setting throws", () => {

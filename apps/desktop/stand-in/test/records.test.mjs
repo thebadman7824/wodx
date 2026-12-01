@@ -9,7 +9,7 @@ import {installStandIn, memoryStore} from "../index.mjs";
 let store;
 beforeEach(async () => {
   store = memoryStore();
-  await installStandIn({store, world: {id: "t", title: "T", flags: {wodx: {phase: 1}}}});
+  await installStandIn({store, world: {id: "t", title: "T", flags: {wodx: {phase: 1}}}, modules: [{id: "wodx-chronicle"}]});
 });
 
 /** Record every call of the named hooks. */
@@ -211,15 +211,15 @@ test("setFlag writes through update and fires the update hooks", async () => {
 });
 
 test("setFlag with an object merges into the stored object", async () => {
-  const a = await Actor.create({name: "A", type: "Mortal", flags: {w: {o: {a: 1, b: 2}}}});
-  await a.setFlag("w", "o", {b: 3});
-  assert.deepEqual(a.getFlag("w", "o"), {a: 1, b: 3});
+  const a = await Actor.create({name: "A", type: "Mortal", flags: {world: {o: {a: 1, b: 2}}}});
+  await a.setFlag("world", "o", {b: 3});
+  assert.deepEqual(a.getFlag("world", "o"), {a: 1, b: 3});
 });
 
 test("unsetFlag removes the key", async () => {
-  const a = await Actor.create({name: "A", type: "Mortal", flags: {w: {k: 1, j: 2}}});
-  await a.unsetFlag("w", "k");
-  assert.deepEqual(a.flags.w, {j: 2});
+  const a = await Actor.create({name: "A", type: "Mortal", flags: {world: {k: 1, j: 2}}});
+  await a.unsetFlag("world", "k");
+  assert.deepEqual(a.flags.world, {j: 2});
 });
 
 test("flags of an unregistered scope are refused, as in Foundry", async () => {
@@ -293,7 +293,7 @@ test("documents persist to the store and load back the same", async () => {
   const a = await Actor.create({name: "Kept", type: "Mortal", system: {v: 4}, items: [{name: "I", type: "Gear"}]});
   await a.setFlag("wodx-chronicle", "k", 1);
   await game.wodxStandIn.flush();
-  await installStandIn({store, world: {id: "t", title: "T", flags: {wodx: {phase: 1}}}});
+  await installStandIn({store, world: {id: "t", title: "T", flags: {wodx: {phase: 1}}}, modules: [{id: "wodx-chronicle"}]});
   const back = game.actors.get(a.id);
   assert.ok(back, "actor came back");
   assert.equal(back.system.v, 4);
