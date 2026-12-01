@@ -464,8 +464,7 @@ test("mapgen: every Rothenstein street building fits the walls under its roof, f
   const code = `
 import sys, json, glob
 sys.path.insert(0, ${JSON.stringify(gen)})
-import ddcore as C, buildings as B, eratypes, cddatypes, firstgroup, medtypes, ddsite, rothtypes, fit as FT, sitelinks as SL
-C.init(3, ${JSON.stringify(ASSETS)})
+import buildings as B, eratypes, cddatypes, firstgroup, medtypes, ddsite, rothtypes, fit as FT, sitelinks as SL  # sizes come from asset names; no asset list needed
 T = dict(B.TYPES); T.update(ddsite.CASTLE); T.update(rothtypes.TYPES)
 assert "halvard-tower" not in B.TYPES                      # no generator may pick a chronicle's own type
 plans = {}
