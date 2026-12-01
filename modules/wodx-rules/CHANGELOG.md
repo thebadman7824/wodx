@@ -2,6 +2,7 @@
 
 Newest first. Add each new release at the top.
 
+- 0.4.2 (Sheet rules: defaultVariant and VARIANT_DEFAULTS name the lines (Vampire, Mortal, Wraith, Changeling) whose empty sheet variant makes the system ask, so the WoDX sheet never shows the system's sheet-type window (#2498, B8281))
 - 0.4.1 (Adopted maps link stairs and renamed roads: an exit links to the arrival its site plan names for it, and an exit off the map's edge is no longer listed as unlinked (B8263))
 - 0.4.0 (Adoption rules for site plans: walls by kind, exits and their links, notes, light kinds (B8240))
 - 0.3.2 (giftDifficulty reads trait sums ("t:wits+3"), the higher or lower of two traits ("tMax:", "tMin:"), and giftCost no longer counts the unit of a per-unit cost as Rage (Gift of Salt, Semblance and Gate of the Moon charged 20, 10 and 100 Rage))
