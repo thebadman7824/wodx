@@ -6,7 +6,7 @@ Decisions taken while building. The master plan's review table holds the design 
 
 Each block of numbers, what it covers and the modules it touches. Claim a block with tools/decisions/claim.mjs when work starts and write the decisions in a fragment under changes/decisions; tools/release/merge-stamp.mjs adds the row and the sections when the branch merges (docs/WORKFLOW.md, B3081, B3082); the harness (tools/harness/decisions-index.test.mjs) fails if a decision falls outside every row, rows overlap or the next free block is already used.
 
-Next free block: B8290
+Next free block: B8300
 
 <!-- decision-index:start -->
 | Block | Feature | Modules |
@@ -494,6 +494,7 @@ Next free block: B8290
 | B8260-B8269 | Rothenstein site plans move into the map generator (used B8260-B8263) | Rules |
 | B8270-B8279 | Street buildings fitted to their outlines, fronts and ways back (used B8270-B8275) | none (tools only) |
 | B8280-B8289 | Solo test fixes 2497 and 2498: Ability dots and the sheet-type prompt (used B8280-B8281) | Sheets, Rules |
+| B8290-B8299 | Rothenstein fitted buildings drawn into the plan view and Foundry sidecar; notes; cross-map checker (used B8290-B8292) | none (tools only) |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17636,3 +17637,48 @@ a Discipline ghoul from. The other kinds the window offered (a Shadow Wraith, a 
 are no longer picked there; WoDX sets ghouls and the Kindred of the East itself. A Fera's breed is still the system's (#2498).
 
 Reverse: drop the variantOpen line at the top of the WoDX sheet's getData in modules/wodx-sheets/scripts/main.mjs.
+
+## B8290. The plan view and the Foundry sidecar draw each street building's fitted walls and doors (2026-12-01)
+
+Until now a Rothenstein site plan drew its fitted buildings (B8273) underneath the walls, doors and furniture slots
+the old blueprint drew, so the plan view showed two buildings on top of each other and the Foundry sidecar carried
+only the old ones. siteplan.drawn() now gives way: under each typed street building's roof the plan's own walls and
+doors are left out, and the fitted building's outer walls and inner partitions are drawn, cut where its openings
+stand (a door or double door becomes a door, a window a stretch of window wall, a doorway or arch an open gap).
+Fences, hedges and everything outside the roofs stay as the plan draws them. The plan files themselves are not
+changed, so the blueprint round trip (B8260) still holds. The sidecar's walls and openings, and the plan view, read
+drawn(); the plan view also leaves out the old furniture slots under a fitted roof, since the fitted building
+furnishes itself. The three Church Close cottages with walls out to the roof edge (B8275) are drawn at roof size.
+A harness test checks, on all 63 plans and 109 buildings, that every wall under a roof lies on a fitted building's
+outline or partition, that each outer side is closed end to end, and that each building has a way in.
+
+Found while checking, not changed here: fitted outlines overlap in three places (keep-ward b01 and b02 each overlap
+the great hall b04 by 0.6 squares; lt-church b05 overlaps b08 by 0.59 squares since its walls went to its roof edge).
+
+Reverse: have sidecar() and svg() read the plan's walls and doors again and drop drawn().
+
+## B8291. Notes the blueprint seeding shortened get their full text back (2026-12-01)
+
+Plan v2.1 step 9. The blueprint seeding cut long notes, and cut others at a gendered word or a long dash. Read
+against the 15 Nov scene export by place on the map: 73 notes on the Rothenstein plans are shorter than the export's
+own text (the plan's earlier count of 82 was not reproduced; 73 is what pairing every note by its place finds). 33
+of them hold no gendered pronoun or long dash and now carry the export text unchanged. The other 40 need a neutral
+rewrite; each is written and listed for review on the Note Rewrites desk, and goes in only once it is passed there.
+sites/rothenstein/notes.json holds both lists; migrate_rothenstein.py applies them by place and short text, stops
+on any note it cannot find once, and puts the short text back for the round trip (B8260).
+
+Reverse: empty notes.json and re-run migrate_rothenstein.py.
+
+## B8292. A cross-map checker for the site plans (2026-12-01)
+
+Plan v2.1 step 10. tools/mapgen/sitecheck.py checks a folder of site plans together: each plan keeps the format;
+every exit to another plan names the arrival it lands on, and every exit off the plans is marked off_map; every
+exit has a way back on the same layer; squares are 1.5 m except on a travel map drawn to its own scale; every street
+building has a type and every inside plan a type or "hand_drawn"; every plan has its migration record, and its
+blueprint has not changed since (while tools/blueprint is there to compare); and an inside plan names the street
+building it is the inside of and is no larger than it. The step is a separate script rather than more of
+check_map.py, which reads Dungeondraft files, not site plans. On the 63 Rothenstein plans it finds 28 faults, all one
+kind: no inside plan names its building yet (the Inside Plans desk); a harness test pins that, so any new fault fails.
+Retiring tools/blueprint waits for the owner's go.
+
+Reverse: delete sitecheck.py and its harness test.

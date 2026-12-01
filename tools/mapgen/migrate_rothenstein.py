@@ -96,6 +96,19 @@ def migrate(pid, bp_path, scenes, inv, types, book, check, fronts, fitted):
     return s
 
 
+def full_notes(s, notes, undo=False):
+    """B8291: a note the blueprint seeding shortened gets its full text back (notes.json "restore", the 15 Nov
+    scene export's own words), or its neutral rewrite once the Note Rewrites desk has passed it ("rewrite"). Each is
+    found by its place on the map and its short text; one that is not there stops the run. undo puts the short
+    text back, for the round trip."""
+    for kind in ("restore", "rewrite"):
+        for n in notes.get(kind, {}).get(s["id"], []):
+            have, want = (n["text"], n["short"]) if undo else (n["short"], n["text"])
+            hit = [l for l in s.get("labels", []) if l.get("x") == n["x"] and l.get("y") == n["y"] and l.get("text") == have]
+            if len(hit) != 1: raise SystemExit(f"{s['id']}: the note at ({n['x']}, {n['y']}) reading {have[:40]!r} is not on the plan once")
+            hit[0]["text"] = want
+
+
 EDGE_RECT = {"north": lambda W, H, L: ([W / 2 - L / 2, 0.0, L, 1.4], [W / 2 - .7, 2.5, 1.4, 1.4]),
              "south": lambda W, H, L: ([W / 2 - L / 2, H - 1.4, L, 1.4], [W / 2 - .7, H - 3.9, 1.4, 1.4]),
              "west": lambda W, H, L: ([0.0, H / 2 - L / 2, 1.4, L], [2.5, H / 2 - .7, 1.4, 1.4]),
@@ -185,6 +198,7 @@ def main(argv):
     types, book = load_desks(check)
     fronts = json.load(open(os.path.join(OUT, "fronts.json"), encoding="utf-8"))
     fitted = json.load(open(os.path.join(OUT, "fitted.json"), encoding="utf-8"))
+    notes = json.load(open(os.path.join(OUT, "notes.json"), encoding="utf-8"))
     ways = json.load(open(os.path.join(OUT, "waysback.json"), encoding="utf-8"))["ways"]
     inv = {m["id"]: m for m in json.load(open(os.path.join(BLUE, "inventory.json"), encoding="utf-8"))["maps"]}
     plans = os.path.join(BLUE, "plans", "rothenstein")
@@ -194,6 +208,7 @@ def main(argv):
         if not f.endswith(".json"): continue
         pid = f[:-5]
         built[pid] = migrate(pid, os.path.join(plans, f), scenes, inv, types, book, check, fronts, fitted)
+        full_notes(built[pid], notes)
     ways_back(built, ways)
     left = SL.pair_exits(built)                        # B8263: where every exit lands
     for pid, s in built.items():
@@ -205,6 +220,7 @@ def main(argv):
         s0 = copy.deepcopy(s)                             # the desks' changes undone, to check nothing else moved
         for b in s0.get("buildings", []): b["facing"] = was[b["id"]]; b.pop("fit", None); b.pop("walls", None); b.pop("bed_fire_gap", None)
         s0["exits"] = [e for e in s0.get("exits", []) if "added" not in e]
+        full_notes(s0, notes, undo=True)
         back = SP.to_blueprint(s0)                        # only the blueprint's own keys come back
         back["exits"] = [{k: v for k, v in e.items() if k not in ("arrive", "off_map")} for e in back.get("exits", []) if "layer" not in e]
         if not back["exits"] and "exits" not in json.load(open(os.path.join(plans, f), encoding="utf-8")): back.pop("exits")

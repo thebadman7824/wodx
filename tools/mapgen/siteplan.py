@@ -110,7 +110,8 @@ def _exits(exits):
 def sidecar(s):
     """The generator's wodx-map sidecar for a site plan (what Foundry's adopt reads), plus the plan's own parts."""
     openings, features, regions = [], [], []
-    for i, d in enumerate(s.get("doors", [])):
+    walls, doors, _ = drawn(s)                           # B8290: the fitted buildings' own walls and doors
+    for i, d in enumerate(doors):
         # adopt's own flags; the plan's kind and lock state ride alongside until the importer reads them (step 11),
         # since the plan says only that a door is locked, not how good the lock is
         openings.append({"id": f"door-{i + 1}", "label": {"door": "Door", "gate": "Gate", "secret": "Secret door"}[d["kind"]],
@@ -134,7 +135,7 @@ def sidecar(s):
            "openings": openings, "features": features, "regions": regions, "households": [],
            "place": {"kind": "other"},
            # read by the importer from plan step 11 on; adopt leaves unknown keys alone
-           "walls": [{"c": w["c"], "kind": w["kind"]} for w in s.get("walls", [])],
+           "walls": [{"c": w["c"], "kind": w["kind"]} for w in walls],
            "exits": _exits([e for e in s.get("exits", []) if not e.get("layer")]), "notes": copy.deepcopy(s.get("labels", [])),
            # Penumbra and Shadowlands ways in and out (B8260): kept apart until the importer reads Umbra layers (step 8)
            "layer_exits": _exits([e for e in s.get("exits", []) if e.get("layer")]),
@@ -157,16 +158,13 @@ def svg(s):
         pts = " ".join(f"{x * S:.1f},{y * S:.1f}" for x, y in g.get("path", []))
         if g.get("closed"): o.append(f'<polygon points="{pts}" fill="#dfe6d0" stroke="#9aa88a"/>')
         else: o.append(f'<polyline points="{pts}" fill="none" stroke="#c9bfa8" stroke-width="{float(g.get("width", 1)) * S:.1f}"/>')
-    for b, bl, out in fitted(s):                         # B8273: each typed street building drawn from its fitted type
+    walls, doors, fb = drawn(s)
+    for b, bl, out in fb:                                # B8273: each typed street building drawn from its fitted type
         for r in bl.rooms:
             o.append(f'<rect x="{r.x * S:.1f}" y="{r.y * S:.1f}" width="{r.w * S:.1f}" height="{r.h * S:.1f}" fill="#efe6d2" stroke="#6e6250" stroke-width="1.5"/>')
             o.append(f'<text x="{(r.x + .15) * S:.1f}" y="{(r.y + .6) * S:.1f}" font-size="6" fill="#6e6250">{e(r.name)}</text>')
             for it in r.items:
                 o.append(f'<rect x="{it["x"] * S:.1f}" y="{it["y"] * S:.1f}" width="{it["w"] * S:.1f}" height="{it["h"] * S:.1f}" fill="#c8b38a" stroke="#8a7550" stroke-width=".5"/>')
-        for kind, ox, oy, along in bl.openings:
-            dx, dy = (.5, 0) if along == "h" else (0, .5)
-            col = "#5b8fb9" if kind == "window" else "#c0392b"
-            o.append(f'<line x1="{(ox - dx) * S:.1f}" y1="{(oy - dy) * S:.1f}" x2="{(ox + dx) * S:.1f}" y2="{(oy + dy) * S:.1f}" stroke="{col}" stroke-width="3"/>')
         if out:
             x, y, w, h = b["rect"]
             o.append(f'<text x="{x * S:.1f}" y="{(y + h + .8) * S:.1f}" font-size="6" fill="#8e2a1e">left out: {e(", ".join(sorted({a.split("_")[0] for _, a in out})))}</text>')
@@ -174,13 +172,15 @@ def svg(s):
         x, y, w, h = r["rect"]
         o.append(f'<rect x="{x * S:.1f}" y="{y * S:.1f}" width="{w * S:.1f}" height="{h * S:.1f}" fill="#e8e1d2" stroke="#b9ad94"/>')
         o.append(f'<text x="{(x + .2) * S:.1f}" y="{(y + .7) * S:.1f}">{e(r.get("label", ""))}</text>')
+    roofs = [b["rect"] for b, _, _ in fb]
     for sl in s.get("slots", []):
         x, y, w, h = sl["rect"]
+        if any(_inside([x, y, x + w, y + h], r) for r in roofs): continue   # the fitted building furnishes itself
         o.append(f'<rect x="{x * S:.1f}" y="{y * S:.1f}" width="{w * S:.1f}" height="{h * S:.1f}" fill="none" stroke="{"#9b9b9b" if sl.get("auto") else "#6b8e5a"}" stroke-width=".8"/>')
-    for w in s.get("walls", []):
+    for w in walls:
         x1, y1, x2, y2 = w["c"]
         o.append(f'<line x1="{x1 * S:.1f}" y1="{y1 * S:.1f}" x2="{x2 * S:.1f}" y2="{y2 * S:.1f}" stroke="{WALL_COL[w["kind"]]}" stroke-width="{3 if w["kind"] == "solid" else 2}"/>')
-    for d in s.get("doors", []):
+    for d in doors:
         x1, y1, x2, y2 = d["c"]
         o.append(f'<line x1="{x1 * S:.1f}" y1="{y1 * S:.1f}" x2="{x2 * S:.1f}" y2="{y2 * S:.1f}" stroke="{DOOR_COL[d["kind"]]}" stroke-width="4"/>')
     for l in s.get("lights", []):
@@ -202,6 +202,46 @@ def fitted(s):
     import buildings as B, eratypes, cddatypes, firstgroup, medtypes, ddsite, rothtypes, fit as FT  # noqa: F401
     types = dict(B.TYPES); types.update(ddsite.CASTLE); types.update(rothtypes.TYPES)
     return [(b, *FT.building(s, b, types)) for b in s.get("buildings", []) if b.get("type")]
+
+
+def _inside(c, r):
+    x, y, w, h = r
+    return all(x - .01 <= c[i] <= x + w + .01 and y - .01 <= c[i + 1] <= y + h + .01 for i in (0, 2))
+
+
+def drawn(s):
+    """The walls and doors a site plan draws once each typed street building is drawn from its fitted type (B8290):
+    the plan's own walls and doors under that building's roof give way to the fitted building's outer walls and
+    inner partitions, cut where its openings stand. A door or double door is a door; a window is a stretch of
+    window wall; a doorway or arch is left open. Fences and hedges, and everything outside the roofs, stay as the
+    plan draws them. Returns (walls, doors, [(building, buildings.Building, left out)])."""
+    from ddcore import PORTALS
+    fb = fitted(s)
+    roofs = [b["rect"] for b, _, _ in fb]
+    walls = [w for w in s.get("walls", []) if w["kind"] in ("fence", "hedge") or not any(_inside(w["c"], r) for r in roofs)]
+    doors = [d for d in s.get("doors", []) if not any(_inside(d["c"], r) for r in roofs)]
+    for b, bl, _ in fb:
+        x, y, w, h = bl.rect
+        segs = [((x, y), (x + w, y)), ((x + w, y), (x + w, y + h)), ((x, y + h), (x + w, y + h)), ((x, y), (x, y + h))]
+        segs += [(a, c) for a, c in bl.partitions]
+        for (ax, ay), (cx, cy) in segs:
+            hz = abs(ay - cy) < 1e-6
+            at, lo, hi = (ay, min(ax, cx), max(ax, cx)) if hz else (ax, min(ay, cy), max(ay, cy))
+            cuts = []
+            for kind, ox, oy, along in bl.openings:
+                on, pos = (oy, ox) if hz else (ox, oy)
+                if (along == "h") != hz or abs(on - at) > 1e-6 or not lo - 1e-6 <= pos <= hi + 1e-6: continue
+                half = PORTALS[kind][1] / 2
+                cuts.append((max(lo, pos - half), min(hi, pos + half), kind))
+            pt = lambda u, v: [round(u, 3), round(at, 3), round(v, 3), round(at, 3)] if hz else [round(at, 3), round(u, 3), round(at, 3), round(v, 3)]
+            u = lo
+            for g0, g1, kind in sorted(cuts):
+                if g0 - u > 1e-6: walls.append({"c": pt(u, g0), "kind": "solid"})
+                if kind == "window": walls.append({"c": pt(g0, g1), "kind": "window"})
+                elif kind in ("door", "double"): doors.append({"c": pt(g0, g1), "kind": "door", "locked": False})
+                u = max(u, g1)
+            if hi - u > 1e-6: walls.append({"c": pt(u, hi), "kind": "solid"})
+    return walls, doors, fb
 
 
 def draw(s, out):

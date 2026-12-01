@@ -500,6 +500,80 @@ except SystemExit as e: print("stops:", e)`;
   assert.match(r, /stops: .*under 1.5/);
 });
 
+test("mapgen: the Rothenstein plan view and Foundry sidecar draw each street building's fitted walls and doors in place of the old ones under its roof (B8290)", {skip: !py && "needs Python 3"}, () => {
+  const sites = join(gen, "sites", "rothenstein");
+  const code = `
+import sys, json, glob
+sys.path.insert(0, ${JSON.stringify(gen)})
+import siteplan as SP
+from ddcore import PORTALS
+n = 0
+for f in sorted(glob.glob(${JSON.stringify(sites)} + "/*.json")):
+    s = json.load(open(f, encoding="utf-8"))
+    if s.get("format") != "wodx-site": continue
+    walls, doors, fb = SP.drawn(s)
+    car = SP.sidecar(s)
+    assert car["walls"] == [{"c": w["c"], "kind": w["kind"]} for w in walls] and len(car["openings"]) == len(doors), s["id"]
+    def lines(bl):
+        x, y, w, h = bl.rect
+        return [("h", y), ("h", y + h), ("v", x), ("v", x + w)] + [("h" if abs(a[1] - c[1]) < 1e-6 else "v", a[1] if abs(a[1] - c[1]) < 1e-6 else a[0]) for a, c in bl.partitions]
+    for b, bl, _ in fb:
+        # the old walls are gone: every wall under a roof lies on the outline or a partition of a fitted building there
+        # (two roofs may overlap, as the kitchen's and the great hall's do in the keep ward)
+        for m in [w for w in walls if SP._inside(w["c"], b["rect"]) and w["kind"] not in ("fence", "hedge")]:
+            hz = abs(m["c"][1] - m["c"][3]) < 1e-6
+            assert any(k == ("h" if hz else "v") and abs(v - (m["c"][1] if hz else m["c"][0])) < 1e-3
+                       for b2, bl2, _ in fb if SP._inside(m["c"], bl2.rect) for k, v in lines(bl2)), (s["id"], b["id"], m)
+        x, y, w, h = bl.rect
+        # the outline is closed: walls, windows and openings together cover each outer side end to end
+        for side in ((x, y, x + w, y), (x, y + h, x + w, y + h), (x, y, x, y + h), (x + w, y, x + w, y + h)):
+            hz = side[1] == side[3]
+            spans = sorted((min(c["c"][0], c["c"][2]), max(c["c"][0], c["c"][2])) if hz else (min(c["c"][1], c["c"][3]), max(c["c"][1], c["c"][3]))
+                           for c in walls + doors if (abs(c["c"][1] - side[1]) < 1e-3 and abs(c["c"][3] - side[1]) < 1e-3 if hz else abs(c["c"][0] - side[0]) < 1e-3 and abs(c["c"][2] - side[0]) < 1e-3))
+            spans += sorted((o[1 if hz else 2] - PORTALS[o[0]][1] / 2, o[1 if hz else 2] + PORTALS[o[0]][1] / 2) for o in bl.openings
+                            if o[0] in ("doorway", "arch") and (o[3] == "h") == hz and abs(o[2 if hz else 1] - (side[1] if hz else side[0])) < 1e-3)
+            u = side[0] if hz else side[1]
+            for a, c in sorted(spans):
+                if a <= u + 1e-3: u = max(u, c)
+            assert u >= (side[2] if hz else side[3]) - 1e-3, (s["id"], b["id"], side)
+        assert any(SP._inside(d["c"], bl.rect) for d in doors) or any(o[0] in ("doorway", "arch") for o in bl.openings), (s["id"], b["id"])
+        n += 1
+    if s["id"] == "lt-church":
+        b = {b["id"]: bl for b, bl, _ in fb}
+        for k in ("b02", "b04", "b05"):
+            assert b[k].rect == tuple(next(x for x in s["buildings"] if x["id"] == k)["rect"]), k
+print("drawn", n)`;
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /drawn 109/);
+});
+
+test("mapgen: the Rothenstein notes the blueprint seeding shortened have their full text, with no gendered pronoun or long dash (B8291)", () => {
+  const notes = JSON.parse(readFileSync(join(gen, "sites", "rothenstein", "notes.json"), "utf8"));
+  let n = 0;
+  for ( const kind of ["restore", "rewrite"] ) for ( const [pid, list] of Object.entries(notes[kind]) ) {
+    const plan = JSON.parse(readFileSync(join(gen, "sites", "rothenstein", pid + ".json"), "utf8"));
+    for ( const x of list ) {
+      assert.ok(!/\b(he|she|him|her|his|hers|himself|herself)\b|\u2014|\u2013/i.test(x.text), `${pid}: ${x.text}`);
+      assert.ok(x.text.length > x.short.replace(/\.+$/, "").length, `${pid}: ${x.short}`);
+      assert.equal(plan.labels.filter(l => l.x === x.x && l.y === x.y && l.text === x.text).length, 1, `${pid}: ${x.text}`);
+      n++;
+    }
+  }
+  assert.ok(n >= 33, n);
+});
+
+test("mapgen: the cross-map checker finds only the inside plans still waiting on the Inside Plans desk (B8292)", {skip: !py && "needs Python 3"}, () => {
+  const code = `
+import sys
+sys.path.insert(0, ${JSON.stringify(gen)})
+import sitecheck as K
+f = K.faults(K.load(${JSON.stringify(join(gen, "sites", "rothenstein"))}))
+other = [x for x in f if not (x[0] == "inside" and "names no building" in x[2])]
+print("faults", len(f), "other", other)`;
+  // every exit lands and has a way back, every plan is on 1.5 m squares (the travel map to its own scale), every
+  // building has a type and every plan its migration record; the 28 inside plans name no building until the desk
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /faults 28 other \[\]/);
+});
+
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */
 
 test("mapgen: the later ages' sixteen building types furnish in every facing, with every door and window on a wall", {skip: skip || (!existsSync(NEW_ASSETS) && "needs the new asset list")}, () => {

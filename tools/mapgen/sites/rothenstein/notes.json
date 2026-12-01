@@ -1,0 +1,256 @@
+{
+ "by": "Plan v2.1 step 9 (go 1 Dec 2026 00:06Z): full text for the notes the blueprint seeding shortened, from the 15 Nov scene export. 'restore' is the export text unchanged (33 notes with no gendered wording or long dash). 'rewrite' holds neutral rewrites of the other 40 once the Note Rewrites desk passes them.",
+ "restore": {
+  "east-road": [
+   {
+    "x": 46.0,
+    "y": 37.0,
+    "short": "A cairn of white stones. Nothing grows here. At dusk, a woman in white is seen w",
+    "text": "A cairn of white stones. Nothing grows here. At dusk, a woman in white is seen walking toward it."
+   }
+  ],
+  "ford": [
+   {
+    "x": 21.4,
+    "y": 10.3,
+    "short": "Wenzel the Hunted lives here, for now: a pallet behind the broken millstone, arr",
+    "text": "Wenzel the Hunted lives here, for now: a pallet behind the broken millstone, arrow wounds bound with sacking."
+   }
+  ],
+  "in-bakery": [
+   {
+    "x": 14.0,
+    "y": 13.6,
+    "short": "GM: A bakery. Flour on the floor makes",
+    "text": "GM: A bakery. Flour on the floor makes\nevery footprint a clue; the baker\nwakes before dawn."
+   }
+  ],
+  "in-bogdan": [
+   {
+    "x": 15.0,
+    "y": 10.5,
+    "short": "GM: Bogdan's private chambers in the",
+    "text": "GM: Bogdan's private chambers in the\nkeep. No windows: the only ways in\nare the guard post and the stair."
+   }
+  ],
+  "in-brewhouse": [
+   {
+    "x": 14.0,
+    "y": 12.6,
+    "short": "GM: The brewhouse near the tavern. It",
+    "text": "GM: The brewhouse near the tavern. It\nis warm and loud by day; at night, a\nbanked fire and a man snoring."
+   }
+  ],
+  "in-butcher": [
+   {
+    "x": 14.0,
+    "y": 13.8,
+    "short": "GM: The butcher's shop and yard. Dogs",
+    "text": "GM: The butcher's shop and yard. Dogs\nsleep in the yard; the family sleeps\nupstairs."
+   }
+  ],
+  "in-cooper": [
+   {
+    "x": 14.0,
+    "y": 11.4,
+    "short": "GM: A cooper and carpenter's workshop.",
+    "text": "GM: A cooper and carpenter's workshop.\nSmell of oak and pitch; ideal for a\nfire."
+   }
+  ],
+  "in-graff": [
+   {
+    "x": 16.0,
+    "y": 11.6,
+    "short": "GM: The reeve's house at the edge of",
+    "text": "GM: The reeve's house at the edge of\nthe Lower Town. It is guarded by a boy\nat the street door; the night watch\npasses at the hour."
+   }
+  ],
+  "in-inn": [
+   {
+    "x": 14.0,
+    "y": 12.6,
+    "short": "GM: The upper floor, kitchen and",
+    "text": "GM: The upper floor, kitchen and\ncellar of the inn. The common room is\nthe existing Tavern scene; the\ndownstairs is full of drinkers until\nafter midnight."
+   }
+  ],
+  "in-minecamp": [
+   {
+    "x": 14.0,
+    "y": 9.8,
+    "short": "GM: The mining camp outside the adit",
+    "text": "GM: The mining camp outside the adit\nmouth. The camp is a raw place; the\nforeman sleeps in the assay shack with\na loaded crossbow."
+   }
+  ],
+  "in-scriptorium": [
+   {
+    "x": 14.0,
+    "y": 10.6,
+    "short": "GM: The monastery's scriptorium and",
+    "text": "GM: The monastery's scriptorium and\nPaval's cell, beside the church. It is\nsilent by night; the bell for matins\nis the only certain sound."
+   }
+  ],
+  "in-tannery": [
+   {
+    "x": 14.0,
+    "y": 10.6,
+    "short": "GM: The tannery at the edge of the",
+    "text": "GM: The tannery at the edge of the\nLower Town. Few people come near;\nthose who do are wearing cloth over\ntheir faces."
+   }
+  ],
+  "in-warehouse": [
+   {
+    "x": 14.0,
+    "y": 12.6,
+    "short": "GM: The river warehouse and customs",
+    "text": "GM: The river warehouse and customs\noffice. A night clerk sleeps in the\ncustoms office; the watch passes every\ntwo hours."
+   }
+  ],
+  "in-watch": [
+   {
+    "x": 14.0,
+    "y": 14.6,
+    "short": "GM: The Lower Town watch-house. The",
+    "text": "GM: The Lower Town watch-house. The\nsergeant sleeps in the office; two men\nare always on duty, and the patrols\nreturn at the hour."
+   }
+  ],
+  "in-weaver": [
+   {
+    "x": 14.0,
+    "y": 13.6,
+    "short": "GM: A weaver's workshop. At night the",
+    "text": "GM: A weaver's workshop. At night the\nhall is quiet and the dye-room fire is\nbanked; the weaver sleeps lightly\nbecause of cloth thieves."
+   }
+  ],
+  "in-woodcutters": [
+   {
+    "x": 14.0,
+    "y": 9.6,
+    "short": "GM: A woodcutters' and charcoal",
+    "text": "GM: A woodcutters' and charcoal\nburners' camp in the high woods. A\nfire in the clamps is the only light;\nwoodcutters sleep deeply after a day\nof work."
+   }
+  ],
+  "keep-bailey": [
+   {
+    "x": 30.0,
+    "y": 44.0,
+    "short": "The outer gate: portcullis and two leaves of oak. Shut from dusk unless the capt",
+    "text": "The outer gate: portcullis and two leaves of oak. Shut from dusk unless the captain says otherwise."
+   },
+   {
+    "x": 50.3,
+    "y": 14.0,
+    "short": "Marta's cell has its own door to the yard and a squint through the wall to the a",
+    "text": "Marta's cell has its own door to the yard and a squint through the wall to the altar. No window, no mirror, nothing polished enough to show a face, and the shadows in the corners are deeper than one candle allows."
+   }
+  ],
+  "keep-road": [
+   {
+    "x": 31.3,
+    "y": 50.6,
+    "short": "Good china, a Passau bishop-prince's seal cut out of a letter, and no one to imp",
+    "text": "Good china, a Passau bishop-prince's seal cut out of a letter, and no one to impress."
+   },
+   {
+    "x": 38.3,
+    "y": 39.3,
+    "short": "A wayside shrine to St. Aegidius. Fresh flowers, and a coin no one has dared to ",
+    "text": "A wayside shrine to St. Aegidius. Fresh flowers, and a coin no one has dared to take."
+   }
+  ],
+  "keep-ward": [
+   {
+    "x": 48.0,
+    "y": 7.0,
+    "short": "Under a loose board: the second copy of every letter Ottilie has made for the vo",
+    "text": "Under a loose board: the second copy of every letter Ottilie has made for the voivode."
+   }
+  ],
+  "lt-market-floors": [
+   {
+    "x": 16.5,
+    "y": 17.2,
+    "short": "Behind the cider barrels: Ludwig's smuggled silver, packed in salt sacks and mar",
+    "text": "Behind the cider barrels: Ludwig's smuggled silver, packed in salt sacks and marked with a chalk wheel."
+   },
+   {
+    "x": 27.35,
+    "y": 4.15,
+    "short": "Richter Hannes Graff lives here (Graff's House · Upper Floor, Graff's Bedchamber",
+    "text": "Richter Hannes Graff lives here (Graff's House · Upper Floor, Graff's Bedchamber)."
+   },
+   {
+    "x": 45.0,
+    "y": 7.0,
+    "short": "The circle is chalk over an older one cut into the floor. Skrik cannot cross it ",
+    "text": "The circle is chalk over an older one cut into the floor. Skrik cannot cross it when it is closed."
+   }
+  ],
+  "lt-quay": [
+   {
+    "x": 8.9,
+    "y": 29.6,
+    "short": "Most of the roof is gone. By day Dragan sleeps under an upturned boat in the one",
+    "text": "Most of the roof is gone. By day Dragan sleeps under an upturned boat in the one corner where the roof still holds, the seams stuffed with tarred rags. Everything within reach has been broken at least once and mended at least twice."
+   },
+   {
+    "x": 26.8,
+    "y": 21.4,
+    "short": "The customs ledger explains too little. Chalk marks on the crates do not match i",
+    "text": "The customs ledger explains too little. Chalk marks on the crates do not match it."
+   },
+   {
+    "x": 8.9,
+    "y": 29.3,
+    "short": "Behind a sooty plank that slides aside: a dry corner, a pallet, a Belgrade writ ",
+    "text": "Behind a sooty plank that slides aside: a dry corner, a pallet, a Belgrade writ folded very small."
+   }
+  ],
+  "lt-westgate": [
+   {
+    "x": 7.6,
+    "y": 28.1,
+    "short": "Kilian the Player-King lives here (the red wagon; the players sleep in the other",
+    "text": "Kilian the Player-King lives here (the red wagon; the players sleep in the others)."
+   }
+  ],
+  "minecamp": [
+   {
+    "x": 48.2,
+    "y": 39.4,
+    "short": "The wellhouse has no window. A hatch leads down to a dry vault beside the spring",
+    "text": "The wellhouse has no window. A hatch leads down to a dry vault beside the spring, where Zdenka sleeps by day on a nest of straw with a wax doll. Bottles of well-water from every village line the walls, labeled in two hands: one neat (the Listener), one a child's scrawl (the Child)."
+   }
+  ],
+  "player-camp": [
+   {
+    "x": 18.0,
+    "y": 13.0,
+    "short": "The camp clearing: lay it out anew wherever the party stops. Builder: Add Module",
+    "text": "The camp clearing: lay it out anew wherever the party stops. Builder: Add Module places tents, fires and the rest; Builder: Sync Modules after moving or rotating one; Builder: Remove Module to strike it."
+   }
+  ],
+  "player-haven": [
+   {
+    "x": 22.0,
+    "y": 16.0,
+    "short": "The Haven yard. Add buildings with the Builder: Add Module macro; move or rotate",
+    "text": "The Haven yard. Add buildings with the Builder: Add Module macro; move or rotate a module tile and run Builder: Sync Modules; remove with Builder: Remove Module."
+   }
+  ],
+  "silver-adit": [
+   {
+    "x": 7.0,
+    "y": 34.0,
+    "short": "A flooded winze. The water is black and very cold. Something lost down there ran",
+    "text": "A flooded winze. The water is black and very cold. Something lost down there rang like a bell."
+   },
+   {
+    "x": 10.0,
+    "y": 10.0,
+    "short": "The singing chamber. The rock hums when the wind is from the east. Some hear wor",
+    "text": "The singing chamber. The rock hums when the wind is from the east. Some hear words in it."
+   }
+  ]
+ },
+ "rewrite": {}
+}
