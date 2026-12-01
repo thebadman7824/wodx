@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-01T02:47:02.709Z by tools/autonomy/status.mjs. Content hash 6b4189832beb1a2d.
+Generated 2026-12-01T03:03:30.805Z by tools/autonomy/status.mjs. Content hash a63db3a1d9a4aa4d.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Book text (canonical copy on the Main PC)
@@ -14,10 +14,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-01T02:45:57.5646042Z on main ceb5443: exit 1, failing runs 160, 4.8 min (3 runs recorded)
 
 ## PCs
-- laptop: reading 3165 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
-- main: reading 63 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 66 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
-- secondary: reading 66 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
+- laptop: reading 3181 min old, runner up, lanes 1/1 up, 0 busy, GPU ?%
+- main: reading 80 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 83 min old, runner up, lanes 4/4 up, 0 busy, GPU 14%
+- secondary: reading 83 min old, runner up, lanes 1/1 up, 0 busy, GPU 94%, OCR workers 0, last OCR output 7202 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -30,10 +30,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2671 | yes | failure | none | failure |  |
 | #2693 | yes | failure | none | failure |  |
 | #2733 | no | failure | none | failure |  |
-| #2741 | no | success | none | pending | merge-train |
+| #2744 | yes | success | success | pending |  |
 - Open PC jobs: 5, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 5 (#1532, #2666, #2667, #2742, #2743)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 138.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 139 h ago
 
 ## Proof bundles
 - Bundles 24: pass 21, fail 2, not yet verified 1
@@ -47,4 +47,4 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - overlap: read, sha256 dd52945b793353d7
 - pcStatus: read, sha256 693a754c3b315077
 - proofs: read
-- prs: read, sha256 bd7b89416e862554
+- prs: read, sha256 2e491b4d15ece008
