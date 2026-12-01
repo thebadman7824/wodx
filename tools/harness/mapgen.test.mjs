@@ -558,7 +558,7 @@ test("mapgen: the Rothenstein notes the blueprint seeding shortened have their f
       n++;
     }
   }
-  assert.ok(n >= 33, n);
+  assert.equal(n, 73);
 });
 
 test("mapgen: the cross-map checker finds only the inside plans still waiting on the Inside Plans desk (B8292)", {skip: !py && "needs Python 3"}, () => {
