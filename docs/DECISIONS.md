@@ -494,7 +494,7 @@ Next free block: B8300
 | B8260-B8269 | Rothenstein site plans move into the map generator (used B8260-B8263) | Rules |
 | B8270-B8279 | Street buildings fitted to their outlines, fronts and ways back (used B8270-B8275) | none (tools only) |
 | B8280-B8289 | Solo test fixes 2497 and 2498: Ability dots and the sheet-type prompt (used B8280-B8281) | Sheets, Rules |
-| B8290-B8299 | Rothenstein fitted buildings drawn into the plan view and Foundry sidecar; notes; cross-map checker (used B8290-B8295) | none (tools only) |
+| B8290-B8299 | Rothenstein inside plans drawn at their street building's size (used B8290-B8296) | none (tools only) |
 <!-- decision-index:end -->
 
 ## The decisions
@@ -17723,3 +17723,21 @@ plan's exact measure is not stretched or snapped. The b05 roof-edge mark no long
 Close street buildings drawn: 109 became 106.
 
 Reverse: remove "join" and the lt-church b08 facing from fitted.json and re-run migrate_rothenstein.py.
+
+## B8296. Each inside plan is its own drawing, shrunk onto its street building (2026-12-01)
+
+The owner picked "Shrink each plan's own drawing" on the maps thread's card (1 Dec 2026). tools/mapgen/redraw.py does
+it by one rule for all 27 linked inside plans, and the migration applies it after its round-trip check:
+
+- **Turn.** The side of the drawing with the most outer doors is turned, by quarter turns, to face the way the street building faces.
+- **Stretch.** The box round the drawing's walls is stretched to the building's wall box, each way on its own, with every wall line and opening middle on a quarter square.
+- **What keeps its size.** Doors, windows and furniture slots keep their own size. Named spots shrink, but never below half a square. Notes and lights that land just past the walls come onto the canvas.
+- **Canvas.** The plan's squares become the wall box rounded up, so it is never larger than the street building's roof.
+- **Fences.** A fence or hedge that is not a window in a wall line (a yard, a pen, a well ring) stretches as a line of its own, and a gate in it keeps its width.
+
+The cross-map checker now finds no faults (27 before). What the stretch made doubtful is listed, not mended, in
+sites/rothenstein/redraw-faults.json (26 lines in 10 plans: overlapping or wall-crossing slots, and outdoor parts
+outside the building). Those 10 plans are on the Inside Plan Redraw desk
+(https://claude.ai/artifact/XTkhuFEi7ZfbEGYcD5xbBW) until the owner picks.
+
+Reverse: drop the redraw block in migrate_rothenstein.py and re-run it.
