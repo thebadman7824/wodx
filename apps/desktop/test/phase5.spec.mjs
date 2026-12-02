@@ -10,6 +10,9 @@
  *     own class; walls stop moves and sight; a click opens and shuts the door, a right click locks it;
  *  4c. the region tools draw two regions; a double click opens one, a WoDX Atmosphere mood is added from its list and
  *     its own fields are edited; with a two-way teleport between them the token dragged into one ends in the other;
+ *  4d. WoDX Paperdoll gives the token a sprite: the figure is drawn in the map's primary group by the token's texture
+ *     settings (anchor, contain fit, double scale); a move is shown as a walk, the figure facing its way in the sheet's
+ *     row and stepping through its frames;
  *  5. an unlinked token's own actor takes damage without the world actor changing, and keeps it after a restart;
  *  6. every tool on the tool bar is pressed with the token controlled, with no error;
  *  7. after a restart the active scene is drawn again with its token where it was left;
@@ -172,6 +175,7 @@ assert.equal(result.moved.measure.spaces, 5, "a diagonal counts one space");
 assert.equal(result.moved.measure.distance, 7.5);
 
 /* 4. HUD and sheet */
+await page.waitForFunction(() => !canvas.tokens.placeables[0].movementAnimationPromise);
 at = await onScreen(page, {x: 750, y: 550});
 await page.mouse.click(at.x, at.y, {button: "right"});
 const hud = page.locator("#token-hud");
@@ -273,6 +277,40 @@ await page.waitForTimeout(500);
 assert.deepEqual(await page.evaluate(() => { const t = canvas.tokens.placeables[0].document; return {x: t.x, y: t.y}; }), {x: result.teleported.x, y: result.teleported.y}, "it stays at the far end and does not bounce back");
 await closeAll(page);
 
+/* 4d. A sprite, and a move shown as a walk */
+await page.evaluate(() => game.modules.get("wodx-paperdoll").api.sprites.give(canvas.tokens.placeables[0].document, "garou-homid"));
+await page.waitForFunction(() => { const m = canvas.tokens.placeables[0]?.mesh; return m?.texture?.baseTexture?.width === 864; }, null, {timeout: 15000});
+result.sprite = await page.evaluate(() => { const t = canvas.tokens.placeables[0], m = t.mesh, f = m.texture.frame;
+  return {inPrimary: m.parent === canvas.primary, anchor: [m.anchor.x, m.anchor.y], scale: [m.scale.x, m.scale.y].map(v => Math.round(v * 1000) / 1000),
+    frame: [f.x, f.y, f.width, f.height], at: [m.position.x - t.position.x, m.position.y - t.position.y]}; });
+assert.equal(result.sprite.inPrimary, true, "the figure is drawn in the primary group");
+assert.deepEqual(result.sprite.anchor, [0.5, 0.745]);
+assert.deepEqual(result.sprite.scale, [1.786, 1.786], "contain fit in one square (100 / 112), doubled");
+assert.deepEqual(result.sprite.frame.slice(2), [96, 112], "one frame of the sheet");
+assert.deepEqual(result.sprite.at, [50, 50], "on the token's centre");
+result.walk = await page.evaluate(async () => {
+  const t = canvas.tokens.placeables[0], samples = [];
+  const x0 = t.document.x;
+  const done = t.document.update({x: x0 - 300});
+  const end = performance.now() + 1200;
+  while ( performance.now() < end ) {
+    samples.push({anim: !!t.movementAnimationPromise, x: Math.round(t.position.x), fx: t.mesh.texture.frame.x, fy: t.mesh.texture.frame.y});
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  await done;
+  return {samples, x0, x: t.document.x, shown: t.position.x};
+});
+{
+  const moving = result.walk.samples.filter(s => s.anim);
+  assert.ok(moving.length >= 5, `the move is shown over several frames (${moving.length})`);
+  assert.ok(new Set(moving.map(s => s.x)).size >= 5, "the token walks, it does not jump");
+  assert.ok(moving.every((s, k) => k === 0 || s.x <= moving[k - 1].x), "always toward its new place");
+  assert.ok(moving.some(s => s.fy === 112), "the figure faces left (row 1)");
+  assert.ok(new Set(moving.map(s => s.fx)).size >= 2, "and steps through its frames");
+  assert.equal(result.walk.shown, result.walk.x, "it ends where the token is");
+  result.walk = {frames: moving.length, columns: [...new Set(moving.map(s => s.fx / 96))]};
+}
+
 /* 5. The token's own actor */
 const own = await page.evaluate(async () => {
   const tok = canvas.tokens.placeables[0];
@@ -315,6 +353,8 @@ assert.equal(back.ready, true, "the active scene is drawn at start");
 assert.equal(back.scene, "Flagstone yard");
 assert.deepEqual(back.tokens, [saved], "the token is where it was left");
 assert.equal(back.str, 4, "the token's own actor kept its change");
+await page.waitForFunction(() => canvas.tokens.placeables[0]?.mesh?.texture?.baseTexture?.width === 864, null, {timeout: 15000});
+assert.equal(await page.evaluate(() => canvas.tokens.placeables[0].document.flags["wodx-paperdoll"]?.sprite), "garou-homid", "the sprite comes back");
 assert.equal(back.worldStr, own.before);
 result.back = back;
 assert.deepEqual(await page.evaluate(() => canvas.scene.walls.contents.map(w => [w.c, w.door, w.ds])), savedWalls, "the walls and the locked door come back");
@@ -326,4 +366,4 @@ result.seconds = Math.round((Date.now() - started) / 100) / 10;
 mkdirSync(join(APP, "test-results"), {recursive: true});
 writeFileSync(join(APP, "test-results", `phase5-${label}.json`), JSON.stringify(result, null, 1));
 assert.deepEqual(errors, [], "no console errors");
-console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, walls and a door, regions and a teleport, own actor, ${result.tools} tools, restart; ${result.seconds}s`);
+console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, walls and a door, regions and a teleport, a walking sprite (${result.walk.frames} frames), own actor, ${result.tools} tools, restart; ${result.seconds}s`);

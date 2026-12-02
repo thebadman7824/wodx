@@ -114,12 +114,11 @@ export class Token extends PlaceableObject {
     const P = PIXI();
     if ( P ) {
       this.removeChildren().forEach(c => c.destroy?.());
+      this.#dropMesh();
       const tex = await loadTexture(this.document._source.texture?.src);
       if ( this.destroyed ) return this;
-      if ( tex ) {
-        this.mesh = new P.Sprite(tex);
-        this.mesh.anchor.set(0.5);
-      } else {
+      if ( tex ) this.mesh = new P.Sprite(tex);
+      else {
         this.mesh = new P.Graphics();
         const r = 0.45;
         this.mesh.beginFill(0x3a2e26).lineStyle(3, 0xa69a88).drawCircle(0, 0, 100 * r).endFill();
@@ -127,8 +126,11 @@ export class Token extends PlaceableObject {
         t.anchor.set(0.5);
         this.mesh.addChild(t);
       }
-      this.mesh.zIndex = 1;
-      this.addChild(this.mesh);
+      // As in Foundry, the figure is drawn in the map's primary group, in map coordinates, under the token's own frame,
+      // border and name; a module adds its own pictures to the token at (mesh.position - token.position).
+      this.mesh.eventMode = "none";
+      const primary = globalThis.canvas?.primary;
+      if ( primary?.addChild ) primary.addChild(this.mesh); else this.addChild(this.mesh);
       this.border = this.addChild(new P.Graphics());
       this.border.zIndex = 2;
       this.targetArrows = this.addChild(new P.Graphics());
@@ -144,20 +146,18 @@ export class Token extends PlaceableObject {
     return this;
   }
 
+  /** Where the token is drawn: its own place, or the point it has reached on a move that is still being shown. */
+  get #shown() { return this.#anim?.at ?? {x: this.document._source.x, y: this.document._source.y}; }
+  #anim = null;
+
   refresh() {
     const s = this.document._source;
     const P = PIXI();
     if ( P && this.mesh && !this.destroyed ) {
-      this.position.set(s.x, s.y);
+      if ( !this.#dragging ) { const at = this.#shown; this.position.set(at.x, at.y); }
       const w = this.w, h = this.h;
       this.hitArea = new P.Rectangle(0, 0, w, h);
-      if ( this.mesh instanceof P.Sprite ) {
-        const tex = this.mesh.texture;
-        const fit = Math.min(w / tex.width, h / tex.height);
-        this.mesh.scale.set(fit * (s.texture?.scaleX ?? 1), fit * (s.texture?.scaleY ?? 1));
-      } else this.mesh.scale.set(w / 100, h / 100);
-      this.mesh.position.set(w / 2, h / 2);
-      this.mesh.angle = s.rotation ?? 0;
+      this.refreshMesh();
       this.alpha = s.hidden ? 0.5 : (s.alpha ?? 1);
       this.visible = this.isVisible;
       this.border.clear();
@@ -170,9 +170,94 @@ export class Token extends PlaceableObject {
       this.nameplate.text = this.hover || this.controlled ? this.document.name : "";
       this.nameplate.position.set(w / 2, h + 4);
     }
-    globalThis.Hooks.callAll("refreshToken", this, {refreshPosition: true, refreshVisibility: true});
+    globalThis.Hooks.callAll("refreshToken", this, {refreshPosition: true, refreshVisibility: true, refreshMesh: true});
     return this;
   }
+
+  /**
+   * Place and size the figure by the token's texture settings, as Foundry reads them: anchorX and anchorY on the
+   * token's centre, fit (contain, cover, fill, width, height) in the token's squares, then scaleX and scaleY (a
+   * negative scale mirrors), tint and alpha.
+   */
+  refreshMesh() {
+    const P = PIXI(), m = this.mesh;
+    if ( !P || !m || m.destroyed ) return;
+    const s = this.document._source, t = s.texture ?? {};
+    const w = this.w, h = this.h;
+    m.position.set(this.position.x + w / 2, this.position.y + h / 2);
+    if ( m instanceof P.Sprite ) {
+      m.anchor.set(t.anchorX ?? 0.5, t.anchorY ?? 0.5);
+      const tw = m.texture.width || 1, th = m.texture.height || 1;
+      let fx = w / tw, fy = h / th;
+      switch ( t.fit ?? "contain" ) {
+        case "cover": fx = fy = Math.max(fx, fy); break;
+        case "fill": break;
+        case "width": fy = fx; break;
+        case "height": fx = fy; break;
+        default: fx = fy = Math.min(fx, fy);
+      }
+      m.scale.set(fx * (t.scaleX ?? 1), fy * (t.scaleY ?? 1));
+      m.tint = typeof t.tint === "number" ? t.tint : P.utils.string2hex(t.tint || "#ffffff");
+    } else m.scale.set(w / 100, h / 100);
+    m.angle = s.lockRotation ? 0 : (s.rotation ?? 0);
+    m.zIndex = 1000 + (s.elevation ?? 0) * 10 + (s.sort ?? 0) / 1000;
+    m.alpha = s.hidden ? 0.5 : (s.alpha ?? 1);
+    m.visible = this.isVisible && this.visible !== false;
+  }
+
+  /**
+   * Show a move: the token walks from where it is drawn to its new place at Foundry's default speed (six squares a
+   * second), so that a figure that walks has something to walk along. token.movementAnimationPromise is set while it
+   * runs, as in Foundry. {animate: false} on the update moves it at once.
+   */
+  animateMovement(to = {x: this.document._source.x, y: this.document._source.y}) {
+    const ticker = globalThis.canvas?.app?.ticker;
+    const from = {x: this.position.x, y: this.position.y};
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    this.#anim?.resolve?.();
+    if ( !ticker || dist < 1 ) { this.#anim = null; this.movementAnimationPromise = null; this.refresh(); return Promise.resolve(); }
+    const speed = (globalThis.canvas?.grid?.size ?? 100) * (globalThis.CONFIG?.Token?.movement?.defaultSpeed ?? 6);
+    const ms = Math.max(60, dist / speed * 1000);
+    let resolve;
+    const promise = new Promise(r => { resolve = r; });
+    const anim = this.#anim = {at: {...from}, resolve: () => { ticker.remove(step); resolve(); }};
+    const start = performance.now();
+    const step = () => {
+      if ( this.destroyed || this.#anim !== anim ) { ticker.remove(step); resolve(); return; }
+      const u = Math.min(1, (performance.now() - start) / ms);
+      anim.at = {x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u};
+      this.position.set(anim.at.x, anim.at.y);
+      this.refreshMesh();
+      if ( globalThis.canvas?.tokens?.hud?.object === this ) globalThis.canvas.tokens.hud.setPosition();
+      globalThis.Hooks.callAll("refreshToken", this, {refreshPosition: true});
+      if ( u >= 1 ) {
+        ticker.remove(step);
+        this.#anim = null;
+        this.movementAnimationPromise = null;
+        this.refresh();
+        resolve();
+      }
+    };
+    ticker.add(step);
+    this.movementAnimationPromise = promise;
+    return promise;
+  }
+  /** Stop a move being shown; the token stands at its own place. */
+  stopAnimation() { this.#anim?.resolve?.(); this.#anim = null; this.movementAnimationPromise = null; this.refresh(); }
+  get isAnimating() { return !!this.#anim; }
+
+  #dropMesh() {
+    const m = this.mesh;
+    if ( m && !m.destroyed ) { m.parent?.removeChild(m); m.destroy({children: true}); }
+    this.mesh = null;
+  }
+  destroy(options) {
+    this.#anim?.resolve?.();
+    this.#anim = null;
+    this.#dropMesh();
+    return super.destroy(options);
+  }
+  #dragging = false;
 
   control({releaseOthers = true} = {}) {
     if ( !this.document.isOwner ) return false;
@@ -223,8 +308,9 @@ export class Token extends PlaceableObject {
       globalThis.canvas._dragging = (e2, up) => {
         const p = globalThis.canvas.stage.toLocal(e2.global);
         const x = p.x - drag.dx, y = p.y - drag.dy;
-        if ( !up ) { drag.moved = true; this.position.set(x, y); return; }
+        if ( !up ) { drag.moved = true; this.#dragging = true; this.position.set(x, y); this.refreshMesh(); return; }
         globalThis.canvas._dragging = null;
+        this.#dragging = false;
         if ( !drag.moved ) return;
         const snapped = ev.shiftKey ? {x, y} : globalThis.canvas.grid.getSnappedPoint({x, y}, {mode: 16});
         this.document.move([{x: Math.round(snapped.x), y: Math.round(snapped.y)}], {method: "dragging"})
@@ -958,10 +1044,15 @@ export function wireCanvas(canvas, hooks) {
   const on = (doc, fn) => { if ( canvas.ready && doc.parent === canvas.scene ) return fn(); };
   for ( const [, name] of LAYERS ) {
     hooks.on(`create${name}`, doc => on(doc, () => canvas.layerFor(name).createObject(doc)));
-    hooks.on(`update${name}`, (doc, changes) => on(doc, () => {
+    hooks.on(`update${name}`, (doc, changes, options = {}) => on(doc, () => {
       const obj = canvas.layerFor(name).get(doc.id);
       if ( !obj ) return;
-      if ( changes.texture || changes.width || changes.height ) obj.draw();
+      // A token that moves walks there, unless the update says not to animate
+      const moved = name === "Token" && ("x" in changes || "y" in changes);
+      const teleport = options.method === "teleport" || options.movement?.[doc.id]?.method === "teleport";
+      if ( moved && options.animate !== false && !teleport ) obj.animateMovement();
+      else if ( moved ) obj.stopAnimation();
+      if ( changes.texture?.src !== undefined || changes.width !== undefined || changes.height !== undefined ) obj.draw();
       else obj.refresh();
       if ( canvas.tokens.hud.object === obj ) canvas.tokens.hud.setPosition();
     }));
