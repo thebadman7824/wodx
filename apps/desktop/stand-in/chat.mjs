@@ -103,6 +103,14 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
     if ( this.isRoll ) li.classList.add("roll");
     let content = this._source.content ?? "";
     if ( !content && this.rolls?.length ) content = (await Promise.all(this.rolls.map(r => r.render()))).join("");
+    // As Foundry does, a message's text is made rich (links, inline rolls); its secret text shows to its author and the Storyteller
+    // (only a message with something to make rich is: plain words show at once, as before)
+    else if ( globalThis.TextEditor?.enrichHTML && (/@\w+\[|\[\[|class="[^"]*secret/.test(content)
+      || (globalThis.CONFIG?.TextEditor?.enrichers ?? []).some(e => { try { e.pattern.lastIndex = 0; return e.pattern.test(content); } catch { return false; } finally { if ( e?.pattern ) e.pattern.lastIndex = 0; } })) ) {
+      const mine = !this._source.author || this._source.author === globalThis.game?.user?.id || !!globalThis.game?.user?.isGM;
+      // (inline rolls stay buttons here: a message drawn again must not roll again)
+      content = await globalThis.TextEditor.enrichHTML(content, {secrets: mine, rolls: false, rollData: this.speakerActor?.getRollData?.() ?? {}});
+    }
     const time = new Date(this._source.timestamp ?? Date.now()).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
     const img = this.speakerActor?.img;
     const avatar = img && !/^https?:/i.test(img) ? `<img class="message-avatar" src="${escapeHTML(img)}" alt="">` : "";

@@ -15,6 +15,7 @@
 import {PlainPlaceable, Token} from "./canvas.mjs";
 import {DocumentSheetV2} from "./apps.mjs";
 import {escapeHTML} from "./utils.mjs";
+import {pickerButton} from "./filepicker.mjs";
 
 const P = () => globalThis.PIXI ?? null;
 const hooks = () => globalThis.Hooks;
@@ -276,7 +277,7 @@ function configClass(name, title, {fields, read, width = 440}) {
 
 const BLOCK = {0: "Nothing", 10: "Limited", 20: "Normal", 30: "Near only", 40: "Far only"};
 export const TileConfig = configClass("TileConfig", () => "Tile", {
-  fields: s => `${field("Picture", "texture.src", s.texture?.src ?? "", "text", 'placeholder="folder/picture.webp"')}
+  fields: s => `<div class="form-group"><label>Picture</label><input type="text" name="texture.src" value="${escapeHTML(s.texture?.src ?? "")}" placeholder="folder/picture.webp">${pickerButton("texture.src", "imagevideo")}</div>
     <div class="form-group"><label>Place (x, y)</label><input type="number" name="x" value="${num(s.x)}"><input type="number" name="y" value="${num(s.y)}"></div>
     <div class="form-group"><label>Size (width, height)</label><input type="number" name="width" value="${num(s.width)}" min="1"><input type="number" name="height" value="${num(s.height)}" min="1"></div>
     ${field("Turn (degrees)", "rotation", num(s.rotation), "number", 'step="1"')}
@@ -299,7 +300,7 @@ export const NoteConfig = configClass("NoteConfig", () => "Map note", {
   fields: s => {
     const entries = Object.fromEntries([["", "(none)"], ...(globalThis.game?.journal?.contents ?? []).map(j => [j.id, j.name])]);
     return `${select("Journal entry", "entryId", s.entryId ?? "", entries)}${field("Page (id, optional)", "pageId", s.pageId ?? "")}
-      ${field("Label", "text", s.text ?? "")}${field("Icon", "texture.src", s.texture?.src ?? "", "text", 'placeholder="icons/svg/book.svg"')}
+      ${field("Label", "text", s.text ?? "")}<div class="form-group"><label>Icon</label><input type="text" name="texture.src" value="${escapeHTML(s.texture?.src ?? "")}" placeholder="icons/svg/book.svg">${pickerButton("texture.src", "image")}</div>
       ${field("Icon size", "iconSize", num(s.iconSize, 40), "number", 'min="8" step="1"')}
       <div class="form-group"><label>Place (x, y)</label><input type="number" name="x" value="${num(s.x)}"><input type="number" name="y" value="${num(s.y)}"></div>
       ${check("Everyone sees it, wherever their tokens are", "global", !!s.global)}`;
@@ -308,7 +309,7 @@ export const NoteConfig = configClass("NoteConfig", () => "Map note", {
     x: num(d.x), y: num(d.y), global: on("global"), texture: {...(d.texture ?? {}), src: d.texture?.src || null}})
 });
 export const AmbientSoundConfig = configClass("AmbientSoundConfig", () => "Ambient sound", {
-  fields: s => `${field("Sound file", "path", s.path ?? "", "text", 'placeholder="folder/sound.ogg"')}
+  fields: s => `<div class="form-group"><label>Sound file</label><input type="text" name="path" value="${escapeHTML(s.path ?? "")}" placeholder="folder/sound.ogg">${pickerButton("path", "audio")}</div>
     <div class="form-group"><label>Place (x, y)</label><input type="number" name="x" value="${num(s.x)}"><input type="number" name="y" value="${num(s.y)}"></div>
     ${field(`Reach (${escapeHTML(units())})`, "radius", num(s.radius), "number", 'min="0" step="0.5"')}
     ${field("Volume (0 to 1)", "volume", num(s.volume, 0.5), "number", 'min="0" max="1" step="0.05"')}

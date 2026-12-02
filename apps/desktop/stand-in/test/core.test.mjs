@@ -184,7 +184,9 @@ test("window classes can be extended and constructed, and merge their options do
 
 test("the stand-in reports the stubs it supplies", () => {
   assert.ok(Array.isArray(game.wodxStandIn.stubs));
-  assert.ok(game.wodxStandIn.stubs.includes("FilePicker"));
+  assert.ok(game.wodxStandIn.stubs.includes("ui.players"), "the players list is still a stub");
+  assert.ok(!game.wodxStandIn.stubs.includes("FilePicker"), "the file picker is real now (parity phase 7)");
+  assert.ok(!game.wodxStandIn.stubs.includes("TextEditor"), "rich text is real now (parity phase 7)");
   assert.ok(!game.wodxStandIn.stubs.includes("ApplicationV2"), "windows are real now, not stubs");
   assert.ok(!game.wodxStandIn.stubs.includes("canvas"), "the map is real now, not a stub");
 });

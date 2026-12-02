@@ -49,6 +49,24 @@ export async function loadTexture(src) {
       const res = await fetch(url);
       if ( !res.ok ) return null;
       const blob = await res.blob();
+      // An SVG picture cannot be read by createImageBitmap: it is drawn by an image element onto a canvas instead,
+      // at four times its size (or 256 pixels) so it stays sharp when the map is zoomed
+      if ( /svg/i.test(blob.type) || /\.svg(\?|$)/i.test(url) ) {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(blob);
+        try {
+          img.src = objectUrl;
+          await img.decode();
+          // Four times its size, at least 256 pixels and at most 4096 on the long side (a GPU's texture limit)
+          const nw = img.naturalWidth || 64, nh = img.naturalHeight || 64;
+          const k = Math.min(4096 / Math.max(nw, nh), Math.max(4, 256 / Math.max(nw, nh)));
+          const w = Math.max(1, Math.round(nw * k)), h = Math.max(1, Math.round(nh * k));
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          return PIXI().Texture.from(c);
+        } finally { URL.revokeObjectURL(objectUrl); }
+      }
       const bmp = await createImageBitmap(blob);
       return PIXI().Texture.from(bmp);
     } catch (err) { console.warn(`WoDX stand-in | the picture ${src} could not be read`, err?.message ?? err); return null; }

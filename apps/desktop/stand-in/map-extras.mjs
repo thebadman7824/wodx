@@ -17,6 +17,7 @@
 import {DocumentSheetV2} from "./apps.mjs";
 import {escapeHTML} from "./utils.mjs";
 import {tokenLevel, levelsOf} from "./map.mjs";
+import {pickerButton} from "./filepicker.mjs";
 
 const P = () => globalThis.PIXI ?? null;
 const hooks = () => globalThis.Hooks;
@@ -236,7 +237,7 @@ export class TokenConfig extends DocumentSheetV2 {
     root.innerHTML = `<nav class="sheet-tabs tabs" role="tablist">${tabBtn("token", "Token")}${tabBtn("vision", "Vision")}${tabBtn("light", "Light")}</nav>
       <section class="tab${tab === "token" ? " active" : ""}" data-tab="token">
         ${field("Name", "name", s.name)}
-        ${field("Picture", "texture.src", s.texture?.src, "text", 'placeholder="folder/picture.webp, or folder/*.webp with a random picture"')}
+        <div class="form-group"><label>Picture</label><input type="text" name="texture.src" value="${escapeHTML(s.texture?.src ?? "")}" placeholder="folder/picture.webp, or folder/*.webp with a random picture">${pickerButton("texture.src", "image")}</div>
         ${check("A random picture for new tokens of this actor (from a * in the path)", "randomImg", s.randomImg ?? this.document.actor?._source?.prototypeToken?.randomImg)}
         <div class="form-group"><label>Size (spaces)</label><input type="number" name="width" value="${num(s.width, 1)}" min="0.5" step="0.5"><input type="number" name="height" value="${num(s.height, 1)}" min="0.5" step="0.5"></div>
         <div class="form-group"><label>Disposition</label><select name="disposition">${opt(D.FRIENDLY, "Friendly", s.disposition)}${opt(D.NEUTRAL, "Neutral", s.disposition)}${opt(D.HOSTILE, "Hostile", s.disposition)}${opt(D.SECRET, "Secret", s.disposition)}</select></div>

@@ -10,6 +10,7 @@ import {DialogV2} from "./apps.mjs";
 import {ContextMenu} from "./context-menu.mjs";
 import {escapeHTML} from "./utils.mjs";
 import {AudioHelper, CHANNEL_SETTINGS} from "./audio.mjs";
+import {pickerButton} from "./filepicker.mjs";
 
 const isGM = () => !!globalThis.game?.user?.isGM;
 const hooks = () => globalThis.Hooks;
@@ -177,7 +178,7 @@ async function editSound(playlist, sound) {
   const got = await DialogV2.input({window: {title: sound ? `Edit Sound: ${sound.name}` : `Add a sound to ${playlist.name}`}, rejectClose: false,
     ok: {label: sound ? "Save" : "Add Sound"},
     content: `<div class="form-group"><label>Name</label><input type="text" name="name" value="${escapeHTML(d.name ?? "")}" placeholder="From the file when empty"></div>
-      <div class="form-group"><label>File</label><input type="text" name="path" value="${escapeHTML(d.path ?? "")}" placeholder="folder/sound.ogg"></div>
+      <div class="form-group"><label>File</label><input type="text" name="path" value="${escapeHTML(d.path ?? "")}" placeholder="folder/sound.ogg">${pickerButton("path", "audio")}</div>
       <div class="form-group"><label>Volume</label><input type="range" name="volume" min="0" max="1" step="0.05" value="${AudioHelper.volumeToInput(d.volume ?? 0.5)}"></div>
       <div class="form-group"><label>Repeat</label><input type="checkbox" name="repeat"${d.repeat ? " checked" : ""}></div>`});
   if ( !got?.path ) return null;

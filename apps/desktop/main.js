@@ -13,7 +13,9 @@
  *   /wodx-assets/...              -> the art folder (WODX_ASSETS_DIR, else "wodx-assets" in WODX_DATA_DIR, else
  *                                    "wodx-assets" in the app's user-data folder); the art is kept on the PCs, never in
  *                                    the repository
- *   anything else                 -> the same path in WODX_DATA_DIR, when set: a Foundry data folder the world came
+ *   anything else                 -> the same path in the app's own files folder (WODX_FILES_DIR, else "files" beside
+ *                                    the program or in the app's user-data folder), where uploads and new folders go;
+ *                                    else the same path in WODX_DATA_DIR, when set: a Foundry data folder the world came
  *                                    from (rothenstein-world/..., worlds/<other id>/...), read and never written
  *   /vendor/handlebars.js, /vendor/jquery.js, /vendor/pixi.js -> the npm packages' browser builds
  *   /vendor/fontawesome/...       -> the Font Awesome Free package (icons CC BY 4.0, fonts SIL OFL 1.1, code MIT)
@@ -72,14 +74,21 @@ const assetsDir = () => {
   return fromData && fs.existsSync(fromData) ? fromData : path.join(app.getPath("userData"), "wodx-assets");
 };
 const worldDir = () => process.env.WODX_WORLD_DIR || (BESIDE ? path.join(BESIDE, "world") : path.join(app.getPath("userData"), "world"));
+/** The app's own files folder: where uploads and new folders go (the Foundry data folder is never written). */
+const filesDir = () => path.resolve(process.env.WODX_FILES_DIR || (BESIDE ? path.join(BESIDE, "files") : path.join(app.getPath("userData"), "files")));
 
 /** Map a request path to a file inside one of the allowed roots, or null. */
 function resolvePath(urlPath) {
   const file = resolveOwn(urlPath);
   if ( file && fs.existsSync(file) ) return file;
+  const p = decodeURIComponent(urlPath);
+  // A file uploaded into the app's own files folder, at the same path
+  if ( !/^\/(systems|modules|stand-in|app|vendor|icons)\//.test(p) ) {
+    const own = path.resolve(filesDir(), "." + path.sep + p.replace(/^\/+/, ""));
+    if ( own.startsWith(filesDir() + path.sep) && fs.existsSync(own) ) return own;
+  }
   // A picture or sound the world names in a Foundry data folder: served from that folder, read only
   const data = dataDir();
-  const p = decodeURIComponent(urlPath);
   if ( data && !/^\/(systems|modules|stand-in|app|vendor|icons)\//.test(p) ) {
     const root = data, f = path.resolve(root, "." + path.sep + p.replace(/^\/+/, ""));
     if ( f.startsWith(root + path.sep) && fs.existsSync(f) ) return f;
@@ -196,6 +205,62 @@ ipcMain.handle("file:save", async (event, {data, filename} = {}) => {
  * List a folder the app serves (systems/..., modules/..., worlds/<id>/..., or the Foundry data folder): its files and
  * folders as the page names them, for FilePicker.browse. Read only, and only inside those roots.
  */
+/**
+ * Where a page-given folder path is written: the world folder for worlds/<id>/..., else the app's own files folder.
+ * The Foundry data folder, the program and the repository are never written. Null for a path that leaves its root.
+ */
+function writableDir(target) {
+  let raw = String(target ?? "").split("\\").join("/").replace(/^\/+|\/+$/g, "");
+  try { raw = decodeURIComponent(raw); } catch { /* kept as it is */ }
+  raw = raw.split("\\").join("/");
+  if ( raw.split("/").some(seg => seg === ".." || seg === "." || /[:*?"<>|]/.test(seg)) ) return null;
+  // The app's own folders are served from the program, never from the files folder: nothing is written under them
+  if ( /^(systems|modules|stand-in|app|vendor|icons|sounds|packs-built)(\/|$)/.test(raw) ) return null;
+  const m = /^worlds\/([^/]+)(?:\/(.*))?$/.exec(raw);
+  // Only the world that is open is written
+  if ( m && m[1] !== worldId() ) return null;
+  const root = m ? path.resolve(worldDir()) : filesDir();
+  const rest = m ? (m[2] ?? "") : raw;
+  const dir = path.resolve(root, "." + path.sep + rest);
+  return dir === root || dir.startsWith(root + path.sep) ? dir : null;
+}
+/** The open world's id (its world.json), for the worlds/<id>/ paths a page may write. */
+function worldId() {
+  try { return JSON.parse(fs.readFileSync(path.join(worldDir(), "world.json"), "utf8")).id ?? null; } catch { return null; }
+}
+// No SVG: an uploaded SVG opened as a page could run script; pictures go up as webp, png, jpg, gif or avif
+const UPLOAD_OK = /\.(webp|png|jpe?g|gif|avif|ogg|oga|mp3|wav|m4a|flac|webm|mp4|m4v|json|txt|md|pdf|csv)$/i;
+const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i;
+const UPLOAD_MAX = 64 * 1024 * 1024;
+
+/** An upload: a file the page made or the person picked, into a folder (see writableDir). */
+ipcMain.handle("file:upload", async (_event, {target = "", name = "", data} = {}) => {
+  const dir = writableDir(target);
+  const base = String(name ?? "").split(/[\\/]/).pop();
+  if ( !dir ) return {status: "error", message: "Files can be written only into the world's folder or the app's own files folder."};
+  if ( !base || base.startsWith(".") || base.length > 120 || /[:*?"<>|]/.test(base) || RESERVED.test(base) || !UPLOAD_OK.test(base) ) {
+    return {status: "error", message: `That file name or kind is not taken: ${base.slice(0, 60)}`};
+  }
+  const bytes = Buffer.from(data ?? []);
+  if ( bytes.length > UPLOAD_MAX ) return {status: "error", message: "That file is too big (64 MB at most)."};
+  try {
+    await fs.promises.mkdir(dir, {recursive: true});
+    await fs.promises.writeFile(path.join(dir, base), bytes);
+  } catch (err) { return {status: "error", message: `The file could not be saved: ${err.code ?? err.message}`}; }
+  const clean = String(target ?? "").replace(/^\/+|\/+$/g, "");
+  return {status: "success", path: clean ? `${clean}/${encodeURIComponent(base)}` : encodeURIComponent(base), message: `${base} saved.`};
+});
+
+/** A new folder (see writableDir). Foundry's createDirectory fails when the folder is there already. */
+ipcMain.handle("file:mkdir", async (_event, target = "") => {
+  const dir = writableDir(target);
+  if ( !dir ) return {status: "error", message: "Folders can be made only in the world's folder or the app's own files folder."};
+  if ( fs.existsSync(dir) ) return {status: "exists", message: "That folder is there already."};
+  try { await fs.promises.mkdir(dir, {recursive: true}); }
+  catch (err) { return {status: "error", message: `The folder could not be made: ${err.code ?? err.message}`}; }
+  return {status: "success", path: target};
+});
+
 ipcMain.handle("file:list", async (_event, target = "") => {
   // The target may come encoded (as browse gives paths back) or not
   let raw = String(target ?? "").split("\\").join("/").replace(/^\/+|\/+$/g, "");
@@ -204,11 +269,17 @@ ipcMain.handle("file:list", async (_event, target = "") => {
   let dir = null;
   // "worlds/<id>" is the world folder itself; anything deeper resolves as the page asks for it
   try { dir = !clean ? dataDir() : /^worlds\/[^/]+$/.test(clean) ? worldDir() : resolvePath(`/${encodeURI(clean)}`); } catch { dir = null; }
-  if ( !dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory() ) return {target: clean, files: [], dirs: []};
-  const entries = await fs.promises.readdir(dir, {withFileTypes: true});
+  // The same folder in the app's own files folder (uploads, new folders) is listed with it
+  const climbs = clean.split("/").some(seg => seg === "..");
+  const own = climbs || /^worlds\/[^/]+(\/|$)/.test(clean) ? null : path.resolve(filesDir(), "." + path.sep + clean);
+  const inFiles = own && (own === filesDir() || own.startsWith(filesDir() + path.sep));
+  const dirsToRead = [dir, inFiles ? own : null].filter(d => d && fs.existsSync(d) && fs.statSync(d).isDirectory());
+  if ( !dirsToRead.length ) return {target: clean, files: [], dirs: []};
+  const files = new Set(), dirs = new Set();
+  for ( const d of dirsToRead ) for ( const e of await fs.promises.readdir(d, {withFileTypes: true}) ) (e.isDirectory() ? dirs : e.isFile() ? files : new Set()).add(e.name);
   // Paths go back URL-encoded, as Foundry's FilePicker gives them
   const join = n => encodeURI(clean ? `${clean}/${n}` : n);
-  return {target: encodeURI(clean), files: entries.filter(e => e.isFile()).map(e => join(e.name)).sort(), dirs: entries.filter(e => e.isDirectory()).map(e => join(e.name)).sort()};
+  return {target: encodeURI(clean), files: [...files].sort().map(join), dirs: [...dirs].sort().map(join), writable: true};
 });
 ipcMain.handle("file:open", async (event, {title = "Open a file", extensions = ["json"]} = {}) => {
   const win = BrowserWindow.fromWebContents(event.sender);

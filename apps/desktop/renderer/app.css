@@ -1,4 +1,15 @@
 :root { color-scheme: dark; --bg: #16120f; --fg: #e8dfd2; --muted: #a69a88; --accent: #8c1c1c; }
+/* Names the system's and modules' styles use that Foundry's own styles would give (parity phase 7, gap list G):
+   values of this app's own, chosen to suit its dark look and the system's light sheets */
+:root {
+  --color-active: #c9772b;                     /* the chat box's focus ring */
+  --color-text-dark-secondary: #5a5048;        /* a switched-off button's words, on a light sheet */
+  --color-border-light-highlight: #b8a88e;     /* a switched-off button's edge */
+  --wod-border-color: #8a7a66;                 /* a power group's edge in the power picker */
+  --wod-bg-secondary: rgba(0, 0, 0, 0.08);     /* a power group's heading */
+  --wod-bg-hover: rgba(0, 0, 0, 0.16);         /* a power group's heading under the pointer */
+  --wod-font-total-experience-value: 1.6em;    /* an Exalted sheet's total experience figure */
+}
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, "Times New Roman", serif; }
 main { max-width: 40rem; margin: 3rem auto; padding: 0 1.5rem; }
 /* The page's own parts only: system and module windows keep their own look */
@@ -280,3 +291,30 @@ body.sidebar-collapsed #hotbar { left: calc(50% - 1.3rem); }
 .token-config .sheet-tabs .item.active { color: var(--fg); border-bottom-color: var(--accent); }
 .token-config section.tab { display: none; }
 .token-config section.tab.active { display: block; }
+
+/* Parity phase 7: rich text, the picture pop-out, the file picker */
+a.content-link, a.inline-roll { display: inline-flex; align-items: baseline; gap: .25em; padding: 0 .3em; border: 1px solid #8a7a66; border-radius: 3px; background: rgba(201,166,107,.15); color: inherit; cursor: pointer; white-space: nowrap; text-decoration: none; }
+a.content-link:hover, a.inline-roll:hover { background: rgba(201,166,107,.3); }
+a.content-link.broken { border-style: dashed; opacity: .7; cursor: default; }
+a.inline-roll.inline-result { font-weight: bold; }
+section.secret { border-left: 3px solid #8c1c1c; padding: .2rem .6rem; background: rgba(140,28,28,.08); }
+figure.content-embed { margin: .5rem 0; }
+figure.content-embed img { max-width: 100%; }
+figure.content-embed figcaption { font-size: .85rem; color: var(--muted); }
+.journal-page > img.popout-able { cursor: zoom-in; max-width: 100%; }
+.image-popout .window-content { display: flex; align-items: center; justify-content: center; background: #0e0b09; }
+.image-popout-figure { margin: 0; text-align: center; max-height: 100%; }
+.image-popout-figure img { max-width: 100%; max-height: calc(100% - 2rem); object-fit: contain; }
+.image-popout-figure figcaption { color: var(--muted); font-size: .9rem; }
+.filepicker-body { display: flex; flex-direction: column; gap: .4rem; height: 100%; }
+.filepicker-path a { cursor: pointer; text-decoration: underline; }
+.filepicker-list { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; border: 1px solid #3a2f27; border-radius: 3px; }
+.filepicker-list li { display: flex; align-items: center; gap: .4rem; padding: .2rem .4rem; cursor: pointer; }
+.filepicker-list li:hover { background: #2a221c; }
+.filepicker-list li.selected { background: #3a2f27; outline: 1px solid #c9772b; }
+.filepicker-list li img { width: 32px; height: 32px; object-fit: cover; }
+.filepicker-list li.empty { color: var(--muted); cursor: default; }
+.filepicker-footer { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.filepicker-footer input[name=file] { flex: 1; min-width: 10rem; }
+.filepicker-footer .button.upload { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .5rem; border: 1px solid #4a3b2f; border-radius: 3px; cursor: pointer; }
+button.file-picker { flex: 0 0 auto; width: 2rem; padding: 0; }
