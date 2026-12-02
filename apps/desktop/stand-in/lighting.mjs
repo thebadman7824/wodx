@@ -222,9 +222,11 @@ export class Lighting {
     const wallList = scene.walls?.contents ?? [];
     for ( const doc of scene.lights?.contents ?? [] ) {
       const s = doc._source, cfg = s.config ?? {};
-      if ( s.hidden ) continue;
+      // A light of another level of the scene does not light the one on screen (map.mjs sets levelFilter)
+      if ( s.hidden || (this.levelFilter && !this.levelFilter(doc)) ) continue;
       const Cls = cfg.negative ? PointDarknessSource : PointLightSource;
-      const data = {x: s.x, y: s.y, dim: toPixels(cfg.dim), bright: toPixels(cfg.bright), color: cfg.color ?? null, alpha: cfg.alpha ?? 0.5, walls: s.walls !== false, wallList};
+      const data = {x: s.x, y: s.y, dim: toPixels(cfg.dim), bright: toPixels(cfg.bright), color: cfg.color ?? null, alpha: cfg.alpha ?? 0.5, walls: s.walls !== false, wallList,
+        animation: cfg.animation?.type ? {...cfg.animation} : null};
       const key = JSON.stringify([doc.id, s.x, s.y, data.dim, data.bright, data.walls, !!cfg.negative]);
       let src = this.#cast.get(key);
       if ( src ) src.data = {...src.data, ...data, wallList: null};
@@ -238,7 +240,8 @@ export class Lighting {
       const l = s.light ?? {};
       if ( (l.dim || l.bright) && !s.hidden ) {
         const Cls = l.negative ? PointDarknessSource : PointLightSource;
-        const src = new Cls({object: t, sourceId: `Token.${t.id}`}).initialize({...at, dim: toPixels(l.dim), bright: toPixels(l.bright), color: l.color ?? null, alpha: l.alpha ?? 0.5, wallList});
+        const src = new Cls({object: t, sourceId: `Token.${t.id}`}).initialize({...at, dim: toPixels(l.dim), bright: toPixels(l.bright), color: l.color ?? null, alpha: l.alpha ?? 0.5, wallList,
+          animation: l.animation?.type ? {...l.animation} : null});
         (l.negative ? this.darknessSources : this.lightSources).set(src.sourceId, src);
       }
       if ( s.sight?.enabled ) {
@@ -277,13 +280,71 @@ export class Lighting {
     for ( const k of ["coloration", "darkness", "fog"] ) c.stage.addChild(L[k]);
     this.initializeSources();
     this.refresh();
+    const ticker = c.app?.ticker;
+    if ( ticker ) { this.#animTick = () => this.animateLights(ticker.deltaMS / 1000); ticker.add(this.#animTick); }
   }
   tearDown() {
+    if ( this.#animTick ) this.canvas.app?.ticker?.remove(this.#animTick);
+    this.#animTick = null;
+    this.#animated = [];
     const L = this.#layers;
     if ( !L ) return;
     for ( const k of ["coloration", "darkness", "fog"] ) { L[k].parent?.removeChild(L[k]); if ( !L[k].destroyed ) L[k].destroy({children: true}); }
     for ( const k of ["darknessRT", "fogRT", "exploredRT"] ) L[k].destroy(true);
     this.#layers = null;
+  }
+
+  /** The lights whose colour moves with time, drawn this frame: {g, base, type, speed, intensity, seed}. */
+  #animated = [];
+  #animTick = null;
+  #animTime = 0;
+  get animatedLights() { return this.#animated; }
+  /** Move each animated light's strength on (this file's own flicker and pulse curves). */
+  animateLights(dt) {
+    this.#animTime += dt;
+    const t = this.#animTime;
+    for ( const a of this.#animated ) {
+      if ( a.g.destroyed ) continue;
+      a.g.alpha = a.base * lightAnimationFactor(a, t);
+    }
+  }
+  /** The texture the explored ground is drawn into (null before a scene is drawn). */
+  get exploredTexture() { return this.#layers?.exploredRT ?? null; }
+  /** The ground the user's tokens have explored on this scene, as a PNG data URL (null when there is no fog drawn). */
+  async exportExplored() {
+    const L = this.#layers, r = this.canvas.app?.renderer;
+    if ( !L || !r?.extract ) return null;
+    return r.extract.base64(L.exploredRT, "image/png");
+  }
+  /** Put back explored ground saved before (a data URL), in place of what is there. */
+  async importExplored(url) {
+    const P = PIXI(), L = this.#layers, r = this.canvas.app?.renderer;
+    if ( !P || !L || !r || !url ) return false;
+    let bmp;
+    // Read from the data URL itself (the page may not fetch data: URLs)
+    try {
+      const [head, body] = String(url).split(",", 2);
+      const type = /^data:([^;,]+)/.exec(head)?.[1] ?? "image/png";
+      const bin = atob(body ?? "");
+      const bytes = new Uint8Array(bin.length);
+      for ( let i = 0; i < bin.length; i++ ) bytes[i] = bin.charCodeAt(i);
+      bmp = await createImageBitmap(new Blob([bytes], {type}));
+    } catch { return false; }
+    if ( this.#layers !== L ) return false;
+    const tex = P.Texture.from(bmp);
+    const sp = new P.Sprite(tex);
+    sp.width = L.exploredRT.width; sp.height = L.exploredRT.height;
+    r.render(sp, {renderTexture: L.exploredRT, clear: true});
+    sp.destroy({texture: true, baseTexture: true});
+    this.update();
+    return true;
+  }
+  /** Forget the explored ground. */
+  resetExplored() {
+    const P = PIXI(), L = this.#layers, r = this.canvas.app?.renderer;
+    if ( !P || !L || !r ) return;
+    r.render(new P.Container(), {renderTexture: L.exploredRT, clear: true});
+    this.update();
   }
 
   /** Read the sources, then draw the darkness, the light colours and the fog, and show or hide the tokens. */
@@ -337,12 +398,16 @@ export class Lighting {
 
     // Colour: each coloured light tints what it reaches, more in the dark
     L.coloration.removeChildren().forEach(g => g.destroy());
+    this.#animated = [];
     for ( const s of this.lightSources ) {
-      if ( !s.active || !s.data.color ) continue;
+      // An animated light with no colour of its own gets a faint warm glow, so its flicker can be seen
+      if ( !s.active || (!s.data.color && !s.data.animation?.type) ) continue;
       const g = L.coloration.addChild(new P.Graphics());
       g.blendMode = P.BLEND_MODES.ADD;
-      g.alpha = (s.data.alpha ?? 0.5) * 0.4 * this.environment.darknessLevel;
-      g.beginFill(P.utils.string2hex(s.data.color)); poly(g, s.shape); g.endFill();
+      g.alpha = (s.data.alpha ?? 0.5) * 0.4 * this.environment.darknessLevel * (s.data.color ? 1 : 0.5);
+      // An animated light (a torch flickers, a pulse breathes): its colour's strength moves with time
+      if ( s.data.animation?.type ) this.#animated.push({g, base: g.alpha, ...s.data.animation, seed: (this.#animated.length * 7.31) % 10});
+      g.beginFill(P.utils.string2hex(s.data.color ?? "#ffe2b0")); poly(g, s.shape); g.endFill();
       g.mask = circleIn(L.coloration, s, s.radius);
     }
 
@@ -373,6 +438,8 @@ export class Lighting {
     toExplore.scale.set(res);
     r.render(toExplore, {renderTexture: L.exploredRT, clear: false});
     toExplore.destroy({children: true});
+    // Something may have been explored: the fog is saved a moment later (map.mjs)
+    if ( vis.length ) this.onExplored?.();
     const fog = new P.Container();
     fog.scale.set(res);
     fog.addChild(new P.Graphics().beginFill(0x000000, 1).drawRect(0, 0, d.width, d.height).endFill());
@@ -383,6 +450,25 @@ export class Lighting {
     fog.addChild(makeSeen(P.BLEND_MODES.ERASE));
     r.render(fog, {renderTexture: L.fogRT, clear: true});
     fog.destroy({children: true});
+  }
+}
+
+/**
+ * How strong an animated light is at a time, as a share of its strength (this file's own curves): a torch or flame
+ * flickers from a sum of uneven waves, a pulse and the slow kinds breathe, the rest shimmer gently. Speed and
+ * intensity run 1 to 10 as in a light's settings.
+ */
+export function lightAnimationFactor({type, speed = 5, intensity = 5, seed = 0}, t) {
+  const sp = Math.max(1, Math.min(10, Number(speed) || 5)), k = Math.max(1, Math.min(10, Number(intensity) || 5)) / 10;
+  const x = t * sp + seed;
+  switch ( type ) {
+    case "torch": case "flame": {
+      const n = (Math.sin(x * 3.1) + Math.sin(x * 5.7 + 1.3) * 0.6 + Math.sin(x * 11.9 + 2.1) * 0.3) / 1.9;
+      return 1 - k * (type === "flame" ? 0.9 : 0.7) * (0.5 + 0.5 * n);
+    }
+    case "pulse": case "siren": case "emanation": return 1 - k * 0.9 * (0.5 + 0.5 * Math.sin(x * 1.2));
+    case "ghost": case "fog": case "sunburst": case "wave": return 1 - k * 0.6 * (0.5 + 0.5 * Math.sin(x * 0.5));
+    default: return 1 - k * 0.4 * (0.5 + 0.5 * Math.sin(x * 2.3));
   }
 }
 

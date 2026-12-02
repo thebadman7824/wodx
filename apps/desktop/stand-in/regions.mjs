@@ -104,7 +104,9 @@ Object.defineProperties(Token.prototype, {
     const scene = this.parent;
     if ( !scene?.regions ) return new Set();
     const c = tokenCentre(this);
-    return new Set(scene.regions.filter(r => r.testPoint(c, this._source.elevation ?? 0)));
+    // On a scene with levels, a region that names levels holds only tokens on those levels (map-extras.mjs)
+    const onLevel = runtime.regionLevelTest ?? (() => true);
+    return new Set(scene.regions.filter(r => r.testPoint(c, this._source.elevation ?? 0) && onLevel(r, this)));
   }}
 });
 function tokenCentre(t, at = t._source) {
@@ -146,7 +148,7 @@ export function wireRegions(hooks) {
   });
   hooks.on("preUpdateToken", t => { if ( !insideOf.has(t) ) remember(t); });
   hooks.on("updateToken", (t, changes, options) => {
-    if ( !("x" in changes || "y" in changes || "elevation" in changes || "width" in changes || "height" in changes) ) return;
+    if ( !("x" in changes || "y" in changes || "elevation" in changes || "level" in changes || "width" in changes || "height" in changes) ) return;
     const before = insideOf.get(t) ?? new Set();
     const after = regionsNow(t);
     insideOf.set(t, after);

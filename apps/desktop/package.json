@@ -19,6 +19,8 @@
     "test:parity2": "node test/parity2.spec.mjs",
     "test:parity3": "node test/parity3.spec.mjs",
     "test:parity4": "node test/parity4.spec.mjs",
+    "test:parity5": "node test/parity5.spec.mjs",
+    "test:parity6": "node test/parity6.spec.mjs",
     "package": "node tools/package.mjs",
     "import:foundry": "node tools/import-foundry.mjs",
     "build:packs": "node tools/convert-packs.mjs"

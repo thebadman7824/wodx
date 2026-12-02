@@ -249,3 +249,34 @@ body.sidebar-collapsed #hotbar { left: calc(50% - 1.3rem); }
 .chat-popout .window-content { background: #f3eee4; color: #1b1b1b; }
 .chat-popout .chat-message { list-style: none; }
 #chat-log .chat-message .emote { font-style: italic; }
+
+/* Parity phase 5: the playlists tab */
+.global-volume { list-style: none; margin: 0 0 .4rem; padding: .3rem; border: 1px solid #3a2f27; border-radius: 4px; }
+.global-volume .volume-control { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+.global-volume label { width: 5.5rem; color: var(--muted); }
+.global-volume input[type=range], .playlist-sounds .sound-volume { flex: 1; min-width: 0; accent-color: var(--accent); }
+.currently-playing { margin: 0 0 .4rem; padding: .3rem; background: #2a221c; border-radius: 4px; }
+.currently-playing h4 { margin: 0 0 .2rem; font-size: .8rem; font-weight: normal; color: var(--muted); }
+.currently-playing ol { list-style: none; margin: 0; padding: 0; }
+.directory-item.playlist { display: block; padding: .15rem .2rem; }
+.directory-item.playlist.playing > .playlist-header .entry-name { color: #ff9829; }
+.playlist-header { display: flex; align-items: center; gap: .3rem; }
+.playlist-controls, .sound-control { white-space: nowrap; }
+.playlist-controls a, .sound-control { cursor: pointer; color: var(--muted); padding: 0 .2rem; }
+.playlist-controls a:hover, .sound-control:hover { color: var(--fg); }
+.playlist-sounds { list-style: none; margin: .15rem 0 .2rem .8rem; padding: 0; }
+.playlist-sounds .sound, .currently-playing .sound { display: flex; align-items: center; gap: .35rem; font-size: .82rem; padding: .1rem 0; }
+.playlist-sounds .sound .sound-name, .currently-playing .sound-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playlist-sounds .sound.playing .sound-name { color: #ff9829; }
+.playlist-sounds .sound .sound-volume { flex: 0 0 4.5rem; }
+.playlist-sounds .empty { color: var(--muted); font-size: .8rem; }
+
+/* Parity phase 6: the level bar, the map tools' windows */
+#level-bar { position: fixed; top: 3rem; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; gap: .25rem; background: rgba(29,24,20,.9); border: 1px solid #4a3b2f; border-radius: 4px; padding: .2rem; }
+#level-bar .level { background: #2a221c; color: var(--fg); border: 1px solid #4a3b2f; border-radius: 3px; padding: .15rem .6rem; font: inherit; font-size: .8rem; cursor: pointer; }
+#level-bar .level.active { background: var(--accent); }
+.token-config .sheet-tabs { display: flex; gap: .3rem; margin-bottom: .5rem; border-bottom: 1px solid #3a2f27; }
+.token-config .sheet-tabs .item { padding: .2rem .6rem; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+.token-config .sheet-tabs .item.active { color: var(--fg); border-bottom-color: var(--accent); }
+.token-config section.tab { display: none; }
+.token-config section.tab.active { display: block; }

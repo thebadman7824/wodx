@@ -27,7 +27,8 @@ const ROOT = process.env.WODX_PARITY4_DIR || resolve(APP, "..", "..", "..", "par
 const WORLD = join(ROOT, "world");
 const SOURCE = process.env.WODX_PARITY4_SOURCE || null;
 const label = process.argv[2] ?? "run";
-const EXPECTED_404 = /\/worlds\/[^/]+\/wodx-sprites\/(manifest|request|status)\.json|^wodx:\/\/app\/wodx-assets\//;
+// (wodx-kits: optional sound kits a module checks for with a HEAD request; this PC may not have them)
+const EXPECTED_404 = /\/worlds\/[^/]+\/wodx-sprites\/(manifest|request|status)\.json|^wodx:\/\/app\/wodx-assets\/|^wodx:\/\/app\/wodx-kits\//;
 const OFFLINE_PICTURE = /Loading the image 'https?:\/\/[^']+' violates the following Content Security Policy directive: "img-src/;
 
 const started = Date.now();
@@ -105,8 +106,11 @@ const where = await page.evaluate(async () => {
   return {scene: s.name, tokens: s.tokens.filter(t => t.actor).slice(0, 2).map(t => t.id)};
 });
 for ( const tid of where.tokens ) {
-  const p = await page.evaluate(id => {
+  const p = await page.evaluate(async id => {
     const t = canvas.tokens.get(id);
+    // A token on another level of the scene (a twin in the Penumbra) is clicked on its own level
+    const lv = t.document._source.level;
+    if ( !t.visible && lv && canvas.viewLevel ) { await canvas.viewLevel(lv); await new Promise(r => setTimeout(r, 300)); }
     const cx = t.document._source.x + t.w / 2, cy = t.document._source.y + t.h / 2;
     canvas.pan({x: cx, y: cy, scale: 1});
     const r = canvas.app.view.getBoundingClientRect(), g = canvas.stage.toGlobal({x: cx, y: cy});
@@ -152,6 +156,8 @@ result.combat.conductorWas = conductorWas;
 // here so the click always comes first; the phase 5 check missed one in seven)
 const unrendered = await page.evaluate(async id => {
   const t = canvas.tokens.get(id);
+  const lv = t.document._source.level;
+  if ( !t.visible && lv && canvas.viewLevel ) { await canvas.viewLevel(lv); await new Promise(r => setTimeout(r, 300)); }
   const cx = t.document._source.x + t.w / 2, cy = t.document._source.y + t.h / 2;
   // The last frame drawn shows the map well away from the token (so its old place on screen cannot be where it is now)
   canvas.pan({x: cx + 2000, y: cy + 2000, scale: 1});

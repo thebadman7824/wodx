@@ -33,11 +33,15 @@ import {JournalEntrySheet, JournalEntryPageSheet} from "./journal.mjs";
 import {addSceneCollectionAccessors} from "./scene-docs.mjs";
 import * as canvasParts from "./canvas.mjs";
 import {makeGrid, BaseGrid, SquareGrid, GridlessGrid, GRID_TYPES, GRID_DIAGONALS} from "./grid.mjs";
-import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, AmbientLightConfig, makeNav} from "./scene-ui.mjs";
+import {SceneConfig, RegionConfig, RegionBehaviorConfig, AmbientLightConfig, makeNav} from "./scene-ui.mjs";
 import * as lighting from "./lighting.mjs";
 import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs";
 import {KeyboardManager} from "./keyboard.mjs";
 import {Color} from "./color.mjs";
+import * as audio from "./audio.mjs";
+import * as map from "./map.mjs";
+import * as mapExtras from "./map-extras.mjs";
+import {PlaylistDirectory, wirePlaylistDirectory} from "./playlists-ui.mjs";
 
 const {deepClone} = utils;
 
@@ -172,6 +176,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   let saving = Promise.resolve();
   const settingValues = new Map(Object.entries(files["settings.json"] ?? {}));
   const savedTime = files["time.json"] ?? {worldTime: 0};
+  // Explored fog, by scene then user (Foundry keeps it per user and scene): a picture of the ground seen
+  const fogStore = (files["fog.json"] && typeof files["fog.json"] === "object") ? files["fog.json"] : {};
   const flush = async () => {
     clearTimeout(timer); timer = null;
     const out = {};
@@ -180,6 +186,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       if ( c === "packs" || c.startsWith("pack:") ) continue;
       if ( c === "settings" ) out["settings.json"] = Object.fromEntries(settingValues);
       else if ( c === "time" ) out["time.json"] = {worldTime: game.time.worldTime};
+      else if ( c === "fog" ) out["fog.json"] = fogStore;
       else out[`${c}.json`] = game[c].contents.map(d => d.toObject());
     }
     dirty.clear();
@@ -188,6 +195,16 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   };
   let packFiles = null;
   const markDirtyName = name => { dirty.add(name); if ( !timer ) timer = setTimeout(() => { flush().catch(err => console.error("WoDX stand-in | saving failed", err)); }, 50); };
+  /** The explored fog kept with the world (fog.json). */
+  const fogFiles = {
+    get: (sceneId, userId) => fogStore[sceneId]?.[userId] ?? null,
+    set(sceneId, userId, data) { (fogStore[sceneId] ??= {})[userId] = data; markDirtyName("fog"); },
+    delete(sceneId, userId) {
+      if ( !fogStore[sceneId] ) return;
+      if ( userId ) delete fogStore[sceneId][userId]; else delete fogStore[sceneId];
+      markDirtyName("fog");
+    }
+  };
 
   /* Records engine wiring */
   const worldColls = {};
@@ -224,8 +241,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     TextEditor: {enrichers: []},
     ChatMessage: {}, statusEffects: CORE_STATUS_EFFECTS.map(e => ({...e})), weatherEffects: {}, debug: {hooks: false},
     specialStatusEffects: {DEFEATED: "dead", INVISIBLE: "invisible", BLIND: "blind", BURROW: "burrow", HOVER: "hover", FLY: "fly"},
-    // The sounds Foundry names (dice, lock, notification, combat): empty until the app has sounds of its own
-    sounds: {dice: "", lock: "", notification: "", combat: ""},
+    // The sounds Foundry names (dice, lock, notification, combat): the app's own, made for WoDX
+    sounds: {...audio.CORE_SOUNDS},
     Dice: {rolls: [dice.Roll], terms: {d: dice.Die}, randomUniform: dice.randomUniform},
     ui: {},
     RegionBehavior: {dataModels: {}, typeLabels: {}, typeHints: {}, typeIcons: {}},
@@ -302,7 +319,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       sidebar: {Sidebar: sidebarParts.Sidebar, AbstractSidebarTab: sidebarParts.AbstractSidebarTab, DocumentDirectory: sidebarParts.DocumentDirectory,
         tabs: {ChatLog: sidebarParts.ChatLog, ActorDirectory: sidebarParts.ActorDirectory, ItemDirectory: sidebarParts.ItemDirectory,
           JournalDirectory: sidebarParts.JournalDirectory, SceneDirectory: sidebarParts.SceneDirectory, RollTableDirectory: sidebarParts.RollTableDirectory,
-          CardsDirectory: sidebarParts.CardsDirectory, MacroDirectory: sidebarParts.MacroDirectory, PlaylistDirectory: sidebarParts.PlaylistDirectory,
+          CardsDirectory: sidebarParts.CardsDirectory, MacroDirectory: sidebarParts.MacroDirectory, PlaylistDirectory,
           CompendiumDirectory: sidebarParts.CompendiumDirectory, Settings: sidebarParts.Settings},
         apps: {ModuleManagement: settingsUI.ModuleManagement, ControlsConfig: settingsUI.ControlsConfig, ToursManagement: settingsUI.ToursManagement,
           Compendium: sidebarParts.CompendiumApp}},
@@ -316,12 +333,14 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
     },
     nue: {Tour},
-    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall, AmbientLight: canvasParts.AmbientLight},
+    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall, AmbientLight: canvasParts.AmbientLight, AmbientSound: audio.AmbientSoundObject,
+        Drawing: map.Drawing, MeasuredTemplate: map.MeasuredTemplate},
       sources: {PointLightSource: lighting.PointLightSource, PointDarknessSource: lighting.PointDarknessSource, PointVisionSource: lighting.PointVisionSource,
         GlobalLightSource: lighting.GlobalLightSource},
       containers: {DoorControl: canvasParts.DoorControl},
       TextureLoader: canvasParts.TextureLoader, loadTexture: canvasParts.loadTexture},
-    grid: {BaseGrid, SquareGrid, GridlessGrid}
+    grid: {BaseGrid, SquareGrid, GridlessGrid},
+    audio: {Sound: audio.Sound, AudioHelper: audio.AudioHelper}
   };
   g.foundry.helpers = {interaction: {KeyboardManager}};
   g.KeyboardManager = KeyboardManager;
@@ -370,11 +389,27 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   const canvas = new canvasParts.Canvas();
   canvasParts.wireCanvas(canvas, Hooks);
   wireRegions(Hooks);
+  // Sound: ambient sounds heard from the controlled tokens, a sound played at a place, playlists and chat sounds
+  canvas.sounds.playAtPosition = audio.playAtPosition;
+  canvas.sounds.ObjectClass = audio.AmbientSoundObject;
+  canvas.sounds.options.objectClass = audio.AmbientSoundObject;
+  standIn.fog = fogFiles;
+  // The rest of the map: drawings, templates, the other layers' tools and windows, the ruler, levels and kept fog
+  map.installMap({canvas, hooks: Hooks, fogStore: fogFiles, AmbientSoundClass: audio.AmbientSoundObject, DocumentSheetConfig: apps.DocumentSheetConfig});
+  map.addLevelFields(records.documentClasses);
+  // Weather, token rings, the tile HUD, the token window with its tabs, map helpers, regions on levels
+  mapExtras.installMapExtras({canvas, hooks: Hooks, classes: records.documentClasses, foundry: g.foundry, CONFIG, DocumentSheetConfig: apps.DocumentSheetConfig});
+  records.runtime.regionLevelTest = mapExtras.regionHasTokenLevel;
+  canvas.onTokenDrag = (token, at, event) => mapExtras.measureTokenDrag(canvas, token, at, event);
+  canvas.onTokenDragEnd = () => canvas.controls.ruler?.clear?.();
+  audio.setAmbientFilter(map.onViewedLevel);
+  canvas.sounds.refresh = (options = {}) => audio.refreshAmbient(options);
+  g.AudioHelper = audio.AudioHelper;
+  audio.wireAudio(Hooks);
   g.canvas = canvas;
   g.ui.nav = makeNav();
   for ( const h of ["createScene", "updateScene", "deleteScene"] ) Hooks.on(h, () => g.ui.nav.render());
   apps.DocumentSheetConfig.registerSheet("Scene", "core", SceneConfig, {label: "Scene settings"});
-  apps.DocumentSheetConfig.registerSheet("Token", "core", TokenConfig, {label: "Token settings"});
   apps.DocumentSheetConfig.registerSheet("Region", "core", RegionConfig, {label: "Region settings"});
   apps.DocumentSheetConfig.registerSheet("RegionBehavior", "core", RegionBehaviorConfig, {label: "Behaviour settings"});
   apps.DocumentSheetConfig.registerSheet("AmbientLight", "core", AmbientLightConfig, {label: "Light settings"});
@@ -383,7 +418,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
   // The sidebar (on a page only): its tabs, with the chat panel as the chat tab
   if ( g.document?.body ) {
-    standIn.sidebar = sidebarParts.installSidebar({chatPanel: g.ui.chat, extra: {combat: wireCombatTracker(new CombatTracker())}});
+    standIn.sidebar = sidebarParts.installSidebar({chatPanel: g.ui.chat, extra: {combat: wireCombatTracker(new CombatTracker()), playlists: wirePlaylistDirectory(new PlaylistDirectory())}});
     // The hotbar along the foot of the map, drawn again when the user's slots or a macro change
     g.ui.hotbar = new Hotbar();
     const redrawBar = () => { if ( g.ui.hotbar.rendered ) g.ui.hotbar.render(); };
@@ -554,6 +589,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     togglePause(pause, {broadcast = false} = {}) { this.paused = pause ?? !this.paused; Hooks.callAll("pauseGame", this.paused); return this.paused; },
     get combat() { return worldColls.Combat.find(c => c.active) ?? null; },
     ready: false,
+    audio: new audio.AudioHelper(),
     wodxStandIn: standIn
   };
   for ( const [doc, coll] of Object.entries(COLLECTIONS) ) {
@@ -583,6 +619,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   settings.register("core", "keybindings", {scope: "client", config: false, type: Object, default: {}, onChange: () => game.keybindings._index()});
   settings.register("core", "tourProgress", {scope: "client", config: false, type: Object, default: {}});
   settings.register("core", "sheetClasses", {scope: "world", config: false, type: Object, default: {}});
+  audio.registerAudioSettings(settings);
   settings.register("core", "rollMode", {scope: "client", config: false, type: String, default: "publicroll"});
   settings.register("core", "uiConfig", {scope: "client", config: false, type: Object, default: {colorScheme: {applications: "dark", interface: "dark"}}});
 
