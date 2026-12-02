@@ -71,13 +71,15 @@ test("importWorld: a Foundry export becomes an app world folder the stand-in ope
   const token = read("scenes.json")[0].tokens[0];
   assert.equal(token.delta.items[0].name, "Halberd", "an unlinked token's delta and its items");
   assert.deepEqual(read("settings.json"), {"core.time": 12345, "core.moduleConfiguration": {"wodx-chronicle": true, "wodx-gone": true, "wodx-npc": false}, "wodx-chronicle.era": "dark-ages",
-    "worldofdarkness.worldVersion": "7.3.2", "worldofdarkness.readmessage01": true}, "a world already on system 7 has its v6 welcome marked read");
+    "core.uiScale": 1.2, "worldofdarkness.worldVersion": "7.3.2", "worldofdarkness.readmessage01": true},
+    "a world already on system 7 has its v6 welcome marked read; the Storyteller's own user setting comes with the world");
   assert.equal(r.settingsAdded.length, 1);
   assert.deepEqual(read("time.json"), {worldTime: 12345});
   assert.deepEqual(read("world.json").activeModules, ["wodx-chronicle"]);
   assert.deepEqual(r.modulesOnInFoundryNotInRepo, ["wodx-gone"]);
   assert.equal(read("users.json")[0].password, undefined, "no passwords");
-  assert.ok(r.leftOut.some(l => /^fog/.test(l)) && r.leftOut.some(l => /core\.uiScale/.test(l)));
+  assert.ok(r.leftOut.some(l => /^fog/.test(l)));
+  assert.deepEqual(r.userSettings, ["core.uiScale"], "the user setting of the Storyteller the app plays as (U1) is kept");
   assert.equal(r.orphanCount, 1);
   assert.equal(r.unlistedCount, 1);
   assert.ok(fs.existsSync(path.join(out, "maps", "yard.webp")), "the world's files are copied");

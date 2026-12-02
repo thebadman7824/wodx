@@ -55,10 +55,48 @@ export class Collection extends Map {
 
 /** A world collection: game.actors, game.items and the rest. */
 export class WorldCollection extends Collection {
-  constructor(documentName) { super(); this.documentName = documentName; }
+  constructor(documentName) {
+    super();
+    this.documentName = documentName;
+    /** Ids of stored documents that could not be read as their type; getInvalid gives them (Foundry's invalidDocumentIds). */
+    this.invalidDocumentIds = new Set();
+    Object.defineProperty(this, "_invalid", {value: new Map(), enumerable: false});
+  }
   get documentClass() { return globalThis.CONFIG?.[this.documentName]?.documentClass; }
   get folders() { return globalThis.game?.folders?.filter(f => f.type === this.documentName) ?? []; }
   render() {}
+
+  /** Keep a stored document that could not be read, so getInvalid can give it. */
+  _markInvalid(doc) { this.invalidDocumentIds.add(doc.id); this._invalid.set(doc.id, doc); }
+
+  /** A document that could not be read as its type; with strict (the default) an id that is not invalid throws. */
+  getInvalid(id, {strict = true} = {}) {
+    const doc = this._invalid.get(id);
+    if ( doc ) return doc;
+    if ( strict ) throw new Error(`${id} does not exist in the invalid ${this.documentName} collection`);
+    return undefined;
+  }
+
+  /** The data of a compendium document, ready to make a world document from (Foundry's fromCompendium). */
+  fromCompendium(document, {clearSort = true, clearOwnership = true, keepId = false, clearFolder = false} = {}) {
+    const data = document instanceof Document ? document.toObject() : deepClone(document);
+    if ( !keepId ) delete data._id;
+    if ( clearSort ) delete data.sort;
+    if ( clearOwnership ) delete data.ownership;
+    if ( clearFolder ) delete data.folder;
+    if ( data._stats ) delete data._stats.compendiumSource;
+    return data;
+  }
+
+  /** Make a world document from one in a pack, with changes on top (Foundry's importFromCompendium). */
+  async importFromCompendium(pack, id, updateData = {}, options = {}) {
+    if ( pack?.documentName !== this.documentName ) throw new Error(`The ${pack?.collection} pack does not hold ${this.documentName} documents`);
+    const source = await pack.getDocument(id);
+    if ( !source ) return null;
+    const data = this.fromCompendium(source, options);
+    setProperty(data, "_stats.compendiumSource", source.uuid);
+    return this.documentClass.create(mergeObject(data, updateData, {inplace: false}), {keepId: !!options.keepId, ...options});
+  }
 }
 
 /** The documents of one embedded type inside a parent. */
@@ -125,7 +163,11 @@ export class Document {
       const Model = runtime.dataModel(this.documentName, this._source.type);
       if ( Model ) {
         try { out.system = new Model(this._source.system ?? {}, {parent: this}); }
-        catch (err) { console.error(`WoDX stand-in | ${this.documentName} ${this.id}: its ${this._source.type} data could not be read`, err); }
+        catch (err) {
+          console.error(`WoDX stand-in | ${this.documentName} ${this.id}: its ${this._source.type} data could not be read`, err);
+          // A world document of a type that cannot be read is listed as invalid, as Foundry lists it (getInvalid)
+          if ( !this.parent && !this._pack ) runtime.worldCollection(this.documentName)?._markInvalid?.(this);
+        }
       }
     }
     this._prepareFields?.(out);
@@ -298,6 +340,52 @@ export class Document {
   _onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId) {}
 
   /* Create, update, delete */
+  /**
+   * The document a drop names (Foundry's fromDropData): by uuid, or from the data the drop carries. A drop of another
+   * kind of document throws, as Foundry's does.
+   */
+  static async fromDropData(data = {}, options = {}) {
+    let doc = null;
+    if ( data.uuid ) doc = await fromUuid(data.uuid);
+    else if ( data.data ) doc = new this(deepClone(data.data));
+    if ( !doc ) return null;
+    if ( doc.documentName !== this.documentName ) throw new Error(`Invalid Document type '${doc.documentName}' provided to ${this.documentName}.fromDropData`);
+    return doc;
+  }
+
+  /** The data to put this document into a pack (Foundry's toCompendium): no id, sort, ownership or stats of its own. */
+  toCompendium(pack = null, {clearSort = true, clearFolder = false, clearFlags = false, clearSource = true, clearOwnership = true, clearState = true, keepId = false} = {}) {
+    const data = this.toObject();
+    if ( !keepId ) delete data._id;
+    if ( clearSort ) delete data.sort;
+    if ( clearFolder ) delete data.folder;
+    if ( clearFlags ) delete data.flags;
+    if ( clearOwnership ) delete data.ownership;
+    if ( clearSource && data._stats ) { delete data._stats.compendiumSource; delete data._stats.duplicateSource; }
+    if ( clearState ) delete data.active;
+    return data;
+  }
+
+  /** Replace this document's data with a JSON export of one (Foundry's importFromJSON); its id stays. */
+  async importFromJSON(json) {
+    const data = typeof json === "string" ? JSON.parse(json) : deepClone(json);
+    for ( const k of ["_id", "folder", "sort", "ownership", "_stats"] ) delete data[k];
+    return this.update(data, {recursive: false, diff: false, wodxImport: true});
+  }
+
+  /** Ask for a JSON file and import it into this document. */
+  async importFromJSONDialog() {
+    const text = await globalThis.foundry?.utils?.openTextFile?.({title: `Import data into ${this.name ?? this.documentName}`});
+    return text ? this.importFromJSON(text) : null;
+  }
+
+  /** Save this document's data as a JSON file (Foundry's exportToJSON). */
+  exportToJSON() {
+    const data = this.toCompendium(null, {clearFolder: true});
+    const name = `fvtt-${this.documentName}-${String(this.name ?? this.id).replace(/[^a-z0-9]+/gi, "-")}.json`;
+    return globalThis.foundry?.utils?.saveDataToFile?.(JSON.stringify(data, null, 2), "text/json", name);
+  }
+
   static async create(data, options = {}) {
     if ( Array.isArray(data) ) return this.createDocuments(data, options);
     const [doc] = await this.createDocuments([data], options);
@@ -318,7 +406,7 @@ export class Document {
       const opts = {...options, keepId, parent, pack};
       if ( (await doc._preCreate?.(data, opts, runtime.user())) === false ) continue;
       if ( runtime.hooks.call(`preCreate${name}`, doc, data, opts, userId) === false ) continue;
-      const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
+      const coll = parent ? embeddedCollection(parent, name) : topCollection(name, pack);
       if ( !coll ) throw new Error(`There is no collection for ${name} documents`);
       coll.set(doc.id, doc);
       runtime.markDirty(doc);
@@ -341,7 +429,7 @@ export class Document {
   static async updateDocuments(updates = [], {parent = null, pack = null, ...options} = {}) {
     const name = this.documentName;
     const userId = runtime.userId();
-    const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
+    const coll = parent ? embeddedCollection(parent, name) : topCollection(name, pack);
     const done = [];
     const nested = [];
     for ( const raw of updates ) {
@@ -393,7 +481,7 @@ export class Document {
   static async deleteDocuments(ids = [], {parent = null, deleteAll = false, pack = null, ...options} = {}) {
     const name = this.documentName;
     const userId = runtime.userId();
-    const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
+    const coll = parent ? embeddedCollection(parent, name) : topCollection(name, pack);
     if ( deleteAll ) ids = [...coll.keys()];
     const done = [];
     for ( const id of ids ) {
@@ -418,6 +506,18 @@ export class Document {
 
   static get implementation() { return globalThis.CONFIG?.[this.documentName]?.documentClass ?? this; }
   static get collection() { return runtime.worldCollection(this.documentName); }
+}
+
+/** Refuse a change to a document embedded in a locked compendium pack's document (its top document's pack). */
+function embeddedCollection(parent, name) {
+  let root = parent;
+  while ( root?.parent ) root = root.parent;
+  const packId = root?.pack;
+  if ( packId ) {
+    const p = runtime.pack(packId);
+    if ( p?.locked ) throw new Error(`The compendium pack "${packId}" is locked`);
+  }
+  return parent.getEmbeddedCollection(name);
 }
 
 /** Where top-level documents of a kind live: a compendium pack when options.pack names one, else the world. */
@@ -487,6 +587,8 @@ export const PlaylistSound = define("PlaylistSound");
 export const Cards = define("Cards", {collection: "cards", embedded: {Card: "cards"}, defaults: {folder: null}});
 export const Card = define("Card");
 export const User = define("User", {collection: "users", defaults: {role: 1, character: null}});
+/** An adventure, as kept in a compendium pack: its documents (actors, scenes, journal...) stay plain data inside it. */
+export const Adventure = define("Adventure", {defaults: {folder: null, description: "", img: null}});
 
 /* Behaviour a few document types need */
 Object.defineProperties(Folder.prototype, {
@@ -580,10 +682,12 @@ Actor.prototype.applyActiveEffects = function() {
 Actor.prototype.toggleStatusEffect = async function(statusId, {active, overlay = false} = {}) {
   const status = (globalThis.CONFIG?.statusEffects ?? []).find(e => e.id === statusId);
   if ( !status ) throw new Error(`Invalid status ID "${statusId}" provided to Actor#toggleStatusEffect`);
-  // Only the effects made for this one status: an effect that also carries other statuses is left alone
+  // Only the effects made for this one status (its id plus the extra statuses its entry carries): an effect that
+  // carries other statuses as well is left alone
+  const own = new Set([statusId, ...(status.statuses ?? [])]);
   const existing = this.effects.filter(e => {
     const s = e.statuses instanceof Set ? e.statuses : new Set(e.statuses ?? []);
-    return s.size === 1 && s.has(statusId);
+    return s.size === own.size && [...own].every(x => s.has(x));
   }).map(e => e.id);
   if ( existing.length ) {
     if ( active === true ) return true;

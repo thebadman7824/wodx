@@ -21,7 +21,7 @@
  * folder can be copied to another PC as it is: the world is "world", the Foundry data folder "Data" (when there is
  * one) and the app's own settings "user-data", all next to WoDX.exe. The WODX_ variables still win when set.
  */
-const {app, BrowserWindow, protocol, session, ipcMain} = require("electron");
+const {app, BrowserWindow, protocol, session, ipcMain, dialog} = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 
@@ -40,6 +40,8 @@ const VENDOR = {
 };
 const FONTAWESOME = path.dirname(require.resolve("@fortawesome/fontawesome-free/package.json"));
 const PLACEHOLDER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#2a221c"/><circle cx="32" cy="32" r="14" fill="none" stroke="#a69a88" stroke-width="4"/></svg>';
+/** The app's JSON copies of the packs that ship in the system and modules (tools/convert-packs.mjs). */
+const PACKS_BUILT = path.join(__dirname, "packs-built");
 const SCHEME = "wodx";
 const ORIGIN = `${SCHEME}://app`;
 const MIME = {".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".html": "text/html",
@@ -99,6 +101,7 @@ function resolveOwn(urlPath) {
   if ( (m = p.match(/^\/wodx-assets\/(.+)$/)) ) return pick(assetsDir(), m[1]);
   if ( (m = p.match(/^\/worlds\/[^/]+\/(.+)$/)) ) return pick(worldDir(), m[1]);
   if ( (m = p.match(/^\/icons\/(.+)$/)) ) return pick(path.join(ROOTS.renderer, "icons"), m[1]);
+  if ( (m = p.match(/^\/packs-built\/(.+)$/)) ) return pick(PACKS_BUILT, m[1]);
   if ( p === "/" || p === "/index.html" ) return path.join(ROOTS.renderer, "index.html");
   return null;
 }
@@ -151,6 +154,30 @@ ipcMain.handle("world:save", async (_event, files) => {
   return written;
 });
 
+/*
+ * Files the person saves or opens (foundry.utils.saveDataToFile, a document's JSON import): always through the system's
+ * own dialog, so the page never names a path itself. A test sets WODX_SAVE_DIR to save without a dialog.
+ */
+ipcMain.handle("file:save", async (event, {data, filename} = {}) => {
+  const name = path.basename(String(filename || "data.txt")).replace(/[<>:"|?* -]/g, "-");
+  let target;
+  if ( process.env.WODX_SAVE_DIR ) target = path.join(process.env.WODX_SAVE_DIR, name);
+  else {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const r = await dialog.showSaveDialog(win, {defaultPath: name});
+    if ( r.canceled || !r.filePath ) return false;
+    target = r.filePath;
+  }
+  await fs.promises.writeFile(target, String(data ?? ""));
+  return path.basename(target);
+});
+ipcMain.handle("file:open", async (event, {title = "Open a file", extensions = ["json"]} = {}) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const r = await dialog.showOpenDialog(win, {title, properties: ["openFile"], filters: [{name: extensions.join(", "), extensions}]});
+  if ( r.canceled || !r.filePaths?.[0] ) return null;
+  return fs.promises.readFile(r.filePaths[0], "utf8");
+});
+
 /** Only the app's own scheme and in-page data may load: everything else is blocked. */
 const LOCAL = /^(wodx|devtools|data|blob|chrome-extension):/i;
 
@@ -165,7 +192,31 @@ function createWindow() {
   return win;
 }
 
-app.whenReady().then(() => {
+/**
+ * Bring the system's and modules' packs up to date as JSON before the window opens: only a pack that is missing or
+ * older than its LevelDB folder is built (about a second for all of them), from a copy of that folder. Run from the
+ * repository only; tools/package.mjs builds them into the portable folder.
+ */
+async function preparePacks() {
+  // The portable folder has its packs built already and no tools to build them with
+  const tool = path.join(__dirname, "tools", "convert-packs.mjs");
+  if ( !fs.existsSync(tool) ) {
+    if ( !fs.existsSync(path.join(PACKS_BUILT, "index.json")) ) console.warn("WoDX | the system's and modules' packs are not built in this folder");
+    return;
+  }
+  try {
+    const {buildPacks} = await import(require("node:url").pathToFileURL(tool).href);
+    const r = buildPacks({root: REPO, out: PACKS_BUILT});
+    if ( r.built.length ) console.log(`WoDX | built ${r.built.length} compendium packs from the system and modules`);
+    if ( r.missing.length ) console.warn(`WoDX | packs named in a manifest but not found: ${r.missing.join(", ")}`);
+  } catch (err) {
+    if ( fs.existsSync(path.join(PACKS_BUILT, "index.json")) ) console.warn(`WoDX | the packs could not be checked; the built copies are used as they are: ${err.message}`);
+    else console.error("WoDX | the system's and modules' packs could not be built", err);
+  }
+}
+
+app.whenReady().then(async () => {
+  await preparePacks();
   protocol.handle(SCHEME, serve);
   session.defaultSession.webRequest.onBeforeRequest({urls: ["<all_urls>"]}, (details, callback) => {
     const ok = LOCAL.test(details.url);

@@ -138,6 +138,10 @@ export function importWorld(src, out, {worldId = null, dataDir = null, repo = pa
   const fworld = fs.existsSync(path.join(src, "world.json")) ? JSON.parse(fs.readFileSync(path.join(src, "world.json"), "utf8")) : {};
   const id = worldId ?? fworld.id ?? path.basename(src);
 
+  // The user the app plays as: the first Storyteller (role 3 or more) in the world's users, as the app picks
+  const usersFile = path.join(src, "users.json");
+  const appUser = fs.existsSync(usersFile) ? readRecords(usersFile).map(r => r.value).find(u => (u?.role ?? 0) >= 3)?._id ?? null : null;
+
   // World collections
   const settings = {};
   let worldTime = 0, moduleConfiguration = null;
@@ -149,7 +153,15 @@ export function importWorld(src, out, {worldId = null, dataDir = null, repo = pa
         if ( !s?.key ) continue;
         let v = s.value;
         try { v = typeof v === "string" ? JSON.parse(v) : v; } catch { /* kept as text */ }
-        if ( s.user ) { report.leftOut.push(`setting ${s.key} kept by user ${s.user} (client settings stay on the PC)`); continue; }
+        // User-scope settings: the app plays as one Storyteller, so that user's own settings come with the world (in
+        // settings.json, where the app keeps every setting); other users' settings are left out and listed
+        if ( s.user ) {
+          if ( s.user !== appUser ) { report.leftOut.push(`setting ${s.key} kept by user ${s.user} (only the Storyteller the app plays as, ${appUser ?? "none"}, keeps user settings)`); continue; }
+          if ( s.key in settings ) { (report.duplicateSettings ??= []).push({key: s.key, kept: settings[s.key], dropped: v, user: s.user}); continue; }
+          settings[s.key] = v;
+          (report.userSettings ??= []).push(s.key);
+          continue;
+        }
         // Two records for one setting: the first in the export is kept (the one a lookup by key finds first), and both
         // are reported
         if ( s.key in settings ) { (report.duplicateSettings ??= []).push({key: s.key, kept: settings[s.key], dropped: v}); continue; }
@@ -187,13 +199,16 @@ export function importWorld(src, out, {worldId = null, dataDir = null, repo = pa
   if ( fs.existsSync(packsDir) ) for ( const name of fs.readdirSync(packsDir).filter(f => f.endsWith(".json")) ) {
     const pname = name.slice(0, -5).toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
     const records = readRecords(path.join(packsDir, name));
-    const {top, orphans} = rebuild(records);
+    // A pack's folders ("!folders!<id>") are not documents of the pack and never decide its type
+    const folders = records.filter(r => isFolderKey(r.key)).map(r => r.value);
+    const {top, orphans} = rebuild(records.filter(r => !isFolderKey(r.key)));
     const meta = declared.get(name.slice(0, -5)) ?? {};
     const type = meta.type ?? meta.entity ?? guessType(records);
     if ( !type ) { report.leftOut.push(`pack ${name}: its document type is not known (${records.length} records)`); continue; }
-    packs.push({name: pname, label: meta.label ?? pname, type, packageType: "world", packageName: "world", system: meta.system ?? "worldofdarkness", config: {}});
+    packs.push({name: pname, label: meta.label ?? pname, type, packageType: "world", packageName: "world", system: meta.system ?? "worldofdarkness", config: {},
+      ...(folders.length ? {folders} : {})});
     files[`pack-${pname}.json`] = top;
-    report.packs[pname] = {type, records: records.length, documents: top.length};
+    report.packs[pname] = {type, records: records.length, documents: top.length, folders: folders.length};
     report.orphans.push(...orphans.map(k => `pack ${pname}: ${k}`));
     for ( const d of top ) { mediaPaths(d, media); htmlMedia(d, media); }
   }
@@ -235,11 +250,14 @@ export function importWorld(src, out, {worldId = null, dataDir = null, repo = pa
   return report;
 }
 
-/** A pack's document type from its keys ("!actors!..." holds actors). */
-function guessType(records) {
+/** Whether a record is one of a pack's folders. */
+export const isFolderKey = key => /^!folders!/.test(key);
+
+/** A pack's document type from its keys ("!actors!..." holds actors); its folders do not count. */
+export function guessType(records) {
   const TYPES = {actors: "Actor", items: "Item", journal: "JournalEntry", scenes: "Scene", tables: "RollTable", macros: "Macro",
     playlists: "Playlist", cards: "Cards", adventures: "Adventure"};
-  const top = records.map(r => r.key.match(/^!([^.!]+)!/)?.[1]).find(Boolean);
+  const top = records.filter(r => !isFolderKey(r.key)).map(r => r.key.match(/^!([^.!]+)!/)?.[1]).find(Boolean);
   return TYPES[top] ?? null;
 }
 
