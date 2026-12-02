@@ -3,7 +3,9 @@
  * the top (the one on screen marked, the active one starred); a click shows that scene, and the Storyteller can make a
  * new scene or open a scene's settings. SceneConfig edits a scene's name, picture, size, padding and grid; "Fit to
  * picture" reads the picture's size. TokenConfig edits a token's name, picture, size, disposition, link and hidden
- * state. Pictures are named by path (the world folder, wodx-assets or a module's folder): the app has no file
+ * state. RegionConfig edits a region's name, colour and visibility and lists its behaviours: add one of any registered
+ * type, switch one off or on, open it, or remove it. RegionBehaviorConfig edits a behaviour's fields, drawn from its
+ * data model's schema. Pictures are named by path (the world folder, wodx-assets or a module's folder): the app has no file
  * picker yet. Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
 import {DocumentSheetV2} from "./apps.mjs";
@@ -132,4 +134,106 @@ export function makeNav() {
     if ( ev.target.closest(".scene-activate") ) return globalThis.canvas?.scene?.activate();
   }
   return api;
+}
+
+/** One input for a schema field: choices give a list, numbers a number box, booleans a tick box, lists a line of text. */
+function fieldInput(name, f, value) {
+  const label = f.options?.label ?? f.label ?? name;
+  const hint = f.options?.hint ?? f.hint;
+  const id = `bf-${name}`;
+  let input;
+  const choices = typeof f.choices === "function" ? f.choices() : f.choices;
+  if ( choices ) {
+    const opts = Array.isArray(choices) ? choices.map(c => [c, c]) : Object.entries(choices).map(([k, v]) => [k, typeof v === "string" ? v : (v?.label ?? k)]);
+    input = `<select name="${name}" id="${id}">${opts.map(([k, l]) => `<option value="${escapeHTML(k)}"${String(value) === String(k) ? " selected" : ""}>${escapeHTML(l)}</option>`).join("")}</select>`;
+  } else if ( f.constructor.name === "BooleanField" ) input = `<input type="checkbox" name="${name}" id="${id}"${value ? " checked" : ""}>`;
+  else if ( f.constructor.name === "NumberField" ) input = `<input type="number" name="${name}" id="${id}" value="${escapeHTML(value ?? "")}" step="any">`;
+  else if ( f.element ) input = `<input type="text" name="${name}" id="${id}" data-list="1" value="${escapeHTML([...(value ?? [])].join(", "))}">`;
+  else if ( f.fields ) return "";
+  else input = `<input type="text" name="${name}" id="${id}" value="${escapeHTML(value ?? "")}">`;
+  return `<div class="form-group"><label for="${id}">${escapeHTML(label)}</label>${input}</div>${hint ? `<p class="hint">${escapeHTML(hint)}</p>` : ""}`;
+}
+
+export class RegionBehaviorConfig extends DocumentSheetV2 {
+  static DEFAULT_OPTIONS = {classes: ["region-behavior-config", "standard-form"], position: {width: 480}, window: {resizable: true},
+    form: {submitOnChange: false, closeOnSubmit: true}};
+  get title() { return `Behaviour: ${this.document.name || CONFIG.RegionBehavior.typeLabels?.[this.document.type] || this.document.type}`; }
+  async _renderHTML() {
+    const d = this.document;
+    const Model = CONFIG.RegionBehavior.dataModels?.[d.type];
+    const sys = d._source.system ?? {};
+    const root = document.createElement("div");
+    const rows = Model ? Object.entries(Model.schema.fields).map(([k, f]) => fieldInput(k, f, sys[k])).join("") : "<p>This kind of behaviour is not registered.</p>";
+    root.innerHTML = `${field("Name", "name", d._source.name)}${field("Switched off", "disabled", "", "checkbox", d._source.disabled ? "checked" : "")}
+      <fieldset><legend>${escapeHTML(CONFIG.RegionBehavior.typeLabels?.[d.type] ?? d.type)}</legend>${rows.replace(/name="(?!name"|disabled")/g, 'name="system.')}</fieldset>
+      <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>`;
+    return root;
+  }
+  _prepareSubmitData(event, form, formData) {
+    const d = super._prepareSubmitData(event, form, formData);
+    d.disabled = !!form.querySelector('[name="disabled"]')?.checked;
+    const Model = CONFIG.RegionBehavior.dataModels?.[this.document.type];
+    d.system ??= {};
+    for ( const [k, f] of Object.entries(Model?.schema.fields ?? {}) ) {
+      const el = form.querySelector(`[name="system.${k}"]`);
+      if ( !el ) continue;
+      if ( el.type === "checkbox" ) d.system[k] = el.checked;
+      else if ( el.dataset.list ) d.system[k] = el.value.split(",").map(v => v.trim()).filter(Boolean);
+      else if ( el.type === "number" ) d.system[k] = el.value === "" ? null : Number(el.value);
+    }
+    return d;
+  }
+}
+
+export class RegionConfig extends DocumentSheetV2 {
+  static DEFAULT_OPTIONS = {classes: ["region-config", "standard-form"], position: {width: 480}, window: {resizable: true},
+    form: {submitOnChange: false, closeOnSubmit: false}};
+  get title() { return `Region: ${this.document.name}`; }
+  async _renderHTML() {
+    const d = this.document._source;
+    const V = CONST.REGION_VISIBILITY;
+    const types = Object.keys(CONFIG.RegionBehavior.dataModels ?? {}).map(t => [t, CONFIG.RegionBehavior.typeLabels?.[t] ?? t]).sort((a, b) => a[1].localeCompare(b[1]));
+    const root = document.createElement("div");
+    root.innerHTML = `${field("Name", "name", d.name)}${field("Colour", "color", d.color)}
+      <div class="form-group"><label>Who sees it</label><select name="visibility">
+        <option value="${V.LAYER}"${d.visibility === V.LAYER ? " selected" : ""}>The Storyteller, with the region tools out</option>
+        <option value="${V.GAMEMASTER}"${d.visibility === V.GAMEMASTER ? " selected" : ""}>The Storyteller, always</option>
+        <option value="${V.ALWAYS}"${d.visibility === V.ALWAYS ? " selected" : ""}>Everyone</option></select></div>
+      <h3>Behaviours</h3>
+      <ol class="region-behaviors">${this.document.behaviors.contents.map(b => `<li data-behavior-id="${b.id}" class="${b._source.disabled ? "disabled" : ""}">
+        <span class="behavior-name">${escapeHTML(b.name || CONFIG.RegionBehavior.typeLabels?.[b.type] || b.type)}</span>
+        <button type="button" data-do="edit" title="Open"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" data-do="toggle" title="${b._source.disabled ? "Switch on" : "Switch off"}"><i class="fa-solid fa-power-off"></i></button>
+        <button type="button" data-do="remove" title="Remove"><i class="fa-solid fa-trash"></i></button></li>`).join("") || "<li class=\"none\">None yet.</li>"}</ol>
+      <div class="form-group"><select class="new-behavior-type">${types.map(([t, l]) => `<option value="${escapeHTML(t)}">${escapeHTML(l)}</option>`).join("")}</select>
+        <button type="button" data-do="add"><i class="fa-solid fa-plus"></i> Add</button></div>
+      <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>`;
+    return root;
+  }
+  _onRender() {
+    this.element.addEventListener("click", async ev => {
+      const btn = ev.target.closest("[data-do]");
+      if ( !btn ) return;
+      const id = btn.closest("[data-behavior-id]")?.dataset.behaviorId;
+      const b = id ? this.document.behaviors.get(id) : null;
+      switch ( btn.dataset.do ) {
+        case "add": {
+          const type = this.element.querySelector(".new-behavior-type")?.value;
+          if ( !type ) return;
+          const [made] = await this.document.createEmbeddedDocuments("RegionBehavior", [{type, name: CONFIG.RegionBehavior.typeLabels?.[type] ?? type}]);
+          made?.sheet?.render(true);
+          break;
+        }
+        case "edit": b?.sheet?.render(true); break;
+        case "toggle": await b?.update({disabled: !b._source.disabled}); break;
+        case "remove": await b?.delete(); break;
+      }
+      this.render();
+    });
+  }
+  _prepareSubmitData(event, form, formData) {
+    const d = super._prepareSubmitData(event, form, formData);
+    d.visibility = Number(d.visibility);
+    return d;
+  }
 }

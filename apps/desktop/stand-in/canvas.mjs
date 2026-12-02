@@ -309,6 +309,53 @@ export class PlainPlaceable extends PlaceableObject {}
 
 export const {DoorControl, Wall} = makeWallClasses({PIXI: PIXI(), PlaceableObject});
 
+/** A region on the map: its shapes in its colour. The Storyteller sees regions while the region tools are out, and
+ * always those marked for the Storyteller; everyone sees those marked always visible. */
+export class Region extends PlaceableObject {
+  get w() { return this.document.bounds.width; }
+  get h() { return this.document.bounds.height; }
+  get center() { const b = this.document.bounds; return {x: b.x + b.width / 2, y: b.y + b.height / 2}; }
+  testPoint(point, elevation) { return this.document.testPoint(point, elevation); }
+  async draw() {
+    if ( PIXI() ) {
+      this.removeChildren().forEach(c => c.destroy?.());
+      this.shape = this.addChild(new (PIXI().Graphics)());
+      this.label = this.addChild(new (PIXI().Text)("", {fontFamily: "serif", fontSize: 18, fill: 0xf2e8d8, stroke: 0x000000, strokeThickness: 3}));
+      this.eventMode = "none";
+    }
+    globalThis.Hooks.callAll("drawRegion", this);
+    this.refresh();
+    return this;
+  }
+  refresh() {
+    const P = PIXI();
+    if ( P && this.shape && !this.destroyed ) {
+      const d = this.document._source;
+      const color = P.utils.string2hex(d.color || "#ffffff");
+      const g = this.shape.clear();
+      for ( const s of d.shapes ?? [] ) {
+        g.lineStyle(this.controlled ? 4 : 2, this.controlled ? 0xff9829 : color, 0.9);
+        g.beginFill(color, s.hole ? 0 : 0.18);
+        if ( s.type === "rectangle" ) {
+          const x = (s.x ?? 0) - (s.width ?? 0) * (s.anchorX ?? 0), y = (s.y ?? 0) - (s.height ?? 0) * (s.anchorY ?? 0);
+          g.drawRect(x, y, s.width, s.height);
+        } else if ( s.type === "ellipse" ) g.drawEllipse(s.x, s.y, s.radiusX, s.radiusY);
+        else if ( s.type === "circle" ) g.drawCircle(s.x, s.y, s.radius);
+        else if ( s.type === "polygon" ) g.drawPolygon(s.points ?? []);
+        g.endFill();
+      }
+      const b = this.document.bounds;
+      this.label.text = d.name ?? "";
+      this.label.position.set(b.x + 6, b.y + 4);
+      const V = globalThis.CONST?.REGION_VISIBILITY ?? {LAYER: 0, GAMEMASTER: 1, ALWAYS: 2};
+      const gm = !!game.user?.isGM;
+      this.visible = d.visibility === V.ALWAYS || (gm && (d.visibility === V.GAMEMASTER || !!globalThis.canvas?.regions?.active));
+    }
+    globalThis.Hooks.callAll("refreshRegion", this, {});
+    return this;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /*  Layers                                                             */
 /* ------------------------------------------------------------------ */
@@ -428,6 +475,41 @@ class WallsLayer extends PlaceablesLayer {
   }
 }
 
+class RegionLayer extends PlaceablesLayer {
+  constructor() { super("regions", "Region", Region); }
+  activate() { super.activate(); for ( const r of this.placeables ) r.refresh(); return this; }
+  deactivate() { super.deactivate(); this.releaseAll(); for ( const r of this.placeables ) r.refresh(); return this; }
+  releaseAll() { for ( const r of this.controlled ) { r.controlled = false; r.refresh(); } this.controlledObjects.clear(); return 0; }
+  /** The smallest region at a point. */
+  regionAt(p) {
+    const hits = this.placeables.filter(r => r.document.testPoint(p, 0));
+    hits.sort((a, b) => (a.w * a.h) - (b.w * b.h));
+    return hits[0] ?? null;
+  }
+  pick(p) {
+    this.releaseAll();
+    const r = this.regionAt(p);
+    if ( !r ) return null;
+    r.controlled = true;
+    this.controlledObjects.set(r.id, r);
+    r.refresh();
+    return r;
+  }
+  /** A new region with one shape between two corners, snapped to the grid. */
+  async drawRegion(from, to, tool = "rectangle") {
+    const g = globalThis.canvas.grid;
+    const a = g.getSnappedPoint(from, {mode: 0xFFF0}), b = g.getSnappedPoint(to, {mode: 0xFFF0});
+    const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+    if ( !w || !h ) return null;
+    const shape = tool === "ellipse" ? {type: "ellipse", x: x + w / 2, y: y + h / 2, radiusX: w / 2, radiusY: h / 2, rotation: 0, hole: false}
+      : {type: "rectangle", x, y, width: w, height: h, rotation: 0, hole: false};
+    const n = (globalThis.canvas.scene.regions?.size ?? 0) + 1;
+    const colors = ["#c0392b", "#2e86c1", "#27ae60", "#d4ac0d", "#8e44ad", "#d35400"];
+    const [made] = await globalThis.canvas.scene.createEmbeddedDocuments("Region", [{name: `Region ${n}`, color: colors[n % colors.length], shapes: [shape]}]);
+    return made ?? null;
+  }
+}
+
 class TileLayer extends PlaceablesLayer {
   constructor() { super("tiles", "Tile", Tile); this.hud = new PlaceableHUD("tile-hud", "TileHUD"); }
 }
@@ -524,7 +606,7 @@ export class Canvas {
     this.doorControls = new ContainerBase();
     this.lighting = new PlaceablesLayer("lighting", "AmbientLight", PlainPlaceable);
     this.sounds = new PlaceablesLayer("sounds", "AmbientSound", PlainPlaceable);
-    this.regions = new PlaceablesLayer("regions", "Region", PlainPlaceable);
+    this.regions = new RegionLayer();
     this.drawings = new PlaceablesLayer("drawings", "Drawing", PlainPlaceable);
     this.templates = new PlaceablesLayer("templates", "MeasuredTemplate", PlainPlaceable);
     this.sounds.playAtPosition = async () => null;
@@ -765,6 +847,19 @@ export class Canvas {
         if ( tool === "select" ) { this.walls.pick(p, {additive: ev.shiftKey}); return; }
         if ( WALL_KINDS[tool] ) return this.#startWall(p, tool);
       }
+      // With the region tools out, the Storyteller picks regions (a double click opens one) or draws them
+      if ( ev.button === 0 && this.regions.active && game.user?.isGM ) {
+        const tool = globalThis.ui?.controls?.activeTool;
+        const p = this.stage.toLocal(ev.global);
+        if ( tool === "select" ) {
+          const now = Date.now();
+          const r = this.regions.pick(p);
+          if ( r && this._lastRegionClick?.id === r.id && now - this._lastRegionClick.at < 350 ) r.document.sheet?.render(true);
+          this._lastRegionClick = {id: r?.id, at: now};
+          return;
+        }
+        if ( tool === "rectangle" || tool === "ellipse" ) return this.#startRegion(p, tool);
+      }
       // A press on empty ground: release the tokens and drag the map
       if ( ev.button === 0 && !ev.shiftKey ) { this.tokens.releaseAll(); this.tokens.hud.close(); }
       panning = {sx: ev.global.x, sy: ev.global.y, px: this.stage.pivot.x, py: this.stage.pivot.y};
@@ -784,6 +879,12 @@ export class Canvas {
       const dir = dirs[ev.key];
       if ( dir && this.tokens.controlled.length ) { ev.preventDefault(); this.tokens.moveMany({dx: dir[0], dy: dir[1]}); }
       else if ( ev.key === "Escape" ) { this.tokens.releaseAll(); this.tokens.hud.close(); this.walls.releaseAll(); }
+      else if ( (ev.key === "Delete" || ev.key === "Backspace") && this.regions.active && this.regions.controlled.length && game.user?.isGM ) {
+        ev.preventDefault();
+        const ids = this.regions.controlled.map(r => r.id);
+        this.regions.releaseAll();
+        this.scene.deleteEmbeddedDocuments("Region", ids);
+      }
       else if ( (ev.key === "Delete" || ev.key === "Backspace") && this.walls.active && this.walls.controlled.length && game.user?.isGM ) {
         ev.preventDefault();
         const ids = this.walls.controlled.map(w => w.id);
@@ -791,6 +892,25 @@ export class Canvas {
         this.scene.deleteEmbeddedDocuments("Wall", ids);
       }
     });
+  }
+
+  /** Draw a region from a corner: a box follows the pointer, and the region is made where the button is let go. */
+  #startRegion(from, tool) {
+    const P = PIXI();
+    const preview = this.controls.addChild(new P.Graphics());
+    this._dragging = (ev, up) => {
+      const p = this.stage.toLocal(ev.global);
+      if ( !up ) {
+        preview.clear().lineStyle(2, 0xff9829, 0.9).beginFill(0xff9829, 0.1);
+        if ( tool === "ellipse" ) preview.drawEllipse((from.x + p.x) / 2, (from.y + p.y) / 2, Math.abs(p.x - from.x) / 2, Math.abs(p.y - from.y) / 2);
+        else preview.drawRect(Math.min(from.x, p.x), Math.min(from.y, p.y), Math.abs(p.x - from.x), Math.abs(p.y - from.y));
+        preview.endFill();
+        return;
+      }
+      this._dragging = null;
+      preview.destroy();
+      this.regions.drawRegion(from, p, tool).catch(err => console.error("WoDX stand-in | the region could not be made", err));
+    };
   }
 
   /** Draw a wall from a point: a line follows the pointer, and the wall is made where the button is let go. */

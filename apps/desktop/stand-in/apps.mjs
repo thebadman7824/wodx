@@ -370,6 +370,8 @@ export class ApplicationV2 {
     for ( const cls of [...this.constructor.inheritanceChain()].reverse() ) {
       hooks()?.callAll(`render${cls.name}`, this, this._element, context, options);
     }
+    // _onRender and render hooks can add content after the first placing: keep the grown window on the page
+    if ( isFirstRender ) this.setPosition({});
   }
 
   _configureRenderOptions(options) {

@@ -23,7 +23,8 @@ import {JournalEntrySheet, JournalEntryPageSheet} from "./journal.mjs";
 import {addSceneCollectionAccessors} from "./scene-docs.mjs";
 import * as canvasParts from "./canvas.mjs";
 import {makeGrid, BaseGrid, SquareGrid, GridlessGrid, GRID_TYPES, GRID_DIAGONALS} from "./grid.mjs";
-import {SceneConfig, TokenConfig, makeNav} from "./scene-ui.mjs";
+import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, makeNav} from "./scene-ui.mjs";
+import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs";
 
 const {deepClone} = utils;
 
@@ -105,19 +106,6 @@ const CONST = Object.freeze({
   ACTIVE_EFFECT_MODES: Object.freeze({CUSTOM: 0, MULTIPLY: 1, ADD: 2, DOWNGRADE: 3, UPGRADE: 4, OVERRIDE: 5}),
   PLAYLIST_MODES: Object.freeze({DISABLED: -1, SEQUENTIAL: 0, SHUFFLE: 1, SIMULTANEOUS: 2})
 });
-
-/**
- * The base of a region behaviour's system data, as Foundry documents it: a TypeDataModel with an events table and the
- * region and scene it sits in. Regions belong to the map, which the desktop app does not have yet, so behaviours can be
- * registered and built but no event reaches them.
- */
-class RegionBehaviorType extends data.TypeDataModel {
-  static events = {};
-  get behavior() { return this.parent ?? null; }
-  get region() { return this.parent?.parent ?? null; }
-  get scene() { return this.parent?.parent?.parent ?? null; }
-  async _handleRegionEvent(event) {}
-}
 
 const COLLECTIONS = {Actor: "actors", Item: "items", JournalEntry: "journal", Scene: "scenes", Folder: "folders",
   ChatMessage: "messages", Combat: "combats", RollTable: "tables", Macro: "macros", Playlist: "playlists", Cards: "cards", User: "users"};
@@ -210,6 +198,12 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     CONFIG[name] = {...(CONFIG[name] ?? {}), documentClass: cls, collection: worldColls[name] ? records.WorldCollection : records.EmbeddedCollection,
       dataModels: {}, typeLabels: {}, sheetClasses: {}};
   }
+  // The core region behaviours (teleportToken); the modules add theirs in init
+  for ( const [type, Model] of Object.entries(makeCoreBehaviors()) ) {
+    CONFIG.RegionBehavior.dataModels[type] = Model;
+    CONFIG.RegionBehavior.typeLabels[type] = "Teleport token";
+    CONFIG.RegionBehavior.typeIcons[type] = "fa-solid fa-person-walking-arrow-right";
+  }
   g.CONFIG = CONFIG;
   g.CONST = CONST;
   const COLLECTION_CLASSES = {Actors: "Actor", Items: "Item", Journal: "JournalEntry", Scenes: "Scene", Folders: "Folder",
@@ -285,11 +279,14 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   // The map: a scene is drawn when it is viewed (scene.view()), and redrawn as its documents change
   const canvas = new canvasParts.Canvas();
   canvasParts.wireCanvas(canvas, Hooks);
+  wireRegions(Hooks);
   g.canvas = canvas;
   g.ui.nav = makeNav();
   for ( const h of ["createScene", "updateScene", "deleteScene"] ) Hooks.on(h, () => g.ui.nav.render());
   apps.DocumentSheetConfig.registerSheet("Scene", "core", SceneConfig, {label: "Scene settings"});
   apps.DocumentSheetConfig.registerSheet("Token", "core", TokenConfig, {label: "Token settings"});
+  apps.DocumentSheetConfig.registerSheet("Region", "core", RegionConfig, {label: "Region settings"});
+  apps.DocumentSheetConfig.registerSheet("RegionBehavior", "core", RegionBehaviorConfig, {label: "Behaviour settings"});
   g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
 
   /* Settings */

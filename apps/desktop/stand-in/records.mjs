@@ -472,7 +472,9 @@ export const JournalEntryPage = define("JournalEntryPage", {defaults: {type: "te
 export const Scene = define("Scene", {collection: "scenes", defaults: {active: false, folder: null},
   embedded: {Token: "tokens", Tile: "tiles", Drawing: "drawings", Note: "notes", AmbientLight: "lights", AmbientSound: "sounds",
     Wall: "walls", MeasuredTemplate: "templates", Region: "regions"}});
-for ( const t of ["Token", "Tile", "Drawing", "Note", "AmbientLight", "AmbientSound", "Wall", "MeasuredTemplate", "Region"] ) define(t);
+for ( const t of ["Token", "Tile", "Drawing", "Note", "AmbientLight", "AmbientSound", "Wall", "MeasuredTemplate"] ) define(t);
+export const Region = define("Region", {embedded: {RegionBehavior: "behaviors"}});
+export const RegionBehavior = define("RegionBehavior", {defaults: {name: "", disabled: false, system: {}}, hasTypeData: true});
 export const Folder = define("Folder", {collection: "folders", defaults: {folder: null, sorting: "a"}});
 export const ChatMessage = define("ChatMessage", {collection: "messages", defaults: {content: "", whisper: [], speaker: {}, rolls: []}});
 export const Combat = define("Combat", {collection: "combats", embedded: {Combatant: "combatants"}, defaults: {active: false, round: 0, turn: 0}});

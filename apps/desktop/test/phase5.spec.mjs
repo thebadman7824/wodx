@@ -8,6 +8,8 @@
  *  4. a right click opens the token HUD with the modules' own buttons in it; a double click opens the vampire's sheet;
  *  4b. the wall tools draw a wall and a door from grid corner to grid corner; the door's control is WoDX Interactables'
  *     own class; walls stop moves and sight; a click opens and shuts the door, a right click locks it;
+ *  4c. the region tools draw two regions; a double click opens one, a WoDX Atmosphere mood is added from its list and
+ *     its own fields are edited; with a two-way teleport between them the token dragged into one ends in the other;
  *  5. an unlinked token's own actor takes damage without the world actor changing, and keeps it after a restart;
  *  6. every tool on the tool bar is pressed with the token controlled, with no error;
  *  7. after a restart the active scene is drawn again with its token where it was left;
@@ -66,7 +68,7 @@ async function launch(errors, tag) {
   // The Chronicle clock is a window like any other: folded, so it does not sit over the tokens the test clicks
   await page.evaluate(async () => {
     ui.notifications.clear();
-    for ( const a of foundry.applications.instances.values() ) if ( /clock/i.test(a.id) ) { await a.minimize?.(); a.setPosition?.({left: 60, top: 40}); }
+    for ( const a of foundry.applications.instances.values() ) if ( /clock/i.test(a.id) ) { await a.minimize?.(); a.setPosition?.({left: 640, top: 860}); }
   });
   return {app, page};
 }
@@ -226,6 +228,51 @@ await page.waitForTimeout(300);
 assert.equal(await page.evaluate(() => canvas.scene.walls.find(w => w.door === 1)?.ds), 2, "a locked door stays shut");
 await closeAll(page);
 
+/* 4c. Regions: drawn with the region tools, given behaviours, and a token sent through a teleport */
+await page.click('#controls [data-control="regions"]');
+await page.click('#controls [data-tool="rectangle"]');
+await drag({x: 500, y: 100}, {x: 700, y: 300});
+await drag({x: 1300, y: 600}, {x: 1500, y: 800});
+await page.waitForFunction(() => canvas.scene.regions.size === 2 && canvas.regions.placeables.length === 2);
+result.regions = await page.evaluate(() => ({shapes: canvas.scene.regions.contents.map(r => r.shapes[0]).map(s => [s.type, s.x, s.y, s.width, s.height]),
+  types: Object.keys(CONFIG.RegionBehavior.dataModels)}));
+assert.deepEqual(result.regions.shapes, [["rectangle", 500, 100, 200, 200], ["rectangle", 1300, 600, 200, 200]], "the regions are drawn grid corner to grid corner");
+assert.ok(result.regions.types.includes("teleportToken") && result.regions.types.filter(t => t.startsWith("wodx-")).length >= 4,
+  `the modules' behaviours are registered (${result.regions.types.join(", ")})`);
+// A double click opens the region; a WoDX behaviour is added from its list and opened on its own sheet
+await page.click('#controls [data-tool="select"]');
+const inA = await onScreen(page, {x: 600, y: 200});
+await page.mouse.dblclick(inA.x, inA.y);
+const rcfg = page.locator(".wodx-window.region-config");
+await rcfg.waitFor();
+const moodType = result.regions.types.find(t => /atmosphere\.mood/.test(t));
+await rcfg.locator(".new-behavior-type").selectOption(moodType);
+await rcfg.locator('[data-do="add"]').click();
+const bcfg = page.locator(".wodx-window.region-behavior-config");
+await bcfg.waitFor();
+assert.ok(await bcfg.locator('[name="system.gauntlet"]').count() === 1, "the behaviour's own fields are drawn");
+await bcfg.locator('[name="system.gauntlet"]').fill("-1");
+await bcfg.locator('button[type="submit"]').click();
+await bcfg.waitFor({state: "detached"});
+assert.equal(await page.evaluate(t => canvas.scene.regions.contents[0].behaviors.find(b => b.type === t)?.system.gauntlet, moodType), -1);
+await closeAll(page);
+// Two-way teleport between the regions, as WoDX's Umbral paths make them; the token walks into the first
+await page.evaluate(async () => {
+  const [a, b] = canvas.scene.regions.contents;
+  const tp = to => ({type: "teleportToken", name: "Path", system: {destinations: [to.uuid], placement: "random", snap: true, choice: false}});
+  await a.createEmbeddedDocuments("RegionBehavior", [tp(b)]);
+  await b.createEmbeddedDocuments("RegionBehavior", [tp(a)]);
+});
+await page.click('#controls [data-control="tokens"]');
+const tokAt = await page.evaluate(() => { const t = canvas.tokens.placeables[0].document; return {x: t.x + 50, y: t.y + 50}; });
+await page.waitForTimeout(500);
+await drag(tokAt, {x: 550, y: 150});
+await page.waitForFunction(() => { const t = canvas.tokens.placeables[0].document; return t.x >= 1300 && t.x < 1500 && t.y >= 600 && t.y < 800; }, null, {timeout: 10000});
+result.teleported = await page.evaluate(() => { const t = canvas.tokens.placeables[0].document; return {x: t.x, y: t.y, regions: [...t.regions].map(r => r.name)}; });
+await page.waitForTimeout(500);
+assert.deepEqual(await page.evaluate(() => { const t = canvas.tokens.placeables[0].document; return {x: t.x, y: t.y}; }), {x: result.teleported.x, y: result.teleported.y}, "it stays at the far end and does not bounce back");
+await closeAll(page);
+
 /* 5. The token's own actor */
 const own = await page.evaluate(async () => {
   const tok = canvas.tokens.placeables[0];
@@ -279,4 +326,4 @@ result.seconds = Math.round((Date.now() - started) / 100) / 10;
 mkdirSync(join(APP, "test-results"), {recursive: true});
 writeFileSync(join(APP, "test-results", `phase5-${label}.json`), JSON.stringify(result, null, 1));
 assert.deepEqual(errors, [], "no console errors");
-console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, walls and a door, own actor, ${result.tools} tools, restart; ${result.seconds}s`);
+console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, walls and a door, regions and a teleport, own actor, ${result.tools} tools, restart; ${result.seconds}s`);

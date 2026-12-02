@@ -144,3 +144,57 @@ test("walls: a one-way wall stops only what comes from the side it faces; a prox
   assert.equal(s.testCollision({x: 150, y: 200}, {x: 300, y: 200}, {type: "sight", mode: "any", walls: scene.walls.contents}), false, "within the threshold the wall is clear");
   assert.equal(s.testCollision({x: -100, y: 200}, {x: 300, y: 200}, {type: "sight", mode: "any", walls: scene.walls.contents}), true, "beyond it the wall stops sight");
 });
+
+test("regions: shapes and holes; a token's regions are those its centre is in; elevation bounds count", async () => {
+  const scene = await Scene.create({name: "S"});
+  const [r] = await scene.createEmbeddedDocuments("Region", [{name: "Yard", shapes: [
+    {type: "rectangle", x: 0, y: 0, width: 400, height: 400}, {type: "circle", x: 200, y: 200, radius: 50, hole: true}],
+    elevation: {bottom: null, top: 10}}]);
+  assert.equal(r.testPoint({x: 50, y: 50}, 0), true);
+  assert.equal(r.testPoint({x: 200, y: 200}, 0), false, "the hole is cut out");
+  assert.equal(r.testPoint({x: 50, y: 50}, 20), false, "above the top");
+  const [t] = await scene.createEmbeddedDocuments("Token", [{name: "T", x: 0, y: 0}]);
+  assert.deepEqual([...t.regions].map(x => x.name), ["Yard"]);
+  await t.update({x: 500});
+  assert.equal(t.regions.size, 0);
+  const [poly] = await scene.createEmbeddedDocuments("Region", [{name: "Tri", shapes: [{type: "polygon", points: [0, 0, 300, 0, 0, 300]}]}]);
+  assert.equal(poly.testPoint({x: 50, y: 50}), true);
+  assert.equal(poly.testPoint({x: 250, y: 250}), false);
+});
+
+test("regions: a behaviour's events table gets tokenEnter and tokenExit as the token moves, and behaviorActivated", async () => {
+  const seen = [];
+  class Probe extends foundry.data.regionBehaviors.RegionBehaviorType {
+    static defineSchema() { return {tag: new foundry.data.fields.StringField({initial: "x"})}; }
+    static events = {
+      tokenEnter: async function(e) { seen.push(["enter", this.tag, e.data.token.name, e.region.name]); },
+      tokenExit: async function(e) { seen.push(["exit", this.tag, e.data.token.name]); },
+      behaviorActivated: async function(e) { seen.push(["on", this.tag]); }
+    };
+  }
+  CONFIG.RegionBehavior.dataModels["wodx-test.probe"] = Probe;
+  const scene = await Scene.create({name: "S"});
+  const [r] = await scene.createEmbeddedDocuments("Region", [{name: "Crypt", shapes: [{type: "rectangle", x: 200, y: 0, width: 200, height: 200}]}]);
+  await r.createEmbeddedDocuments("RegionBehavior", [{type: "wodx-test.probe", system: {tag: "p"}}]);
+  assert.equal(r.behaviors.contents[0].system.tag, "p");
+  assert.equal(r.behaviors.contents[0].system.region, r);
+  const [t] = await scene.createEmbeddedDocuments("Token", [{name: "Vasek", x: 0, y: 0}]);
+  await t.move([{x: 200, y: 0}]);
+  await t.move([{x: 0, y: 0}]);
+  await new Promise(res => setTimeout(res, 10));
+  assert.deepEqual(seen, [["on", "p"], ["enter", "p", "Vasek", "Crypt"], ["exit", "p", "Vasek"]]);
+  delete CONFIG.RegionBehavior.dataModels["wodx-test.probe"];
+});
+
+test("teleportToken: a token that walks into the region is sent to a free cell of the destination region", async () => {
+  const scene = await Scene.create({name: "S"});
+  const [a, b] = await scene.createEmbeddedDocuments("Region", [
+    {name: "Gate", shapes: [{type: "rectangle", x: 0, y: 0, width: 100, height: 100}]},
+    {name: "Far side", shapes: [{type: "rectangle", x: 1000, y: 1000, width: 200, height: 100}]}]);
+  await a.createEmbeddedDocuments("RegionBehavior", [{type: "teleportToken", system: {destinations: [b.uuid], choice: false}}]);
+  await b.createEmbeddedDocuments("RegionBehavior", [{type: "teleportToken", system: {destinations: [a.uuid], choice: false}}]);
+  const [t] = await scene.createEmbeddedDocuments("Token", [{name: "T", x: 300, y: 0}]);
+  await t.move([{x: 0, y: 0}]);
+  await new Promise(res => setTimeout(res, 20));
+  assert.ok(t.y === 1000 && (t.x === 1000 || t.x === 1100), `the token is in the far region (${t.x}, ${t.y}), and did not bounce back`);
+});

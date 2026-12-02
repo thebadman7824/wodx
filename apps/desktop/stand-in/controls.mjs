@@ -5,7 +5,8 @@
  * every module add and hide tools, and draws the groups along the top of the bar and the chosen group's visible tools
  * in order. A button tool runs its onChange(event, true) when pressed; a toggle tool flips and runs
  * onChange(event, active); any other tool becomes the group's active tool. Choosing a group brings its map layer
- * forward (the walls group shows the walls and lets the Storyteller draw them). The tokens and walls groups are built;
+ * forward (the walls and regions groups show those and let the Storyteller draw them). The tokens, walls and regions
+ * groups are built;
  * the other map layers' groups come with their parts of the map.
  * Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
@@ -23,6 +24,12 @@ function baseControls() {
         walls: {name: "walls", title: "Draw walls", icon: "fa-solid fa-bars", order: 2},
         doors: {name: "doors", title: "Draw doors", icon: "fa-solid fa-door-open", order: 3},
         windows: {name: "windows", title: "Draw windows (they let sight through)", icon: "fa-solid fa-window-maximize", order: 4}
+      }},
+    regions: {name: "regions", title: "Regions", icon: "fa-solid fa-draw-polygon", order: 4, activeTool: "rectangle", visible: gm, layer: "regions",
+      tools: {
+        select: {name: "select", title: "Pick a region (a double click opens it; Delete takes it away)", icon: "fa-solid fa-expand", order: 1},
+        rectangle: {name: "rectangle", title: "Draw a rectangle region", icon: "fa-regular fa-square", order: 2},
+        ellipse: {name: "ellipse", title: "Draw an ellipse region", icon: "fa-regular fa-circle", order: 3}
       }}
   };
 }
@@ -69,7 +76,7 @@ export function makeControls({hooks}) {
   function layers() {
     const c = globalThis.canvas;
     if ( !c?.layerFor ) return;
-    for ( const name of ["tokens", "walls"] ) {
+    for ( const name of ["tokens", "walls", "regions"] ) {
       const layer = c[name];
       if ( !layer ) continue;
       if ( controls[active]?.layer === name ) layer.activate?.(); else layer.deactivate?.();
