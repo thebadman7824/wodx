@@ -16,6 +16,8 @@ export const runtime = {
   markDirty: () => {},
   flagScopes: () => new Set(["core", "world"]),
   worldCollection: () => null,
+  /** The compendium pack with this collection id ("world.<name>"), or null. */
+  pack: () => null,
   /** True once the world has loaded and its documents have been prepared (before "ready"), as in Foundry. */
   documentsReady: false,
   /** Default system data for a document type (template.json or the type's data model). */
@@ -76,7 +78,7 @@ export class Document {
   static embedded = {};
   static defaults = {};
 
-  constructor(data = {}, {parent = null} = {}) {
+  constructor(data = {}, {parent = null, pack = null} = {}) {
     const Cls = this.constructor;
     const src = deepClone(isPlainObject(data) ? expandObject(data) : {});
     src._id ??= randomID();
@@ -86,6 +88,8 @@ export class Document {
       src.system = mergeObject(deepClone(defaults), isPlainObject(src.system) ? src.system : {}, {inplace: false});
     }
     Object.defineProperty(this, "parent", {value: parent, writable: true, enumerable: false});
+    /** The compendium pack the document is in ("world.<name>"), or null; an embedded document reads its parent's. */
+    Object.defineProperty(this, "_pack", {value: parent ? null : pack, writable: true, enumerable: false});
     Object.defineProperty(this, "_source", {value: src, writable: true, enumerable: false});
     Object.defineProperty(this, "_fields", {value: new Set(), enumerable: false});
     Object.defineProperty(this, "_prepared", {value: {}, writable: true, enumerable: false});
@@ -164,15 +168,20 @@ export class Document {
   }
 
   get id() { return this._source._id; }
+  get pack() { return this.parent ? this.parent.pack : (this._pack ?? null); }
+  get compendium() { return this.pack ? runtime.pack(this.pack) : null; }
+  get inCompendium() { return !!this.pack; }
   get documentName() { return this.constructor.documentName; }
   get collectionName() { return this.constructor.collectionName; }
   get isEmbedded() { return !!this.parent; }
   get uuid() {
-    return this.parent ? `${this.parent.uuid}.${this.documentName}.${this.id}` : `${this.documentName}.${this.id}`;
+    if ( this.parent ) return `${this.parent.uuid}.${this.documentName}.${this.id}`;
+    return this.pack ? `Compendium.${this.pack}.${this.documentName}.${this.id}` : `${this.documentName}.${this.id}`;
   }
   /** The collection this document sits in. */
   get collection() {
     if ( this.parent ) return this.parent.getEmbeddedCollection(this.documentName);
+    if ( this.pack ) return runtime.pack(this.pack);
     return runtime.worldCollection(this.documentName);
   }
   get folder() {
@@ -291,7 +300,7 @@ export class Document {
     return doc;
   }
 
-  static async createDocuments(list = [], {parent = null, keepId = false, ...options} = {}) {
+  static async createDocuments(list = [], {parent = null, keepId = false, pack = null, ...options} = {}) {
     const name = this.documentName;
     const userId = runtime.userId();
     const created = [];
@@ -301,11 +310,11 @@ export class Document {
       if ( !keepId || !data._id ) data._id = randomID();
       const impl = this.implementation;
       const Cls = (impl === this || impl.prototype instanceof this) ? impl : this;
-      const doc = new Cls(data, {parent});
-      const opts = {...options, keepId, parent};
+      const doc = new Cls(data, {parent, pack: parent ? null : pack});
+      const opts = {...options, keepId, parent, pack};
       if ( (await doc._preCreate?.(data, opts, runtime.user())) === false ) continue;
       if ( runtime.hooks.call(`preCreate${name}`, doc, data, opts, userId) === false ) continue;
-      const coll = parent ? parent.getEmbeddedCollection(name) : runtime.worldCollection(name);
+      const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
       if ( !coll ) throw new Error(`There is no collection for ${name} documents`);
       coll.set(doc.id, doc);
       runtime.markDirty(doc);
@@ -321,20 +330,20 @@ export class Document {
   }
 
   async update(changes = {}, options = {}) {
-    const [doc] = await this.constructor.updateDocuments([{...changes, _id: this.id}], {...options, parent: this.parent});
+    const [doc] = await this.constructor.updateDocuments([{...changes, _id: this.id}], {...options, parent: this.parent, pack: this.parent ? null : this.pack});
     return doc;
   }
 
-  static async updateDocuments(updates = [], {parent = null, ...options} = {}) {
+  static async updateDocuments(updates = [], {parent = null, pack = null, ...options} = {}) {
     const name = this.documentName;
     const userId = runtime.userId();
-    const coll = parent ? parent.getEmbeddedCollection(name) : runtime.worldCollection(name);
+    const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
     const done = [];
     const nested = [];
     for ( const raw of updates ) {
       const doc = coll.get(raw._id);
       if ( !doc ) throw new Error(`${name} "${raw._id}" does not exist`);
-      const opts = {diff: true, recursive: true, ...options, parent};
+      const opts = {diff: true, recursive: true, ...options, parent, pack};
       let changes = expandObject(deepClone(raw instanceof Document ? raw.toObject() : raw));
       delete changes._id;
       // Embedded arrays in the update (a whole duplicated actor, say) become updates of those embedded documents
@@ -373,20 +382,20 @@ export class Document {
   }
 
   async delete(options = {}) {
-    const [doc] = await this.constructor.deleteDocuments([this.id], {...options, parent: this.parent});
+    const [doc] = await this.constructor.deleteDocuments([this.id], {...options, parent: this.parent, pack: this.parent ? null : this.pack});
     return doc;
   }
 
-  static async deleteDocuments(ids = [], {parent = null, deleteAll = false, ...options} = {}) {
+  static async deleteDocuments(ids = [], {parent = null, deleteAll = false, pack = null, ...options} = {}) {
     const name = this.documentName;
     const userId = runtime.userId();
-    const coll = parent ? parent.getEmbeddedCollection(name) : runtime.worldCollection(name);
+    const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
     if ( deleteAll ) ids = [...coll.keys()];
     const done = [];
     for ( const id of ids ) {
       const doc = coll.get(id);
       if ( !doc ) continue;
-      const opts = {...options, parent};
+      const opts = {...options, parent, pack};
       if ( (await doc._preDelete?.(opts, runtime.user())) === false ) continue;
       if ( runtime.hooks.call(`preDelete${name}`, doc, opts, userId) === false ) continue;
       coll.delete(id);
@@ -405,6 +414,16 @@ export class Document {
 
   static get implementation() { return globalThis.CONFIG?.[this.documentName]?.documentClass ?? this; }
   static get collection() { return runtime.worldCollection(this.documentName); }
+}
+
+/** Where top-level documents of a kind live: a compendium pack when options.pack names one, else the world. */
+function topCollection(name, pack) {
+  if ( !pack ) return runtime.worldCollection(name);
+  const p = runtime.pack(pack);
+  if ( !p ) throw new Error(`There is no compendium pack "${pack}"`);
+  if ( p.documentName !== name ) throw new Error(`The compendium pack "${pack}" holds ${p.documentName} documents, not ${name}`);
+  if ( p.locked ) throw new Error(`The compendium pack "${pack}" is locked`);
+  return p;
 }
 
 /** After a change: prepare the top document again (which prepares its embedded documents), as Foundry does. */
@@ -451,7 +470,7 @@ export const Scene = define("Scene", {collection: "scenes", defaults: {active: f
     Wall: "walls", MeasuredTemplate: "templates", Region: "regions"}});
 for ( const t of ["Token", "Tile", "Drawing", "Note", "AmbientLight", "AmbientSound", "Wall", "MeasuredTemplate", "Region"] ) define(t);
 export const Folder = define("Folder", {collection: "folders", defaults: {folder: null, sorting: "a"}});
-export const ChatMessage = define("ChatMessage", {collection: "messages", defaults: {content: "", whisper: [], speaker: {}}});
+export const ChatMessage = define("ChatMessage", {collection: "messages", defaults: {content: "", whisper: [], speaker: {}, rolls: []}});
 export const Combat = define("Combat", {collection: "combats", embedded: {Combatant: "combatants"}, defaults: {active: false, round: 0, turn: 0}});
 export const Combatant = define("Combatant");
 export const RollTable = define("RollTable", {collection: "tables", embedded: {TableResult: "results"}, defaults: {folder: null}});
@@ -559,10 +578,21 @@ ChatMessage.getWhisperRecipients = function(name) {
 
 /* UUIDs */
 export function fromUuidSync(uuid) {
-  if ( typeof uuid !== "string" || !uuid || uuid.startsWith("Compendium.") ) return null;
-  const parts = uuid.split(".");
-  if ( parts.length < 2 || parts.length % 2 ) return null;
-  let doc = runtime.worldCollection(parts[0])?.get(parts[1]) ?? null;
+  if ( typeof uuid !== "string" || !uuid ) return null;
+  let parts = uuid.split(".");
+  let doc;
+  if ( parts[0] === "Compendium" ) {
+    // Compendium.<package>.<pack>.<Type>.<id>[...], or the older Compendium.<package>.<pack>.<id>
+    const pack = runtime.pack(`${parts[1]}.${parts[2]}`);
+    if ( !pack ) return null;
+    const rest = parts.slice(3);
+    const id = rest.length % 2 ? rest[0] : rest[1];
+    doc = pack.get(id) ?? null;
+    parts = rest.length % 2 ? ["", "", ...rest.slice(1)] : rest;
+  } else {
+    if ( parts.length < 2 || parts.length % 2 ) return null;
+    doc = runtime.worldCollection(parts[0])?.get(parts[1]) ?? null;
+  }
   for ( let i = 2; doc && i < parts.length; i += 2 ) {
     try { doc = doc.getEmbeddedDocument(parts[i], parts[i + 1]) ?? null; }
     catch { doc = null; }

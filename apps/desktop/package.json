@@ -10,7 +10,8 @@
     "test:stand-in": "node --test \"stand-in/test/*.test.mjs\"",
     "test:trial": "node test/trial.spec.mjs",
     "test:phase2": "node test/phase2.spec.mjs",
-    "test:phase3": "node test/phase3.spec.mjs"
+    "test:phase3": "node test/phase3.spec.mjs",
+    "test:phase4": "node test/phase4.spec.mjs"
   },
   "devDependencies": {
     "electron": "44.10.0",

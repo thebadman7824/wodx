@@ -42,6 +42,9 @@ const snapshot = page => page.evaluate(async () => {
 const started = Date.now();
 rmSync(WORLD, {recursive: true, force: true});
 mkdirSync(WORLD, {recursive: true});
+// The trial runs WoDX Rules and WoDX Chronicle only (with every module on, some settings record the time of each start)
+writeFileSync(join(WORLD, "world.json"), JSON.stringify({id: "wodx-desktop", title: "WoDX desktop", flags: {wodx: {phase: 2}},
+  activeModules: ["wodx-rules", "wodx-chronicle"]}));
 const errors = [];
 const result = {label, world: WORLD};
 

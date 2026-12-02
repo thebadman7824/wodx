@@ -44,6 +44,9 @@ const readVampire = page => page.evaluate(() => {
 const started = Date.now();
 rmSync(WORLD, {recursive: true, force: true});
 mkdirSync(WORLD, {recursive: true});
+// This phase's checks run on the system with WoDX Rules and WoDX Chronicle only; phase4.spec runs every module
+writeFileSync(join(WORLD, "world.json"), JSON.stringify({id: "wodx-desktop", title: "WoDX desktop", flags: {wodx: {phase: 2}},
+  activeModules: ["wodx-rules", "wodx-chronicle"]}));
 const errors = [];
 const result = {label, world: WORLD};
 

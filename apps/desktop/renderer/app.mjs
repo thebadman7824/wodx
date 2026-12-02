@@ -5,12 +5,14 @@
  * each opening on its own sheet.
  */
 import {installStandIn} from "/stand-in/index.mjs";
+import {loadOrder} from "/stand-in/modules.mjs";
 
 const $ = id => document.getElementById(id);
 const status = text => { $("status").textContent = text; };
 
-/** The modules this build runs. The others join one at a time in phase 4. */
-const ACTIVE = new Set(["wodx-rules", "wodx-chronicle"]);
+/* Which modules run: a world may list them in world.json ("activeModules"), as a Foundry world does; with no list, every
+   WoDX module runs. */
+
 
 /* Which Foundry names the modules touch while they load (read through these watchers) */
 const touched = new Set();
@@ -88,9 +90,10 @@ async function newVampire(name = "New vampire") {
 async function start() {
   const raw = {load: () => window.wodxWorld.load(), save: files => window.wodxWorld.save(files)};
   const {files} = await raw.load();
+  // A world is new until its settings are first saved; a world.json written beforehand (a test, say) keeps its choices
+  const isNew = !files["settings.json"];
   let world = files["world.json"];
-  const isNew = !world;
-  if ( isNew ) {
+  if ( !world ) {
     world = {id: "wodx-desktop", title: "WoDX desktop", flags: {wodx: {phase: 2}}};
     await raw.save({"world.json": world});
   }
@@ -98,15 +101,15 @@ async function start() {
   const sys = await fetchJson("/systems/worldofdarkness/system.json");
   const systemTemplate = await fetchJson("/systems/worldofdarkness/template.json");
   const ids = await fetchJson("/modules/");
-  const modules = [];
-  const manifests = [];
+  const all = [];
   for ( const id of ids ) {
     const res = await fetch(`/modules/${id}/module.json`);
-    if ( !res.ok ) continue;
-    const m = await res.json();
-    modules.push({id: m.id, title: m.title, version: m.version, flags: m.flags, active: ACTIVE.has(m.id)});
-    if ( ACTIVE.has(m.id) ) manifests.push(m);
+    if ( res.ok ) all.push(await res.json());
   }
+  const {order: manifests, missing} = loadOrder(all, world.activeModules ?? all.map(m => m.id));
+  if ( missing.length ) console.warn(`WoDX | modules not found, left out: ${missing.join(", ")}`);
+  const active = new Set(manifests.map(m => m.id));
+  const modules = all.map(m => ({id: m.id, title: m.title, version: m.version, flags: m.flags, documentTypes: m.documentTypes, active: active.has(m.id)}));
 
   // Language files: the system's, then each active module's (English)
   const languages = [];
@@ -138,8 +141,16 @@ async function start() {
   await import("/systems/worldofdarkness/wod.js");
 
   status("Loading WoDX modules...");
-  for ( const f of ["core/calendar-math.mjs", "core/calendar.mjs", "core/terms.mjs"] ) await import(`/modules/wodx-rules/${f}`);
-  await import("/modules/wodx-chronicle/scripts/main.mjs");
+  if ( active.has("wodx-rules") ) {
+    for ( const f of ["core/calendar-math.mjs", "core/calendar.mjs", "core/terms.mjs"] ) await import(`/modules/wodx-rules/${f}`);
+  }
+  // Each module's scripts, in load order (a module after those it requires), as Foundry loads esmodules
+  for ( const m of manifests ) {
+    for ( const f of m.esmodules ?? [] ) {
+      try { await import(`/modules/${m.id}/${f}`); }
+      catch (err) { console.error(`WoDX | module ${m.id} failed to load ${f}`, err); }
+    }
+  }
 
   await Hooks.callAllAsync("init");
   game.time.initializeCalendar();
@@ -163,6 +174,7 @@ async function start() {
   showDate();
   showActors();
   await ui.chat?.render();
+  ui.controls.render({reset: true});
   $("advance").disabled = false;
   $("advance").addEventListener("click", async () => {
     $("advance").disabled = true;
@@ -189,6 +201,7 @@ async function start() {
     stubs: () => [...game.wodxStandIn.stubs],
     touched: () => [...touched].sort(),
     chronicleApi: () => !!game.modules.get("wodx-chronicle")?.api,
+    activeModules: () => manifests.map(m => m.id),
     newVampire
   };
 }
