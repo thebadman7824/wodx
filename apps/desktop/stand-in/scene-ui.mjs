@@ -140,6 +140,9 @@ export class AmbientLightConfig extends DocumentSheetV2 {
 /** The scene bar along the top of the page. */
 export function makeNav() {
   let element = null;
+  const KEY = "wodx.sceneBarCollapsed";
+  let collapsed = false;
+  try { collapsed = globalThis.localStorage?.getItem(KEY) === "1"; } catch { /* no saved choice */ }
   const api = {
     rendered: false,
     get element() { return element; },
@@ -151,6 +154,13 @@ export function makeNav() {
         element.setAttribute("aria-label", "Scenes");
         document.body.append(element);
         element.addEventListener("click", onClick);
+        // The mouse wheel scrolls the row of scenes sideways
+        element.addEventListener("wheel", ev => {
+          const list = ev.target.closest(".scene-list");
+          if ( !list || !ev.deltaY || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ) return;
+          ev.preventDefault();
+          list.scrollLeft += ev.deltaY;
+        }, {passive: false});
         element.addEventListener("contextmenu", ev => {
           const li = ev.target.closest("[data-scene-id]");
           if ( !li || !game.user.isGM ) return;
@@ -160,10 +170,15 @@ export function makeNav() {
       }
       const scenes = game.scenes.filter(s => s._source.navigation !== false).sort((a, b) => (a._source.navOrder ?? 0) - (b._source.navOrder ?? 0) || a.name.localeCompare(b.name));
       const viewed = globalThis.canvas?.scene;
-      element.innerHTML = `<ol class="scene-list">${scenes.map(s => `<li class="scene${s === viewed ? " view" : ""}${s.active ? " active" : ""}" data-scene-id="${s.id}" title="${s === viewed ? "On screen" : "Show this scene"}">${s.active ? '<i class="fa-solid fa-star" aria-label="active"></i> ' : ""}${escapeHTML(s._source.navName || s.name)}</li>`).join("")}</ol>
+      // One row that scrolls sideways, so a world with many scenes never covers the map; it folds away to the scene on screen
+      element.classList.toggle("collapsed", collapsed);
+      element.innerHTML = `<button type="button" class="scene-toggle" title="${collapsed ? "Show the scenes" : "Fold the scenes away"}" aria-expanded="${!collapsed}"><i class="fa-solid fa-chevron-${collapsed ? "right" : "left"}"></i> Scenes (${scenes.length})</button>
+        ${collapsed && viewed ? `<span class="scene-current">${escapeHTML(viewed._source.navName || viewed.name)}</span>` : ""}
+        <ol class="scene-list">${scenes.map(s => `<li class="scene${s === viewed ? " view" : ""}${s.active ? " active" : ""}" data-scene-id="${s.id}" title="${s === viewed ? "On screen" : "Show this scene"}">${s.active ? '<i class="fa-solid fa-star" aria-label="active"></i> ' : ""}${escapeHTML(s._source.navName || s.name)}</li>`).join("")}</ol>
         ${game.user.isGM ? `<button type="button" class="scene-new" title="A new scene"><i class="fa-solid fa-plus"></i> Scene</button>` : ""}
         ${viewed && game.user.isGM ? `<button type="button" class="scene-config" title="This scene's settings"><i class="fa-solid fa-gear"></i></button>` : ""}
         ${viewed && game.user.isGM && !viewed.active ? `<button type="button" class="scene-activate" title="Make this the scene the players see"><i class="fa-solid fa-star"></i></button>` : ""}`;
+      element.querySelector(".scene.view")?.scrollIntoView?.({block: "nearest", inline: "nearest"});
       api.rendered = true;
       globalThis.Hooks.callAll("renderSceneNavigation", api, element, {});
       return api;
@@ -172,6 +187,11 @@ export function makeNav() {
   async function onClick(ev) {
     const li = ev.target.closest("[data-scene-id]");
     if ( li ) return game.scenes.get(li.dataset.sceneId)?.view();
+    if ( ev.target.closest(".scene-toggle") ) {
+      collapsed = !collapsed;
+      try { globalThis.localStorage?.setItem(KEY, collapsed ? "1" : "0"); } catch { /* kept for this run only */ }
+      return api.render();
+    }
     if ( ev.target.closest(".scene-new") ) {
       const s = await Scene.create({name: `Scene ${game.scenes.size + 1}`});
       return s?.sheet?.render(true);

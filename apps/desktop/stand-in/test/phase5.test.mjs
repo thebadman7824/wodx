@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import {test, beforeEach} from "node:test";
 import {installStandIn, memoryStore} from "../index.mjs";
 import {makeGrid, GRID_TYPES} from "../grid.mjs";
-import {sceneDimensions} from "../scene-docs.mjs";
+import {sceneDimensions, mapPicture} from "../scene-docs.mjs";
 
 const TEMPLATE = {Actor: {types: ["Vampire"], Vampire: {health: {value: 7}, attributes: {strength: {value: 1}}}}};
 let store;
@@ -248,4 +248,13 @@ test("lighting: a light's area stops at walls and its radius; bright and dim par
     assert.equal(L.testVisibility({x: 300, y: 500}), true, "without token vision everything shows");
     assert.equal(CONFIG.Canvas.polygonBackends.sight.create({x: 300, y: 500}, {type: "sight", walls: scene.walls.contents}).contains(650, 500), false);
   } finally { globalThis.canvas.dimensions = was; }
+});
+
+test("mapPicture: the scene's own background, else its initial level's, else its lowest level's", () => {
+  assert.equal(mapPicture({background: {src: "a.webp"}, levels: [{_id: "L1", background: {src: "b.webp"}}]}), "a.webp");
+  const levels = [{_id: "up", elevation: {bottom: 10}, background: {src: "upper.webp"}}, {_id: "defaultLevel0000", elevation: {bottom: 0}, background: {src: "ferry.webp"}}];
+  assert.equal(mapPicture({background: {src: null}, levels}), "ferry.webp", "the lowest level");
+  assert.equal(mapPicture({background: {}, levels, initialLevel: "up"}), "upper.webp", "the initial level");
+  assert.equal(mapPicture({levels: [{_id: "x", background: {src: ""}}, {_id: "y", elevation: {bottom: 5}, background: {src: "y.webp"}}]}), "y.webp", "a level with a picture");
+  assert.equal(mapPicture({}), null);
 });
