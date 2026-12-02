@@ -10,7 +10,7 @@
  *   /worlds/<id>/...              -> the world folder (files modules keep beside the world, as in Foundry's user data)
  *   /wodx-assets/...              -> the art folder (WODX_ASSETS_DIR, or "wodx-assets" in the app's user-data folder);
  *                                    the art is kept on the PCs, never in the repository
- *   /vendor/handlebars.js, /vendor/jquery.js -> the npm packages' browser builds
+ *   /vendor/handlebars.js, /vendor/jquery.js, /vendor/pixi.js -> the npm packages' browser builds
  *   /vendor/fontawesome/...       -> the Font Awesome Free package (icons CC BY 4.0, fonts SIL OFL 1.1, code MIT)
  * The world is a folder of JSON files (WODX_WORLD_DIR, or "world" in the app's user-data folder).
  */
@@ -25,10 +25,11 @@ const ROOTS = {
   standIn: path.join(__dirname, "stand-in"),
   renderer: path.join(__dirname, "renderer")
 };
-/** Third-party browser libraries the page loads (both MIT licensed), by the name the page asks for. */
+/** Third-party browser libraries the page loads (all MIT licensed), by the name the page asks for. */
 const VENDOR = {
   "handlebars.js": require.resolve("handlebars/dist/handlebars.min.js"),
-  "jquery.js": require.resolve("jquery/dist/jquery.min.js")
+  "jquery.js": require.resolve("jquery/dist/jquery.min.js"),
+  "pixi.js": path.join(__dirname, "node_modules", "pixi.js", "dist", "pixi.min.js")
 };
 const FONTAWESOME = path.dirname(require.resolve("@fortawesome/fontawesome-free/package.json"));
 const PLACEHOLDER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#2a221c"/><circle cx="32" cy="32" r="14" fill="none" stroke="#a69a88" stroke-width="4"/></svg>';
@@ -37,6 +38,10 @@ const ORIGIN = `${SCHEME}://app`;
 const MIME = {".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".html": "text/html",
   ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
   ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".txt": "text/plain", ".md": "text/plain"};
+
+// The map is drawn with WebGL. A PC whose graphics card Chromium will not use (or a test run with no screen) draws it
+// in software instead, rather than showing no map at all.
+app.commandLine.appendSwitch("enable-unsafe-swiftshader");
 
 protocol.registerSchemesAsPrivileged([{scheme: SCHEME, privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true}}]);
 

@@ -82,7 +82,11 @@ export class Document {
     const Cls = this.constructor;
     const src = deepClone(isPlainObject(data) ? expandObject(data) : {});
     src._id ??= randomID();
-    for ( const [k, v] of Object.entries(Cls.defaults) ) if ( !(k in src) ) src[k] = deepClone(v);
+    for ( const [k, v] of Object.entries(Cls.defaults) ) {
+      if ( !(k in src) ) src[k] = deepClone(v);
+      // A default that is an object fills in the keys the data leaves out (a token's texture, a scene's grid)
+      else if ( isPlainObject(v) && isPlainObject(src[k]) && Object.keys(v).length ) src[k] = mergeObject(deepClone(v), src[k], {inplace: false});
+    }
     if ( Cls.hasTypeData && src.type !== undefined ) {
       const defaults = runtime.systemDefaults(Cls.documentName, src.type) ?? {};
       src.system = mergeObject(deepClone(defaults), isPlainObject(src.system) ? src.system : {}, {inplace: false});
@@ -468,7 +472,9 @@ export const JournalEntryPage = define("JournalEntryPage", {defaults: {type: "te
 export const Scene = define("Scene", {collection: "scenes", defaults: {active: false, folder: null},
   embedded: {Token: "tokens", Tile: "tiles", Drawing: "drawings", Note: "notes", AmbientLight: "lights", AmbientSound: "sounds",
     Wall: "walls", MeasuredTemplate: "templates", Region: "regions"}});
-for ( const t of ["Token", "Tile", "Drawing", "Note", "AmbientLight", "AmbientSound", "Wall", "MeasuredTemplate", "Region"] ) define(t);
+for ( const t of ["Token", "Tile", "Drawing", "Note", "AmbientLight", "AmbientSound", "Wall", "MeasuredTemplate"] ) define(t);
+export const Region = define("Region", {embedded: {RegionBehavior: "behaviors"}});
+export const RegionBehavior = define("RegionBehavior", {defaults: {name: "", disabled: false, system: {}}, hasTypeData: true});
 export const Folder = define("Folder", {collection: "folders", defaults: {folder: null, sorting: "a"}});
 export const ChatMessage = define("ChatMessage", {collection: "messages", defaults: {content: "", whisper: [], speaker: {}, rolls: []}});
 export const Combat = define("Combat", {collection: "combats", embedded: {Combatant: "combatants"}, defaults: {active: false, round: 0, turn: 0}});
@@ -498,17 +504,23 @@ Object.defineProperties(User.prototype, {
 });
 User.prototype.hasRole = function(role) { const r = typeof role === "number" ? role : globalThis.CONST?.USER_ROLES?.[role] ?? 4; return (this._source.role ?? 0) >= r; };
 User.prototype.can = function() { return this.isGM; };
+/** The tokens the user has targeted (Foundry's UserTargets: a Set of Token objects with their ids). */
+Object.defineProperty(User.prototype, "targets", {configurable: true, get() {
+  if ( !this._targets ) {
+    const set = new Set();
+    Object.defineProperty(set, "ids", {get: () => [...set].map(t => t.id)});
+    Object.defineProperty(this, "_targets", {value: set, enumerable: false});
+  }
+  return this._targets;
+}});
 User.prototype.hasPermission = function() { return this.isGM; };
-Object.defineProperties(Scene.prototype, {
-  isView: {get() { return false; }}
-});
 Object.defineProperties(Combat.prototype, {
   started: {get() { return (this._source.round ?? 0) > 0; }},
   combatant: {get() { return this.combatants.contents[this._source.turn ?? 0] ?? null; }}
 });
 Object.defineProperties(Actor.prototype, {
-  isToken: {get() { return false; }},
-  token: {get() { return null; }}
+  isToken: {configurable: true, get() { return false; }},
+  token: {configurable: true, get() { return null; }}
 });
 Actor.prototype.getActiveTokens = function() { return []; };
 Actor.prototype.getRollData = function() { return toPlain(this.system ?? {}); };

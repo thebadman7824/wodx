@@ -20,6 +20,12 @@ import {makeNotifications} from "./notifications.mjs";
 import {CompendiumCollection, installPacks} from "./packs.mjs";
 import {makeControls} from "./controls.mjs";
 import {JournalEntrySheet, JournalEntryPageSheet} from "./journal.mjs";
+import {addSceneCollectionAccessors} from "./scene-docs.mjs";
+import * as canvasParts from "./canvas.mjs";
+import {makeGrid, BaseGrid, SquareGrid, GridlessGrid, GRID_TYPES, GRID_DIAGONALS} from "./grid.mjs";
+import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, AmbientLightConfig, makeNav} from "./scene-ui.mjs";
+import * as lighting from "./lighting.mjs";
+import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs";
 
 const {deepClone} = utils;
 
@@ -85,21 +91,22 @@ const CONST = Object.freeze({
     REGION_BOUNDARY: "regionBoundary", TOKEN_ENTER: "tokenEnter", TOKEN_EXIT: "tokenExit", TOKEN_MOVE_IN: "tokenMoveIn",
     TOKEN_MOVE_OUT: "tokenMoveOut", TOKEN_MOVE_WITHIN: "tokenMoveWithin", TOKEN_ANIMATE_IN: "tokenAnimateIn",
     TOKEN_ANIMATE_OUT: "tokenAnimateOut", TOKEN_TURN_START: "tokenTurnStart", TOKEN_TURN_END: "tokenTurnEnd",
-    TOKEN_ROUND_START: "tokenRoundStart", TOKEN_ROUND_END: "tokenRoundEnd"})
+    TOKEN_ROUND_START: "tokenRoundStart", TOKEN_ROUND_END: "tokenRoundEnd"}),
+  GRID_TYPES,
+  GRID_DIAGONALS,
+  GRID_SNAPPING_MODES: BaseGrid.SNAPPING_MODES,
+  TOKEN_DISPLAY_MODES: Object.freeze({NONE: 0, CONTROL: 10, OWNER_HOVER: 20, HOVER: 30, OWNER: 40, ALWAYS: 50}),
+  WALL_SENSE_TYPES: Object.freeze({NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40}),
+  WALL_MOVEMENT_TYPES: Object.freeze({NONE: 0, NORMAL: 20}),
+  WALL_DOOR_TYPES: Object.freeze({NONE: 0, DOOR: 1, SECRET: 2}),
+  WALL_DOOR_STATES: Object.freeze({CLOSED: 0, OPEN: 1, LOCKED: 2}),
+  WALL_DIRECTIONS: Object.freeze({BOTH: 0, LEFT: 1, RIGHT: 2}),
+  EDGE_SENSE_TYPES: Object.freeze({NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40}),
+  REGION_VISIBILITY: Object.freeze({LAYER: 0, GAMEMASTER: 1, ALWAYS: 2}),
+  ACTIVE_EFFECT_SHOW_ICON: Object.freeze({NONE: 0, CONDITIONAL: 1, ALWAYS: 2}),
+  ACTIVE_EFFECT_MODES: Object.freeze({CUSTOM: 0, MULTIPLY: 1, ADD: 2, DOWNGRADE: 3, UPGRADE: 4, OVERRIDE: 5}),
+  PLAYLIST_MODES: Object.freeze({DISABLED: -1, SEQUENTIAL: 0, SHUFFLE: 1, SIMULTANEOUS: 2})
 });
-
-/**
- * The base of a region behaviour's system data, as Foundry documents it: a TypeDataModel with an events table and the
- * region and scene it sits in. Regions belong to the map, which the desktop app does not have yet, so behaviours can be
- * registered and built but no event reaches them.
- */
-class RegionBehaviorType extends data.TypeDataModel {
-  static events = {};
-  get behavior() { return this.parent ?? null; }
-  get region() { return this.parent?.parent ?? null; }
-  get scene() { return this.parent?.parent?.parent ?? null; }
-  async _handleRegionEvent(event) {}
-}
 
 const COLLECTIONS = {Actor: "actors", Item: "items", JournalEntry: "journal", Scene: "scenes", Folder: "folders",
   ChatMessage: "messages", Combat: "combats", RollTable: "tables", Macro: "macros", Playlist: "playlists", Cards: "cards", User: "users"};
@@ -186,11 +193,17 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     Dice: {rolls: [dice.Roll], terms: {d: dice.Die}, randomUniform: dice.randomUniform},
     ui: {},
     RegionBehavior: {dataModels: {}, typeLabels: {}, typeHints: {}, typeIcons: {}},
-    Canvas: {polygonBackends: {}}
+    Canvas: {polygonBackends: {...canvasParts.polygonBackends}, doorControlClass: canvasParts.DoorControl}
   };
   for ( const [name, cls] of Object.entries(records.documentClasses) ) {
     CONFIG[name] = {...(CONFIG[name] ?? {}), documentClass: cls, collection: worldColls[name] ? records.WorldCollection : records.EmbeddedCollection,
       dataModels: {}, typeLabels: {}, sheetClasses: {}};
+  }
+  // The core region behaviours (teleportToken); the modules add theirs in init
+  for ( const [type, Model] of Object.entries(makeCoreBehaviors()) ) {
+    CONFIG.RegionBehavior.dataModels[type] = Model;
+    CONFIG.RegionBehavior.typeLabels[type] = "Teleport token";
+    CONFIG.RegionBehavior.typeIcons[type] = "fa-solid fa-person-walking-arrow-right";
   }
   g.CONFIG = CONFIG;
   g.CONST = CONST;
@@ -220,11 +233,28 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       api: {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog, DocumentSheet: apps.DocumentSheet},
       sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
     },
-    nue: {Tour: stubs.Tour}
+    nue: {Tour: stubs.Tour},
+    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall, AmbientLight: canvasParts.AmbientLight},
+      sources: {PointLightSource: lighting.PointLightSource, PointDarknessSource: lighting.PointDarknessSource, PointVisionSource: lighting.PointVisionSource,
+        GlobalLightSource: lighting.GlobalLightSource},
+      containers: {DoorControl: canvasParts.DoorControl},
+      TextureLoader: canvasParts.TextureLoader, loadTexture: canvasParts.loadTexture},
+    grid: {BaseGrid, SquareGrid, GridlessGrid}
   };
   for ( const [name, cls] of Object.entries(records.documentClasses) ) g[name] = cls;
   g.TokenDocument = records.documentClasses.Token;
   g.TileDocument = records.documentClasses.Tile;
+  g.SceneDocument = records.documentClasses.Scene;
+  // As in Foundry, the bare names Token, Tile and Note are the objects on the map; their documents are TokenDocument...
+  g.Token = canvasParts.Token;
+  g.Tile = canvasParts.Tile;
+  g.Note = canvasParts.Note;
+  g.TextureLoader = canvasParts.TextureLoader;
+  g.loadTexture = canvasParts.loadTexture;
+  CONFIG.Token.objectClass = canvasParts.Token;
+  CONFIG.Tile.objectClass = canvasParts.Tile;
+  CONFIG.Note.objectClass = canvasParts.Note;
+  if ( CONFIG.AmbientLight ) CONFIG.AmbientLight.objectClass = canvasParts.AmbientLight;
   g.Collection = records.Collection;
   g.CompendiumCollection = CompendiumCollection;
   g.fromUuid = records.fromUuid;
@@ -250,7 +280,18 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   // The core sheets: what a journal entry opens on unless a module registers its own
   apps.DocumentSheetConfig.registerSheet("JournalEntry", "core", JournalEntrySheet, {label: "Journal entry"});
   apps.DocumentSheetConfig.registerSheet("JournalEntryPage", "core", JournalEntryPageSheet, {label: "Journal page"});
-  g.canvas = stubs.canvas;
+  // The map: a scene is drawn when it is viewed (scene.view()), and redrawn as its documents change
+  const canvas = new canvasParts.Canvas();
+  canvasParts.wireCanvas(canvas, Hooks);
+  wireRegions(Hooks);
+  g.canvas = canvas;
+  g.ui.nav = makeNav();
+  for ( const h of ["createScene", "updateScene", "deleteScene"] ) Hooks.on(h, () => g.ui.nav.render());
+  apps.DocumentSheetConfig.registerSheet("Scene", "core", SceneConfig, {label: "Scene settings"});
+  apps.DocumentSheetConfig.registerSheet("Token", "core", TokenConfig, {label: "Token settings"});
+  apps.DocumentSheetConfig.registerSheet("Region", "core", RegionConfig, {label: "Region settings"});
+  apps.DocumentSheetConfig.registerSheet("RegionBehavior", "core", RegionBehaviorConfig, {label: "Behaviour settings"});
+  apps.DocumentSheetConfig.registerSheet("AmbientLight", "core", AmbientLightConfig, {label: "Light settings"});
   g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
 
   /* Settings */
@@ -381,6 +422,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     for ( const d of files[`${coll}.json`] ?? [] ) worldColls[doc].set(d._id, new Cls(d));
   }
   g.game = game;
+  addSceneCollectionAccessors(game.scenes);
 
   /* The world's compendium packs */
   packFiles = installPacks({files, packs: game.packs, markDirty: markDirtyName, hooks: Hooks});

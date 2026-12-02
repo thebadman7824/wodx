@@ -1,8 +1,7 @@
 /**
  * The parts of Foundry the stand-in does not build yet: they exist so the WoDX code that names them loads, and they
  * do nothing (or say in the console that they did nothing). Every name supplied here is listed so the app can
- * report what is still stubbed. Windows, dice and chat are real now (apps.mjs, dice.mjs, chat.mjs); the map
- * (canvas) is phase 5.
+ * report what is still stubbed. Windows, dice, chat and the map are real now (apps.mjs, dice.mjs, chat.mjs, canvas.mjs).
  */
 export function makeStubs({ApplicationV2}) {
   const names = [];
@@ -33,12 +32,10 @@ export function makeStubs({ApplicationV2}) {
       try { return JSON.parse(event?.dataTransfer?.getData("text/plain") || "{}"); } catch { return {}; }
     }
   });
-  const canvas = stub("canvas", {ready: false, scene: null, tokens: {placeables: [], controlled: []}, tiles: {placeables: []},
-    ping() {}, animatePan() {}});
   const uiParts = {};
-  for ( const k of ["sidebar", "settings", "players", "hotbar", "nav", "combat", "actors", "items"] ) {
+  for ( const k of ["sidebar", "settings", "players", "hotbar", "combat", "actors", "items"] ) {
     uiParts[k] = stub(`ui.${k}`, {render() {}, rendered: false, element: null});
   }
 
-  return {names, FilePicker, SettingsConfig, Tour, tours, TextEditor, canvas, ui: uiParts};
+  return {names, FilePicker, SettingsConfig, Tour, tours, TextEditor, ui: uiParts};
 }
