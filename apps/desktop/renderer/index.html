@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' wodx:; script-src 'self' wodx: 'unsafe-eval'; style-src 'self' wodx: 'unsafe-inline'; img-src 'self' wodx: data: blob:; connect-src 'self' wodx:; font-src 'self' wodx:">
+  <title>WoDX</title>
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+  <main>
+    <h1>WoDX</h1>
+    <p class="status" id="status">Loading the chronicle...</p>
+    <section class="clock" aria-live="polite">
+      <p class="date" id="date"></p>
+      <p class="stamp" id="stamp"></p>
+    </section>
+    <button id="advance" type="button" disabled>Advance 1 hour</button>
+    <section class="cast">
+      <h2>Characters</h2>
+      <ul id="actors"></ul>
+      <button id="new-vampire" type="button" disabled>New Dark Ages vampire</button>
+    </section>
+  </main>
+  <script src="/vendor/jquery.js"></script>
+  <script src="/vendor/handlebars.js"></script>
+  <script type="module" src="/app/app.mjs"></script>
+</body>
+</html>

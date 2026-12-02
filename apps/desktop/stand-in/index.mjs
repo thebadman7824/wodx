@@ -1,0 +1,345 @@
+/**
+ * The WoDX stand-in for the Foundry client globals the WoDX modules use: Hooks, game (settings, modules, user,
+ * socket, time, world collections), ui.notifications, CONFIG, CONST, foundry.utils, the records engine and empty
+ * application classes. Written for WoDX from Foundry's documented API; no Foundry source was used.
+ *
+ * installStandIn({store, world, modules}) builds everything on globalThis and reads the saved world from `store`
+ * (load() -> {files: {"<name>.json": data}}, save(files)). Calling it again starts afresh from the store.
+ */
+import * as utils from "./utils.mjs";
+import * as records from "./records.mjs";
+import {makeStubs} from "./stubs.mjs";
+import {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG} from "./calendar.mjs";
+import * as data from "./data.mjs";
+import * as dice from "./dice.mjs";
+import * as apps from "./apps.mjs";
+import {makeI18n} from "./i18n.mjs";
+import {renderTemplate, loadTemplates, getTemplate, registerFoundryHelpers} from "./templates.mjs";
+import {installChat} from "./chat.mjs";
+import {makeNotifications} from "./notifications.mjs";
+
+const {deepClone} = utils;
+
+/** A store that keeps the world in memory (tests). */
+export function memoryStore(initial = {}) {
+  let files = deepClone(initial);
+  return {
+    async load() { return {files: deepClone(files)}; },
+    async save(changed) { files = {...files, ...deepClone(changed)}; },
+    get files() { return files; }
+  };
+}
+
+/** Hooks: on, once, off, call (stops at false), callAll (runs every hook). */
+function makeHooks() {
+  const events = new Map();
+  let nextId = 1;
+  const listFor = name => { if ( !events.has(name) ) events.set(name, []); return events.get(name); };
+  const run = (h, name, args) => {
+    if ( h.once ) Hooks.off(name, h.id);
+    try { return h.fn(...args); }
+    catch (err) { console.error(`Error thrown in hooked function for hook "${name}"`, err); return undefined; }
+  };
+  const Hooks = {
+    get events() { return Object.fromEntries(events); },
+    on(name, fn, {once = false} = {}) { const id = nextId++; listFor(name).push({id, fn, once}); return id; },
+    once(name, fn) { return Hooks.on(name, fn, {once: true}); },
+    off(name, fnOrId) {
+      const list = events.get(name);
+      if ( !list ) return;
+      const i = list.findIndex(h => (typeof fnOrId === "number" ? h.id === fnOrId : h.fn === fnOrId));
+      if ( i >= 0 ) list.splice(i, 1);
+    },
+    call(name, ...args) {
+      for ( const h of [...(events.get(name) ?? [])] ) if ( run(h, name, args) === false ) return false;
+      return true;
+    },
+    callAll(name, ...args) {
+      for ( const h of [...(events.get(name) ?? [])] ) run(h, name, args);
+      return true;
+    },
+    /** Stand-in only: run every hook and wait for the async ones (used to start the app). */
+    async callAllAsync(name, ...args) {
+      const results = [...(events.get(name) ?? [])].map(h => run(h, name, args));
+      const settled = await Promise.allSettled(results.map(r => Promise.resolve(r)));
+      for ( const s of settled ) if ( s.status === "rejected" ) console.error(`Error thrown in hooked function for hook "${name}"`, s.reason);
+      return true;
+    },
+    onError(location, err) { console.error(location, err); }
+  };
+  return Hooks;
+}
+
+const CONST = Object.freeze({
+  DOCUMENT_OWNERSHIP_LEVELS: Object.freeze({INHERIT: -1, NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3}),
+  USER_ROLES: Object.freeze({NONE: 0, PLAYER: 1, TRUSTED: 2, ASSISTANT: 3, GAMEMASTER: 4}),
+  TEXT_ANCHOR_POINTS: Object.freeze({CENTER: 0, BOTTOM: 1, TOP: 2, LEFT: 3, RIGHT: 4}),
+  TABLE_RESULT_TYPES: Object.freeze({TEXT: "text", DOCUMENT: "document"}),
+  CHAT_MESSAGE_STYLES: Object.freeze({OTHER: 0, OOC: 1, IC: 2, EMOTE: 3}),
+  TOKEN_DISPOSITIONS: Object.freeze({SECRET: -2, HOSTILE: -1, NEUTRAL: 0, FRIENDLY: 1}),
+  SETTING_SCOPES: Object.freeze({CLIENT: "client", WORLD: "world", USER: "user"})
+});
+
+const COLLECTIONS = {Actor: "actors", Item: "items", JournalEntry: "journal", Scene: "scenes", Folder: "folders",
+  ChatMessage: "messages", Combat: "combats", RollTable: "tables", Macro: "macros", Playlist: "playlists", Cards: "cards", User: "users"};
+
+export async function installStandIn({store = memoryStore(), world = {id: "world", title: "World", flags: {}},
+  modules = [], system = {id: "worldofdarkness", title: "World of Darkness", version: "0.0.0"}, systemTemplate = {}, languages = [], lang = "en"} = {}) {
+  const g = globalThis;
+  const {files = {}} = (await store.load()) ?? {};
+
+  const Hooks = makeHooks();
+  g.Hooks = Hooks;
+
+  /* Saving: changed collections, settings and time are written together, a moment after the change */
+  const dirty = new Set();
+  let timer = null;
+  let saving = Promise.resolve();
+  const settingValues = new Map(Object.entries(files["settings.json"] ?? {}));
+  const savedTime = files["time.json"] ?? {worldTime: 0};
+  const flush = async () => {
+    clearTimeout(timer); timer = null;
+    const out = {};
+    for ( const c of dirty ) {
+      if ( c === "settings" ) out["settings.json"] = Object.fromEntries(settingValues);
+      else if ( c === "time" ) out["time.json"] = {worldTime: game.time.worldTime};
+      else out[`${c}.json`] = game[c].contents.map(d => d.toObject());
+    }
+    dirty.clear();
+    if ( Object.keys(out).length ) saving = saving.then(() => store.save(out));
+    await saving;
+  };
+  const markDirtyName = name => { dirty.add(name); if ( !timer ) timer = setTimeout(() => { flush().catch(err => console.error("WoDX stand-in | saving failed", err)); }, 50); };
+
+  /* Records engine wiring */
+  const worldColls = {};
+  for ( const [doc, coll] of Object.entries(COLLECTIONS) ) worldColls[doc] = new records.WorldCollection(doc);
+  records.runtime.hooks = Hooks;
+  records.runtime.worldCollection = name => worldColls[name] ?? null;
+  records.runtime.markDirty = doc => {
+    let root = doc;
+    while ( root.parent ) root = root.parent;
+    const c = root.constructor.collectionName;
+    if ( c ) markDirtyName(c);
+  };
+  const moduleList = modules.map(m => ({id: m.id, title: m.title ?? m.id, active: m.active !== false, version: m.version ?? "0.0.0", api: undefined, flags: m.flags ?? {}}));
+  records.runtime.flagScopes = () => new Set(["core", "world", system.id, ...moduleList.map(m => m.id)]);
+  records.runtime.documentsReady = false;
+  records.runtime.systemDefaults = (documentName, type) => {
+    const Model = records.runtime.dataModel(documentName, type);
+    if ( Model?.schema ) return Model.schema.getInitialValue();
+    return data.templateDefaults(systemTemplate, documentName, type);
+  };
+  records.runtime.sheetFor = apps.sheetFor;
+  for ( const coll of Object.values(worldColls) ) coll.invalidDocumentIds = new Set();
+
+  /* CONFIG and foundry */
+  const stubs = makeStubs({ApplicationV2: apps.ApplicationV2});
+  const CONFIG = {
+    time: {worldCalendarClass: CalendarData, worldCalendarConfig: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG),
+      formatters: {timestamp: (cal, c, o) => cal.constructor.formatTimestamp(cal, c, o)}, roundTime: 6, turnTime: 0},
+    TextEditor: {enrichers: []},
+    ChatMessage: {}, statusEffects: [], specialStatusEffects: {}, weatherEffects: {}, debug: {hooks: false},
+    Dice: {rolls: [dice.Roll], terms: {d: dice.Die}, randomUniform: dice.randomUniform},
+    ui: {}
+  };
+  for ( const [name, cls] of Object.entries(records.documentClasses) ) {
+    CONFIG[name] = {...(CONFIG[name] ?? {}), documentClass: cls, collection: worldColls[name] ? records.WorldCollection : records.EmbeddedCollection,
+      dataModels: {}, typeLabels: {}, sheetClasses: {}};
+  }
+  g.CONFIG = CONFIG;
+  g.CONST = CONST;
+  const COLLECTION_CLASSES = {Actors: "Actor", Items: "Item", Journal: "JournalEntry", Scenes: "Scene", Folders: "Folder",
+    ChatMessages: "ChatMessage", CombatEncounters: "Combat", RollTables: "RollTable", Macros: "Macro", Playlists: "Playlist",
+    CardStacks: "Cards", Users: "User"};
+  const collections = Object.fromEntries(Object.entries(COLLECTION_CLASSES).map(([k, doc]) => [k, apps.sheetCollection(doc)]));
+  const TextEditor = stubs.TextEditor;
+  g.foundry = {
+    utils: {...utils, Collection: records.Collection,
+      fetchJsonWithTimeout: async (url, init = {}) => (await fetch(url, init)).json()},
+    data: {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG), fields: data.fields},
+    documents: {...records.documentClasses, BaseDocument: records.Document, collections},
+    abstract: {Document: records.Document, DataModel: data.DataModel, TypeDataModel: data.TypeDataModel},
+    dice: {Roll: dice.Roll, terms: {Die: dice.Die, DiceTerm: dice.DiceTerm, NumericTerm: dice.NumericTerm, OperatorTerm: dice.OperatorTerm, RollTerm: dice.RollTerm}},
+    applications: {
+      api: {ApplicationV2: apps.ApplicationV2, HandlebarsApplicationMixin: apps.HandlebarsApplicationMixin, DialogV2: apps.DialogV2, DocumentSheetV2: apps.DocumentSheetV2},
+      sheets: {ActorSheetV2: apps.ActorSheetV2, ItemSheetV2: apps.ItemSheetV2},
+      apps: {FilePicker: stubs.FilePicker, DocumentSheetConfig: apps.DocumentSheetConfig},
+      settings: {SettingsConfig: stubs.SettingsConfig},
+      handlebars: {renderTemplate, loadTemplates, getTemplate},
+      ux: {TextEditor: {implementation: TextEditor}, Tabs: apps.Tabs, DragDrop: apps.DragDrop, FormDataExtended: apps.FormDataExtended},
+      elements: {HTMLProseMirrorElement: apps.HTMLProseMirrorElement},
+      instances: apps.instances
+    },
+    appv1: {
+      api: {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog, DocumentSheet: apps.DocumentSheet},
+      sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
+    },
+    nue: {Tour: stubs.Tour}
+  };
+  for ( const [name, cls] of Object.entries(records.documentClasses) ) g[name] = cls;
+  g.TokenDocument = records.documentClasses.Token;
+  g.TileDocument = records.documentClasses.Tile;
+  g.Collection = records.Collection;
+  g.fromUuid = records.fromUuid;
+  g.fromUuidSync = records.fromUuidSync;
+  Object.assign(g, {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog,
+    DocumentSheetConfig: apps.DocumentSheetConfig, FilePicker: stubs.FilePicker, Tour: stubs.Tour, TextEditor,
+    Roll: dice.Roll, Die: dice.Die, renderTemplate, loadTemplates, getTemplate, FormDataExtended: apps.FormDataExtended});
+  if ( g.Handlebars ) registerFoundryHelpers();
+
+  /* Notifications: to the console, the page and any listener (onToast) */
+  const standIn = {
+    stubs: stubs.names,
+    flush,
+    onToast: null,
+    store
+  };
+  g.ui = {
+    windows: apps.v1Windows,
+    notifications: makeNotifications({i18n: () => g.game?.i18n ?? null, listener: () => standIn.onToast}),
+    ...stubs.ui
+  };
+  g.canvas = stubs.canvas;
+  g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
+
+  /* Settings */
+  const registered = new Map();
+  const cast = (cfg, v) => {
+    if ( v === null || v === undefined ) return v;
+    if ( cfg.type === Number ) return Number(v);
+    if ( cfg.type === Boolean ) return !!v;
+    if ( cfg.type === String ) return String(v);
+    return v;
+  };
+  const settings = {
+    settings: registered,
+    menus: new Map(),
+    register(ns, key, cfg = {}) {
+      if ( !ns || !key ) throw new Error("You must specify both a namespace and a key for a setting");
+      registered.set(`${ns}.${key}`, {...cfg, namespace: ns, key, id: `${ns}.${key}`, scope: cfg.scope ?? "client"});
+    },
+    registerMenu(ns, key, cfg) { this.menus.set(`${ns}.${key}`, cfg); },
+    get(ns, key) {
+      const id = `${ns}.${key}`;
+      const cfg = registered.get(id);
+      if ( !cfg ) throw new Error(`"${id}" is not a registered game setting`);
+      return deepClone(settingValues.has(id) ? settingValues.get(id) : cfg.default);
+    },
+    async set(ns, key, value, options = {}) {
+      const id = `${ns}.${key}`;
+      const cfg = registered.get(id);
+      if ( !cfg ) throw new Error(`"${id}" is not a registered game setting`);
+      const v = deepClone(cast(cfg, value));
+      if ( cfg.choices && !(v in cfg.choices) ) console.warn(`WoDX stand-in | ${v} is not one of the choices for ${id}`);
+      const existed = settingValues.has(id);
+      settingValues.set(id, v);
+      markDirtyName("settings");
+      const doc = {key: id, value: deepClone(v), scope: cfg.scope};
+      Hooks.callAll(existed ? "updateSetting" : "createSetting", doc, {value: v}, options, game.user?.id);
+      await cfg.onChange?.(deepClone(v), options);
+      return v;
+    }
+  };
+
+  /* Users: the one GM */
+  const users = worldColls.User;
+  for ( const u of files["users.json"] ?? [] ) users.set(u._id, new records.User(u));
+  if ( !users.size ) {
+    const gm = new records.User({name: "Storyteller", role: CONST.USER_ROLES.GAMEMASTER});
+    users.set(gm.id, gm);
+    markDirtyName("users");
+  }
+  const gm = users.find(u => u.isGM);
+  Object.defineProperty(users, "activeGM", {get: () => gm, configurable: true});
+  Object.defineProperty(users, "players", {get: () => users.filter(u => !u.isGM), configurable: true});
+
+  /* Socket: Foundry does not send a client's own messages back to it; loopback() delivers them here on purpose */
+  const handlers = new Map();
+  const socket = {
+    sent: [],
+    on(name, fn) { if ( !handlers.has(name) ) handlers.set(name, []); handlers.get(name).push(fn); },
+    off(name) { handlers.delete(name); },
+    emit(name, data, ...rest) {
+      socket.sent.push({name, data: deepClone(data)});
+      const ack = rest.find(r => typeof r === "function");
+      if ( ack ) setTimeout(() => ack(), 0);
+      return true;
+    },
+    async loopback() {
+      const msgs = socket.sent.splice(0);
+      for ( const m of msgs ) for ( const fn of handlers.get(m.name) ?? [] ) await fn(deepClone(m.data));
+    }
+  };
+
+  /* Time */
+  let worldTime = Number(savedTime.worldTime) || 0;
+  const time = {
+    calendar: null,
+    get worldTime() { return worldTime; },
+    get components() { return this.calendar?.timeToComponents(worldTime); },
+    initializeCalendar() {
+      this.calendar = new CONFIG.time.worldCalendarClass(deepClone(CONFIG.time.worldCalendarConfig));
+      return this.calendar;
+    },
+    async advance(seconds, options = {}) { return this.set(worldTime + Number(seconds), options); },
+    async set(t, options = {}) {
+      const delta = Number(t) - worldTime;
+      worldTime = Number(t);
+      markDirtyName("time");
+      Hooks.callAll("updateWorldTime", worldTime, delta, options, game.user?.id);
+      return worldTime;
+    }
+  };
+
+  /* Languages */
+  const i18n = makeI18n(lang);
+  for ( const l of languages ) i18n.add(l);
+
+  /* Modules */
+  const moduleMap = new Map(moduleList.map(m => [m.id, m]));
+
+  /* game */
+  const game = {
+    world: deepClone(world),
+    system: {...deepClone(system), get id() { return system.id; }},
+    version: "14.369",
+    release: {generation: 14, build: 369, version: "14.369"},
+    get data() { return {users: users.contents.map(u => u.toObject()), world: deepClone(world)}; },
+    get userId() { return gm.id; },
+    user: gm,
+    users,
+    settings,
+    socket,
+    time,
+    modules: moduleMap,
+    i18n,
+    keybindings: {actions: new Map(), register(ns, key, cfg) { this.actions.set(`${ns}.${key}`, cfg); }},
+    tours: stubs.tours,
+    packs: Object.assign(new records.Collection(), {documentName: "Pack"}),
+    model: {},
+    paused: false,
+    togglePause(pause, {broadcast = false} = {}) { this.paused = pause ?? !this.paused; Hooks.callAll("pauseGame", this.paused); return this.paused; },
+    get combat() { return worldColls.Combat.find(c => c.active) ?? null; },
+    ready: false,
+    wodxStandIn: standIn
+  };
+  for ( const [doc, coll] of Object.entries(COLLECTIONS) ) {
+    if ( doc === "User" ) continue;
+    game[coll] = worldColls[doc];
+    const Cls = records.documentClasses[doc];
+    for ( const d of files[`${coll}.json`] ?? [] ) worldColls[doc].set(d._id, new Cls(d));
+  }
+  g.game = game;
+
+  /* Core settings the system reads */
+  settings.register("core", "rollMode", {scope: "client", config: false, type: String, default: "publicroll"});
+  settings.register("core", "uiConfig", {scope: "client", config: false, type: Object, default: {colorScheme: {applications: "dark", interface: "dark"}}});
+
+  /** Prepare every document, as Foundry does once the world has loaded (after "setup", before "ready"). */
+  standIn.prepareDocuments = () => {
+    records.runtime.documentsReady = true;
+    for ( const coll of Object.values(worldColls) ) for ( const d of coll ) d.reset();
+  };
+  return standIn;
+}

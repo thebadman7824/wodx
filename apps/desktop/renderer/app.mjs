@@ -1,0 +1,200 @@
+/**
+ * Start-up for the WoDX desktop app: the stand-in first, then the World of Darkness system (the WoDX fork) and the
+ * active WoDX modules, then init, setup and ready as Foundry fires them (documents are prepared between setup and
+ * ready). The page shows the chronicle date with a button that advances an hour, and the characters of the world,
+ * each opening on its own sheet.
+ */
+import {installStandIn} from "/stand-in/index.mjs";
+
+const $ = id => document.getElementById(id);
+const status = text => { $("status").textContent = text; };
+
+/** The modules this build runs. The others join one at a time in phase 4. */
+const ACTIVE = new Set(["wodx-rules", "wodx-chronicle"]);
+
+/* Which Foundry names the modules touch while they load (read through these watchers) */
+const touched = new Set();
+let watching = true;
+const isPlain = v => v !== null && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype;
+function watch(name, obj, depth = 0) {
+  return new Proxy(obj, {
+    get(target, key, receiver) {
+      const value = Reflect.get(target, key, target);
+      if ( typeof key === "symbol" ) return value;
+      if ( watching ) touched.add(`${name}.${String(key)}`);
+      if ( depth < 3 && isPlain(value) ) return watch(`${name}.${String(key)}`, value, depth + 1);
+      return value;
+    }
+  });
+}
+
+const fetchJson = async url => {
+  const res = await fetch(url);
+  if ( !res.ok ) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+};
+
+function addStyles(paths) {
+  for ( const p of paths ) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `/${p}`;
+    document.head.append(link);
+  }
+}
+
+/** The chronicle date, read through Chronicle's calendar class and its timestamp format. */
+function readDate() {
+  const cal = game.time.calendar;
+  const c = cal.timeToComponents(game.time.worldTime);
+  const month = cal.months.values[c.month]?.name ?? `Month ${c.month + 1}`;
+  const weekday = cal.days.values[c.dayOfWeek]?.name ?? "";
+  const year = c.year + cal.years.yearZero;
+  const p = n => String(n).padStart(2, "0");
+  return {
+    text: `${weekday}, ${c.dayOfMonth + 1} ${month} ${year}, ${p(c.hour)}:${p(c.minute)}`,
+    stamp: cal.format(game.time.worldTime)
+  };
+}
+function showDate() {
+  const d = readDate();
+  $("date").textContent = d.text;
+  $("stamp").textContent = d.stamp;
+  return d;
+}
+
+/** The world's characters, each a button that opens its sheet. */
+function showActors() {
+  const list = $("actors");
+  list.replaceChildren();
+  for ( const a of game.actors.contents.sort((x, y) => x.name.localeCompare(y.name)) ) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "actor-open";
+    btn.dataset.actorId = a.id;
+    btn.textContent = `${a.name} (${game.i18n.localize(a.type)})`;
+    btn.addEventListener("click", () => a.sheet.render(true));
+    li.append(btn);
+    list.append(li);
+  }
+}
+
+/** A new Dark Ages vampire, made the way the system makes one (its own create hooks fill in the sheet). */
+async function newVampire(name = "New vampire") {
+  return Actor.create({name, type: "Vampire"});
+}
+
+async function start() {
+  const raw = {load: () => window.wodxWorld.load(), save: files => window.wodxWorld.save(files)};
+  const {files} = await raw.load();
+  let world = files["world.json"];
+  const isNew = !world;
+  if ( isNew ) {
+    world = {id: "wodx-desktop", title: "WoDX desktop", flags: {wodx: {phase: 2}}};
+    await raw.save({"world.json": world});
+  }
+
+  const sys = await fetchJson("/systems/worldofdarkness/system.json");
+  const systemTemplate = await fetchJson("/systems/worldofdarkness/template.json");
+  const ids = await fetchJson("/modules/");
+  const modules = [];
+  const manifests = [];
+  for ( const id of ids ) {
+    const res = await fetch(`/modules/${id}/module.json`);
+    if ( !res.ok ) continue;
+    const m = await res.json();
+    modules.push({id: m.id, title: m.title, version: m.version, flags: m.flags, active: ACTIVE.has(m.id)});
+    if ( ACTIVE.has(m.id) ) manifests.push(m);
+  }
+
+  // Language files: the system's, then each active module's (English)
+  const languages = [];
+  const langOf = async (manifest, base) => {
+    for ( const l of manifest.languages ?? [] ) if ( l.lang === "en" ) languages.push(await fetchJson(`${base}/${l.path}`));
+  };
+  await langOf(sys, "/systems/worldofdarkness");
+  for ( const m of manifests ) await langOf(m, `/modules/${m.id}`);
+
+  const standIn = await installStandIn({store: raw, world, modules, systemTemplate, languages,
+    system: {id: sys.id, title: sys.title, version: sys.version}});
+
+  // Styles: the system's and the active modules'
+  addStyles((sys.styles ?? []).map(s => `systems/worldofdarkness/${s}`));
+  for ( const m of manifests ) addStyles((m.styles ?? []).map(s => `modules/${m.id}/${s}`));
+
+  // Watch the globals the code reads from here on
+  for ( const name of ["game", "foundry", "CONFIG", "ui", "canvas"] ) globalThis[name] = watch(name, globalThis[name]);
+  const bare = ["Hooks", "CONST", "Collection", "fromUuid", "fromUuidSync", "TokenDocument", "TileDocument",
+    ...Object.keys(foundry.documents).filter(k => !["BaseDocument", "collections"].includes(k)), "Application", "FormApplication", "Dialog",
+    "DocumentSheetConfig", "FilePicker", "Tour", "TextEditor", "Roll"];
+  for ( const name of bare ) {
+    let value = globalThis[name];
+    Object.defineProperty(globalThis, name, {configurable: true, enumerable: true,
+      get() { if ( watching ) touched.add(name); return value; }, set(v) { value = v; }});
+  }
+
+  status("Loading the World of Darkness system...");
+  await import("/systems/worldofdarkness/wod.js");
+
+  status("Loading WoDX modules...");
+  for ( const f of ["core/calendar-math.mjs", "core/calendar.mjs", "core/terms.mjs"] ) await import(`/modules/wodx-rules/${f}`);
+  await import("/modules/wodx-chronicle/scripts/main.mjs");
+
+  await Hooks.callAllAsync("init");
+  game.time.initializeCalendar();
+  await Hooks.callAllAsync("i18nInit");
+  if ( isNew ) {
+    // A new world starts in 1197: vampires are made for the Dark Ages, and the system's welcome pages are skipped.
+    // It is made at the system's own version, so the system has nothing to bring up to date (its world update is
+    // for worlds made by older versions); the system's settings check still runs at every start.
+    await game.settings.set("worldofdarkness", "eraVampire", "darkages");
+    await game.settings.set("worldofdarkness", "readmessage01", true);
+    await game.settings.set("worldofdarkness", "worldVersion", sys.version.split("-wodx")[0]);
+  }
+  await Hooks.callAllAsync("setup");
+  standIn.prepareDocuments();
+  game.ready = true;
+  await Hooks.callAllAsync("ready");
+  watching = false;
+
+  Hooks.on("updateWorldTime", () => showDate());
+  for ( const h of ["createActor", "updateActor", "deleteActor"] ) Hooks.on(h, () => showActors());
+  showDate();
+  showActors();
+  await ui.chat?.render();
+  $("advance").disabled = false;
+  $("advance").addEventListener("click", async () => {
+    $("advance").disabled = true;
+    try { await game.time.advance(3600); await game.wodxStandIn.flush(); }
+    finally { $("advance").disabled = false; }
+  });
+  $("new-vampire").disabled = false;
+  $("new-vampire").addEventListener("click", async () => {
+    const a = await newVampire();
+    a?.sheet.render(true);
+  });
+  status(`Ready. World: ${game.world.title}.`);
+
+  /** For the test scripts: what loaded, what the page shows, and every setting's value. */
+  window.wodxTrial = {
+    ready: true,
+    date: () => readDate(),
+    flush: () => game.wodxStandIn.flush(),
+    worldTime: () => game.time.worldTime,
+    settings: () => Object.fromEntries([...game.settings.settings.keys()].map(k => {
+      const [ns, ...rest] = k.split(".");
+      return [k, game.settings.get(ns, rest.join("."))];
+    })),
+    stubs: () => [...game.wodxStandIn.stubs],
+    touched: () => [...touched].sort(),
+    chronicleApi: () => !!game.modules.get("wodx-chronicle")?.api,
+    newVampire
+  };
+}
+
+start().catch(err => {
+  status(`Start failed: ${err?.message ?? err}`);
+  console.error("WoDX | start failed", err);
+  window.wodxTrial = {ready: false, error: String(err?.stack ?? err)};
+});

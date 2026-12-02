@@ -1,0 +1,572 @@
+/**
+ * The records engine of the WoDX stand-in: documents, collections, flags, embedded documents and UUIDs, with
+ * Foundry's documented update rules and document hooks. Written for WoDX; no Foundry source was used.
+ *
+ * A document keeps its stored data in `_source` (plain JSON, embedded documents excluded) and shows each top-level
+ * field as a property. Embedded documents live in their own collections on the parent.
+ */
+import {deepClone, diffObject, expandObject, mergeObject, getProperty, setProperty, randomID, isPlainObject} from "./utils.mjs";
+import {toPlain} from "./data.mjs";
+
+/** Set by the core when it installs: hooks, the current user, persistence and the flag scopes in force. */
+export const runtime = {
+  hooks: null,
+  userId: () => globalThis.game?.user?.id ?? null,
+  user: () => globalThis.game?.user ?? null,
+  markDirty: () => {},
+  flagScopes: () => new Set(["core", "world"]),
+  worldCollection: () => null,
+  /** True once the world has loaded and its documents have been prepared (before "ready"), as in Foundry. */
+  documentsReady: false,
+  /** Default system data for a document type (template.json or the type's data model). */
+  systemDefaults: () => ({}),
+  /** The data model class registered for a document type, or null. */
+  dataModel: (documentName, type) => globalThis.CONFIG?.[documentName]?.dataModels?.[type] ?? null,
+  /** The sheet for a document (set when the windows are installed). */
+  sheetFor: () => null
+};
+
+const OWNERSHIP = {INHERIT: -1, NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3};
+
+/** A Map of documents that iterates its values, as Foundry's Collection does. */
+export class Collection extends Map {
+  get contents() { return [...this.values()]; }
+  [Symbol.iterator]() { return this.values(); }
+  find(fn) { for ( const v of this.values() ) if ( fn(v) ) return v; return undefined; }
+  filter(fn) { return this.contents.filter(fn); }
+  map(fn) { return this.contents.map(fn); }
+  some(fn) { return this.contents.some(fn); }
+  every(fn) { return this.contents.every(fn); }
+  reduce(fn, init) { return this.contents.reduce(fn, init); }
+  getName(name, {strict = false} = {}) {
+    const found = this.find(d => d.name === name);
+    if ( !found && strict ) throw new Error(`No document named "${name}"`);
+    return found;
+  }
+  get(id, {strict = false} = {}) {
+    const found = super.get(id);
+    if ( found === undefined && strict ) throw new Error(`No document with id "${id}"`);
+    return found;
+  }
+  toJSON() { return this.contents.map(d => (d?.toObject ? d.toObject() : d)); }
+}
+
+/** A world collection: game.actors, game.items and the rest. */
+export class WorldCollection extends Collection {
+  constructor(documentName) { super(); this.documentName = documentName; }
+  get documentClass() { return globalThis.CONFIG?.[this.documentName]?.documentClass; }
+  get folders() { return globalThis.game?.folders?.filter(f => f.type === this.documentName) ?? []; }
+  render() {}
+}
+
+/** The documents of one embedded type inside a parent. */
+export class EmbeddedCollection extends Collection {
+  constructor(documentName, parent) { super(); this.documentName = documentName; Object.defineProperty(this, "parent", {value: parent}); }
+}
+
+/** Fields a document shows by its own accessors rather than straight from _source. */
+const OWN_ACCESSORS = new Set(["folder"]);
+const EMBEDDED_KEYS = doc => new Set(Object.values(doc.constructor.embedded));
+
+export class Document {
+  /** Overridden by each document class. */
+  static documentName = "Document";
+  static collectionName = null;
+  /** Embedded types: {Item: "items"} */
+  static embedded = {};
+  static defaults = {};
+
+  constructor(data = {}, {parent = null} = {}) {
+    const Cls = this.constructor;
+    const src = deepClone(isPlainObject(data) ? expandObject(data) : {});
+    src._id ??= randomID();
+    for ( const [k, v] of Object.entries(Cls.defaults) ) if ( !(k in src) ) src[k] = deepClone(v);
+    if ( Cls.hasTypeData && src.type !== undefined ) {
+      const defaults = runtime.systemDefaults(Cls.documentName, src.type) ?? {};
+      src.system = mergeObject(deepClone(defaults), isPlainObject(src.system) ? src.system : {}, {inplace: false});
+    }
+    Object.defineProperty(this, "parent", {value: parent, writable: true, enumerable: false});
+    Object.defineProperty(this, "_source", {value: src, writable: true, enumerable: false});
+    Object.defineProperty(this, "_fields", {value: new Set(), enumerable: false});
+    Object.defineProperty(this, "_prepared", {value: {}, writable: true, enumerable: false});
+    /** The windows showing this document, by app id: they redraw when it changes. */
+    Object.defineProperty(this, "apps", {value: {}, enumerable: false});
+    for ( const [type, key] of Object.entries(Cls.embedded) ) {
+      const coll = new EmbeddedCollection(type, this);
+      Object.defineProperty(this, key, {value: coll, enumerable: false});
+      const list = Array.isArray(src[key]) ? src[key] : [];
+      delete src[key];
+      const EmbCls = globalThis.CONFIG?.[type]?.documentClass ?? documentClasses[type];
+      for ( const d of list ) {
+        const child = new EmbCls(d, {parent: this});
+        coll.set(child.id, child);
+      }
+    }
+    this._syncFields();
+    this._rebuild();
+  }
+
+  /* Prepared data: what the document shows is a copy of its stored data, which preparation may add to */
+
+  /** Build the shown copy from the stored data again (this document and its embedded documents). */
+  _rebuild() {
+    const out = {};
+    const embedded = EMBEDDED_KEYS(this);
+    for ( const [k, v] of Object.entries(this._source) ) if ( !embedded.has(k) ) out[k] = deepClone(v);
+    if ( this.constructor.hasTypeData && this._source.type !== undefined ) {
+      const Model = runtime.dataModel(this.documentName, this._source.type);
+      if ( Model ) {
+        try { out.system = new Model(this._source.system ?? {}, {parent: this}); }
+        catch (err) { console.error(`WoDX stand-in | ${this.documentName} ${this.id}: its ${this._source.type} data could not be read`, err); }
+      }
+    }
+    this._prepareFields?.(out);
+    this._prepared = out;
+    this.overrides = {};
+    for ( const key of Object.values(this.constructor.embedded) ) for ( const d of this[key] ) d._rebuild();
+  }
+
+  /** Build the shown copy again and prepare it (Foundry's reset). */
+  reset() {
+    this._rebuild();
+    if ( runtime.documentsReady ) this._safePrepareData();
+  }
+
+  _safePrepareData() {
+    try { this.prepareData(); }
+    catch (err) { console.error(`WoDX stand-in | failed to prepare ${this.documentName} ${this.name ?? this.id}`, err); }
+  }
+
+  /** Foundry's order: base data, then embedded documents, then derived data. */
+  prepareData() {
+    this.prepareBaseData();
+    this.prepareEmbeddedDocuments();
+    this.prepareDerivedData();
+  }
+  prepareBaseData() { this.system?.prepareBaseData?.(); }
+  prepareEmbeddedDocuments() {
+    for ( const key of Object.values(this.constructor.embedded) ) for ( const d of this[key] ) d._safePrepareData();
+  }
+  prepareDerivedData() { this.system?.prepareDerivedData?.(); }
+
+  /** Show each stored top-level field as a property of the document. */
+  _syncFields() {
+    for ( const k of Object.keys(this._source) ) {
+      if ( this._fields.has(k) || OWN_ACCESSORS.has(k) || EMBEDDED_KEYS(this).has(k) ) continue;
+      Object.defineProperty(this, k, {get: () => this._prepared[k], set: v => { this._prepared[k] = v; }, enumerable: true, configurable: true});
+      this._fields.add(k);
+    }
+    for ( const k of [...this._fields] ) {
+      if ( k in this._source ) continue;
+      delete this[k];
+      this._fields.delete(k);
+    }
+  }
+
+  get id() { return this._source._id; }
+  get documentName() { return this.constructor.documentName; }
+  get collectionName() { return this.constructor.collectionName; }
+  get isEmbedded() { return !!this.parent; }
+  get uuid() {
+    return this.parent ? `${this.parent.uuid}.${this.documentName}.${this.id}` : `${this.documentName}.${this.id}`;
+  }
+  /** The collection this document sits in. */
+  get collection() {
+    if ( this.parent ) return this.parent.getEmbeddedCollection(this.documentName);
+    return runtime.worldCollection(this.documentName);
+  }
+  get folder() {
+    const id = this._source.folder;
+    return id ? (globalThis.game?.folders?.get(id) ?? null) : null;
+  }
+  set folder(v) { this._source.folder = v?.id ?? v ?? null; }
+  get sheet() {
+    if ( !this._sheet ) Object.defineProperty(this, "_sheet", {value: runtime.sheetFor(this), writable: true, enumerable: false});
+    return this._sheet ?? {render: () => this, close: () => this, rendered: false};
+  }
+  /** Redraw every window showing this document. */
+  render(force = false, options = {}) {
+    for ( const app of Object.values(this.apps) ) {
+      try { app.render(force, options); } catch (err) { console.error("WoDX stand-in | redraw failed", err); }
+    }
+  }
+
+  /* Permissions: the one GM owns everything */
+  testUserPermission(user, permission = "OWNER", {exact = false} = {}) {
+    const want = typeof permission === "number" ? permission : OWNERSHIP[permission] ?? OWNERSHIP.OWNER;
+    if ( user?.isGM ) return true;
+    const own = this._source.ownership ?? {};
+    const level = own[user?.id] ?? own.default ?? OWNERSHIP.NONE;
+    return exact ? level === want : level >= want;
+  }
+  get isOwner() { return this.testUserPermission(runtime.user(), "OWNER"); }
+  get limited() { return !this.testUserPermission(runtime.user(), "OBSERVER"); }
+  get visible() { return true; }
+  get permission() { return runtime.user()?.isGM ? OWNERSHIP.OWNER : (this._source.ownership?.default ?? 0); }
+  get hasPlayerOwner() {
+    const own = this._source.ownership ?? {};
+    return Object.entries(own).some(([id, l]) => id !== "default" && l >= OWNERSHIP.OWNER && !globalThis.game?.users?.get(id)?.isGM);
+  }
+  canUserModify(user) { return !!user?.isGM || this.testUserPermission(user, "OWNER"); }
+
+  /** Plain data, embedded documents as arrays. */
+  toObject(source = true) {
+    const out = source ? deepClone(this._source) : toPlain(this._prepared);
+    for ( const [type, key] of Object.entries(this.constructor.embedded) ) {
+      out[key] = this[key].contents.map(d => d.toObject(source));
+    }
+    return out;
+  }
+  toJSON() { return this.toObject(); }
+  clone(data = {}, {save = false, keepId = false} = {}) {
+    const d = mergeObject(this.toObject(), data, {inplace: false});
+    if ( !keepId ) delete d._id;
+    return save ? this.constructor.create(d, {parent: this.parent}) : new this.constructor(d, {parent: this.parent});
+  }
+
+  /** Change the stored data directly, with no hooks and no saving (used in pre-create hooks). */
+  updateSource(changes = {}, {recursive = true} = {}) {
+    const c = expandObject(deepClone(changes));
+    delete c._id;
+    applyChanges(this._source, c, recursive);
+    this._syncFields();
+    this._rebuild();
+    return c;
+  }
+
+  /* Flags */
+  static #checkScope(scope) {
+    if ( !runtime.flagScopes().has(scope) ) throw new Error(`Flag scope "${scope}" is not a valid scope: it must be core, world, the system or a module`);
+  }
+  getFlag(scope, key) {
+    Document.#checkScope(scope);
+    return getProperty(this._source.flags?.[scope], key);
+  }
+  async setFlag(scope, key, value) {
+    Document.#checkScope(scope);
+    return this.update({[`flags.${scope}.${key}`]: value});
+  }
+  async unsetFlag(scope, key) {
+    Document.#checkScope(scope);
+    const parts = key.split(".");
+    const head = parts.slice(0, -1).map(p => `.${p}`).join("");
+    return this.update({[`flags.${scope}${head}.-=${parts.at(-1)}`]: null});
+  }
+
+  /* Embedded documents */
+  getEmbeddedCollection(type) {
+    const key = this.constructor.embedded[type];
+    if ( !key ) throw new Error(`${this.documentName} has no embedded ${type} documents`);
+    return this[key];
+  }
+  getEmbeddedDocument(type, id, {strict = false} = {}) { return this.getEmbeddedCollection(type).get(id, {strict}); }
+  async createEmbeddedDocuments(type, data = [], options = {}) {
+    this.getEmbeddedCollection(type);
+    return classFor(type).createDocuments(data, {...options, parent: this});
+  }
+  async updateEmbeddedDocuments(type, updates = [], options = {}) {
+    this.getEmbeddedCollection(type);
+    return classFor(type).updateDocuments(updates, {...options, parent: this});
+  }
+  async deleteEmbeddedDocuments(type, ids = [], options = {}) {
+    this.getEmbeddedCollection(type);
+    return classFor(type).deleteDocuments(ids, {...options, parent: this});
+  }
+
+  /* Lifecycle methods a document class overrides (and calls through super) */
+  async _preCreate(data, options, user) {}
+  _onCreate(data, options, userId) {}
+  async _preUpdate(changes, options, user) {}
+  _onUpdate(changes, options, userId) {}
+  async _preDelete(options, user) {}
+  _onDelete(options, userId) {}
+  _onCreateDescendantDocuments(parent, collection, documents, data, options, userId) {}
+  _onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId) {}
+  _onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId) {}
+
+  /* Create, update, delete */
+  static async create(data, options = {}) {
+    if ( Array.isArray(data) ) return this.createDocuments(data, options);
+    const [doc] = await this.createDocuments([data], options);
+    return doc;
+  }
+
+  static async createDocuments(list = [], {parent = null, keepId = false, ...options} = {}) {
+    const name = this.documentName;
+    const userId = runtime.userId();
+    const created = [];
+    for ( const raw of list ) {
+      let data = expandObject(deepClone(raw instanceof Document ? raw.toObject() : raw));
+      if ( this.cleanCreateData ) data = this.cleanCreateData(data) ?? data;
+      if ( !keepId || !data._id ) data._id = randomID();
+      const impl = this.implementation;
+      const Cls = (impl === this || impl.prototype instanceof this) ? impl : this;
+      const doc = new Cls(data, {parent});
+      const opts = {...options, keepId, parent};
+      if ( (await doc._preCreate?.(data, opts, runtime.user())) === false ) continue;
+      if ( runtime.hooks.call(`preCreate${name}`, doc, data, opts, userId) === false ) continue;
+      const coll = parent ? parent.getEmbeddedCollection(name) : runtime.worldCollection(name);
+      if ( !coll ) throw new Error(`There is no collection for ${name} documents`);
+      coll.set(doc.id, doc);
+      runtime.markDirty(doc);
+      created.push([doc, data, opts]);
+    }
+    for ( const [doc] of created ) afterChange(doc);
+    for ( const [doc, data, opts] of created ) {
+      doc._onCreate?.(data, opts, userId);
+      runtime.hooks.callAll(`create${name}`, doc, opts, userId);
+    }
+    if ( created.length && parent ) parent.render(false);
+    return created.map(([d]) => d);
+  }
+
+  async update(changes = {}, options = {}) {
+    const [doc] = await this.constructor.updateDocuments([{...changes, _id: this.id}], {...options, parent: this.parent});
+    return doc;
+  }
+
+  static async updateDocuments(updates = [], {parent = null, ...options} = {}) {
+    const name = this.documentName;
+    const userId = runtime.userId();
+    const coll = parent ? parent.getEmbeddedCollection(name) : runtime.worldCollection(name);
+    const done = [];
+    const nested = [];
+    for ( const raw of updates ) {
+      const doc = coll.get(raw._id);
+      if ( !doc ) throw new Error(`${name} "${raw._id}" does not exist`);
+      const opts = {diff: true, recursive: true, ...options, parent};
+      let changes = expandObject(deepClone(raw instanceof Document ? raw.toObject() : raw));
+      delete changes._id;
+      // Embedded arrays in the update (a whole duplicated actor, say) become updates of those embedded documents
+      for ( const [type, key] of Object.entries(this.embedded) ) {
+        if ( !Array.isArray(changes[key]) ) { delete changes[key]; continue; }
+        nested.push([doc, type, changes[key], options]);
+        delete changes[key];
+      }
+      if ( opts.diff && opts.recursive !== false ) changes = diffObject(doc._source, changes, {deletionKeys: true});
+      if ( !Object.keys(changes).length ) continue;
+      changes._id = doc.id;
+      if ( (await doc._preUpdate?.(changes, opts, runtime.user())) === false ) continue;
+      if ( runtime.hooks.call(`preUpdate${name}`, doc, changes, opts, userId) === false ) continue;
+      const apply = deepClone(changes);
+      delete apply._id;
+      applyChanges(doc._source, apply, opts.recursive !== false);
+      doc._syncFields();
+      runtime.markDirty(doc);
+      done.push([doc, changes, opts]);
+    }
+    for ( const [doc] of done ) afterChange(doc);
+    for ( const [doc, changes, opts] of done ) {
+      doc._onUpdate?.(changes, opts, userId);
+      runtime.hooks.callAll(`update${name}`, doc, changes, opts, userId);
+    }
+    for ( const [doc] of done ) { doc.render(false); doc.parent?.render(false); }
+    for ( const [doc, type, list, opts] of nested ) {
+      const Emb = classFor(type);
+      const coll2 = doc.getEmbeddedCollection(type);
+      const existing = list.filter(d => d?._id && coll2.has(d._id));
+      const added = list.filter(d => d && (!d._id || !coll2.has(d._id)));
+      if ( existing.length ) await Emb.updateDocuments(existing, {...opts, parent: doc});
+      if ( added.length ) await Emb.createDocuments(added, {...opts, keepId: true, parent: doc});
+    }
+    return done.map(([d]) => d);
+  }
+
+  async delete(options = {}) {
+    const [doc] = await this.constructor.deleteDocuments([this.id], {...options, parent: this.parent});
+    return doc;
+  }
+
+  static async deleteDocuments(ids = [], {parent = null, deleteAll = false, ...options} = {}) {
+    const name = this.documentName;
+    const userId = runtime.userId();
+    const coll = parent ? parent.getEmbeddedCollection(name) : runtime.worldCollection(name);
+    if ( deleteAll ) ids = [...coll.keys()];
+    const done = [];
+    for ( const id of ids ) {
+      const doc = coll.get(id);
+      if ( !doc ) continue;
+      const opts = {...options, parent};
+      if ( (await doc._preDelete?.(opts, runtime.user())) === false ) continue;
+      if ( runtime.hooks.call(`preDelete${name}`, doc, opts, userId) === false ) continue;
+      coll.delete(id);
+      runtime.markDirty(doc);
+      done.push([doc, opts]);
+    }
+    if ( done.length && parent ) afterChange(parent);
+    for ( const [doc, opts] of done ) {
+      doc._onDelete?.(opts, userId);
+      runtime.hooks.callAll(`delete${name}`, doc, opts, userId);
+      for ( const app of Object.values(doc.apps) ) { try { app.close?.({submit: false}); } catch {} }
+    }
+    if ( done.length && parent ) parent.render(false);
+    return done.map(([d]) => d);
+  }
+
+  static get implementation() { return globalThis.CONFIG?.[this.documentName]?.documentClass ?? this; }
+  static get collection() { return runtime.worldCollection(this.documentName); }
+}
+
+/** After a change: prepare the top document again (which prepares its embedded documents), as Foundry does. */
+function afterChange(doc) {
+  let root = doc;
+  while ( root.parent ) root = root.parent;
+  root.reset();
+}
+
+/** Apply update data to stored data: merge by default, or replace top-level values when recursive is false. */
+function applyChanges(source, changes, recursive) {
+  if ( recursive ) { mergeObject(source, changes, {performDeletions: true}); return; }
+  for ( const [k, v] of Object.entries(changes) ) {
+    if ( k.startsWith("-=") ) delete source[k.slice(2)];
+    else source[k.startsWith("==") ? k.slice(2) : k] = deepClone(v);
+  }
+}
+
+/* The document classes */
+export const documentClasses = {};
+const classFor = type => globalThis.CONFIG?.[type]?.documentClass ?? documentClasses[type];
+
+function define(name, {collection = null, embedded = {}, defaults = {}, extend = null, hasTypeData = false} = {}) {
+  const Base = extend ?? Document;
+  const cls = {[name]: class extends Base {
+    static documentName = name;
+    static collectionName = collection;
+    static embedded = embedded;
+    static defaults = {flags: {}, ...defaults};
+    static hasTypeData = hasTypeData;
+  }}[name];
+  documentClasses[name] = cls;
+  return cls;
+}
+
+const OWNED = {ownership: {default: 0}};
+export const Actor = define("Actor", {collection: "actors", embedded: {Item: "items", ActiveEffect: "effects"}, defaults: {system: {}, folder: null, img: "icons/svg/mystery-man.svg", ...OWNED}, hasTypeData: true});
+export const Item = define("Item", {collection: "items", embedded: {ActiveEffect: "effects"}, defaults: {system: {}, folder: null, img: "icons/svg/item-bag.svg", ...OWNED}, hasTypeData: true});
+export const ActiveEffect = define("ActiveEffect", {collection: null, defaults: {changes: [], disabled: false, statuses: []}});
+export const JournalEntry = define("JournalEntry", {collection: "journal", embedded: {JournalEntryPage: "pages"}, defaults: {folder: null, ...OWNED}});
+export const JournalEntryPage = define("JournalEntryPage", {defaults: {type: "text", text: {content: ""}, ...OWNED}});
+export const Scene = define("Scene", {collection: "scenes", defaults: {active: false, folder: null},
+  embedded: {Token: "tokens", Tile: "tiles", Drawing: "drawings", Note: "notes", AmbientLight: "lights", AmbientSound: "sounds",
+    Wall: "walls", MeasuredTemplate: "templates", Region: "regions"}});
+for ( const t of ["Token", "Tile", "Drawing", "Note", "AmbientLight", "AmbientSound", "Wall", "MeasuredTemplate", "Region"] ) define(t);
+export const Folder = define("Folder", {collection: "folders", defaults: {folder: null, sorting: "a"}});
+export const ChatMessage = define("ChatMessage", {collection: "messages", defaults: {content: "", whisper: [], speaker: {}}});
+export const Combat = define("Combat", {collection: "combats", embedded: {Combatant: "combatants"}, defaults: {active: false, round: 0, turn: 0}});
+export const Combatant = define("Combatant");
+export const RollTable = define("RollTable", {collection: "tables", embedded: {TableResult: "results"}, defaults: {folder: null}});
+export const TableResult = define("TableResult");
+export const Macro = define("Macro", {collection: "macros", defaults: {folder: null}});
+export const Playlist = define("Playlist", {collection: "playlists", embedded: {PlaylistSound: "sounds"}, defaults: {folder: null}});
+export const PlaylistSound = define("PlaylistSound");
+export const Cards = define("Cards", {collection: "cards", embedded: {Card: "cards"}, defaults: {folder: null}});
+export const Card = define("Card");
+export const User = define("User", {collection: "users", defaults: {role: 1, character: null}});
+
+/* Behaviour a few document types need */
+Object.defineProperties(Folder.prototype, {
+  contents: {get() {
+    const coll = runtime.worldCollection(this._source.type);
+    return coll ? coll.filter(d => d._source.folder === this.id) : [];
+  }},
+  children: {get() { return globalThis.game?.folders?.filter(f => f._source.folder === this.id) ?? []; }}
+});
+Object.defineProperties(User.prototype, {
+  isGM: {get() { return (this._source.role ?? 0) >= 3; }},
+  isSelf: {get() { return globalThis.game?.user === this; }},
+  active: {get() { return this.isSelf; }},
+  character: {get() { const id = this._source.character; return id ? globalThis.game?.actors?.get(id) ?? null : null; }}
+});
+User.prototype.hasRole = function(role) { const r = typeof role === "number" ? role : globalThis.CONST?.USER_ROLES?.[role] ?? 4; return (this._source.role ?? 0) >= r; };
+User.prototype.can = function() { return this.isGM; };
+User.prototype.hasPermission = function() { return this.isGM; };
+Object.defineProperties(Scene.prototype, {
+  isView: {get() { return false; }}
+});
+Object.defineProperties(Combat.prototype, {
+  started: {get() { return (this._source.round ?? 0) > 0; }},
+  combatant: {get() { return this.combatants.contents[this._source.turn ?? 0] ?? null; }}
+});
+Object.defineProperties(Actor.prototype, {
+  isToken: {get() { return false; }},
+  token: {get() { return null; }}
+});
+Actor.prototype.getActiveTokens = function() { return []; };
+Actor.prototype.getRollData = function() { return toPlain(this.system ?? {}); };
+Object.defineProperties(Actor.prototype, {
+  itemTypes: {get() {
+    const out = {};
+    for ( const i of this.items ) (out[i.type] ??= []).push(i);
+    return out;
+  }},
+  appliedEffects: {get() { return [...this.allApplicableEffects()].filter(e => !e.disabled); }}
+});
+/** The actor's own effects and those its items pass on (transfer). */
+Actor.prototype.allApplicableEffects = function* () {
+  for ( const e of this.effects ) yield e;
+  for ( const i of this.items ) for ( const e of i.effects ) if ( e.transfer !== false ) yield e;
+};
+/** Embedded documents first, then the active effects, as Foundry prepares an actor. */
+Actor.prototype.prepareEmbeddedDocuments = function() {
+  Document.prototype.prepareEmbeddedDocuments.call(this);
+  this.applyActiveEffects();
+};
+const EFFECT_MODES = {CUSTOM: 0, MULTIPLY: 1, ADD: 2, DOWNGRADE: 3, UPGRADE: 4, OVERRIDE: 5};
+Actor.prototype.applyActiveEffects = function() {
+  const changes = [];
+  for ( const e of this.allApplicableEffects() ) {
+    if ( e.disabled ) continue;
+    for ( const c of e.changes ?? [] ) if ( c?.key ) changes.push({...c, effect: e, priority: c.priority ?? (c.mode ?? 0) * 10});
+  }
+  changes.sort((a, b) => a.priority - b.priority);
+  const overrides = {};
+  for ( const c of changes ) {
+    const current = getProperty(this, c.key);
+    const raw = c.value;
+    const num = Number(raw);
+    let next;
+    switch ( Number(c.mode) ) {
+      case EFFECT_MODES.CUSTOM: runtime.hooks.call("applyActiveEffect", this, c, current, raw, {}); continue;
+      case EFFECT_MODES.MULTIPLY: next = Number(current ?? 0) * num; break;
+      case EFFECT_MODES.ADD: next = typeof current === "number" || current == null ? Number(current ?? 0) + num : (Array.isArray(current) ? [...current, raw] : `${current}${raw}`); break;
+      case EFFECT_MODES.DOWNGRADE: next = Math.min(Number(current ?? 0), num); break;
+      case EFFECT_MODES.UPGRADE: next = Math.max(Number(current ?? 0), num); break;
+      default: next = typeof current === "number" && Number.isFinite(num) ? num : raw;
+    }
+    setProperty(this, c.key, next);
+    overrides[c.key] = next;
+  }
+  this.overrides = expandObject(overrides);
+  this.statuses = new Set([...this.allApplicableEffects()].filter(e => !e.disabled).flatMap(e => e.statuses ?? []));
+};
+Object.defineProperties(Item.prototype, {
+  actor: {get() { return this.parent instanceof Actor ? this.parent : null; }},
+  isOwned: {get() { return this.parent instanceof Actor; }}
+});
+Object.defineProperties(ActiveEffect.prototype, {
+  target: {get() { return this.parent; }},
+  active: {get() { return !this.disabled; }}
+});
+ChatMessage.getSpeaker = function({actor = null, alias = null} = {}) {
+  return {scene: null, actor: actor?.id ?? null, token: null, alias: alias ?? actor?.name ?? globalThis.game?.user?.name ?? ""};
+};
+ChatMessage.getWhisperRecipients = function(name) {
+  const users = globalThis.game?.users;
+  if ( !users ) return [];
+  if ( name === "GM" || name === "gm" ) return users.filter(u => u.isGM);
+  return users.filter(u => u.name === name);
+};
+
+/* UUIDs */
+export function fromUuidSync(uuid) {
+  if ( typeof uuid !== "string" || !uuid || uuid.startsWith("Compendium.") ) return null;
+  const parts = uuid.split(".");
+  if ( parts.length < 2 || parts.length % 2 ) return null;
+  let doc = runtime.worldCollection(parts[0])?.get(parts[1]) ?? null;
+  for ( let i = 2; doc && i < parts.length; i += 2 ) {
+    try { doc = doc.getEmbeddedDocument(parts[i], parts[i + 1]) ?? null; }
+    catch { doc = null; }
+  }
+  return doc;
+}
+export async function fromUuid(uuid) { return fromUuidSync(uuid); }
