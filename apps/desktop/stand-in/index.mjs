@@ -41,6 +41,10 @@ import {Color} from "./color.mjs";
 import * as audio from "./audio.mjs";
 import * as map from "./map.mjs";
 import * as mapExtras from "./map-extras.mjs";
+import {TextEditor as RichText, wireRichText} from "./texteditor.mjs";
+import {openUuid, ImagePopout, showJournal} from "./journal.mjs";
+import {FilePicker, wireFilePickerButtons} from "./filepicker.mjs";
+import {WorldsApp} from "./worlds-ui.mjs";
 import {PlaylistDirectory, wirePlaylistDirectory} from "./playlists-ui.mjs";
 
 const {deepClone} = utils;
@@ -231,7 +235,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   /* CONFIG and foundry */
   const stubs = makeStubs({ApplicationV2: apps.ApplicationV2});
   // Built now (parity phase 3): no longer stubs
-  for ( const n of ["SettingsConfig", "Tour", "game.tours", "ui.sidebar", "ui.settings", "ui.actors", "ui.items", "ui.combat", "ui.hotbar"] ) {
+  for ( const n of ["SettingsConfig", "Tour", "game.tours", "ui.sidebar", "ui.settings", "ui.actors", "ui.items", "ui.combat", "ui.hotbar", "TextEditor", "FilePicker"] ) {
     const i = stubs.names.indexOf(n);
     if ( i >= 0 ) stubs.names.splice(i, 1);
   }
@@ -274,7 +278,13 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     ChatMessages: "ChatMessage", CombatEncounters: "Combat", RollTables: "RollTable", Macros: "Macro", Playlists: "Playlist",
     CardStacks: "Cards", Users: "User"};
   const collections = Object.fromEntries(Object.entries(COLLECTION_CLASSES).map(([k, doc]) => [k, apps.sheetCollection(doc)]));
-  const TextEditor = stubs.TextEditor;
+  // Rich text: links, inline rolls, embeds, secret text and the modules' enrichers (texteditor.mjs)
+  const TextEditor = RichText;
+  wireRichText({openUuid});
+  wireFilePickerButtons();
+  // Showing an entry or a picture to the players (journal.mjs)
+  g.ImagePopout = ImagePopout;
+  for ( const name of ["JournalEntry", "JournalEntryPage"] ) records.documentClasses[name].prototype.show = function(_mode, force = true) { return showJournal(this, {force}); };
   g.foundry = {
     utils: {...utils, Collection: records.Collection, Color,
       fetchJsonWithTimeout: async (url, init = {}) => (await fetch(url, init)).json(),
@@ -314,14 +324,14 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     applications: {
       api: {ApplicationV2: apps.ApplicationV2, HandlebarsApplicationMixin: apps.HandlebarsApplicationMixin, DialogV2: apps.DialogV2, DocumentSheetV2: apps.DocumentSheetV2},
       sheets: {ActorSheetV2: apps.ActorSheetV2, ItemSheetV2: apps.ItemSheetV2},
-      apps: {FilePicker: stubs.FilePicker, DocumentSheetConfig: apps.DocumentSheetConfig},
+      apps: {FilePicker, DocumentSheetConfig: apps.DocumentSheetConfig, ImagePopout},
       settings: {SettingsConfig: settingsUI.SettingsConfig},
       sidebar: {Sidebar: sidebarParts.Sidebar, AbstractSidebarTab: sidebarParts.AbstractSidebarTab, DocumentDirectory: sidebarParts.DocumentDirectory,
         tabs: {ChatLog: sidebarParts.ChatLog, ActorDirectory: sidebarParts.ActorDirectory, ItemDirectory: sidebarParts.ItemDirectory,
           JournalDirectory: sidebarParts.JournalDirectory, SceneDirectory: sidebarParts.SceneDirectory, RollTableDirectory: sidebarParts.RollTableDirectory,
           CardsDirectory: sidebarParts.CardsDirectory, MacroDirectory: sidebarParts.MacroDirectory, PlaylistDirectory,
           CompendiumDirectory: sidebarParts.CompendiumDirectory, Settings: sidebarParts.Settings},
-        apps: {ModuleManagement: settingsUI.ModuleManagement, ControlsConfig: settingsUI.ControlsConfig, ToursManagement: settingsUI.ToursManagement,
+        apps: {ModuleManagement: settingsUI.ModuleManagement, ControlsConfig: settingsUI.ControlsConfig, ToursManagement: settingsUI.ToursManagement, WorldsApp,
           Compendium: sidebarParts.CompendiumApp}},
       handlebars: {renderTemplate, loadTemplates, getTemplate},
       ux: {TextEditor: {implementation: TextEditor}, Tabs: apps.Tabs, DragDrop: apps.DragDrop, FormDataExtended: apps.FormDataExtended, ContextMenu},
@@ -365,7 +375,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   g.fromUuid = records.fromUuid;
   g.fromUuidSync = records.fromUuidSync;
   Object.assign(g, {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog,
-    DocumentSheetConfig: apps.DocumentSheetConfig, FilePicker: stubs.FilePicker, Tour, TextEditor, ContextMenu,
+    DocumentSheetConfig: apps.DocumentSheetConfig, FilePicker, Tour, TextEditor, ContextMenu,
     Roll: dice.Roll, Die: dice.Die, renderTemplate, loadTemplates, getTemplate, FormDataExtended: apps.FormDataExtended});
   if ( g.Handlebars ) registerFoundryHelpers();
 

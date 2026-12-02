@@ -603,7 +603,8 @@ export class Settings extends AbstractSidebarTab {
         <button type="button" data-action="openApp" data-app="configure"><i class="fa-solid fa-gears"></i> Configure Settings</button>
         <button type="button" data-action="openApp" data-app="controls"><i class="fa-solid fa-gamepad"></i> Configure Controls</button>
         ${gm ? `<button type="button" data-action="openApp" data-app="modules"><i class="fa-solid fa-cubes"></i> Manage Modules</button>` : ""}
-        <button type="button" data-action="openApp" data-app="tours"><i class="fa-solid fa-person-hiking"></i> Tours</button></section>
+        <button type="button" data-action="openApp" data-app="tours"><i class="fa-solid fa-person-hiking"></i> Tours</button>
+        ${globalThis.wodxWorlds ? `<button type="button" data-action="openApp" data-app="worlds"><i class="fa-solid fa-earth-europe"></i> Worlds and Snapshots</button>` : ""}</section>
       <section class="documentation flexcol"><h3>Help</h3>
         <p class="hint">WoDX desktop. The app works offline; there is no web help here.</p></section>`;
   }
@@ -620,7 +621,8 @@ export class Settings extends AbstractSidebarTab {
         configure: () => new apps.settings.SettingsConfig().render({force: true}),
         controls: () => new apps.sidebar.apps.ControlsConfig().render({force: true}),
         modules: () => new apps.sidebar.apps.ModuleManagement().render({force: true}),
-        tours: () => new apps.sidebar.apps.ToursManagement().render({force: true})
+        tours: () => new apps.sidebar.apps.ToursManagement().render({force: true}),
+        worlds: () => new apps.sidebar.apps.WorldsApp().render({force: true})
       }[b.dataset.app];
       open?.();
     });

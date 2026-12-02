@@ -9,6 +9,7 @@
 import {escapeHTML} from "./utils.mjs";
 import {ApplicationV2} from "./apps.mjs";
 import {ContextMenu} from "./context-menu.mjs";
+import {rollInlineInMessage, speakerActorOf} from "./texteditor.mjs";
 
 /** The chat commands Foundry documents, by what they are typed as: rolls with their roll mode, speech and emotes. */
 const COMMANDS = {
@@ -54,6 +55,24 @@ export class ChatPopout extends ApplicationV2 {
 
 export function installChat({records, Roll, hooks, withPanel = true}) {
   const {ChatMessage} = records;
+
+  // A message's immediate inline rolls ([[2d10]]) are rolled when it is made, with its speaker's numbers, and kept in
+  // it, as Foundry does; deferred ones ([[/r 2d10]]) stay buttons to click
+  const basePreCreate = ChatMessage.prototype._preCreate;
+  ChatMessage.prototype._preCreate = async function(data, options, user) {
+    const r = await basePreCreate?.call(this, data, options, user);
+    if ( r === false ) return false;
+    const content = this._source.content;
+    if ( typeof content === "string" && /\[\[(?!\s*\/)/.test(content) ) {
+      // Never in the way of the message being made: a failure leaves its text as it was
+      try {
+        const actor = speakerActorOf(this._source.speaker ?? {});
+        const rolled = await rollInlineInMessage(content, actor?.getRollData?.() ?? {});
+        if ( rolled !== content ) { this.updateSource({content: rolled}); if ( data && typeof data === "object" ) data.content = rolled; }
+      } catch (err) { console.warn("WoDX stand-in | a message's inline rolls could not be rolled", err); }
+    }
+    return r;
+  };
 
   /** Rolls go into the stored data as JSON text, as Foundry stores them. */
   ChatMessage.cleanCreateData = data => {
@@ -103,6 +122,17 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
     if ( this.isRoll ) li.classList.add("roll");
     let content = this._source.content ?? "";
     if ( !content && this.rolls?.length ) content = (await Promise.all(this.rolls.map(r => r.render()))).join("");
+    // As Foundry does, a message's text is made rich (links, inline rolls); its secret text shows to its author and the Storyteller
+    // (only a message with something to make rich is: plain words show at once, as before)
+    else if ( globalThis.TextEditor?.enrichHTML && (/@\w+\[|\[\[|class="[^"]*secret/.test(content)
+      || (globalThis.CONFIG?.TextEditor?.enrichers ?? []).some(e => { try { e.pattern.lastIndex = 0; return e.pattern.test(content); } catch { return false; } finally { if ( e?.pattern ) e.pattern.lastIndex = 0; } })) ) {
+      const mine = !this._source.author || this._source.author === globalThis.game?.user?.id || !!globalThis.game?.user?.isGM;
+        let rollData = {};
+      try { rollData = speakerActorOf(this._source.speaker ?? {})?.getRollData?.() ?? {}; } catch { /* none */ }
+      // (a deferred roll becomes a button; a [[formula]] made before this app rolled on creation is a button too, never
+      // rolled again each time the message is drawn)
+      content = await globalThis.TextEditor.enrichHTML(content, {secrets: mine, rolls: true, immediate: false, rollData});
+    }
     const time = new Date(this._source.timestamp ?? Date.now()).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
     const img = this.speakerActor?.img;
     const avatar = img && !/^https?:/i.test(img) ? `<img class="message-avatar" src="${escapeHTML(img)}" alt="">` : "";
