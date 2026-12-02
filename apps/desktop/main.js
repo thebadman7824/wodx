@@ -6,6 +6,8 @@
  *   /modules/                     -> a JSON list of the module folders
  *   /stand-in/...                 -> apps/desktop/stand-in/...
  *   /app/... and /                -> apps/desktop/renderer/...
+ *   /icons/...                    -> apps/desktop/renderer/icons/... (own drawings; a placeholder for the rest)
+ *   /vendor/handlebars.js, /vendor/jquery.js -> the npm packages' browser builds
  * The world is a folder of JSON files (WODX_WORLD_DIR, or "world" in the app's user-data folder).
  */
 const {app, BrowserWindow, protocol, session, ipcMain} = require("electron");
@@ -19,6 +21,12 @@ const ROOTS = {
   standIn: path.join(__dirname, "stand-in"),
   renderer: path.join(__dirname, "renderer")
 };
+/** Third-party browser libraries the page loads (both MIT licensed), by the name the page asks for. */
+const VENDOR = {
+  "handlebars.js": require.resolve("handlebars/dist/handlebars.min.js"),
+  "jquery.js": require.resolve("jquery/dist/jquery.min.js")
+};
+const PLACEHOLDER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#2a221c"/><circle cx="32" cy="32" r="14" fill="none" stroke="#a69a88" stroke-width="4"/></svg>';
 const SCHEME = "wodx";
 const ORIGIN = `${SCHEME}://app`;
 const MIME = {".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".html": "text/html",
@@ -41,6 +49,8 @@ function resolvePath(urlPath) {
   if ( (m = p.match(/^\/modules\/(.+)$/)) ) return pick(ROOTS.modules, m[1]);
   if ( (m = p.match(/^\/stand-in\/(.+)$/)) ) return pick(ROOTS.standIn, m[1]);
   if ( (m = p.match(/^\/app\/(.+)$/)) ) return pick(ROOTS.renderer, m[1]);
+  if ( (m = p.match(/^\/vendor\/(.+)$/)) ) return VENDOR[m[1]] ?? null;
+  if ( (m = p.match(/^\/icons\/(.+)$/)) ) return pick(path.join(ROOTS.renderer, "icons"), m[1]);
   if ( p === "/" || p === "/index.html" ) return path.join(ROOTS.renderer, "index.html");
   return null;
 }
@@ -54,6 +64,10 @@ async function serve(request) {
   }
   const file = resolvePath(url.pathname);
   if ( !file ) return new Response("Not found", {status: 404});
+  // Foundry's own icons are not ours to copy: an icon the app has not drawn yet shows as a plain placeholder
+  if ( url.pathname.startsWith("/icons/") && file.endsWith(".svg") && !fs.existsSync(file) ) {
+    return new Response(PLACEHOLDER_SVG, {headers: {"content-type": "image/svg+xml"}});
+  }
   try {
     const body = await fs.promises.readFile(file);
     return new Response(body, {headers: {"content-type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream"}});
@@ -94,7 +108,7 @@ const LOCAL = /^(wodx|devtools|data|blob|chrome-extension):/i;
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 900, height: 640, title: "WoDX",
+    width: 1400, height: 900, title: "WoDX",
     webPreferences: {preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false}
   });
   win.webContents.setWindowOpenHandler(() => ({action: "deny"}));

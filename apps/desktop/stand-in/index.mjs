@@ -10,6 +10,12 @@ import * as utils from "./utils.mjs";
 import * as records from "./records.mjs";
 import {makeStubs} from "./stubs.mjs";
 import {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG} from "./calendar.mjs";
+import * as data from "./data.mjs";
+import * as dice from "./dice.mjs";
+import * as apps from "./apps.mjs";
+import {makeI18n} from "./i18n.mjs";
+import {renderTemplate, loadTemplates, getTemplate, registerFoundryHelpers} from "./templates.mjs";
+import {installChat} from "./chat.mjs";
 
 const {deepClone} = utils;
 
@@ -77,7 +83,7 @@ const COLLECTIONS = {Actor: "actors", Item: "items", JournalEntry: "journal", Sc
   ChatMessage: "messages", Combat: "combats", RollTable: "tables", Macro: "macros", Playlist: "playlists", Cards: "cards", User: "users"};
 
 export async function installStandIn({store = memoryStore(), world = {id: "world", title: "World", flags: {}},
-  modules = [], system = {id: "worldofdarkness", title: "World of Darkness", version: "0.0.0"}} = {}) {
+  modules = [], system = {id: "worldofdarkness", title: "World of Darkness", version: "0.0.0"}, systemTemplate = {}, languages = [], lang = "en"} = {}) {
   const g = globalThis;
   const {files = {}} = (await store.load()) ?? {};
 
@@ -117,26 +123,58 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   };
   const moduleList = modules.map(m => ({id: m.id, title: m.title ?? m.id, active: m.active !== false, version: m.version ?? "0.0.0", api: undefined, flags: m.flags ?? {}}));
   records.runtime.flagScopes = () => new Set(["core", "world", system.id, ...moduleList.map(m => m.id)]);
+  records.runtime.documentsReady = false;
+  records.runtime.systemDefaults = (documentName, type) => {
+    const Model = records.runtime.dataModel(documentName, type);
+    if ( Model?.schema ) return Model.schema.getInitialValue();
+    return data.templateDefaults(systemTemplate, documentName, type);
+  };
+  records.runtime.sheetFor = apps.sheetFor;
+  for ( const coll of Object.values(worldColls) ) coll.invalidDocumentIds = new Set();
 
   /* CONFIG and foundry */
-  const stubs = makeStubs();
+  const stubs = makeStubs({ApplicationV2: apps.ApplicationV2});
   const CONFIG = {
     time: {worldCalendarClass: CalendarData, worldCalendarConfig: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG),
       formatters: {timestamp: (cal, c, o) => cal.constructor.formatTimestamp(cal, c, o)}, roundTime: 6, turnTime: 0},
     TextEditor: {enrichers: []},
-    ChatMessage: {}, statusEffects: [], specialStatusEffects: {}, weatherEffects: {}, debug: {hooks: false}
+    ChatMessage: {}, statusEffects: [], specialStatusEffects: {}, weatherEffects: {}, debug: {hooks: false},
+    Dice: {rolls: [dice.Roll], terms: {d: dice.Die}, randomUniform: dice.randomUniform},
+    ui: {}
   };
   for ( const [name, cls] of Object.entries(records.documentClasses) ) {
-    CONFIG[name] = {...(CONFIG[name] ?? {}), documentClass: cls, collection: worldColls[name] ? records.WorldCollection : records.EmbeddedCollection};
+    CONFIG[name] = {...(CONFIG[name] ?? {}), documentClass: cls, collection: worldColls[name] ? records.WorldCollection : records.EmbeddedCollection,
+      dataModels: {}, typeLabels: {}, sheetClasses: {}};
   }
   g.CONFIG = CONFIG;
   g.CONST = CONST;
+  const COLLECTION_CLASSES = {Actors: "Actor", Items: "Item", Journal: "JournalEntry", Scenes: "Scene", Folders: "Folder",
+    ChatMessages: "ChatMessage", CombatEncounters: "Combat", RollTables: "RollTable", Macros: "Macro", Playlists: "Playlist",
+    CardStacks: "Cards", Users: "User"};
+  const collections = Object.fromEntries(Object.entries(COLLECTION_CLASSES).map(([k, doc]) => [k, apps.sheetCollection(doc)]));
+  const TextEditor = stubs.TextEditor;
   g.foundry = {
-    utils: {...utils, Collection: records.Collection},
-    data: {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG)},
-    documents: {...records.documentClasses, BaseDocument: records.Document},
-    abstract: {Document: records.Document},
-    applications: stubs.applications
+    utils: {...utils, Collection: records.Collection,
+      fetchJsonWithTimeout: async (url, init = {}) => (await fetch(url, init)).json()},
+    data: {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG), fields: data.fields},
+    documents: {...records.documentClasses, BaseDocument: records.Document, collections},
+    abstract: {Document: records.Document, DataModel: data.DataModel, TypeDataModel: data.TypeDataModel},
+    dice: {Roll: dice.Roll, terms: {Die: dice.Die, DiceTerm: dice.DiceTerm, NumericTerm: dice.NumericTerm, OperatorTerm: dice.OperatorTerm, RollTerm: dice.RollTerm}},
+    applications: {
+      api: {ApplicationV2: apps.ApplicationV2, HandlebarsApplicationMixin: apps.HandlebarsApplicationMixin, DialogV2: apps.DialogV2, DocumentSheetV2: apps.DocumentSheetV2},
+      sheets: {ActorSheetV2: apps.ActorSheetV2, ItemSheetV2: apps.ItemSheetV2},
+      apps: {FilePicker: stubs.FilePicker, DocumentSheetConfig: apps.DocumentSheetConfig},
+      settings: {SettingsConfig: stubs.SettingsConfig},
+      handlebars: {renderTemplate, loadTemplates, getTemplate},
+      ux: {TextEditor: {implementation: TextEditor}, Tabs: apps.Tabs, DragDrop: apps.DragDrop, FormDataExtended: apps.FormDataExtended},
+      elements: {HTMLProseMirrorElement: apps.HTMLProseMirrorElement},
+      instances: apps.instances
+    },
+    appv1: {
+      api: {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog, DocumentSheet: apps.DocumentSheet},
+      sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
+    },
+    nue: {Tour: stubs.Tour}
   };
   for ( const [name, cls] of Object.entries(records.documentClasses) ) g[name] = cls;
   g.TokenDocument = records.documentClasses.Token;
@@ -144,7 +182,10 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   g.Collection = records.Collection;
   g.fromUuid = records.fromUuid;
   g.fromUuidSync = records.fromUuidSync;
-  for ( const [name, value] of Object.entries(stubs.globals) ) g[name] = value;
+  Object.assign(g, {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog,
+    DocumentSheetConfig: apps.DocumentSheetConfig, FilePicker: stubs.FilePicker, Tour: stubs.Tour, TextEditor,
+    Roll: dice.Roll, Die: dice.Die, renderTemplate, loadTemplates, getTemplate, FormDataExtended: apps.FormDataExtended});
+  if ( g.Handlebars ) registerFoundryHelpers();
 
   /* Notifications: to the console and to the page's toast */
   const standIn = {
@@ -160,11 +201,13 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     return {id: Date.now(), message: msg};
   };
   g.ui = {
+    windows: apps.v1Windows,
     notifications: {info: (t, o) => notify("info", t, o), warn: (t, o) => notify("warn", t, o), error: (t, o) => notify("error", t, o),
       success: (t, o) => notify("info", t, o), notify: (t, kind = "info", o) => notify(kind, t, o), remove() {}, clear() {}},
     ...stubs.ui
   };
   g.canvas = stubs.canvas;
+  g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
 
   /* Settings */
   const registered = new Map();
@@ -255,6 +298,10 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     }
   };
 
+  /* Languages */
+  const i18n = makeI18n(lang);
+  for ( const l of languages ) i18n.add(l);
+
   /* Modules */
   const moduleMap = new Map(moduleList.map(m => [m.id, m]));
 
@@ -272,9 +319,11 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     socket,
     time,
     modules: moduleMap,
-    i18n: {lang: "en", localize: s => s, format: (s, data = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in data ? data[k] : m)), has: () => false},
+    i18n,
     keybindings: {actions: new Map(), register(ns, key, cfg) { this.actions.set(`${ns}.${key}`, cfg); }},
     tours: stubs.tours,
+    packs: Object.assign(new records.Collection(), {documentName: "Pack"}),
+    model: {},
     paused: false,
     togglePause(pause, {broadcast = false} = {}) { this.paused = pause ?? !this.paused; Hooks.callAll("pauseGame", this.paused); return this.paused; },
     get combat() { return worldColls.Combat.find(c => c.active) ?? null; },
@@ -288,5 +337,15 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     for ( const d of files[`${coll}.json`] ?? [] ) worldColls[doc].set(d._id, new Cls(d));
   }
   g.game = game;
+
+  /* Core settings the system reads */
+  settings.register("core", "rollMode", {scope: "client", config: false, type: String, default: "publicroll"});
+  settings.register("core", "uiConfig", {scope: "client", config: false, type: Object, default: {colorScheme: {applications: "dark", interface: "dark"}}});
+
+  /** Prepare every document, as Foundry does once the world has loaded (after "setup", before "ready"). */
+  standIn.prepareDocuments = () => {
+    records.runtime.documentsReady = true;
+    for ( const coll of Object.values(worldColls) ) for ( const d of coll ) d.reset();
+  };
   return standIn;
 }

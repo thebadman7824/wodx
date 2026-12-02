@@ -2,16 +2,21 @@
   "name": "wodx-desktop",
   "private": true,
   "version": "0.0.1",
-  "description": "WoDX offline desktop app (phase 1 trial): Electron shell, the stand-in for Foundry's client API, and the WoDX modules.",
+  "description": "WoDX offline desktop app: Electron shell, the stand-in for Foundry's client API, the World of Darkness system and the WoDX modules.",
   "main": "main.js",
   "type": "commonjs",
   "scripts": {
     "start": "electron .",
     "test:stand-in": "node --test \"stand-in/test/*.test.mjs\"",
-    "test:trial": "node test/trial.spec.mjs"
+    "test:trial": "node test/trial.spec.mjs",
+    "test:phase2": "node test/phase2.spec.mjs"
   },
   "devDependencies": {
     "electron": "44.10.0",
     "playwright": "1.63.0"
+  },
+  "dependencies": {
+    "handlebars": "4.7.8",
+    "jquery": "3.7.1"
   }
 }

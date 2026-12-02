@@ -12,3 +12,29 @@ button:disabled { opacity: .5; cursor: default; }
 .toast { background: #2a221c; border-left: 3px solid var(--muted); padding: .5rem .75rem; font-size: .9rem; }
 .toast.warn { border-color: #c08a2b; }
 .toast.error { border-color: #c0392b; }
+.cast { margin-top: 2rem; }
+.cast h2 { font-weight: normal; font-size: 1.2rem; margin: 0 0 .5rem; }
+#actors { list-style: none; padding: 0; margin: 0 0 1rem; }
+#actors button { background: none; color: var(--fg); padding: .2rem 0; text-decoration: underline; }
+
+/* Windows (the stand-in's ApplicationV2 and older windows) */
+.wodx-window { position: fixed; display: flex; flex-direction: column; min-width: 280px; max-height: calc(100vh - 20px);
+  background: #f3eee4; color: #1b1b1b; border: 1px solid #4a3b2f; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.wodx-window > .window-header { display: flex; align-items: center; gap: .5rem; padding: .3rem .6rem; background: #2a221c;
+  color: var(--fg); cursor: move; user-select: none; flex: 0 0 auto; }
+.wodx-window > .window-header .window-title { flex: 1; font-size: 1rem; font-weight: normal; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wodx-window > .window-header [data-action=close], .wodx-window > .window-header .close { background: none; color: var(--fg); padding: 0 .3rem; cursor: pointer; text-decoration: none; }
+.wodx-window > .window-content { flex: 1; overflow: auto; padding: .5rem; font: 14px/1.4 Georgia, serif; }
+.wodx-window .dialog-buttons, .wodx-window .form-footer { display: flex; gap: .5rem; margin-top: .75rem; }
+.wodx-window .dialog-buttons button, .wodx-window .form-footer button { flex: 1; }
+.wodx-window .tab:not(.active) { display: none; }
+.wodx-window prose-mirror { display: block; min-height: 4rem; border: 1px solid #c9bda9; background: #fff; }
+
+/* Chat log */
+#chat { position: fixed; right: 0; top: 0; bottom: 0; width: 18rem; background: #1d1814; border-left: 1px solid #3a2f27; display: flex; flex-direction: column; }
+#chat h2 { font-weight: normal; font-size: 1rem; margin: 0; padding: .5rem .75rem; border-bottom: 1px solid #3a2f27; }
+#chat-log { list-style: none; margin: 0; padding: .5rem; overflow-y: auto; flex: 1; }
+#chat-log .chat-message { background: #f3eee4; color: #1b1b1b; margin-bottom: .5rem; padding: .4rem .5rem; font-size: .9rem; }
+#chat-log .message-header { display: flex; justify-content: space-between; color: #5b4c3f; }
+#chat-log .message-sender { margin: 0; font-size: .9rem; }
+main { margin-right: 19rem; }

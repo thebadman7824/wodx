@@ -164,16 +164,18 @@ test("ui.notifications writes to the console and to the toast listener", () => {
   assert.deepEqual(toasts, [["info", "hello"]]);
 });
 
-test("application stubs can be extended and constructed and render without a page", async () => {
+test("window classes can be extended and constructed, and merge their options down the class chain", () => {
   const {ApplicationV2, HandlebarsApplicationMixin, DialogV2} = foundry.applications.api;
-  class A extends HandlebarsApplicationMixin(ApplicationV2) { static DEFAULT_OPTIONS = {id: "a"}; }
-  const a = new A({x: 1});
-  assert.equal(a.options.x, 1);
-  assert.equal(a.options.id, "a");
-  assert.equal(await a.render(true), a);
-  assert.equal(a.rendered, true);
-  await a.close();
-  assert.equal(a.rendered, false);
+  class A extends HandlebarsApplicationMixin(ApplicationV2) { static DEFAULT_OPTIONS = {id: "a", classes: ["one"], window: {title: "T"}}; }
+  class B extends A { static DEFAULT_OPTIONS = {classes: ["two"], position: {width: 300}}; }
+  const b = new B({x: 1, classes: ["three"]});
+  assert.equal(b.options.x, 1);
+  assert.equal(b.options.id, "a");
+  assert.deepEqual(b.options.classes, ["one", "two", "three"]);
+  assert.equal(b.options.window.title, "T");
+  assert.equal(b.options.window.frame, true, "ApplicationV2's own defaults are kept");
+  assert.equal(b.position.width, 300);
+  assert.equal(b.rendered, false);
   assert.equal(typeof DialogV2.prompt, "function");
   assert.ok(new FormApplication({}));
   assert.ok(new Application({}));
@@ -182,5 +184,6 @@ test("application stubs can be extended and constructed and render without a pag
 
 test("the stand-in reports the stubs it supplies", () => {
   assert.ok(Array.isArray(game.wodxStandIn.stubs));
-  assert.ok(game.wodxStandIn.stubs.includes("ApplicationV2"));
+  assert.ok(game.wodxStandIn.stubs.includes("canvas"));
+  assert.ok(!game.wodxStandIn.stubs.includes("ApplicationV2"), "windows are real now, not stubs");
 });
