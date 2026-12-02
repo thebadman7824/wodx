@@ -77,6 +77,9 @@ function showActors() {
     btn.dataset.actorId = a.id;
     btn.textContent = `${a.name} (${game.i18n.localize(a.type)})`;
     btn.addEventListener("click", () => a.sheet.render(true));
+    // Dragged onto the map, the character becomes a token there
+    btn.draggable = true;
+    btn.addEventListener("dragstart", ev => ev.dataTransfer.setData("text/plain", JSON.stringify({type: "Actor", uuid: a.uuid})));
     li.append(btn);
     list.append(li);
   }
@@ -127,7 +130,7 @@ async function start() {
   for ( const m of manifests ) addStyles((m.styles ?? []).map(s => `modules/${m.id}/${s}`));
 
   // Watch the globals the code reads from here on
-  for ( const name of ["game", "foundry", "CONFIG", "ui", "canvas"] ) globalThis[name] = watch(name, globalThis[name]);
+  for ( const name of ["game", "foundry", "CONFIG", "ui"] ) globalThis[name] = watch(name, globalThis[name]);
   const bare = ["Hooks", "CONST", "Collection", "fromUuid", "fromUuidSync", "TokenDocument", "TileDocument",
     ...Object.keys(foundry.documents).filter(k => !["BaseDocument", "collections"].includes(k)), "Application", "FormApplication", "Dialog",
     "DocumentSheetConfig", "FilePicker", "Tour", "TextEditor", "Roll"];
@@ -165,6 +168,9 @@ async function start() {
   }
   await Hooks.callAllAsync("setup");
   standIn.prepareDocuments();
+  // As in Foundry, the active scene is drawn before ready
+  ui.nav.render();
+  if ( game.scenes.active ) await canvas.draw(game.scenes.active);
   game.ready = true;
   await Hooks.callAllAsync("ready");
   watching = false;

@@ -1,0 +1,107 @@
+/**
+ * Contract tests for the map's documents and grid (phase 5): the square grid's offsets, snapping and measured paths, a
+ * scene's dimensions with its padding, token defaults, a linked token's actor, an unlinked token's own actor (its
+ * changes kept as the token's delta and read back), the move hooks, an actor's token document and the scene
+ * collection's active scene. Each test states the Foundry rule it checks.
+ */
+import assert from "node:assert/strict";
+import {test, beforeEach} from "node:test";
+import {installStandIn, memoryStore} from "../index.mjs";
+import {makeGrid, GRID_TYPES} from "../grid.mjs";
+import {sceneDimensions} from "../scene-docs.mjs";
+
+const TEMPLATE = {Actor: {types: ["Vampire"], Vampire: {health: {value: 7}, attributes: {strength: {value: 1}}}}};
+let store;
+const start = async (s = memoryStore()) => {
+  store = s;
+  const si = await installStandIn({store, world: {id: "t", title: "T", flags: {}}, modules: [], systemTemplate: TEMPLATE});
+  si.prepareDocuments();
+  return si;
+};
+beforeEach(async () => { await start(); });
+
+test("square grid: a point's cell, the cell's centre and corner, snapping to a corner, and the eight cells round it", () => {
+  const g = makeGrid({type: GRID_TYPES.SQUARE, size: 100, distance: 1.5, units: "m"});
+  assert.deepEqual(g.getOffset({x: 250, y: 120}), {i: 1, j: 2});
+  assert.deepEqual(g.getCenterPoint({i: 1, j: 2}), {x: 250, y: 150});
+  assert.deepEqual(g.getTopLeftPoint({i: 1, j: 2}), {x: 200, y: 100});
+  assert.deepEqual(g.getSnappedPoint({x: 262, y: 138}, {mode: 16}), {x: 300, y: 100});
+  assert.deepEqual(g.getSnappedPoint({x: 262, y: 138}, {mode: 1}), {x: 250, y: 150});
+  assert.equal(g.getAdjacentOffsets({i: 0, j: 0}).length, 8);
+});
+
+test("measurePath: a diagonal counts one space on a square grid (equidistant); gridless measures the straight line", () => {
+  const g = makeGrid({type: GRID_TYPES.SQUARE, size: 100, distance: 1.5});
+  const m = g.measurePath([{x: 50, y: 50}, {x: 550, y: 350}, {x: 550, y: 550}]);
+  assert.equal(m.spaces, 7);
+  assert.equal(m.distance, 10.5);
+  assert.equal(m.segments.length, 2);
+  const free = makeGrid({type: GRID_TYPES.GRIDLESS, size: 100, distance: 5});
+  assert.equal(free.measurePath([{x: 0, y: 0}, {x: 300, y: 400}]).distance, 25);
+});
+
+test("scene dimensions: the padding is rounded up to whole grid spaces on each side", () => {
+  const d = sceneDimensions({width: 1500, height: 1000, padding: 0.1, grid: {size: 100, distance: 1.5}});
+  assert.deepEqual([d.sceneX, d.sceneY, d.width, d.height], [200, 100, 1900, 1200]);
+  assert.equal(d.sceneRect.right, 1700);
+  assert.equal(d.distancePixels, 100 / 1.5);
+});
+
+test("a new token takes the defaults Foundry gives it; a texture given in part keeps the rest", async () => {
+  const scene = await Scene.create({name: "S"});
+  const [t] = await scene.createEmbeddedDocuments("Token", [{name: "T", texture: {src: "a.webp"}}]);
+  assert.equal(t.width, 1);
+  assert.equal(t.disposition, -1);
+  assert.equal(t.texture.src, "a.webp");
+  assert.equal(t.texture.scaleX, 1, "the texture's other defaults are kept");
+  assert.equal(scene.grid.size, 100);
+});
+
+test("a linked token's actor is the world actor; an unlinked token's actor is its own copy, saved as the token's delta", async () => {
+  const actor = await Actor.create({name: "Vasek", type: "Vampire"});
+  const scene = await Scene.create({name: "S"});
+  const linked = await actor.getTokenDocument({actorLink: true});
+  const unlinked = await actor.getTokenDocument();
+  const [a, b] = await scene.createEmbeddedDocuments("Token", [linked.toObject(), unlinked.toObject()]);
+  assert.equal(a.actor, actor);
+  assert.equal(a.name, "Vasek", "the token takes the actor's name");
+  assert.notEqual(b.actor, actor);
+  assert.equal(b.actor.isToken, true);
+  assert.equal(b.actor.token, b);
+  assert.equal(b.actor.uuid, `Scene.${scene.id}.Token.${b.id}.Actor.${actor.id}`);
+  assert.equal(fromUuidSync(b.actor.uuid), b.actor);
+  await b.actor.update({"system.health.value": 3});
+  assert.equal(b.actor.system.health.value, 3);
+  assert.equal(actor.system.health.value, 7, "the world actor is untouched");
+  await game.wodxStandIn.flush();
+  const saved = store.files["scenes.json"][0].tokens.find(t => t._id === b.id);
+  assert.deepEqual(saved.delta.system, {health: {value: 3}}, "only the change is kept");
+  await start(store);
+  const back = game.scenes.contents[0].tokens.get(b.id);
+  assert.equal(back.actor.system.health.value, 3);
+  assert.equal(game.actors.contents[0].system.health.value, 7);
+});
+
+test("move: preMoveToken may stop a move; moveToken follows with where the token went", async () => {
+  const scene = await Scene.create({name: "S"});
+  const [t] = await scene.createEmbeddedDocuments("Token", [{name: "T", x: 0, y: 0}]);
+  let stop = true;
+  const seen = [];
+  Hooks.on("preMoveToken", (doc, movement) => { seen.push(["pre", movement.destination.x]); return !stop; });
+  Hooks.on("moveToken", (doc, movement) => seen.push(["move", movement.destination.x, movement.method]));
+  await t.move([{x: 100, y: 0}], {method: "dragging"});
+  assert.equal(t.x, 0, "the move was stopped");
+  stop = false;
+  await t.move([{x: 200, y: 0}], {method: "dragging"});
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(t.x, 200);
+  assert.deepEqual(seen, [["pre", 100], ["pre", 200], ["move", 200, "dragging"]]);
+});
+
+test("game.scenes.active is the scene marked active; activate() unmarks the others", async () => {
+  const [a, b] = await Scene.create([{name: "A", active: true}, {name: "B"}]);
+  assert.equal(game.scenes.active, a);
+  await b.activate();
+  assert.equal(game.scenes.active, b);
+  assert.equal(a.active, false);
+});
