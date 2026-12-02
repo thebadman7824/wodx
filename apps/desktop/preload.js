@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld("wodxWorld", {
 
 contextBridge.exposeInMainWorld("wodxFile", {
   save: ({data, type, filename}) => ipcRenderer.invoke("file:save", {data, type, filename}),
-  open: ({title, extensions}) => ipcRenderer.invoke("file:open", {title, extensions})
+  open: ({title, extensions}) => ipcRenderer.invoke("file:open", {title, extensions}),
+  list: target => ipcRenderer.invoke("file:list", target)
 });

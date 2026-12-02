@@ -9,6 +9,11 @@
 import * as utils from "./utils.mjs";
 import * as records from "./records.mjs";
 import {makeStubs} from "./stubs.mjs";
+import {ContextMenu} from "./context-menu.mjs";
+import * as sidebarParts from "./sidebar.mjs";
+import * as settingsUI from "./settings-ui.mjs";
+import {ClientKeybindings, KEYBINDING_PRECEDENCE} from "./keybindings.mjs";
+import {Tour, ToursCollection} from "./tours.mjs";
 import {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG} from "./calendar.mjs";
 import * as data from "./data.mjs";
 import * as dice from "./dice.mjs";
@@ -82,6 +87,7 @@ function makeHooks() {
 }
 
 const CONST = Object.freeze({
+  KEYBINDING_PRECEDENCE,
   DOCUMENT_OWNERSHIP_LEVELS: Object.freeze({INHERIT: -1, NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3}),
   USER_ROLES: Object.freeze({NONE: 0, PLAYER: 1, TRUSTED: 2, ASSISTANT: 3, GAMEMASTER: 4}),
   TEXT_ANCHOR_POINTS: Object.freeze({CENTER: 0, BOTTOM: 1, TOP: 2, LEFT: 3, RIGHT: 4}),
@@ -201,6 +207,11 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
 
   /* CONFIG and foundry */
   const stubs = makeStubs({ApplicationV2: apps.ApplicationV2});
+  // Built now (parity phase 3): no longer stubs
+  for ( const n of ["SettingsConfig", "Tour", "game.tours", "ui.sidebar", "ui.settings", "ui.actors", "ui.items"] ) {
+    const i = stubs.names.indexOf(n);
+    if ( i >= 0 ) stubs.names.splice(i, 1);
+  }
   const CONFIG = {
     time: {worldCalendarClass: CalendarData, worldCalendarConfig: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG),
       formatters: {timestamp: (cal, c, o) => cal.constructor.formatTimestamp(cal, c, o)}, roundTime: 6, turnTime: 0},
@@ -271,9 +282,16 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       api: {ApplicationV2: apps.ApplicationV2, HandlebarsApplicationMixin: apps.HandlebarsApplicationMixin, DialogV2: apps.DialogV2, DocumentSheetV2: apps.DocumentSheetV2},
       sheets: {ActorSheetV2: apps.ActorSheetV2, ItemSheetV2: apps.ItemSheetV2},
       apps: {FilePicker: stubs.FilePicker, DocumentSheetConfig: apps.DocumentSheetConfig},
-      settings: {SettingsConfig: stubs.SettingsConfig},
+      settings: {SettingsConfig: settingsUI.SettingsConfig},
+      sidebar: {Sidebar: sidebarParts.Sidebar, AbstractSidebarTab: sidebarParts.AbstractSidebarTab, DocumentDirectory: sidebarParts.DocumentDirectory,
+        tabs: {ChatLog: sidebarParts.ChatLog, ActorDirectory: sidebarParts.ActorDirectory, ItemDirectory: sidebarParts.ItemDirectory,
+          JournalDirectory: sidebarParts.JournalDirectory, SceneDirectory: sidebarParts.SceneDirectory, RollTableDirectory: sidebarParts.RollTableDirectory,
+          CardsDirectory: sidebarParts.CardsDirectory, MacroDirectory: sidebarParts.MacroDirectory, PlaylistDirectory: sidebarParts.PlaylistDirectory,
+          CompendiumDirectory: sidebarParts.CompendiumDirectory, Settings: sidebarParts.Settings},
+        apps: {ModuleManagement: settingsUI.ModuleManagement, ControlsConfig: settingsUI.ControlsConfig, ToursManagement: settingsUI.ToursManagement,
+          Compendium: sidebarParts.CompendiumApp}},
       handlebars: {renderTemplate, loadTemplates, getTemplate},
-      ux: {TextEditor: {implementation: TextEditor}, Tabs: apps.Tabs, DragDrop: apps.DragDrop, FormDataExtended: apps.FormDataExtended},
+      ux: {TextEditor: {implementation: TextEditor}, Tabs: apps.Tabs, DragDrop: apps.DragDrop, FormDataExtended: apps.FormDataExtended, ContextMenu},
       elements: {HTMLProseMirrorElement: apps.HTMLProseMirrorElement},
       instances: apps.instances
     },
@@ -281,7 +299,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       api: {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog, DocumentSheet: apps.DocumentSheet},
       sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
     },
-    nue: {Tour: stubs.Tour},
+    nue: {Tour},
     canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall, AmbientLight: canvasParts.AmbientLight},
       sources: {PointLightSource: lighting.PointLightSource, PointDarknessSource: lighting.PointDarknessSource, PointVisionSource: lighting.PointVisionSource,
         GlobalLightSource: lighting.GlobalLightSource},
@@ -312,7 +330,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   g.fromUuid = records.fromUuid;
   g.fromUuidSync = records.fromUuidSync;
   Object.assign(g, {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog,
-    DocumentSheetConfig: apps.DocumentSheetConfig, FilePicker: stubs.FilePicker, Tour: stubs.Tour, TextEditor,
+    DocumentSheetConfig: apps.DocumentSheetConfig, FilePicker: stubs.FilePicker, Tour, TextEditor, ContextMenu,
     Roll: dice.Roll, Die: dice.Die, renderTemplate, loadTemplates, getTemplate, FormDataExtended: apps.FormDataExtended});
   if ( g.Handlebars ) registerFoundryHelpers();
 
@@ -345,6 +363,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   apps.DocumentSheetConfig.registerSheet("RegionBehavior", "core", RegionBehaviorConfig, {label: "Behaviour settings"});
   apps.DocumentSheetConfig.registerSheet("AmbientLight", "core", AmbientLightConfig, {label: "Light settings"});
   g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
+  // The sidebar (on a page only): its tabs, with the chat panel as the chat tab
+  if ( g.document?.body ) standIn.sidebar = sidebarParts.installSidebar({chatPanel: g.ui.chat});
 
   /* Settings */
   const registered = new Map();
@@ -500,9 +520,9 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     time,
     modules: moduleMap,
     i18n,
-    keybindings: {actions: new Map(), register(ns, key, cfg) { this.actions.set(`${ns}.${key}`, cfg); }},
+    keybindings: new ClientKeybindings().bind(),
     keyboard: new KeyboardManager().bind(),
-    tours: stubs.tours,
+    tours: new ToursCollection(),
     packs: Object.assign(new records.Collection(), {documentName: "Pack"}),
     model: gameModel(systemTemplate, modules),
     paused: false,
@@ -531,6 +551,11 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   // read before the world starts, so a change takes effect on the next start.
   settings.register("core", "language", {name: "Language", hint: "The language of the system and modules. English fills in what a translation lacks.",
     scope: "client", config: true, type: String, choices: {...languageChoices}, default: "en", requiresReload: true});
+  // The default sheet for each document type the Storyteller chose ({Actor: {Vampire: "<scope>.<Class>"}})
+  // The person's own keys for the key actions, and how far each tour got
+  settings.register("core", "keybindings", {scope: "client", config: false, type: Object, default: {}, onChange: () => game.keybindings._index()});
+  settings.register("core", "tourProgress", {scope: "client", config: false, type: Object, default: {}});
+  settings.register("core", "sheetClasses", {scope: "world", config: false, type: Object, default: {}});
   settings.register("core", "rollMode", {scope: "client", config: false, type: String, default: "publicroll"});
   settings.register("core", "uiConfig", {scope: "client", config: false, type: Object, default: {colorScheme: {applications: "dark", interface: "dark"}}});
 

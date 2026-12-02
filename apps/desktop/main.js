@@ -159,7 +159,7 @@ ipcMain.handle("world:save", async (_event, files) => {
  * own dialog, so the page never names a path itself. A test sets WODX_SAVE_DIR to save without a dialog.
  */
 ipcMain.handle("file:save", async (event, {data, filename} = {}) => {
-  const name = path.basename(String(filename || "data.txt")).replace(/[<>:"|?* -]/g, "-");
+  const name = path.basename(String(filename || "data.txt")).replace(/[<>:"|?*\x00-\x1f]/g, "-");
   let target;
   if ( process.env.WODX_SAVE_DIR ) target = path.join(process.env.WODX_SAVE_DIR, name);
   else {
@@ -170,6 +170,18 @@ ipcMain.handle("file:save", async (event, {data, filename} = {}) => {
   }
   await fs.promises.writeFile(target, String(data ?? ""));
   return path.basename(target);
+});
+/**
+ * List a folder the app serves (systems/..., modules/..., worlds/<id>/..., or the Foundry data folder): its files and
+ * folders as the page names them, for FilePicker.browse. Read only, and only inside those roots.
+ */
+ipcMain.handle("file:list", async (_event, target = "") => {
+  const clean = String(target ?? "").split("\\").join("/").replace(/^\/+|\/+$/g, "");
+  const dir = clean ? resolvePath(`/${clean}`) : dataDir();
+  if ( !dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory() ) return {target: clean, files: [], dirs: []};
+  const entries = await fs.promises.readdir(dir, {withFileTypes: true});
+  const join = n => (clean ? `${clean}/${n}` : n);
+  return {target: clean, files: entries.filter(e => e.isFile()).map(e => join(e.name)).sort(), dirs: entries.filter(e => e.isDirectory()).map(e => join(e.name)).sort()};
 });
 ipcMain.handle("file:open", async (event, {title = "Open a file", extensions = ["json"]} = {}) => {
   const win = BrowserWindow.fromWebContents(event.sender);

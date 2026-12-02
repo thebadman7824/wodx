@@ -401,7 +401,11 @@ export class ApplicationV2 {
     const header = document.createElement("header");
     header.className = "window-header";
     const icon = this.options.window?.icon ? `<i class="window-icon ${escapeHTML(this.options.window.icon)}"></i>` : "";
-    header.innerHTML = `${icon}<h1 class="window-title">${escapeHTML(this.title)}</h1><button type="button" class="header-control" data-action="close" aria-label="Close">&times;</button>`;
+    // The window's controls menu (the three dots), when the app or a module (getHeaderControls<Class>) gives it any
+    let hasControls = false;
+    try { hasControls = [...this._headerControlButtons()].length > 0; } catch (err) { console.error("WoDX stand-in | header controls failed", err); }
+    const toggle = hasControls ? `<button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" data-action="toggleControls" data-tooltip="Controls" aria-label="Controls"></button>` : "";
+    header.innerHTML = `${icon}<h1 class="window-title">${escapeHTML(this.title)}</h1>${toggle}<button type="button" class="header-control" data-action="close" aria-label="Close">&times;</button>`;
     const content = document.createElement(this.options.window?.contentTag ?? "section");
     content.className = ["window-content", ...(this.options.window?.contentClasses ?? [])].join(" ");
     el.append(header, content);
@@ -437,6 +441,7 @@ export class ApplicationV2 {
   async _onClickAction(event, target) {
     const action = target.dataset.action;
     if ( action === "close" ) { event.preventDefault(); return this.close(); }
+    if ( action === "toggleControls" ) { event.preventDefault(); return this.toggleControls(); }
     const entry = this.options.actions?.[action];
     if ( !entry ) return;
     const fn = typeof entry === "function" ? entry : entry.handler;
@@ -505,7 +510,62 @@ export class ApplicationV2 {
   }
   async minimize() { if ( this.options.window?.minimizable !== false ) return fold(this, this._element, true); }
   async maximize() { return fold(this, this._element, false); }
-  toggleControls() {}
+  /** The window's own controls (options.window.controls), before modules add theirs. */
+  _getHeaderControls() { return (this.options.window?.controls ?? []).map(c => ({...c})); }
+
+  /**
+   * The controls the menu shows: the app's own, then what each getHeaderControls<Class> hook adds (from
+   * ApplicationV2 down to this class, as Foundry calls them), less those not visible or not owned enough.
+   */
+  *_headerControlButtons() {
+    const controls = this._getHeaderControls();
+    for ( const cls of [...this.constructor.inheritanceChain()].reverse() ) hooks()?.callAll(`getHeaderControls${cls.name}`, this, controls);
+    const user = globalThis.game?.user;
+    for ( const c of controls ) {
+      if ( !c ) continue;
+      const visible = typeof c.visible === "function" ? c.visible.call(this) : (c.visible ?? true);
+      if ( !visible ) continue;
+      if ( c.ownership && this.document?.testUserPermission && user && !this.document.testUserPermission(user, c.ownership) ) continue;
+      yield c;
+    }
+  }
+
+  /** Open or shut the controls menu under the three dots. */
+  toggleControls(expanded) {
+    const header = this.window.header;
+    if ( !header ) return;
+    let menu = header.querySelector(":scope > menu.controls-dropdown");
+    const open = expanded ?? !menu?.classList.contains("expanded");
+    if ( !open ) { menu?.remove(); return; }
+    menu?.remove();
+    menu = document.createElement("menu");
+    menu.className = "controls-dropdown expanded";
+    for ( const c of this._headerControlButtons() ) {
+      const li = document.createElement("li");
+      li.className = "header-control";
+      if ( c.action ) li.dataset.action = c.action;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "control";
+      btn.innerHTML = `<i class="control-icon fa-fw ${escapeHTML(c.icon ?? "")}"></i><span class="control-label">${escapeHTML(localize(c.label ?? c.action ?? ""))}</span>`;
+      btn.addEventListener("click", async ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        menu.remove();
+        try {
+          if ( typeof c.onClick === "function" ) return await c.onClick.call(this, ev);
+          const entry = this.options.actions?.[c.action];
+          const fn = typeof entry === "function" ? entry : entry?.handler;
+          await fn?.call(this, ev, li);
+        } catch (err) { console.error(`WoDX stand-in | the control "${c.label ?? c.action}" failed`, err); }
+      });
+      li.append(btn);
+      menu.append(li);
+    }
+    const toggle = header.querySelector("[data-action=toggleControls]");
+    toggle ? toggle.after(menu) : header.append(menu);
+    const away = ev => { if ( !menu.contains(ev.target) && ev.target !== toggle ) { menu.remove(); document.removeEventListener("pointerdown", away, true); } };
+    setTimeout(() => document.addEventListener("pointerdown", away, true), 0);
+  }
   changeTab(tab, group, {force = false} = {}) {
     this.tabGroups[group] = tab;
     for ( const el of this._element?.querySelectorAll(`[data-group="${group}"][data-tab]`) ?? [] ) el.classList.toggle("active", el.dataset.tab === tab);
@@ -624,6 +684,16 @@ export class DocumentSheetV2 extends ApplicationV2 {
   get title() { return `${localize(this.document.documentName)}: ${this.document.name}`; }
   get isVisible() { return this.document.testUserPermission(globalThis.game.user, this.options.viewPermission ?? 1); }
   get isEditable() { return !!this.document.isOwner && !this.document.compendium?.locked; }
+
+  /** As in Foundry, a document sheet's controls offer the sheet choice (for the Storyteller, when sheetConfig is on). */
+  _getHeaderControls() {
+    const controls = super._getHeaderControls();
+    if ( this.options.sheetConfig && globalThis.game?.user?.isGM && !this.document.compendium?.locked ) {
+      controls.push({action: "configureSheet", icon: "fa-solid fa-gear", label: "Configure Sheet",
+        onClick: () => new DocumentSheetConfigApp({document: this.document}).render({force: true})});
+    }
+    return controls;
+  }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -828,8 +898,23 @@ export class Application {
     el.dataset.appid = String(this.appId);
     const header = document.createElement("header");
     header.className = "window-header flexrow";
-    header.innerHTML = `<h4 class="window-title">${escapeHTML(this.title)}</h4><a class="header-button control close"><i class="fa-solid fa-times"></i> Close</a>`;
-    header.querySelector(".close").addEventListener("click", ev => { ev.preventDefault(); this.close(); });
+    header.innerHTML = `<h4 class="window-title">${escapeHTML(this.title)}</h4>`;
+    // The title bar buttons: the window's own (Close, Sheet), then what each get<Class>HeaderButtons hook adds,
+    // from Application down to this class as Foundry calls them
+    const buttons = this._getHeaderButtons();
+    const chain = [];
+    for ( let c = this.constructor; c && c !== Object && c !== Function.prototype; c = Object.getPrototypeOf(c) ) { chain.push(c); if ( c === Application ) break; }
+    for ( const c of chain.reverse() ) hooks()?.callAll(`get${c.name}HeaderButtons`, this, buttons);
+    for ( const b of buttons ) {
+      if ( !b ) continue;
+      const a = document.createElement("a");
+      a.className = `header-button control ${b.class ?? ""}`.trim();
+      const label = localize(b.label ?? "");
+      if ( label ) { a.dataset.tooltip = label; a.setAttribute("aria-label", label); }
+      a.innerHTML = `<i class="${escapeHTML(b.icon ?? "")}"></i>${escapeHTML(label)}`;
+      a.addEventListener("click", ev => { ev.preventDefault(); try { b.onclick?.(ev); } catch (err) { console.error(`WoDX stand-in | the "${label}" button failed`, err); } });
+      header.append(a);
+    }
     const content = document.createElement("section");
     content.className = "window-content";
     el.append(header, content);
@@ -848,6 +933,10 @@ export class Application {
   }
 
   activateListeners(html) {}
+  /** The window's own title bar buttons (Foundry's _getHeaderButtons): Close. */
+  _getHeaderButtons() {
+    return [{label: "Close", class: "close", icon: "fa-solid fa-times", onclick: () => this.close()}];
+  }
   getData(options = {}) { return {cssClass: this.options.classes.join(" "), options: this.options}; }
   _onChangeTab(event, tabs, active) {}
   _canDragStart(selector) { return true; }
@@ -978,6 +1067,15 @@ export class DocumentSheet extends FormApplication {
   get id() { return `${this.constructor.name}-${this.document.uuid.replace(/\./g, "-")}`; }
   get document() { return this.object; }
   get title() { return this.document.name; }
+  /** Close, and the sheet choice for the Storyteller when sheetConfig is on (as Foundry's DocumentSheet adds it). */
+  _getHeaderButtons() {
+    const buttons = super._getHeaderButtons();
+    if ( this.options.sheetConfig && globalThis.game?.user?.isGM && !this.document.compendium?.locked ) {
+      buttons.unshift({label: "Sheet", class: "configure-sheet", icon: "fa-solid fa-cog",
+        onclick: () => new DocumentSheetConfigApp({document: this.document}).render({force: true})});
+    }
+    return buttons;
+  }
   // As in Foundry, a document in a locked compendium pack (the system's packs always) shows read-only
   get isEditable() { return this.options.editable && !!this.document.isOwner && !this.document.compendium?.locked; }
   getData(options = {}) {
@@ -1089,6 +1187,17 @@ export class Dialog extends Application {
 const sheets = {};
 
 export class DocumentSheetConfig {
+  /** As an application (new DocumentSheetConfig({document}) or, the older way, new DocumentSheetConfig(document)), the sheet choice window. */
+  constructor(options = {}) {
+    const opts = options?.documentName ? {document: options} : options;
+    return new DocumentSheetConfigApp(opts);
+  }
+  /** Set the default sheet for a document type (stored in core.sheetClasses). */
+  static async updateDefaultSheets(setting = {}) {
+    const all = deepClone(chosenDefaults());
+    for ( const [doc, types] of Object.entries(setting ?? {}) ) Object.assign(all[doc] ??= {}, types);
+    return globalThis.game?.settings?.set("core", "sheetClasses", all);
+  }
   static registerSheet(documentClass, scope, sheetClass, {label, types, makeDefault = false} = {}) {
     const name = typeof documentClass === "string" ? documentClass : documentClass.documentName;
     const id = `${scope}.${sheetClass.name}`;
@@ -1125,14 +1234,73 @@ export function sheetCollection(documentName) {
   };
 }
 
-/** Make the sheet a document opens with: the one its flags name, else the default for its type. */
+/** The sheets a document can open with: those for its type, then those for every type. */
+export function sheetEntries(documentName, type) {
+  const seen = new Set();
+  return [...(sheets[documentName]?.[type ?? "base"] ?? []), ...(type ? (sheets[documentName]?.base ?? []) : [])]
+    .filter(e => !seen.has(e.id) && seen.add(e.id));
+}
+
+/** The Storyteller's chosen default sheets, {Actor: {Vampire: "<scope>.<Class>"}} (the core.sheetClasses setting). */
+function chosenDefaults() {
+  try { return globalThis.game?.settings?.get("core", "sheetClasses") ?? {}; } catch { return {}; }
+}
+
+/**
+ * Make the sheet a document opens with: the one its flags name (flags.core.sheetClass), else the default the
+ * Storyteller chose for its type, else the registered default, else the first.
+ */
 export function sheetFor(doc) {
-  const entries = [...(sheets[doc.documentName]?.[doc.type ?? "base"] ?? []), ...(doc.type ? (sheets[doc.documentName]?.base ?? []) : [])];
+  const entries = sheetEntries(doc.documentName, doc.type);
   if ( !entries.length ) return null;
   const chosen = getProperty(doc._source, "flags.core.sheetClass");
-  const entry = entries.find(e => e.id === chosen) ?? entries.find(e => e.default) ?? entries[0];
+  const preferred = chosenDefaults()?.[doc.documentName]?.[doc.type ?? "base"];
+  const entry = entries.find(e => e.id === chosen) ?? entries.find(e => e.id === preferred) ?? entries.find(e => e.default) ?? entries[0];
   const Cls = entry.cls;
   return (Cls.prototype instanceof ApplicationV2) ? new Cls({document: doc}) : new Cls(doc, {});
+}
+
+/**
+ * The window to choose which sheet a document opens with (Foundry's DocumentSheetConfig application): this document's
+ * own choice (flags.core.sheetClass) and, for the Storyteller, the default for every document of its type.
+ */
+export class DocumentSheetConfigApp extends ApplicationV2 {
+  static DEFAULT_OPTIONS = {id: "sheet-config-{id}", classes: ["sheet-config", "wodx-form"], tag: "form", window: {title: "Configure Sheet", icon: "fa-solid fa-gear"},
+    position: {width: 420}, form: {handler: DocumentSheetConfigApp.#onSubmit, closeOnSubmit: true}};
+
+  get document() { return this.options.document; }
+  get title() { return `Configure Sheet: ${this.document?.name ?? ""}`; }
+
+  async _renderHTML() {
+    const doc = this.document, type = doc.type ?? "base";
+    const entries = sheetEntries(doc.documentName, doc.type);
+    const own = getProperty(doc._source, "flags.core.sheetClass") ?? "";
+    const def = chosenDefaults()?.[doc.documentName]?.[type] ?? entries.find(e => e.default)?.id ?? entries[0]?.id ?? "";
+    const opt = (sel, blank) => `${blank ? `<option value="">${escapeHTML(blank)}</option>` : ""}${entries.map(e => `<option value="${escapeHTML(e.id)}"${e.id === sel ? " selected" : ""}>${escapeHTML(localize(e.label))}</option>`).join("")}`;
+    const gm = !!globalThis.game?.user?.isGM;
+    return `<p class="hint">Which sheet this ${escapeHTML(localize(doc.documentName))} opens with.</p>
+      <div class="form-group"><label for="${this.id}-sheet">This document's sheet</label><select id="${this.id}-sheet" name="sheetClass">${opt(own, "The default for its type")}</select></div>
+      ${gm ? `<div class="form-group"><label for="${this.id}-default">Default for every ${escapeHTML(localize(type))}</label><select id="${this.id}-default" name="defaultClass">${opt(def)}</select></div>` : ""}
+      <footer class="form-footer"><button type="submit" class="default"><i class="fa-solid fa-floppy-disk"></i> Save sheet choice</button></footer>`;
+  }
+
+  static async #onSubmit(event, form, formData) {
+    const doc = this.document, type = doc.type ?? "base";
+    const data = formData.object;
+    const before = doc.sheet;
+    const wasOpen = !!before?.rendered;
+    if ( data.defaultClass !== undefined && globalThis.game?.user?.isGM ) {
+      const all = deepClone(chosenDefaults());
+      (all[doc.documentName] ??= {})[type] = data.defaultClass;
+      await globalThis.game.settings.set("core", "sheetClasses", all);
+    }
+    const own = data.sheetClass || null;
+    if ( (getProperty(doc._source, "flags.core.sheetClass") ?? null) !== own ) await doc.update({"flags.core.sheetClass": own});
+    // The document opens again on its new sheet
+    await before?.close?.();
+    Object.defineProperty(doc, "_sheet", {value: null, writable: true, enumerable: false});
+    if ( wasOpen ) doc.sheet.render(true);
+  }
 }
 
 export {RENDER_STATES, htmlToElement};

@@ -87,7 +87,8 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
   const panel = () => {
     if ( list ) return list;
     const aside = document.createElement("aside");
-    aside.id = "chat";
+    aside.id = "chat-panel";
+    aside.className = "chat-panel";
     aside.innerHTML = `<h2>Chat</h2><ol id="chat-log"></ol><form id="chat-form" autocomplete="off">`
       + `<label class="chat-speaker">Speak as <select name="speaker"></select></label>`
       + `<textarea id="chat-message" name="message" rows="3" placeholder="Type, then Enter. /w Name text whispers."></textarea></form>`;

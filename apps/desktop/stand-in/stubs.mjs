@@ -10,8 +10,15 @@ export function makeStubs({ApplicationV2}) {
   const FilePicker = stub("FilePicker", class FilePicker extends ApplicationV2 {
     static implementation = FilePicker;
     constructor(options = {}) { super(options); this.callback = options.callback; this.request = options.current ?? ""; }
-    async browse() { console.info("WoDX stand-in | the file picker is not built yet"); return {files: [], dirs: []}; }
-    static async browse() { return {files: [], dirs: []}; }
+    async browse(target = this.request) { return FilePicker.browse("data", target); }
+    /** The files and folders in a folder the app serves (the system's and modules' folders, the world's, the data folder). */
+    static async browse(source = "data", target = "", options = {}) {
+      const list = globalThis.wodxFile?.list ?? globalThis.window?.wodxFile?.list;
+      if ( !list ) return {target, files: [], dirs: []};
+      const r = await list(String(target ?? ""));
+      const ext = options.extensions;
+      return {...r, files: ext?.length ? r.files.filter(f => ext.some(e => f.toLowerCase().endsWith(e.toLowerCase()))) : r.files};
+    }
     static async upload() { return null; }
   });
   const SettingsConfig = stub("SettingsConfig", class SettingsConfig extends ApplicationV2 {});

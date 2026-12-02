@@ -67,7 +67,7 @@ function showDate() {
 
 /** The world's characters, each a button that opens its sheet. */
 function showActors() {
-  const list = $("actors");
+  const list = $("cast");
   list.replaceChildren();
   for ( const a of game.actors.contents.sort((x, y) => x.name.localeCompare(y.name)) ) {
     const li = document.createElement("li");
@@ -112,7 +112,7 @@ async function start() {
   const {order: manifests, missing} = loadOrder(all, world.activeModules ?? all.map(m => m.id));
   if ( missing.length ) console.warn(`WoDX | modules not found, left out: ${missing.join(", ")}`);
   const active = new Set(manifests.map(m => m.id));
-  const modules = all.map(m => ({id: m.id, title: m.title, version: m.version, flags: m.flags, documentTypes: m.documentTypes, active: active.has(m.id)}));
+  const modules = all.map(m => ({id: m.id, title: m.title, version: m.version, flags: m.flags, documentTypes: m.documentTypes, relationships: m.relationships ?? {}, active: active.has(m.id)}));
 
   // Language files: the system's, then each active module's, in the chosen language (core.language), with English read
   // first under them for whatever a translation lacks, as Foundry does
@@ -201,7 +201,9 @@ async function start() {
   for ( const h of ["createActor", "updateActor", "deleteActor"] ) Hooks.on(h, () => showActors());
   showDate();
   showActors();
-  await ui.chat?.render();
+  // The sidebar and its tabs (the chat tab shows the messages)
+  if ( game.wodxStandIn.sidebar ) await game.wodxStandIn.sidebar.render();
+  else await ui.chat?.render();
   ui.controls.render({reset: true});
   $("advance").disabled = false;
   $("advance").addEventListener("click", async () => {
