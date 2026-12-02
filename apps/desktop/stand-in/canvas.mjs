@@ -829,6 +829,16 @@ export class Canvas {
     this.app.stage.addChild(this.stage);
     this.app.stage.eventMode = "static";
     this.app.stage.hitArea = this.app.screen;
+    // PixiJS finds what a press hits from each object's place as last drawn. A token made, moved or panned to since the
+    // last frame would be missed (a click straight after dropping a token did nothing): bring every place up to date
+    // first. PixiJS listens on its view in the capture phase; this listens on the board round it, which comes before.
+    board.addEventListener("pointerdown", () => {
+      const root = this.app?.stage;
+      if ( !root?.updateTransform ) return;
+      const parent = root.enableTempParent();
+      root.updateTransform();
+      root.disableTempParent(parent);
+    }, {capture: true});
     this.#listen(board);
   }
 

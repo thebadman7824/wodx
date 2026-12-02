@@ -86,6 +86,14 @@ const shot = name => page.screenshot({path: join(ROOT, `${name}.png`)});
 const closeAll = () => page.evaluate(async () => { for ( const a of [...foundry.applications.instances.values()] ) await a.close(); for ( const w of Object.values(ui.windows) ) await w.close(); });
 
 /* 1. Combat */
+// A world with WoDX Combat's turn conductor on moves turns on by itself (a Storyteller's character acts and ends its
+// turn): it is set off on this copy while the tracker's own buttons are checked, and back after
+const conductorWas = await page.evaluate(async () => {
+  if ( !game.settings.settings.has("wodx-combat.turnConductor") ) return null;
+  const was = game.settings.get("wodx-combat", "turnConductor");
+  await game.settings.set("wodx-combat", "turnConductor", "off");
+  return was;
+});
 // A scene with two actor tokens, on screen
 const where = await page.evaluate(async () => {
   const s = (canvas.scene?.tokens?.filter(t => t.actor).length >= 2 ? canvas.scene : null) ?? game.scenes.find(x => x.tokens.filter(t => t.actor).length >= 2);
@@ -133,6 +141,33 @@ await page.click('#combat button[data-action=endCombat]');
 await page.click(".dialog button[data-action=yes]");
 await page.waitForFunction(() => !game.combat);
 result.combat = {...where, tracked, first, after: combatResult};
+if ( conductorWas !== null ) await page.evaluate(was => game.settings.set("wodx-combat", "turnConductor", was), conductorWas);
+result.combat.conductorWas = conductorWas;
+
+// A click straight after the map moves, before PixiJS draws a frame, still finds the token (the drawing is held back
+// here so the click always comes first; the phase 5 check missed one in seven)
+const unrendered = await page.evaluate(async id => {
+  const t = canvas.tokens.get(id);
+  const cx = t.document._source.x + t.w / 2, cy = t.document._source.y + t.h / 2;
+  // The last frame drawn shows the map well away from the token (so its old place on screen cannot be where it is now)
+  canvas.pan({x: cx + 2000, y: cy + 2000, scale: 1});
+  canvas.app.render();
+  canvas.app.ticker.stop();
+  canvas.tokens.releaseAll();
+  canvas.pan({x: cx - 250, y: cy - 150, scale: 1});
+  const r = canvas.app.view.getBoundingClientRect(), g = canvas.stage.toGlobal({x: cx, y: cy});
+  return {x: r.left + g.x, y: r.top + g.y};
+}, where.tokens[0]);
+let controlledNow = false;
+try {
+  await page.mouse.click(unrendered.x, unrendered.y);
+  controlledNow = await page.evaluate(id => canvas.tokens.controlled.map(t => t.id).includes(id), where.tokens[0]);
+} finally {
+  await page.evaluate(() => canvas.app.ticker.start());
+}
+assert.equal(controlledNow, true, "a click before the next frame controls the token");
+await page.waitForTimeout(400);
+result.combat.clickBeforeFrame = controlledNow;
 
 // Review 12: a popped-out tracker follows the encounter
 const popTracker = await page.evaluate(async () => {
