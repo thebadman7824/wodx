@@ -57,7 +57,7 @@ else {
   mkdirSync(join(DATA, "wodx-assets", "faces"), {recursive: true});
   writeFileSync(join(DATA, "wodx-assets", "faces", "old.png"), PNG);
   writeFileSync(join(WORLD, "world.json"), JSON.stringify({id: "parity7-test", title: "Parity 7 test", flags: {wodx: {phase: 7}}, activeModules: []}));
-  writeFileSync(join(WORLD, "actors.json"), JSON.stringify([{_id: id(1), name: "Ivo", type: "Mortal", system: {}, items: [], effects: [], prototypeToken: {name: "Ivo", actorLink: true}}]));
+  writeFileSync(join(WORLD, "actors.json"), JSON.stringify([{_id: id(1), name: "Ivo", type: "Mortal", system: {grit: 4}, items: [], effects: [], prototypeToken: {name: "Ivo", actorLink: true}}]));
   const text = `<p>Ivo is @UUID[Actor.${id(1)}]{the ferryman}. Roll [[/r 1d10]]{the crossing} or see [[1d1 + 2]].</p>`
     + `<section class="secret" id="secret-1"><p>He owes the abbot money.</p></section>`
     + `<p>@Embed[JournalEntry.${id(2)}.JournalEntryPage.${id(4)}]</p><p>A lost link: @UUID[Actor.nobodyAtAll0000]{gone}.</p>`;
@@ -152,6 +152,31 @@ if ( !SOURCE ) {
   await chatLink.click();
   await page.waitForFunction(id => game.journal.get(id).sheet.rendered, id(2));
   await closeAll();
+
+  // An immediate inline roll in a message is rolled when it is made, with the speaker's numbers, and kept; a deferred
+  // one stays a button; nothing else in the text is touched
+  const made = await page.evaluate(async id => {
+    const odd = `<table><tr><td>[[not a roll in code]]</td></tr></table><code>[[2d6]]</code><br/>`;
+    const m = await ChatMessage.create({content: `<p>Now [[1d1 + @grit]], later [[/r 1d1 + @grit]]{his grit}. @UUID[Actor.${id}]{Ivo}</p><section class="secret"><p>Quiet.</p></section>` + odd,
+      speaker: {actor: id, alias: "Ivo"}});
+    const plain = `<tr><td>Cell</td></tr><br/>`;
+    const p = await ChatMessage.create({content: plain});
+    return {stored: m._source.content, odd, plainKept: p._source.content === plain};
+  }, id(1));
+  assert.match(made.stored, /class="inline-roll inline-result"[^>]*>.*?5<\/a>/, "rolled at once with his grit (1 + 4) and kept");
+  assert.match(made.stored, /\[\[\/r 1d1 \+ @grit\]\]\{his grit\}/, "the deferred roll is left to be made a button when shown");
+  assert.ok(made.stored.endsWith(made.odd) && made.stored.includes(`<section class="secret">`), "the rest of the text, code and secret, as it was");
+  assert.equal(made.plainKept, true, "a message with no roll is stored exactly as given");
+  await page.waitForFunction(id => [...document.querySelectorAll("#chat-log a.content-link")].some(a => a.dataset.uuid === `Actor.${id}`), id(1));
+  // Clicking the button rolls with the clicking person's numbers, as Foundry does: here, the token they control
+  await page.evaluate(id => canvas.tokens.get(id)?.control({releaseOthers: true}), id(6));
+  const before2 = await page.evaluate(() => game.messages.size);
+  await page.locator("#chat-log a.inline-roll.roll", {hasText: "his grit"}).last().click();
+  await page.waitForFunction(n => game.messages.size === n + 1, before2);
+  const rolled = await page.evaluate(() => { const m = game.messages.contents.at(-1); return {total: m.rolls[0]?.total, speaker: m._source.speaker?.actor}; });
+  assert.deepEqual(rolled, {total: 5, speaker: id(1)}, "the controlled token's numbers, spoken as him");
+  await page.evaluate(() => canvas.tokens.releaseAll());
+  result.inline = {rolled};
 
   /* 3. Showing to players */
   await page.evaluate(id => game.journal.get(id).sheet.render(true), id(2));

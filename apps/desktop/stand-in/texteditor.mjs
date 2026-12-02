@@ -48,7 +48,7 @@ const ROLL_MODES = {r: "publicroll", roll: "publicroll", gmr: "gmroll", gmroll: 
   pr: "publicroll", publicroll: "publicroll"};
 
 /** An inline roll: a button for a command ([[/r ...]]), or a rolled result for a plain formula ([[...]]). */
-async function inlineRoll(command, formula, label, {rolls = true, rollData = {}} = {}) {
+async function inlineRoll(command, formula, label, {rolls = true, immediate = true, rollData = {}} = {}) {
   const a = document.createElement("a");
   a.classList.add("inline-roll");
   if ( command ) {
@@ -60,7 +60,7 @@ async function inlineRoll(command, formula, label, {rolls = true, rollData = {}}
     a.append(document.createTextNode(label ?? formula));
     return a;
   }
-  if ( !rolls ) { a.classList.add("roll"); a.dataset.mode = "publicroll"; a.dataset.formula = formula; a.innerHTML = `<i class="fa-solid fa-dice-d20"></i>`; a.append(document.createTextNode(label ?? formula)); return a; }
+  if ( !rolls || !immediate ) { a.classList.add("roll"); a.dataset.mode = "publicroll"; a.dataset.formula = formula; a.innerHTML = `<i class="fa-solid fa-dice-d20"></i>`; a.append(document.createTextNode(label ?? formula)); return a; }
   try {
     const roll = new globalThis.Roll(formula, rollData);
     await roll.evaluate();
@@ -151,10 +151,11 @@ export class TextEditor {
   /**
    * Make text rich (Foundry's TextEditor.enrichHTML).
    * @param {string} content
-   * @param {object} [options]  {secrets, documents, links, rolls, embeds, rollData, relativeTo, custom}
+   * @param {object} [options]  {secrets, documents, links, rolls, embeds, rollData, relativeTo, custom}; immediate false
+   *                            (the stand-in's own) makes [[formula]] a button too instead of rolling it
    * @returns {Promise<string>}
    */
-  static async enrichHTML(content, {secrets = false, documents = true, links = true, rolls = true, embeds = true, rollData = {}, custom = true, _depth = 0} = {}) {
+  static async enrichHTML(content, {secrets = false, documents = true, links = true, rolls = true, immediate = true, embeds = true, rollData = {}, custom = true, _depth = 0} = {}) {
     const html = String(content ?? "");
     if ( typeof document === "undefined" ) return TextEditor._enrichText(html, {secrets});
     const tpl = document.createElement("template");
@@ -163,7 +164,7 @@ export class TextEditor {
     // Secret text stays only for those allowed to see it
     if ( !secrets ) for ( const s of root.querySelectorAll("section.secret") ) s.remove();
     if ( embeds && _depth < 3 ) {
-      await replaceInTextNodes(root, /@Embed\[([^\]]+)\](?:\{([^}]*)\})?/g, async m => embed(m[1].trim().split(/\s+/)[0], {secrets, documents, links, rolls, embeds, rollData, custom, depth: _depth}));
+      await replaceInTextNodes(root, /@Embed\[([^\]]+)\](?:\{([^}]*)\})?/g, async m => embed(m[1].trim().split(/\s+/)[0], {secrets, documents, links, rolls, immediate, embeds, rollData, custom, depth: _depth}));
       // An embed alone in its paragraph takes the paragraph's place
       for ( const fig of root.querySelectorAll("p > figure.content-embed:only-child") ) fig.parentElement.replaceWith(fig);
     }
@@ -177,7 +178,7 @@ export class TextEditor {
       await replaceInTextNodes(root, /@Compendium\[([^\]]+)\](?:\{([^}]*)\})?/g, async m => contentLink(`Compendium.${m[1]}`, m[2] ?? null));
     }
     if ( rolls ) {
-      await replaceInTextNodes(root, /\[\[(\/(\w+)\s+)?([^\]]+?)\]\](?:\{([^}]*)\})?/g, async m => inlineRoll(m[2] ?? null, m[3].trim(), m[4] ?? null, {rolls, rollData}));
+      await replaceInTextNodes(root, /\[\[\s*(\/(\w+)\s+)?([^\]]+?)\]\](?:\{([^}]*)\})?/g, async m => inlineRoll(m[2] ?? null, m[3].trim(), m[4] ?? null, {rolls, immediate, rollData}));
     }
     if ( custom ) {
       for ( const e of TextEditor.enrichers ) {
@@ -213,6 +214,65 @@ export class TextEditor {
   }
 }
 
+/** The actor a message's speaker names: its token's (an unlinked token has its own) before the actor itself. */
+export function speakerActorOf(speaker = {}) {
+  const g = globalThis.game;
+  try {
+    const tokenActor = speaker.scene && speaker.token ? g?.scenes?.get(speaker.scene)?.tokens?.get(speaker.token)?.actor : null;
+    return tokenActor ?? (speaker.actor ? g?.actors?.get(speaker.actor) : null) ?? null;
+  } catch { return null; }
+}
+
+/**
+ * The numbers a clicked inline roll uses, as Foundry's: in a window, that window's document's (an actor's or an
+ * item's own); elsewhere (a chat message, a journal) the clicking person's: the token they control, else their
+ * character. {rollData, actor}.
+ */
+export function inlineRollData(el) {
+  const g = globalThis.game;
+  const appEl = el.closest?.(".application, .app, .window-app");
+  const app = appEl ? (globalThis.foundry?.applications?.instances?.get(appEl.id) ?? globalThis.ui?.windows?.[appEl.dataset.appid]) : null;
+  const doc = app?.document ?? app?.object ?? null;
+  try {
+    if ( doc && ["Actor", "Item"].includes(doc.documentName) && typeof doc.getRollData === "function" ) return {rollData: doc.getRollData(), actor: null};
+    const token = globalThis.canvas?.tokens?.controlled?.[0] ?? null;
+    const actor = token?.actor ?? g?.user?.character ?? null;
+    return {rollData: actor?.getRollData?.() ?? {}, actor};
+  } catch { return {rollData: {}, actor: null}; }
+}
+
+/**
+ * A chat message about to be made: its immediate inline rolls ([[...]]) are rolled now and kept in the message, as
+ * Foundry does; deferred ones ([[/r ...]]) stay buttons, and links are made when the message is shown.
+ */
+export async function rollInlineInMessage(content, rollData = {}) {
+  if ( typeof content !== "string" || typeof document === "undefined" || !/\[\[(?!\s*\/)/.test(content) ) return content;
+  // Each [[formula]]{label} is rolled where it stands, and nothing else in the text is touched (as Foundry does). One
+  // inside a tag (an attribute) or a code block is left as it is.
+  const pattern = /\[\[(?!\s*\/)([^\]]+?)\]\](?:\{([^}]*)\})?/g;
+  let out = "", last = 0;
+  for ( const m of content.matchAll(pattern) ) {
+    const before = content.slice(0, m.index);
+    const inTag = before.lastIndexOf("<") > before.lastIndexOf(">");
+    const inCode = /<(code|pre)\b[^>]*>(?![\s\S]*<\/\1>)/i.test(before);
+    if ( inTag || inCode ) continue;
+    const formula = m[1].trim();
+    let html;
+    try {
+      const roll = new globalThis.Roll(formula, rollData);
+      await roll.evaluate();
+      const data = encodeURIComponent(JSON.stringify(roll.toJSON?.() ?? {formula, total: roll.total}));
+      html = `<a class="inline-roll inline-result" data-tooltip="${escapeHTML(formula)}" data-roll="${data}"><i class="fa-solid fa-dice-d20"></i>${escapeHTML(m[2] ?? String(roll.total))}</a>`;
+    } catch (err) {
+      console.warn(`WoDX stand-in | the inline roll [[${formula}]] could not be rolled`, err?.message ?? err);
+      continue;
+    }
+    out += content.slice(last, m.index) + html;
+    last = m.index + m[0].length;
+  }
+  return last ? out + content.slice(last) : content;
+}
+
 /** Clicks on content links and inline rolls anywhere on the page; content links drag as their documents. */
 export function wireRichText({openUuid}) {
   if ( typeof document === "undefined" ) return;
@@ -226,9 +286,12 @@ export function wireRichText({openUuid}) {
     if ( roll?.dataset.formula ) {
       ev.preventDefault();
       try {
-        const r = new globalThis.Roll(roll.dataset.formula);
+        // With the numbers Foundry uses: the window's document's, else the clicking person's token or character
+        const {rollData, actor} = inlineRollData(roll);
+        const r = new globalThis.Roll(roll.dataset.formula, rollData);
         await r.evaluate();
-        await r.toMessage({flavor: roll.textContent !== roll.dataset.formula ? escapeHTML(roll.textContent) : undefined, sound: globalThis.CONFIG?.sounds?.dice},
+        const speaker = actor ? globalThis.ChatMessage?.getSpeaker?.({actor}) : undefined;
+        await r.toMessage({flavor: roll.textContent !== roll.dataset.formula ? escapeHTML(roll.textContent) : undefined, sound: globalThis.CONFIG?.sounds?.dice, speaker},
           {rollMode: roll.dataset.mode ?? "publicroll"});
       } catch (err) { globalThis.ui?.notifications?.warn(`That roll could not be made: ${roll.dataset.formula}`); }
     }
