@@ -166,10 +166,8 @@ export class Lighting {
     this.lightSources = new Sources();
     this.darknessSources = new Sources();
     this.visionSources = new Sources();
-    this.#explored = null;
     this.#dirty = false;
   }
-  #explored;
   #dirty;
   /** Ambient light areas by light id, kept until a light or wall changes. */
   #cast = new Map();
@@ -264,12 +262,11 @@ export class Lighting {
   /** Make the layers for a newly drawn scene. */
   draw() {
     this.tearDown();
-    this.#explored = null;
     this.invalidate();
     const P = PIXI(), c = this.canvas;
     if ( !P || !c.app ) { this.initializeSources(); return; }
     const d = c.dimensions;
-    // A quarter of the map's pixels at most: drawn stretched, which also softens the edges of the light
+    // At most about a third of the map's resolution: drawn stretched, which also softens the edges of the light
     const res = Math.min(0.35, 1536 / Math.max(d.width, d.height));
     const rt = () => P.RenderTexture.create({width: Math.ceil(d.width * res), height: Math.ceil(d.height * res), scaleMode: P.SCALE_MODES.LINEAR});
     const L = this.#layers = {res, coloration: new P.Container(), darknessRT: rt(), fogRT: rt(), exploredRT: rt()};
