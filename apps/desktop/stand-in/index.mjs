@@ -44,6 +44,7 @@ import * as mapExtras from "./map-extras.mjs";
 import {TextEditor as RichText, wireRichText} from "./texteditor.mjs";
 import {openUuid, ImagePopout, showJournal} from "./journal.mjs";
 import {FilePicker, wireFilePickerButtons} from "./filepicker.mjs";
+import {WorldsApp} from "./worlds-ui.mjs";
 import {PlaylistDirectory, wirePlaylistDirectory} from "./playlists-ui.mjs";
 
 const {deepClone} = utils;
@@ -330,7 +331,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
           JournalDirectory: sidebarParts.JournalDirectory, SceneDirectory: sidebarParts.SceneDirectory, RollTableDirectory: sidebarParts.RollTableDirectory,
           CardsDirectory: sidebarParts.CardsDirectory, MacroDirectory: sidebarParts.MacroDirectory, PlaylistDirectory,
           CompendiumDirectory: sidebarParts.CompendiumDirectory, Settings: sidebarParts.Settings},
-        apps: {ModuleManagement: settingsUI.ModuleManagement, ControlsConfig: settingsUI.ControlsConfig, ToursManagement: settingsUI.ToursManagement,
+        apps: {ModuleManagement: settingsUI.ModuleManagement, ControlsConfig: settingsUI.ControlsConfig, ToursManagement: settingsUI.ToursManagement, WorldsApp,
           Compendium: sidebarParts.CompendiumApp}},
       handlebars: {renderTemplate, loadTemplates, getTemplate},
       ux: {TextEditor: {implementation: TextEditor}, Tabs: apps.Tabs, DragDrop: apps.DragDrop, FormDataExtended: apps.FormDataExtended, ContextMenu},

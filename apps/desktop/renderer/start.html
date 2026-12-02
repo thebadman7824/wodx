@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' wodx:; script-src 'self' wodx:; style-src 'self' wodx: 'unsafe-inline'; img-src 'self' wodx: data:; connect-src 'self' wodx:; font-src 'self' wodx:">
+  <title>WoDX: choose a world</title>
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/app/app.css">
+</head>
+<body class="start-screen">
+  <main id="start" aria-labelledby="start-title">
+    <h1 id="start-title">WoDX</h1>
+    <p class="start-lead">Choose a world to open, make a new one, or look after its snapshots.</p>
+    <section class="worlds" aria-labelledby="worlds-title">
+      <h2 id="worlds-title">Worlds</h2>
+      <ol id="world-list" class="world-list"></ol>
+      <form id="make-world" class="make-world" autocomplete="off">
+        <label for="new-world-name">A new world</label>
+        <input id="new-world-name" name="title" type="text" maxlength="60" placeholder="Its name">
+        <button type="submit"><i class="fa-solid fa-plus"></i> Make it</button>
+      </form>
+    </section>
+    <section class="snapshots" id="snapshots" aria-labelledby="snapshots-title" hidden>
+      <h2 id="snapshots-title">Snapshots</h2>
+      <p class="snapshot-help">A snapshot is a full copy of a world. Restoring one asks first, and keeps the world as it is now as a snapshot of its own.</p>
+      <form id="take-snapshot" class="take-snapshot" autocomplete="off">
+        <input name="label" type="text" maxlength="40" placeholder="A word or two about it (optional)" aria-label="What the snapshot is">
+        <button type="submit"><i class="fa-solid fa-camera"></i> Take a snapshot</button>
+      </form>
+      <ol id="snapshot-list" class="snapshot-list"></ol>
+    </section>
+    <p id="start-status" class="start-status" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="/app/start.mjs"></script>
+</body>
+</html>

@@ -73,7 +73,23 @@ const assetsDir = () => {
   const fromData = dataDir() && path.join(dataDir(), "wodx-assets");
   return fromData && fs.existsSync(fromData) ? fromData : path.join(app.getPath("userData"), "wodx-assets");
 };
-const worldDir = () => process.env.WODX_WORLD_DIR || (BESIDE ? path.join(BESIDE, "world") : path.join(app.getPath("userData"), "world"));
+/** A world picked on the start screen (for this run); else the launcher's WODX_WORLD_DIR, else the portable world. */
+let pickedWorld = null;
+const defaultWorld = () => (BESIDE ? path.join(BESIDE, "world") : path.join(app.getPath("userData"), "world"));
+const worldDir = () => pickedWorld || process.env.WODX_WORLD_DIR || defaultWorld();
+/**
+ * Where the start screen finds and makes worlds: WODX_WORLDS_DIR when set, else "worlds" beside the program (portable)
+ * or in the app's user-data folder. It is never guessed from the launcher's world, so it is never a Foundry data
+ * folder or a drive's root by accident.
+ */
+const worldsRoot = () => path.resolve(process.env.WODX_WORLDS_DIR || (BESIDE ? path.join(BESIDE, "worlds") : path.join(app.getPath("userData"), "worlds")));
+/** Where snapshots go: WODX_SNAPSHOTS_DIR, else "snapshots" beside the program or in the user-data folder. */
+const snapshotsRoot = () => path.resolve(process.env.WODX_SNAPSHOTS_DIR || (BESIDE ? path.join(BESIDE, "snapshots") : path.join(app.getPath("userData"), "snapshots")));
+/**
+ * Whether the app opens a world at once: one picked, the launcher's (WODX_WORLD_DIR), or the portable or user-data
+ * world when it has its world.json; otherwise the start screen.
+ */
+const opensAWorld = () => !!(pickedWorld || process.env.WODX_WORLD_DIR || fs.existsSync(path.join(defaultWorld(), "world.json")));
 /** The app's own files folder: where uploads and new folders go (the Foundry data folder is never written). */
 const filesDir = () => path.resolve(process.env.WODX_FILES_DIR || (BESIDE ? path.join(BESIDE, "files") : path.join(app.getPath("userData"), "files")));
 
@@ -159,7 +175,15 @@ async function serve(request) {
 
 /* The world folder: read every .json file in it, write the files the page sends */
 const NAME_OK = /^[a-z0-9][a-z0-9_-]*\.json$/;
+/**
+ * From the moment a world is restored (or another opened) until the page loads again, the old page's saves are
+ * refused: its world in memory must not be written over the world just put in place.
+ */
+let savesHeld = false;
+/** Saves being written now: a restore waits for them to finish before it moves the world. */
+let savesInFlight = 0;
 ipcMain.handle("world:load", async () => {
+  savesHeld = false;
   const dir = worldDir();
   fs.mkdirSync(dir, {recursive: true});
   const files = {};
@@ -170,18 +194,23 @@ ipcMain.handle("world:load", async () => {
   return {files, dir};
 });
 ipcMain.handle("world:save", async (_event, files) => {
-  const dir = worldDir();
-  fs.mkdirSync(dir, {recursive: true});
-  const written = [];
-  for ( const [name, data] of Object.entries(files ?? {}) ) {
-    if ( !NAME_OK.test(name) ) throw new Error(`Refused world file name: ${name}`);
-    const file = path.join(dir, name);
-    const tmp = `${file}.tmp`;
-    await fs.promises.writeFile(tmp, JSON.stringify(data, null, 1));
-    await fs.promises.rename(tmp, file);
-    written.push(name);
-  }
-  return written;
+  if ( savesHeld ) { console.warn("WoDX | a save from a page that is leaving its world was not written"); return []; }
+  savesInFlight++;
+  try {
+    const dir = worldDir();
+    fs.mkdirSync(dir, {recursive: true});
+    const written = [];
+    for ( const [name, data] of Object.entries(files ?? {}) ) {
+      if ( savesHeld ) break;
+      if ( !NAME_OK.test(name) ) throw new Error(`Refused world file name: ${name}`);
+      const file = path.join(dir, name);
+      const tmp = `${file}.tmp`;
+      await fs.promises.writeFile(tmp, JSON.stringify(data, null, 1));
+      await fs.promises.rename(tmp, file);
+      written.push(name);
+    }
+    return written;
+  } finally { savesInFlight--; }
 });
 
 /*
@@ -235,6 +264,7 @@ const UPLOAD_MAX = 64 * 1024 * 1024;
 
 /** An upload: a file the page made or the person picked, into a folder (see writableDir). */
 ipcMain.handle("file:upload", async (_event, {target = "", name = "", data} = {}) => {
+  if ( savesHeld || worldsBusy ) return {status: "error", message: "Worlds are being changed just now; try again in a moment."};
   const dir = writableDir(target);
   const base = String(name ?? "").split(/[\\/]/).pop();
   if ( !dir ) return {status: "error", message: "Files can be written only into the world's folder or the app's own files folder."};
@@ -253,6 +283,7 @@ ipcMain.handle("file:upload", async (_event, {target = "", name = "", data} = {}
 
 /** A new folder (see writableDir). Foundry's createDirectory fails when the folder is there already. */
 ipcMain.handle("file:mkdir", async (_event, target = "") => {
+  if ( savesHeld || worldsBusy ) return {status: "error", message: "Worlds are being changed just now; try again in a moment."};
   const dir = writableDir(target);
   if ( !dir ) return {status: "error", message: "Folders can be made only in the world's folder or the app's own files folder."};
   if ( fs.existsSync(dir) ) return {status: "exists", message: "That folder is there already."};
@@ -291,6 +322,215 @@ ipcMain.handle("file:open", async (event, {title = "Open a file", extensions = [
 /** Only the app's own scheme and in-page data may load: everything else is blocked. */
 const LOCAL = /^(wodx|devtools|data|blob|chrome-extension):/i;
 
+/* ------------------------------------------------------------------ */
+/*  The start screen: worlds and snapshots                             */
+/* ------------------------------------------------------------------ */
+
+// A plain folder name: no path, and not ending in a dot or a space (Windows would read "ferry." as "ferry")
+const FOLDER_OK = /^[A-Za-z0-9](?:[A-Za-z0-9 ._()-]{0,78}[A-Za-z0-9_()-])?$/;
+const okName = name => typeof name === "string" && FOLDER_OK.test(name) && !name.includes("..");
+const readJson = file => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
+const stamp = (d = new Date()) => d.toISOString().replace(/[-:]/g, "").replace(/\..*$/, "").replace("T", "-");
+/** Two paths name one folder (Windows ignores letter case). */
+const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+const inRoot = dir => samePath(path.dirname(path.resolve(dir)), worldsRoot());
+/**
+ * The name a world goes by on the start screen and in the snapshots folder: its folder's name in the worlds folder;
+ * a world elsewhere (the launcher's, the portable one) also has a short mark of its whole path, so two worlds with
+ * one folder name never share snapshots.
+ */
+function keyOf(dir) {
+  const base = path.basename(dir);
+  if ( inRoot(dir) ) return base;
+  const h = require("node:crypto").createHash("sha1").update(path.resolve(dir).toLowerCase()).digest("hex").slice(0, 6);
+  return `${base}-${h}`;
+}
+const snapshotsOf = dir => path.join(snapshotsRoot(), keyOf(dir));
+
+/** One worlds job at a time (snapshot, restore, make, open): a double click or two windows never overlap. */
+let worldsBusy = false;
+async function oneAtATime(job) {
+  if ( worldsBusy ) return {ok: false, busy: true, message: "Another job on the worlds is under way; try again in a moment."};
+  worldsBusy = true;
+  try { return await job(); } finally { worldsBusy = false; }
+}
+
+/** The worlds in the worlds folder (each a folder with a world.json), and the one open now when it is elsewhere. */
+function listWorlds() {
+  const out = [];
+  const root = worldsRoot();
+  const add = dir => {
+    const w = readJson(path.join(dir, "world.json"));
+    if ( !w || out.some(o => samePath(o.dir, dir)) ) return;
+    let modified = 0;
+    try { for ( const f of fs.readdirSync(dir) ) if ( f.endsWith(".json") ) modified = Math.max(modified, fs.statSync(path.join(dir, f)).mtimeMs); } catch { /* unreadable */ }
+    out.push({dir, folder: keyOf(dir), title: w.title ?? w.id ?? path.basename(dir), id: w.id ?? null, modified, snapshots: listSnapshots(dir).length,
+      inRoot: inRoot(dir), open: opensAWorld() && samePath(dir, worldDir())});
+  };
+  if ( fs.existsSync(root) ) for ( const e of fs.readdirSync(root, {withFileTypes: true}) ) if ( e.isDirectory() && okName(e.name) ) add(path.join(root, e.name));
+  if ( opensAWorld() ) add(worldDir());
+  return out.map(({dir, ...rest}) => rest).sort((x, y) => String(x.title).localeCompare(String(y.title)));
+}
+
+/** The folder of a world named by the page (its key from the list): one in the worlds folder, or the open one. */
+function worldNamed(folder) {
+  if ( folder === null || folder === undefined || folder === "" ) return opensAWorld() ? worldDir() : null;
+  if ( typeof folder !== "string" ) return null;
+  if ( opensAWorld() && keyOf(worldDir()) === folder ) return worldDir();
+  if ( !okName(folder) ) return null;
+  const dir = path.join(worldsRoot(), folder);
+  return fs.existsSync(path.join(dir, "world.json")) ? dir : null;
+}
+
+/** The snapshots of a world, newest first (a snapshot still being written is not one). */
+function listSnapshots(dir) {
+  const root = snapshotsOf(dir);
+  if ( !fs.existsSync(root) ) return [];
+  return fs.readdirSync(root, {withFileTypes: true})
+    .filter(e => e.isDirectory() && okName(e.name) && !e.name.endsWith(".partial") && fs.existsSync(path.join(root, e.name, "snapshot.json")))
+    .map(e => ({id: e.name, ...(readJson(path.join(root, e.name, "snapshot.json")) ?? {}), title: readJson(path.join(root, e.name, "world.json"))?.title ?? e.name}))
+    .sort((x, y) => String(y.id).localeCompare(String(x.id)));
+}
+
+/** A snapshot id not used yet: the time, the label, and a number when the second is taken. */
+function freshId(root, label, tail = "") {
+  const clean = String(label ?? "").replace(/[^A-Za-z0-9 _-]+/g, "").trim().slice(0, 40).replace(/\s+/g, "-").replace(/-+$/, "");
+  const base = `${stamp()}${clean ? `-${clean}` : ""}${tail}`;
+  let id = base;
+  for ( let n = 2; fs.existsSync(path.join(root, id)) || fs.existsSync(path.join(root, `${id}.partial`)); n++ ) id = `${base}-n${n}`;
+  return id;
+}
+
+/**
+ * Copy a world into a new snapshot. It is copied into "<id>.partial" first and renamed when whole, so a snapshot that
+ * was cut short is never listed (and its partial copy is left, never offered for a restore).
+ */
+async function takeSnapshot(dir, {label = "", reason = "taken by hand"} = {}) {
+  const root = snapshotsOf(dir);
+  await fs.promises.mkdir(root, {recursive: true});
+  const id = freshId(root, label);
+  const partial = path.join(root, `${id}.partial`);
+  await fs.promises.cp(dir, partial, {recursive: true, errorOnExist: true, force: false});
+  await fs.promises.writeFile(path.join(partial, "snapshot.json"), JSON.stringify({world: keyOf(dir), label: String(label ?? ""), reason, takenAt: new Date().toISOString()}, null, 1));
+  await fs.promises.rename(partial, path.join(root, id));
+  return {id, path: path.join(root, id)};
+}
+
+/** Ask before a restore: always, in the system's own dialog, which the page cannot answer for itself. */
+async function askToRestore(win, worldTitle, snap) {
+  const r = await dialog.showMessageBox(win, {type: "warning", buttons: ["Restore", "Cancel"], defaultId: 1, cancelId: 1, noLink: true, title: "Restore a snapshot",
+    message: `Restore "${worldTitle}" to the snapshot ${snap}?`,
+    detail: "The world as it is now is kept as a snapshot of its own first, so nothing is lost. The world then opens as it was in the snapshot."});
+  return r.response === 0;
+}
+
+/** Wait until no save is being written (a restore moves the world only then). */
+async function savesSettled(ms = 5000) {
+  const t0 = Date.now();
+  while ( savesInFlight > 0 && Date.now() - t0 < ms ) await new Promise(r => setTimeout(r, 50));
+  return savesInFlight === 0;
+}
+
+ipcMain.handle("worlds:state", () => ({opensAWorld: opensAWorld(), current: opensAWorld() ? keyOf(worldDir()) : null, worldsRoot: worldsRoot(),
+  snapshotsRoot: snapshotsRoot(), launcher: !!process.env.WODX_WORLD_DIR, portable: !!BESIDE}));
+ipcMain.handle("worlds:list", () => listWorlds());
+ipcMain.handle("worlds:snapshots", (_e, folder) => { const dir = worldNamed(folder); return dir ? listSnapshots(dir) : []; });
+
+/** Open a world from the start screen (or go to another): the window loads it. */
+ipcMain.handle("worlds:open", (event, folder) => oneAtATime(async () => {
+  const dir = worldNamed(folder);
+  if ( !dir ) return {ok: false, message: "There is no such world in the worlds folder."};
+  if ( opensAWorld() && !samePath(dir, worldDir()) ) savesHeld = true;
+  pickedWorld = dir;
+  BrowserWindow.fromWebContents(event.sender)?.loadURL(`${ORIGIN}/`);
+  return {ok: true};
+}));
+
+/** Back to the start screen (the page saves first; nothing it does while leaving is written). */
+ipcMain.handle("worlds:start", event => {
+  if ( opensAWorld() ) savesHeld = true;
+  BrowserWindow.fromWebContents(event.sender)?.loadURL(`${ORIGIN}/app/start.html`);
+  return {ok: true};
+});
+
+/** A new, empty world in the worlds folder, with a folder name made from its title. Nothing there is overwritten. */
+ipcMain.handle("worlds:make", (_e, title = "") => oneAtATime(async () => {
+  const name = String(title ?? "").trim().slice(0, 60);
+  if ( !name ) return {ok: false, message: "A world needs a name."};
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "world";
+  let folder = base;
+  for ( let n = 2; fs.existsSync(path.join(worldsRoot(), folder)); n++ ) folder = `${base}-${n}`;
+  const dir = path.join(worldsRoot(), folder);
+  try {
+    await fs.promises.mkdir(dir, {recursive: true});
+    await fs.promises.writeFile(path.join(dir, "world.json"), JSON.stringify({id: folder, title: name, system: "worldofdarkness", flags: {}, activeModules: []}, null, 1), {flag: "wx"});
+  } catch (err) { return {ok: false, message: `The world could not be made: ${err.code ?? err.message}`}; }
+  return {ok: true, folder};
+}));
+
+/** Take a snapshot of a world (the open one when none is named). */
+ipcMain.handle("worlds:snapshot", (_e, {folder = null, label = ""} = {}) => oneAtATime(async () => {
+  const dir = worldNamed(folder);
+  if ( !dir ) return {ok: false, message: "There is no such world."};
+  try { return {ok: true, ...(await takeSnapshot(dir, {label}))}; }
+  catch (err) { return {ok: false, message: `The snapshot could not be taken: ${err.code ?? err.message}`}; }
+}));
+
+/**
+ * Restore a world to one of its snapshots. It always asks first. Then:
+ *  1. the snapshot is copied whole into a folder beside the world ("<world>.restoring-<time>");
+ *  2. the world as it is now is moved, whole, into a new snapshot of its own (a rename: nothing copied or lost);
+ *  3. the copy is renamed into the world's place.
+ * If step 1 fails, the world is untouched. If step 2 or 3 fails, the world is moved back, and anything left over is
+ * a copy. Nothing is ever deleted except a half-made copy of a snapshot.
+ */
+ipcMain.handle("worlds:restore", (event, {folder = null, snapshot} = {}) => oneAtATime(async () => {
+  const dir = worldNamed(folder);
+  const root = dir ? snapshotsOf(dir) : null;
+  if ( !dir || !okName(snapshot) || snapshot.endsWith(".partial") ) return {ok: false, message: "There is no such snapshot."};
+  const from = path.join(root, snapshot);
+  if ( !fs.existsSync(path.join(from, "snapshot.json")) || !fs.existsSync(path.join(from, "world.json")) ) return {ok: false, message: "There is no such snapshot."};
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const title = readJson(path.join(dir, "world.json"))?.title ?? path.basename(dir);
+  if ( !(await askToRestore(win, title, snapshot)) ) return {ok: false, cancelled: true, message: "Not restored."};
+  const fromWorldPage = !String(event.sender.getURL?.() ?? "").includes("/app/start.html");
+  const restoringOpen = fromWorldPage && opensAWorld() && samePath(dir, worldDir());
+  // The open world's page writes nothing more (it reloads after); a save being written is waited for
+  if ( restoringOpen || (opensAWorld() && samePath(dir, worldDir())) ) { savesHeld = true; await savesSettled(); }
+  const release = () => { if ( !restoringOpen ) savesHeld = false; };
+  // 1. The snapshot copied beside the world
+  const staging = `${dir}.restoring-${stamp()}`;
+  try {
+    await fs.promises.cp(from, staging, {recursive: true, errorOnExist: true, force: false});
+    await fs.promises.rm(path.join(staging, "snapshot.json"), {force: true});
+  } catch (err) {
+    try { await fs.promises.rm(staging, {recursive: true, force: true}); } catch { /* a half copy may stay; it is only a copy */ }
+    savesHeld = false;
+    return {ok: false, message: `The snapshot could not be copied, so nothing was changed: ${err.code ?? err.message}`};
+  }
+  // 2. The world as it is now moved into a snapshot of its own
+  await fs.promises.mkdir(root, {recursive: true});
+  const keptId = freshId(root, "", "-before-restore");
+  const kept = path.join(root, keptId);
+  try { await fs.promises.rename(dir, kept); }
+  catch (err) {
+    try { await fs.promises.rm(staging, {recursive: true, force: true}); } catch { /* only a copy */ }
+    savesHeld = false;
+    return {ok: false, message: `The world could not be set aside, so nothing was changed${err.code === "EXDEV" ? " (the snapshots folder must be on the same drive as the world)" : ""}: ${err.code ?? err.message}`};
+  }
+  await fs.promises.writeFile(path.join(kept, "snapshot.json"), JSON.stringify({world: keyOf(dir), label: "", reason: `the world as it was before ${snapshot} was restored`, takenAt: new Date().toISOString()}, null, 1));
+  // 3. The copy put in the world's place
+  try { await fs.promises.rename(staging, dir); }
+  catch (err) {
+    try { await fs.promises.rm(path.join(kept, "snapshot.json"), {force: true}); await fs.promises.rename(kept, dir); }
+    catch (err2) { savesHeld = false; return {ok: false, message: `The world could not be put back in its folder; it is whole in the snapshot ${keptId}: ${err2.code ?? err2.message}`}; }
+    savesHeld = false;
+    return {ok: false, message: `The snapshot could not be put in place, so the world was moved back as it was: ${err.code ?? err.message}`};
+  }
+  if ( restoringOpen ) win?.loadURL(`${ORIGIN}/`); else release();
+  return {ok: true, kept: keptId};
+}));
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1400, height: 900, title: "WoDX",
@@ -298,7 +538,10 @@ function createWindow() {
   });
   win.webContents.setWindowOpenHandler(() => ({action: "deny"}));
   win.webContents.on("will-navigate", (ev, url) => { if ( !url.startsWith(ORIGIN) ) ev.preventDefault(); });
-  win.loadURL(`${ORIGIN}/`);
+  // A page that fails to load after a restore or a change of world: saves are not held back for good
+  win.webContents.on("did-fail-load", () => { savesHeld = false; });
+  // The launcher's world (WODX_WORLD_DIR) or the portable one opens at once; otherwise the start screen
+  win.loadURL(opensAWorld() ? `${ORIGIN}/` : `${ORIGIN}/app/start.html`);
   return win;
 }
 
