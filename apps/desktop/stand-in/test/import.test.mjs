@@ -31,6 +31,7 @@ function makeExport(dir) {
   ]);
   w("scenes.json", [
     rec("!scenes!S1", {_id: "S1", name: "Yard", background: {src: "worlds/rothenstein-solo/maps/yard.webp"}, tokens: ["T1"], walls: [], lights: []}),
+    rec("!scenes!S2", {_id: "S2", name: "Ferry", background: {src: "rothenstein-world/maps/ferry.webp"}, foreground: "worlds/old-world/thumb.webp", tokens: [], walls: [], lights: []}),
     rec("!scenes.tokens!S1.T1", {_id: "T1", name: "Guard", actorId: "A1", actorLink: false, delta: "D1", texture: {src: "icons/svg/mystery-man.svg"}}),
     rec("!scenes.tokens.delta!S1.T1.D1", {_id: "D1", name: "Guard", items: ["X1"]}),
     rec("!scenes.tokens.delta.items!S1.T1.D1.X1", {_id: "X1", name: "Halberd", type: "Weapon"})
@@ -39,7 +40,8 @@ function makeExport(dir) {
     rec("!settings!s1", {_id: "s1", key: "core.time", value: "12345"}),
     rec("!settings!s2", {_id: "s2", key: "core.moduleConfiguration", value: JSON.stringify({"wodx-chronicle": true, "wodx-gone": true, "wodx-npc": false})}),
     rec("!settings!s3", {_id: "s3", key: "wodx-chronicle.era", value: "\"dark-ages\""}),
-    rec("!settings!s4", {_id: "s4", key: "core.uiScale", value: "1.2", user: "U1"})
+    rec("!settings!s4", {_id: "s4", key: "core.uiScale", value: "1.2", user: "U1"}),
+    rec("!settings!s5", {_id: "s5", key: "wodx-chronicle.era", value: "\"victorian\""})
   ]);
   w("users.json", [rec("!users!U1", {_id: "U1", name: "Storyteller", role: 4, password: "secret", passwordSalt: "salt"})]);
   w("fog.json", [rec("!fog!F1", {_id: "F1"})]);
@@ -79,6 +81,9 @@ test("importWorld: a Foundry export becomes an app world folder the stand-in ope
   assert.deepEqual(read("packs.json").map(p => [p.name, p.type]), [["npcs", "Actor"]]);
   assert.equal(r.media.unresolved["Foundry core icon (the app shows a plain placeholder)"].count, 1);
   assert.equal(r.media.unresolved["world file missing from the export's files folder"], undefined);
+  assert.deepEqual(r.duplicateSettings, [{key: "wodx-chronicle.era", kept: "dark-ages", dropped: "victorian"}], "a setting with two records keeps the first and says so");
+  assert.equal(r.media.unresolved["other folder of Foundry's data: rothenstein-world"].count, 1);
+  assert.equal(r.media.unresolved["file of another world (old-world) not found"].count, 1);
 
   // The stand-in opens it
   const files = Object.fromEntries(fs.readdirSync(out).filter(f => /^[a-z0-9][a-z0-9_-]*\.json$/.test(f)).map(f => [f, read(f)]));
@@ -89,5 +94,20 @@ test("importWorld: a Foundry export becomes an app world folder the stand-in ope
   assert.equal(game.scenes.get("S1").tokens.get("T1").actor.items.contents[0].name, "Halberd", "the token's own actor has its delta's item");
   assert.equal(game.time.worldTime, 12345);
   assert.equal(game.packs.get("world.npcs").size, 1);
+  fs.rmSync(tmp, {recursive: true, force: true});
+});
+
+test("importWorld --data: paths found in the Foundry data folder count as servable, the rest are named", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wodx-import-"));
+  const src = path.join(tmp, "export"), out = path.join(tmp, "world"), data = path.join(tmp, "Data");
+  makeExport(src);
+  fs.mkdirSync(path.join(data, "rothenstein-world", "maps"), {recursive: true});
+  fs.writeFileSync(path.join(data, "rothenstein-world", "maps", "ferry.webp"), "x");
+  assert.throws(() => importWorld(src, out, {dataDir: path.join(tmp, "nowhere")}), /No data folder/);
+  const r = importWorld(src, out, {dataDir: data});
+  assert.equal(r.media.checkedAgainst, path.resolve(data));
+  assert.equal(r.media.unresolved["other folder of Foundry's data: rothenstein-world"], undefined);
+  assert.equal(r.media.unresolved["not in the data folder: rothenstein-world"], undefined, "the ferry map is in the data folder");
+  assert.equal(r.media.unresolved["file of another world (old-world) not found"].count, 1);
   fs.rmSync(tmp, {recursive: true, force: true});
 });

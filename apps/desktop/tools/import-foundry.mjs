@@ -3,7 +3,10 @@
  * Import a world exported from Foundry (phase 0: each LevelDB collection as a JSON array of {key, value}, with
  * world.json, packs/<pack>.json and files/ beside them) into a folder the desktop app opens as its world.
  *
- *   node tools/import-foundry.mjs <export world folder> <new app world folder> [--world-id <id>]
+ *   node tools/import-foundry.mjs <export world folder> <new app world folder> [--world-id <id>] [--data <dir>]
+ *
+ * --data names the Foundry data folder the world came from: picture and sound paths found there count as servable,
+ * since the app serves them from that folder (WODX_DATA_DIR).
  *
  * What it does:
  * - Rebuilds each document with its embedded documents. Foundry keeps an embedded document under its own key
@@ -102,19 +105,27 @@ function htmlMedia(value, out) {
 }
 
 /** Where a path points, as the app serves it. */
-function classify(p, {worldId, outDir, repo}) {
+function classify(p, {worldId, outDir, repo, dataDir}) {
   if ( /^https?:/i.test(p) ) return "web address (the app is offline)";
   const clean = decodeURIComponent(p.replace(/^\/+/, ""));
+  // The app serves the rest from the Foundry data folder it is given (WODX_DATA_DIR), as here with --data
+  const inData = () => !!dataDir && fs.existsSync(path.join(dataDir, clean));
   let m;
-  if ( (m = clean.match(/^worlds\/[^/]+\/(.+)$/)) ) return fs.existsSync(path.join(outDir, m[1])) ? null : "world file missing from the export's files folder";
+  if ( (m = clean.match(/^worlds\/([^/]+)\/(.+)$/)) ) {
+    if ( m[1] === worldId && fs.existsSync(path.join(outDir, m[2])) ) return null;
+    if ( inData() ) return null;
+    return m[1] === worldId ? "world file missing from the export's files folder" : `file of another world (${m[1]}) not found`;
+  }
   if ( (m = clean.match(/^modules\/(.+)$/)) ) return fs.existsSync(path.join(repo, "modules", m[1])) ? null : "module file not in the repository";
   if ( (m = clean.match(/^systems\/worldofdarkness\/(.+)$/)) ) return fs.existsSync(path.join(repo, "system", "worldofdarkness", m[1])) ? null : "system file not in the repository";
-  if ( clean.startsWith("wodx-assets/") ) return "wodx-assets (served from the art folder on the PC; not checked here)";
   if ( clean.startsWith("icons/") ) return "Foundry core icon (the app shows a plain placeholder)";
-  return `other folder of Foundry's data: ${clean.split("/")[0]}`;
+  if ( inData() ) return null;
+  if ( clean.startsWith("wodx-assets/") ) return dataDir ? "wodx-assets file not in the data folder" : "wodx-assets (served from the art folder on the PC; not checked here)";
+  return `${dataDir ? "not in the data folder" : "other folder of Foundry's data"}: ${clean.split("/")[0]}`;
 }
 
-export function importWorld(src, out, {worldId = null, repo = path.resolve(import.meta.dirname, "..", "..", "..")} = {}) {
+export function importWorld(src, out, {worldId = null, dataDir = null, repo = path.resolve(import.meta.dirname, "..", "..", "..")} = {}) {
+  if ( dataDir && !fs.existsSync(dataDir) ) throw new Error(`No data folder at ${dataDir}`);
   if ( !fs.existsSync(src) ) throw new Error(`No export folder at ${src}`);
   if ( fs.existsSync(out) && fs.readdirSync(out).length ) throw new Error(`${out} is not empty: give a new folder`);
   fs.mkdirSync(out, {recursive: true});
@@ -139,6 +150,9 @@ export function importWorld(src, out, {worldId = null, repo = path.resolve(impor
         let v = s.value;
         try { v = typeof v === "string" ? JSON.parse(v) : v; } catch { /* kept as text */ }
         if ( s.user ) { report.leftOut.push(`setting ${s.key} kept by user ${s.user} (client settings stay on the PC)`); continue; }
+        // Two records for one setting: the first in the export is kept (the one a lookup by key finds first), and both
+        // are reported
+        if ( s.key in settings ) { (report.duplicateSettings ??= []).push({key: s.key, kept: settings[s.key], dropped: v}); continue; }
         if ( s.key === "core.time" ) worldTime = Number(v) || 0;
         if ( s.key === "core.moduleConfiguration" ) moduleConfiguration = v;
         settings[s.key] = v;
@@ -200,8 +214,9 @@ export function importWorld(src, out, {worldId = null, repo = path.resolve(impor
 
   // Picture and sound paths the app cannot serve
   report.media.total = media.size;
+  report.media.checkedAgainst = dataDir ? path.resolve(dataDir) : null;
   for ( const p of media ) {
-    const why = classify(p, {worldId: id, outDir: out, repo});
+    const why = classify(p, {worldId: id, outDir: out, repo, dataDir});
     if ( !why ) continue;
     (report.media.unresolved[why] ??= {count: 0, examples: []}).count++;
     const r = report.media.unresolved[why];
@@ -225,12 +240,14 @@ if ( import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWit
   const args = process.argv.slice(2);
   const wi = args.indexOf("--world-id");
   const worldId = wi >= 0 ? args.splice(wi, 2)[1] : null;
+  const di = args.indexOf("--data");
+  const dataDir = di >= 0 ? args.splice(di, 2)[1] : null;
   const [src, out] = args;
-  if ( !src || !out ) { console.error("Usage: node tools/import-foundry.mjs <export world folder> <new app world folder> [--world-id <id>]"); process.exit(2); }
+  if ( !src || !out ) { console.error("Usage: node tools/import-foundry.mjs <export world folder> <new app world folder> [--world-id <id>] [--data <Foundry data folder>]"); process.exit(2); }
   try {
-    const r = importWorld(src, out, {worldId});
+    const r = importWorld(src, out, {worldId, dataDir});
     const counts = Object.entries(r.collections).map(([c, v]) => `${c} ${v.documents ?? v.written}`).join(", ");
-    console.log(`Imported to ${out}: ${counts}; packs ${Object.keys(r.packs).length}; left out ${r.leftOut.length}; orphans ${r.orphanCount}; unlisted ${r.unlistedCount}`);
+    console.log(`Imported to ${out}: ${counts}; packs ${Object.keys(r.packs).length}; left out ${r.leftOut.length}; settings with two records ${r.duplicateSettings?.length ?? 0}; orphans ${r.orphanCount}; unlisted ${r.unlistedCount}`);
     console.log(`Pictures and sounds named: ${r.media.total}; not servable: ${Object.values(r.media.unresolved).reduce((a, v) => a + v.count, 0)} (see IMPORT-REPORT.json)`);
   } catch (err) { console.error(`Import failed: ${err.message}`); process.exit(1); }
 }

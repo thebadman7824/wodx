@@ -8,8 +8,11 @@
  *   /app/... and /                -> apps/desktop/renderer/...
  *   /icons/...                    -> apps/desktop/renderer/icons/... (own drawings; a placeholder for the rest)
  *   /worlds/<id>/...              -> the world folder (files modules keep beside the world, as in Foundry's user data)
- *   /wodx-assets/...              -> the art folder (WODX_ASSETS_DIR, or "wodx-assets" in the app's user-data folder);
- *                                    the art is kept on the PCs, never in the repository
+ *   /wodx-assets/...              -> the art folder (WODX_ASSETS_DIR, else "wodx-assets" in WODX_DATA_DIR, else
+ *                                    "wodx-assets" in the app's user-data folder); the art is kept on the PCs, never in
+ *                                    the repository
+ *   anything else                 -> the same path in WODX_DATA_DIR, when set: a Foundry data folder the world came
+ *                                    from (rothenstein-world/..., worlds/<other id>/...), read and never written
  *   /vendor/handlebars.js, /vendor/jquery.js, /vendor/pixi.js -> the npm packages' browser builds
  *   /vendor/fontawesome/...       -> the Font Awesome Free package (icons CC BY 4.0, fonts SIL OFL 1.1, code MIT)
  * The world is a folder of JSON files (WODX_WORLD_DIR, or "world" in the app's user-data folder).
@@ -37,6 +40,8 @@ const SCHEME = "wodx";
 const ORIGIN = `${SCHEME}://app`;
 const MIME = {".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".html": "text/html",
   ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg", ".gif": "image/gif", ".avif": "image/avif", ".webm": "video/webm", ".mp4": "video/mp4",
+  ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".flac": "audio/flac",
   ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".txt": "text/plain", ".md": "text/plain"};
 
 // The map is drawn with WebGL. A PC whose graphics card Chromium will not use (or a test run with no screen) draws it
@@ -45,11 +50,29 @@ app.commandLine.appendSwitch("enable-unsafe-swiftshader");
 
 protocol.registerSchemesAsPrivileged([{scheme: SCHEME, privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true}}]);
 
-const assetsDir = () => process.env.WODX_ASSETS_DIR || path.join(app.getPath("userData"), "wodx-assets");
+const dataDir = () => process.env.WODX_DATA_DIR ? path.resolve(process.env.WODX_DATA_DIR) : null;
+const assetsDir = () => {
+  if ( process.env.WODX_ASSETS_DIR ) return process.env.WODX_ASSETS_DIR;
+  const fromData = dataDir() && path.join(dataDir(), "wodx-assets");
+  return fromData && fs.existsSync(fromData) ? fromData : path.join(app.getPath("userData"), "wodx-assets");
+};
 const worldDir = () => process.env.WODX_WORLD_DIR || path.join(app.getPath("userData"), "world");
 
 /** Map a request path to a file inside one of the allowed roots, or null. */
 function resolvePath(urlPath) {
+  const file = resolveOwn(urlPath);
+  if ( file && fs.existsSync(file) ) return file;
+  // A picture or sound the world names in a Foundry data folder: served from that folder, read only
+  const data = dataDir();
+  const p = decodeURIComponent(urlPath);
+  if ( data && !/^\/(systems|modules|stand-in|app|vendor|icons)\//.test(p) ) {
+    const root = data, f = path.resolve(root, "." + path.sep + p.replace(/^\/+/, ""));
+    if ( f.startsWith(root + path.sep) && fs.existsSync(f) ) return f;
+  }
+  return file;
+}
+
+function resolveOwn(urlPath) {
   const p = decodeURIComponent(urlPath);
   const pick = (root, rest) => {
     const file = path.resolve(root, "." + path.sep + rest);
