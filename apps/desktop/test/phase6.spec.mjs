@@ -142,6 +142,8 @@ const bar = () => page.evaluate(() => {
     collapsed: nav.classList.contains("collapsed"), current: nav.querySelector(".scene-current")?.textContent ?? null,
     viewInSight: (() => { const v = nav.querySelector(".scene.view"); if ( !v ) return false; const a = v.getBoundingClientRect(), b = list.getBoundingClientRect(); return a.right > b.left && a.left < b.right; })()};
 });
+// The fold is kept per app, not per world: a bar left folded by an earlier run is opened first
+if ( await page.evaluate(() => document.getElementById("navigation").classList.contains("collapsed")) ) await page.click("#navigation .scene-toggle");
 let b = await bar();
 assert.equal(b.items, 60);
 assert.ok(b.height < 60, `the scene bar is one row (${b.height}px high)`);
