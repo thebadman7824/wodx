@@ -88,8 +88,10 @@ const closeAll = () => page.evaluate(async () => { for ( const a of [...foundry.
 /* 1. Combat */
 // A world with WoDX Combat's turn conductor on moves turns on by itself (a Storyteller's character acts and ends its
 // turn): it is set off on this copy while the tracker's own buttons are checked, and back after
+// (WoDX Solo sets its solo preset again 3 seconds after the world is ready, the conductor with it: that is waited out)
 const conductorWas = await page.evaluate(async () => {
   if ( !game.settings.settings.has("wodx-combat.turnConductor") ) return null;
+  if ( game.modules.get("wodx-solo")?.active ) await new Promise(r => setTimeout(r, 4000));
   const was = game.settings.get("wodx-combat", "turnConductor");
   await game.settings.set("wodx-combat", "turnConductor", "off");
   return was;
@@ -131,10 +133,12 @@ const first = await page.evaluate(() => ({round: game.combat.round, current: gam
   shown: document.querySelector("#combat .combatant.active .name")?.textContent}));
 assert.equal(first.current, first.highest, "the highest initiative acts first");
 assert.equal(first.shown, first.current, "the tracker marks whose turn it is");
+// (in a real world a module may move a Storyteller's character on by itself as well, so there "at least" is checked)
+const exact = !SOURCE;
 await page.click("#combat [data-action=nextTurn]");
-await page.waitForFunction(() => game.combat.turn === 1);
+await page.waitForFunction(exact => exact ? game.combat.turn === 1 && game.combat.round === 1 : game.combat.turn === 1 || game.combat.round > 1, exact);
 await page.click("#combat [data-action=nextTurn]");
-await page.waitForFunction(() => game.combat.round === 2);
+await page.waitForFunction(exact => exact ? game.combat.round === 2 && game.combat.turn === 0 : game.combat.round >= 2, exact);
 await shot("combat-tracker");
 const combatResult = await page.evaluate(() => ({round: game.combat.round, turn: game.combat.turn, inits: game.combat.turns.map(c => c.initiative)}));
 await page.click('#combat button[data-action=endCombat]');
