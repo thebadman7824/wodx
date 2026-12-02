@@ -275,3 +275,8 @@ body.sidebar-collapsed #hotbar { left: calc(50% - 1.3rem); }
 #level-bar { position: fixed; top: 3rem; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; gap: .25rem; background: rgba(29,24,20,.9); border: 1px solid #4a3b2f; border-radius: 4px; padding: .2rem; }
 #level-bar .level { background: #2a221c; color: var(--fg); border: 1px solid #4a3b2f; border-radius: 3px; padding: .15rem .6rem; font: inherit; font-size: .8rem; cursor: pointer; }
 #level-bar .level.active { background: var(--accent); }
+.token-config .sheet-tabs { display: flex; gap: .3rem; margin-bottom: .5rem; border-bottom: 1px solid #3a2f27; }
+.token-config .sheet-tabs .item { padding: .2rem .6rem; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+.token-config .sheet-tabs .item.active { color: var(--fg); border-bottom-color: var(--accent); }
+.token-config section.tab { display: none; }
+.token-config section.tab.active { display: block; }

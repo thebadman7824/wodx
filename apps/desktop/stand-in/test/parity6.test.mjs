@@ -78,7 +78,7 @@ test("the tool groups Foundry has: templates, tiles, drawings, notes and sounds,
   const c = ui.controls.controls;
   for ( const g of ["templates", "tiles", "drawings", "notes", "sounds"] ) assert.ok(c[g], `${g} group`);
   assert.deepEqual(Object.keys(c.templates.tools), ["select", "circle", "cone", "rect", "ray"]);
-  assert.deepEqual(Object.keys(c.drawings.tools), ["select", "rect", "ellipse", "freehand", "text"]);
+  assert.deepEqual(Object.keys(c.drawings.tools), ["select", "rect", "ellipse", "polygon", "freehand", "text"]);
   assert.ok(c.tokens.tools.ruler);
   assert.equal(c.tiles.layer, "tiles");
   // A module's hook sees them, to add its own tools
@@ -191,4 +191,130 @@ test("a scene without levels has no level on screen, so its own picture is kept"
   const s = await Scene.create({name: "Plain", background: {src: "plain.webp"}});
   assert.equal(initialLevelOf(s), null);
   assert.equal(levelsOf(s).length, 0);
+});
+
+/* The gap rows D2, D5, D9, D10, D11 and regions on levels */
+
+test("light animations: a torch flickers over time within its strength; a stronger one dips further", async () => {
+  const {lightAnimationFactor} = await import("../lighting.mjs");
+  const seen = new Set();
+  for ( let t = 0; t < 3; t += 0.05 ) {
+    const f = lightAnimationFactor({type: "torch", speed: 5, intensity: 5}, t);
+    assert.ok(f > 0 && f <= 1, `factor ${f}`);
+    seen.add(Math.round(f * 100));
+  }
+  assert.ok(seen.size > 10, "it changes");
+  let weakMin = 1, strongMin = 1;
+  for ( let t = 0; t < 6; t += 0.05 ) {
+    weakMin = Math.min(weakMin, lightAnimationFactor({type: "torch", intensity: 1}, t));
+    strongMin = Math.min(strongMin, lightAnimationFactor({type: "torch", intensity: 10}, t));
+  }
+  assert.ok(strongMin < weakMin - 0.3, `a stronger animation dips further (${strongMin} against ${weakMin})`);
+  for ( const type of ["pulse", "flame", "ghost", "sunburst", "chroma"] ) assert.ok(lightAnimationFactor({type}, 2) > 0);
+});
+
+test("weather: CONFIG.weatherEffects names Foundry's kinds (and only those); without a page there is nothing to draw and nothing breaks", async () => {
+  assert.deepEqual(Object.keys(CONFIG.weatherEffects).sort(), ["blizzard", "fog", "leaves", "rain", "rainStorm", "snow"]);
+  for ( const k of Object.keys(CONFIG.weatherEffects) ) assert.ok(CONFIG.weatherEffects[k].label, k);
+  assert.doesNotThrow(() => canvas.weather.draw());
+  assert.equal(canvas.weather.particles.length, 0);
+});
+
+test("wildcard pictures: the files a path with * matches", async () => {
+  const {wildcardMatch} = await import("../map-extras.mjs");
+  const files = ["tokens/guard-1.webp", "tokens/guard-2.webp", "tokens/guard%20old.webp", "tokens/monk.webp", "tokens/guard-1.png"];
+  assert.deepEqual(wildcardMatch("tokens/guard*.webp", files), ["tokens/guard-1.webp", "tokens/guard-2.webp", "tokens/guard%20old.webp"]);
+  assert.deepEqual(wildcardMatch("tokens/*", files).length, 5);
+  // A path kept URL-encoded (as the file picker gives paths) matches the same files
+  assert.deepEqual(wildcardMatch("tokens/guard%20o*.webp", files), ["tokens/guard%20old.webp"]);
+});
+
+test("the token window saves its vision, light and animation, and the random picture tick", async () => {
+  const s = await Scene.create({name: "Map"});
+  const [tok] = await s.createEmbeddedDocuments("Token", [{name: "Ivo"}]);
+  assert.equal(tok.sheet.constructor.name, "TokenConfig");
+  const form = {querySelector: sel => ({checked: /randomImg|sight.enabled|ring.enabled/.test(sel)})};
+  const d = tok.sheet._prepareSubmitData(null, form, {object: {name: "Ivo", "texture.src": "tokens/guard*.webp", width: "1", height: "1", disposition: "0", elevation: "0",
+    "sight.range": "12", "sight.angle": "90", "sight.visionMode": "darkvision", "light.dim": "6", "light.bright": "3", "light.angle": "360", "light.color": "#ffaa55", "light.alpha": "0.4",
+    "light.animation.type": "torch", "light.animation.speed": "4", "light.animation.intensity": "7"}});
+  assert.equal(d.randomImg, true);
+  assert.deepEqual(d.sight, {range: 12, angle: 90, visionMode: "darkvision", enabled: true});
+  assert.deepEqual(d.light.animation, {type: "torch", speed: 4, intensity: 7});
+  assert.equal(d.ring.enabled, true);
+  // An empty angle box keeps the usual 360, it does not become 0 (a token that sees nothing)
+  const e = tok.sheet._prepareSubmitData(null, {querySelector: () => ({checked: false})}, {object: {name: "Ivo", "sight.angle": "", "light.angle": "", "light.animation.speed": ""}});
+  assert.equal(e.sight.angle, 360);
+  assert.equal(e.light.angle, 360);
+  assert.equal(e.light.animation.speed, 5);
+});
+
+test("the random picture tick on a token's window is saved on its actor's prototype token (it applies to new tokens)", async () => {
+  const a = await Actor.create({name: "Guard", type: "Mortal"});
+  const s = await Scene.create({name: "Map"});
+  const [tok] = await s.createEmbeddedDocuments("Token", [{name: "Guard", actorId: a.id, actorLink: true, texture: {src: "tokens/guard-1.webp"}}]);
+  await tok.sheet._processSubmitData(null, null, {name: "Guard", randomImg: true, texture: {src: "tokens/guard*.webp"}});
+  assert.equal(a._source.prototypeToken.randomImg, true);
+  assert.equal(a._source.prototypeToken.texture.src, "tokens/guard*.webp");
+});
+
+test("a prototype token with a random picture gets one of the files its path matches when it is placed", async () => {
+  globalThis.wodxFile = {list: async dir => ({files: [`${dir}/guard-1.webp`, `${dir}/guard-2.webp`, `${dir}/monk.webp`]})};
+  try {
+    const a = await Actor.create({name: "Guard", type: "Mortal", prototypeToken: {randomImg: true, texture: {src: "tokens/guard*.webp"}}});
+    const picks = new Set();
+    for ( let i = 0; i < 20; i++ ) picks.add((await a.getTokenDocument())._source.texture.src);
+    assert.ok([...picks].every(p => /^tokens\/guard-[12]\.webp$/.test(p)), [...picks].join());
+    const b = await Actor.create({name: "Monk", type: "Mortal", prototypeToken: {randomImg: false, texture: {src: "tokens/monk*.webp"}}});
+    assert.equal((await b.getTokenDocument())._source.texture.src, "tokens/monk*.webp", "without the tick the path is kept");
+  } finally { delete globalThis.wodxFile; }
+});
+
+test("map helpers modules call: snapping, the grid spaces a token covers, its dependent tokens, collisions, text style", async () => {
+  const s = await Scene.create({name: "Map", grid: {size: 100}});
+  const a = await Actor.create({name: "Ivo", type: "Mortal"});
+  const [t1, t2] = await s.createEmbeddedDocuments("Token", [{name: "Ivo", actorId: a.id, actorLink: true, x: 200, y: 300, width: 2, height: 1}, {name: "Ivo 2", actorId: a.id, actorLink: false, x: 0, y: 0}]);
+  assert.deepEqual(t1.getOccupiedGridSpaceOffsets(), [{i: 3, j: 2}, {i: 3, j: 3}]);
+  assert.equal(a.getDependentTokens().length, 2);
+  assert.deepEqual(a.getDependentTokens({linked: true}).map(t => t.id), [t1.id]);
+  assert.deepEqual(t1.getSnappedPosition({x: 133, y: 177}), {x: 100, y: 200}, "the nearest grid corner");
+  assert.equal(typeof canvas.canvasCoordinatesFromClient, "function");
+  // A token's line to a point meets a wall between them
+  await s.createEmbeddedDocuments("Wall", [{c: [500, 0, 500, 1000], move: 20, sight: 20, light: 20, sound: 20}]);
+  const was = canvas.scene;
+  canvas.scene = s;
+  try {
+    const obj = Object.create(foundry.canvas.placeables.Token.prototype);
+    Object.defineProperty(obj, "center", {value: {x: 300, y: 350}});
+    assert.equal(obj.checkCollision({x: 700, y: 350}), true);
+    assert.equal(obj.checkCollision({x: 450, y: 350}), false);
+  } finally { canvas.scene = was; }
+  assert.ok(foundry.canvas.containers.PreciseText);
+  assert.equal(foundry.canvas.groups.PrimaryCanvasGroup.SORT_LAYERS.TOKENS, 700);
+  assert.equal(typeof CONFIG.canvasTextStyle.clone, "function", "wodx-interactables clones it for its labels");
+  assert.equal(t2.parent, s);
+});
+
+test("regions on levels: a region that names a level holds only tokens on that level", async () => {
+  const s = await levelled();
+  const [region] = await s.createEmbeddedDocuments("Region", [{name: "Crypt", levels: ["lv0000000000000b"], shapes: [{type: "rectangle", x: 0, y: 0, width: 1000, height: 1000}], elevation: {bottom: null, top: null}}]);
+  const [here, there] = await s.createEmbeddedDocuments("Token", [{name: "Wraith", x: 100, y: 100, level: "lv0000000000000b", elevation: 1000}, {name: "Monk", x: 100, y: 100, elevation: 0}]);
+  assert.ok(here.regions.has(region), "the token on the Penumbra is in it");
+  assert.ok(!there.regions.has(region), "the token on the ground floor is not");
+});
+
+test("a scene stored with a hex grid is read as square (no WoDX world uses one): wodx-npc's check finds a square grid", async () => {
+  const s = await Scene.create({name: "Hex", grid: {type: 2, size: 100}});
+  const {makeGrid} = await import("../grid.mjs");
+  const g = makeGrid(s._source.grid);
+  assert.equal(g.isHexagonal, false);
+  assert.doesNotThrow(() => g.getSnappedPoint({x: 130, y: 170}, {mode: 1}));
+});
+
+test("the polygon tool: a half-drawn polygon is dropped, not added to, when a press comes with another tool out", async () => {
+  const {polygon} = await import("../map.mjs");
+  polygon.points = [{x: 0, y: 0}, {x: 10, y: 0}]; polygon.base = {};
+  ui.controls.render({reset: true});
+  ui.controls.activate({control: "tokens"});
+  for ( const h of canvas.pressHandlers ) h({button: 0}, {x: 50, y: 50});
+  assert.equal(polygon.points, null);
 });

@@ -370,6 +370,7 @@ export function mapControls(controls) {
         select: {name: "select", title: "Pick a drawing (a double click opens it, a drag moves it; Delete takes it away)", icon: "fa-solid fa-expand", order: 1},
         rect: {name: "rect", title: "Rectangle", icon: "fa-solid fa-square", order: 2},
         ellipse: {name: "ellipse", title: "Ellipse", icon: "fa-solid fa-circle", order: 3},
+        polygon: {name: "polygon", title: "Polygon (click each corner; click the first corner or double click to close; Escape stops)", icon: "fa-solid fa-draw-polygon", order: 3.5},
         freehand: {name: "freehand", title: "Freehand", icon: "fa-solid fa-signature", order: 4},
         text: {name: "text", title: "Text (click where it goes)", icon: "fa-solid fa-font", order: 5}
       }},
@@ -455,6 +456,12 @@ export function installMapTools(canvas) {
 
   // Picking and making, layer by layer
   canvas.pressHandlers.push((ev, p) => {
+    if ( ev.button !== 0 ) return false;
+    // A polygon being drawn takes the presses until it is closed (only while the polygon tool is still out)
+    if ( polygon.points ) {
+      if ( canvas.drawings.active && tool() === "polygon" ) return polygon.press(canvas, p, ev);
+      polygon.cancel();
+    }
     for ( const [name, docName] of Object.entries(LAYER_DOCS) ) {
       const layer = canvas[name];
       if ( !layer?.active ) continue;
@@ -483,6 +490,7 @@ export function installMapTools(canvas) {
   // Escape lets go of what is picked
   canvas.keyHandlers.push(ev => {
     if ( ev.key !== "Escape" ) return false;
+    polygon.cancel();
     for ( const name of Object.keys(LAYER_DOCS) ) if ( canvas[name]?.controlled?.length ) control(canvas[name], null);
     canvas.controls.ruler?.clear?.();
     return false;
@@ -502,11 +510,16 @@ export function installMapTools(canvas) {
   });
 
   // With the ruler tool chosen a drag measures, also from a token: the tokens do not take presses meanwhile
-  hooks()?.on("renderSceneControls", () => syncTokenPresses(canvas));
+  hooks()?.on("renderSceneControls", controls => {
+    syncTokenPresses(canvas);
+    // Another tool or group: a polygon half drawn is dropped
+    if ( polygon.points && !(controls.activeControl === "drawings" && controls.activeTool === "polygon") ) polygon.cancel();
+  });
+  hooks()?.on("canvasTearDown", () => polygon.cancel());
 
   // The ruler: the ruler tool, or Ctrl with the select tool, on the token layer
   canvas.pressHandlers.push((ev, p) => {
-    if ( !canvas.tokens.active ) return false;
+    if ( ev.button !== 0 || !canvas.tokens.active ) return false;
     if ( !(tool() === "ruler" || (ev.ctrlKey && tool() === "select")) ) return false;
     canvas.controls.ruler?.start(p, ev);
     return true;
@@ -564,6 +577,7 @@ function makeWith(canvas, layerName, t, p, ev) {
         .then(([made]) => open(made));
       return true;
     }
+    if ( t === "polygon" ) { polygon.start(canvas, p, base); return true; }
     if ( !["rect", "ellipse", "freehand"].includes(t) ) return false;
     dragOut(canvas, p, {
       preview: (g, a, b, pts) => {
@@ -610,6 +624,58 @@ function makeWith(canvas, layerName, t, p, ev) {
   }
   return false;
 }
+
+/** The polygon drawing tool: each press adds a corner; a press on the first corner, or a double click, closes it. */
+export const polygon = {
+  points: null, base: null, g: null, last: 0,
+  start(canvas, p, base) {
+    this.points = [p]; this.base = base; this.last = Date.now();
+    const Pi = P();
+    this.g = Pi ? canvas.controls.addChild(new Pi.Graphics()) : null;
+    this.preview(canvas, p);
+    // The line follows the pointer to the next corner
+    canvas._dragging = (ev, up) => { if ( !up && this.points ) this.preview(canvas, canvas.stage.toLocal(ev.global)); };
+    this._move = ev => { if ( this.points && !canvas._dragging ) this.preview(canvas, canvas.stage.toLocal(ev.global)); };
+    canvas.app?.stage?.on?.("pointermove", this._move);
+  },
+  press(canvas, p) {
+    const now = Date.now(), first = this.points[0];
+    const reach = 12 / (canvas.stage?.scale?.x || 1);
+    const last = this.points.at(-1);
+    // Closed by a press on the first corner, or by a second press on the last one straight after it (a double click)
+    const closeIt = this.points.length >= 3 && (Math.hypot(p.x - first.x, p.y - first.y) <= reach
+      || (now - this.last < 350 && Math.hypot(p.x - last.x, p.y - last.y) <= reach));
+    this.last = now;
+    if ( closeIt ) { this.finish(canvas); return true; }
+    this.points.push(p);
+    this.preview(canvas, p);
+    return true;
+  },
+  preview(canvas, cursor) {
+    if ( !this.g || this.g.destroyed ) return;
+    const pts = [...this.points, cursor];
+    this.g.clear().lineStyle(4, 0xffffff, 0.9).moveTo(pts[0].x, pts[0].y);
+    for ( const q of pts.slice(1) ) this.g.lineTo(q.x, q.y);
+    this.g.beginFill(0xffffff, 1).drawCircle(this.points[0].x, this.points[0].y, 5).endFill();
+  },
+  async finish(canvas) {
+    const pts = this.points, base = this.base;
+    this.cancel();
+    const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    const doc = {...base, x: Math.round(x0), y: Math.round(y0), shape: {type: "p", width: Math.round(Math.max(...xs) - x0), height: Math.round(Math.max(...ys) - y0),
+      points: [...pts, pts[0]].flatMap(q => [Math.round(q.x - x0), Math.round(q.y - y0)])}};
+    try { await canvas.scene.createEmbeddedDocuments("Drawing", [doc]); } catch (err) { console.error("WoDX stand-in | the polygon could not be made", err); }
+  },
+  cancel() {
+    const c = globalThis.canvas;
+    if ( this._move ) c?.app?.stage?.off?.("pointermove", this._move);
+    this._move = null;
+    if ( c && this.points ) c._dragging = null;
+    if ( this.g && !this.g.destroyed ) this.g.destroy();
+    this.points = null; this.base = null; this.g = null;
+  }
+};
 
 /** A new thing on a scene with levels belongs to the level on screen. */
 function levelField() {
@@ -709,7 +775,7 @@ export function installLevels(canvas, H = hooks()) {
     return l;
   };
   const refreshAll = () => {
-    for ( const n of ["tokens", "tiles", "drawings", "notes", "sounds"] ) for ( const o of canvas[n]?.placeables ?? [] ) o.refresh?.();
+    for ( const n of ["tokens", "tiles", "drawings", "notes", "sounds", "regions"] ) for ( const o of canvas[n]?.placeables ?? [] ) o.refresh?.();
     canvas.lightingManager?.invalidate?.();
     canvas.lightingManager?.update?.();
     canvas.sounds?.refresh?.({fade: 250});

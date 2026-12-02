@@ -70,7 +70,9 @@ else {
       tiles: [{_id: id(5), x: 600, y: 100, width: 200, height: 200, texture: {src: null}, levels: [upper], hidden: false, alpha: 1},
         {_id: id(6), x: 600, y: 400, width: 200, height: 200, texture: {src: null}, levels: [ground], hidden: false, alpha: 1}],
       walls: [{_id: id(7), c: [400, 500, 400, 700], move: 20, sight: 20, light: 20, sound: 20, door: 0, ds: 0}],
-      lights: [], notes: [], sounds: [], regions: [], drawings: [], templates: []},
+      regions: [{_id: id(10), name: "Loft", color: "#88aaff", visibility: 2, levels: [upper], shapes: [{type: "rectangle", x: 100, y: 600, width: 200, height: 150}],
+        elevation: {bottom: null, top: null}, behaviors: []}],
+      lights: [], notes: [], sounds: [], drawings: [], templates: []},
     {_id: id(8), name: "Cellar", active: false, navigation: true, width: 1000, height: 800, padding: 0, background: {src: null},
       grid: {size: 100, type: 1, distance: 1.5, units: "m"}, tokenVision: true, environment: {darknessLevel: 0, globalLight: {enabled: true}},
       tokens: [{_id: id(9), name: "Ivo", actorId: id(1), actorLink: true, x: 100, y: 100, width: 1, height: 1, texture: {src: null}, sight: {enabled: true, range: 3}}],
@@ -135,12 +137,16 @@ if ( !SOURCE ) {
   assert.deepEqual(lv.tiles, [id(6)], "only the ground's tile shows");
   const pictureOf = () => page.evaluate(() => canvas.backgroundSprite?.texture?.baseTexture?.resource?.url ?? canvas.backgroundSprite?.texture?.baseTexture?.cacheId ?? null);
   const groundPic = await pictureOf();
+  const regionDown = await page.evaluate(id => canvas.regions.get(id)?.visible, id(10));
+  assert.equal(regionDown, false, "and not on the ground floor");
   await page.click('#level-bar .level:has-text("Upper floor")');
   await page.waitForFunction(() => canvas.level?.name === "Upper floor");
   await page.waitForFunction(id => canvas.tiles.placeables.filter(t => t.visible).map(t => t.id).join() === id, id(5));
   const upperPic = await pictureOf();
   assert.ok(groundPic && upperPic && groundPic !== upperPic, `the upper floor shows its own picture: ${groundPic} then ${upperPic}`);
   const tokenShown = await page.evaluate(id => canvas.tokens.get(id).visible, id(4));
+  const regionUp = await page.evaluate(id => canvas.regions.get(id)?.visible, id(10));
+  assert.equal(regionUp, true, "the upper floor's region shows on the upper floor");
   assert.equal(tokenShown, false, "a token on the ground floor is not shown on the upper floor");
   await shot("level-upper");
   // A controlled token's elevation chooses the level
@@ -248,6 +254,67 @@ if ( !SOURCE ) {
   result.ruler = ruler;
   await page.click('#controls [data-control="tokens"]');
   await page.click('#controls [data-tool="select"]').catch(() => null);
+
+  /* Gap rows D1, D2, D5, D9 and D10, and the polygon tool */
+  await page.evaluate(() => { window.__fired = []; for ( const h of ["renderTileConfig", "renderWallConfig", "renderTileHUD", "renderTokenConfig"] ) Hooks.on(h, () => window.__fired.push(h)); });
+  // D1: the settings windows fire their render hooks
+  await page.evaluate(async () => { const t = canvas.scene.tiles.contents[0]; await t.sheet.render(true); await new Promise(r => setTimeout(r, 200)); await t.sheet.close();
+    const w = canvas.scene.walls.contents[0]; await w.sheet.render(true); await new Promise(r => setTimeout(r, 200)); await w.sheet.close(); });
+  // D2: right-click a tile with the tile tools out: its HUD, and its eye hides it
+  await page.click('#controls [data-control="tiles"]');
+  await page.click('#controls [data-tool="select"]');
+  const tileAt = await onScreen({x: 700, y: 500});
+  await page.mouse.click(tileAt.x, tileAt.y, {button: "right"});
+  await page.waitForSelector("#tile-hud [data-action=visibility]");
+  await page.click("#tile-hud [data-action=visibility]");
+  await page.waitForFunction(id => canvas.scene.tiles.get(id)._source.hidden === true, id(6));
+  await shot("tile-hud");
+  await page.evaluate(() => canvas.tiles.hud.close());
+  // Polygon: three corners, then a press on the first closes it
+  await tool("drawings", "polygon");
+  const pg = [{x: 520, y: 120}, {x: 620, y: 120}, {x: 570, y: 220}];
+  for ( const q of pg ) { const a = await onScreen(q); await page.mouse.click(a.x, a.y); await page.waitForTimeout(400); }
+  const first = await onScreen(pg[0]);
+  await page.mouse.click(first.x, first.y);
+  await page.waitForFunction(() => canvas.drawings.placeables.some(d => d.document._source.shape.type === "p"));
+  const poly = await page.evaluate(() => canvas.drawings.placeables.find(d => d.document._source.shape.type === "p").document._source.shape.points.length);
+  assert.equal(poly, 8, "three corners and back to the first");
+  // D5: dragging a token shows the distance to where it would land (the token tools, with select, not the ruler)
+  await page.evaluate(() => ui.controls.activate({control: "tokens", tool: "select"}));
+  await page.waitForFunction(() => ui.controls.activeTool === "select" && canvas.tokens.interactiveChildren);
+  const tokAt = await onScreen({x: 150, y: 150}), tokTo = await onScreen({x: 450, y: 150});
+  await page.mouse.move(tokAt.x, tokAt.y);
+  await page.mouse.down();
+  await page.mouse.move(tokTo.x, tokTo.y, {steps: 8});
+  const dragRuler = await page.evaluate(() => canvas.controls.ruler.label?.text ?? null);
+  await page.mouse.up();
+  assert.equal(dragRuler, "4.5 m", "three squares while the token is dragged");
+  await page.waitForFunction(id => canvas.scene.tokens.get(id)._source.x === 400, id(4));
+  const rulerGone = await page.evaluate(() => !canvas.controls.ruler.active);
+  assert.equal(rulerGone, true, "the measure goes when the token is let go");
+  // D9: weather, an animated light, a ring flash
+  await page.evaluate(async () => { await canvas.scene.update({weather: "snow", "environment.darknessLevel": 0.8}); });
+  await page.waitForFunction(() => canvas.weather.weather === "snow" && canvas.weather.particles.length > 0);
+  await page.evaluate(() => canvas.scene.createEmbeddedDocuments("AmbientLight", [{x: 300, y: 600, config: {dim: 3, bright: 1.5, color: "#ff9a3c", alpha: 0.6, animation: {type: "torch", speed: 5, intensity: 5}}}]));
+  await page.waitForFunction(() => canvas.lightingManager.animatedLights.length > 0);
+  const flicker = await page.evaluate(async () => { const g = canvas.lightingManager.animatedLights[0].g; const seen = new Set(); for ( let i = 0; i < 10; i++ ) { seen.add(Math.round(g.alpha * 1000)); await new Promise(r => setTimeout(r, 60)); } return seen.size; });
+  assert.ok(flicker > 3, `the torch flickers (${flicker} strengths seen)`);
+  const flashed = await page.evaluate(id => canvas.tokens.get(id).ring.flashColor(Color.from("#3a7d2c"), {duration: 400}), id(4));
+  assert.equal(flashed, true);
+  await shot("weather-light");
+  // D10: the token window's tabs; its light animation is saved
+  await page.evaluate(id => canvas.scene.tokens.get(id).sheet.render(true), id(4));
+  await page.waitForSelector(".token-config .sheet-tabs [data-tab=light]");
+  await page.click(".token-config .sheet-tabs [data-tab=light]");
+  await page.fill('.token-config [name="light.dim"]', "4");
+  await page.fill('.token-config [name="light.color"]', "#ffcc88");
+  await page.selectOption('.token-config [name="light.animation.type"]', "pulse");
+  await page.click('.token-config button[type="submit"]');
+  await page.waitForFunction(id => canvas.scene.tokens.get(id)._source.light?.animation?.type === "pulse", id(4));
+  const fired = await page.evaluate(() => [...new Set(window.__fired)].sort());
+  assert.deepEqual(fired, ["renderTileConfig", "renderTileHUD", "renderTokenConfig", "renderWallConfig"]);
+  await page.evaluate(() => canvas.scene.update({weather: "", "environment.darknessLevel": 0}));
+  result.gaps = {poly, dragRuler, flicker, flashed, fired};
 
   /* 7. Fog kept across a restart */
   await page.evaluate(async () => { await canvas.draw(game.scenes.getName("Cellar")); await new Promise(r => setTimeout(r, 600)); });

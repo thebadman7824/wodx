@@ -2,8 +2,7 @@
  * The scene bar and the scene and token settings windows for the WoDX stand-in. ui.nav shows the world's scenes along
  * the top (the one on screen marked, the active one starred); a click shows that scene, and the Storyteller can make a
  * new scene or open a scene's settings. SceneConfig edits a scene's name, picture, size, padding and grid; "Fit to
- * picture" reads the picture's size. TokenConfig edits a token's name, picture, size, disposition, link and hidden
- * state. RegionConfig edits a region's name, colour and visibility and lists its behaviours: add one of any registered
+ * picture" reads the picture's size (the token's settings window is in map-extras.mjs). RegionConfig edits a region's name, colour and visibility and lists its behaviours: add one of any registered
  * type, switch one off or on, open it, or remove it. RegionBehaviorConfig edits a behaviour's fields, drawn from its
  * data model's schema. Pictures are named by path (the world folder, wodx-assets or a module's folder): the app has no file
  * picker yet. Written for WoDX from Foundry's documented API; no Foundry source was used.
@@ -71,41 +70,7 @@ export class SceneConfig extends DocumentSheetV2 {
   }
 }
 
-export class TokenConfig extends DocumentSheetV2 {
-  static DEFAULT_OPTIONS = {classes: ["token-config", "standard-form"], position: {width: 440}, window: {resizable: false},
-    form: {submitOnChange: false, closeOnSubmit: true}};
-  get title() { return `Token: ${this.document.name}`; }
-  async _renderHTML() {
-    const s = this.document._source;
-    const D = CONST.TOKEN_DISPOSITIONS;
-    const opt = (v, l) => `<option value="${v}"${s.disposition === v ? " selected" : ""}>${l}</option>`;
-    const root = document.createElement("div");
-    root.innerHTML = `
-      ${field("Name", "name", s.name)}
-      ${field("Picture", "texture.src", s.texture?.src)}
-      <div class="form-group"><label>Size (spaces)</label><input type="number" name="width" value="${Number(s.width)}" min="0.5" step="0.5">
-        <input type="number" name="height" value="${Number(s.height)}" min="0.5" step="0.5"></div>
-      <div class="form-group"><label>Disposition</label><select name="disposition">${opt(D.FRIENDLY, "Friendly")}${opt(D.NEUTRAL, "Neutral")}${opt(D.HOSTILE, "Hostile")}${opt(D.SECRET, "Secret")}</select></div>
-      ${field("Linked to its actor", "actorLink", "", "checkbox", s.actorLink ? "checked" : "")}
-      ${field("Hidden", "hidden", "", "checkbox", s.hidden ? "checked" : "")}
-      ${field("Has sight", "sight.enabled", "", "checkbox", s.sight?.enabled ? "checked" : "")}
-      ${field(`Sees in the dark to (${escapeHTML(units())})`, "sight.range", s.sight?.range ?? 0, "number", 'min="0" step="1"')}
-      <div class="form-group"><label>Sight</label><select name="sight.visionMode">${["basic", "darkvision"].map(m => `<option value="${m}"${(s.sight?.visionMode ?? "basic") === m ? " selected" : ""}>${m === "basic" ? "Ordinary" : "Darkvision"}</option>`).join("")}</select></div>
-      <div class="form-group"><label>Gives light: dim, bright (${escapeHTML(units())})</label><input type="number" name="light.dim" value="${Number(s.light?.dim ?? 0)}" min="0" step="1">
-        <input type="number" name="light.bright" value="${Number(s.light?.bright ?? 0)}" min="0" step="1"></div>
-      ${field("Light colour", "light.color", s.light?.color ?? "", "text", 'placeholder="#ffd9a0"')}
-      <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>`;
-    return root;
-  }
-  _prepareSubmitData(event, form, formData) {
-    const d = super._prepareSubmitData(event, form, formData);
-    for ( const k of ["actorLink", "hidden"] ) d[k] = !!form.querySelector(`[name="${k}"]`)?.checked;
-    for ( const k of ["width", "height", "disposition"] ) d[k] = Number(d[k]);
-    d.sight = {...d.sight, enabled: !!form.querySelector('[name="sight.enabled"]')?.checked, range: Number(d.sight?.range) || 0};
-    d.light = {...d.light, dim: Number(d.light?.dim) || 0, bright: Number(d.light?.bright) || 0, color: d.light?.color || null};
-    return d;
-  }
-}
+/* The token's settings window, with its tabs, is in map-extras.mjs. */
 
 const units = () => globalThis.canvas?.scene?._source?.grid?.units || "units";
 

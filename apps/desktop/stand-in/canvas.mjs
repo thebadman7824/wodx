@@ -329,9 +329,11 @@ export class Token extends PlaceableObject {
       globalThis.canvas._dragging = (e2, up) => {
         const p = globalThis.canvas.stage.toLocal(e2.global);
         const x = p.x - drag.dx, y = p.y - drag.dy;
-        if ( !up ) { drag.moved = true; this.#dragging = true; this.position.set(x, y); this.refreshMesh(); return; }
+        // While it is dragged, the distance to where it would land shows (map-extras.mjs)
+        if ( !up ) { drag.moved = true; this.#dragging = true; this.position.set(x, y); this.refreshMesh(); globalThis.canvas.onTokenDrag?.(this, {x, y}, e2); return; }
         globalThis.canvas._dragging = null;
         this.#dragging = false;
+        globalThis.canvas.onTokenDragEnd?.(this);
         if ( !drag.moved ) return;
         const snapped = ev.shiftKey ? {x, y} : globalThis.canvas.grid.getSnappedPoint({x, y}, {mode: 16});
         this.document.move([{x: Math.round(snapped.x), y: Math.round(snapped.y)}], {method: "dragging"})
@@ -1091,8 +1093,8 @@ export class Canvas {
         }
         if ( tool === "light" ) return this.#startLight(p);
       }
-      // The other map tools (tiles, drawings, notes, sounds, templates, the ruler): map.mjs
-      if ( ev.button === 0 ) {
+      // The other map tools (tiles, drawings, notes, sounds, templates, the ruler, the tile HUD): map.mjs
+      if ( ev.button === 0 || ev.button === 2 ) {
         const p = this.stage.toLocal(ev.global);
         for ( const h of this.pressHandlers ) if ( h(ev, p) ) return;
       }

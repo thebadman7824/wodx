@@ -33,13 +33,14 @@ import {JournalEntrySheet, JournalEntryPageSheet} from "./journal.mjs";
 import {addSceneCollectionAccessors} from "./scene-docs.mjs";
 import * as canvasParts from "./canvas.mjs";
 import {makeGrid, BaseGrid, SquareGrid, GridlessGrid, GRID_TYPES, GRID_DIAGONALS} from "./grid.mjs";
-import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, AmbientLightConfig, makeNav} from "./scene-ui.mjs";
+import {SceneConfig, RegionConfig, RegionBehaviorConfig, AmbientLightConfig, makeNav} from "./scene-ui.mjs";
 import * as lighting from "./lighting.mjs";
 import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs";
 import {KeyboardManager} from "./keyboard.mjs";
 import {Color} from "./color.mjs";
 import * as audio from "./audio.mjs";
 import * as map from "./map.mjs";
+import * as mapExtras from "./map-extras.mjs";
 import {PlaylistDirectory, wirePlaylistDirectory} from "./playlists-ui.mjs";
 
 const {deepClone} = utils;
@@ -396,6 +397,11 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   // The rest of the map: drawings, templates, the other layers' tools and windows, the ruler, levels and kept fog
   map.installMap({canvas, hooks: Hooks, fogStore: fogFiles, AmbientSoundClass: audio.AmbientSoundObject, DocumentSheetConfig: apps.DocumentSheetConfig});
   map.addLevelFields(records.documentClasses);
+  // Weather, token rings, the tile HUD, the token window with its tabs, map helpers, regions on levels
+  mapExtras.installMapExtras({canvas, hooks: Hooks, classes: records.documentClasses, foundry: g.foundry, CONFIG, DocumentSheetConfig: apps.DocumentSheetConfig});
+  records.runtime.regionLevelTest = mapExtras.regionHasTokenLevel;
+  canvas.onTokenDrag = (token, at, event) => mapExtras.measureTokenDrag(canvas, token, at, event);
+  canvas.onTokenDragEnd = () => canvas.controls.ruler?.clear?.();
   audio.setAmbientFilter(map.onViewedLevel);
   canvas.sounds.refresh = (options = {}) => audio.refreshAmbient(options);
   g.AudioHelper = audio.AudioHelper;
@@ -404,7 +410,6 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   g.ui.nav = makeNav();
   for ( const h of ["createScene", "updateScene", "deleteScene"] ) Hooks.on(h, () => g.ui.nav.render());
   apps.DocumentSheetConfig.registerSheet("Scene", "core", SceneConfig, {label: "Scene settings"});
-  apps.DocumentSheetConfig.registerSheet("Token", "core", TokenConfig, {label: "Token settings"});
   apps.DocumentSheetConfig.registerSheet("Region", "core", RegionConfig, {label: "Region settings"});
   apps.DocumentSheetConfig.registerSheet("RegionBehavior", "core", RegionBehaviorConfig, {label: "Behaviour settings"});
   apps.DocumentSheetConfig.registerSheet("AmbientLight", "core", AmbientLightConfig, {label: "Light settings"});
