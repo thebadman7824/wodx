@@ -16,6 +16,10 @@
  *   /vendor/handlebars.js, /vendor/jquery.js, /vendor/pixi.js -> the npm packages' browser builds
  *   /vendor/fontawesome/...       -> the Font Awesome Free package (icons CC BY 4.0, fonts SIL OFL 1.1, code MIT)
  * The world is a folder of JSON files (WODX_WORLD_DIR, or "world" in the app's user-data folder).
+ *
+ * Packaged (tools/package.mjs: one folder with WoDX.exe in it), the app keeps everything beside the program, so the
+ * folder can be copied to another PC as it is: the world is "world", the Foundry data folder "Data" (when there is
+ * one) and the app's own settings "user-data", all next to WoDX.exe. The WODX_ variables still win when set.
  */
 const {app, BrowserWindow, protocol, session, ipcMain} = require("electron");
 const path = require("node:path");
@@ -50,13 +54,20 @@ app.commandLine.appendSwitch("enable-unsafe-swiftshader");
 
 protocol.registerSchemesAsPrivileged([{scheme: SCHEME, privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true}}]);
 
-const dataDir = () => process.env.WODX_DATA_DIR ? path.resolve(process.env.WODX_DATA_DIR) : null;
+const dataDir = () => {
+  if ( process.env.WODX_DATA_DIR ) return path.resolve(process.env.WODX_DATA_DIR);
+  return BESIDE && fs.existsSync(path.join(BESIDE, "Data")) ? path.join(BESIDE, "Data") : null;
+};
+/** Beside the program when packaged; null when run from the repository. */
+const BESIDE = app.isPackaged ? path.dirname(process.execPath) : null;
+if ( BESIDE ) app.setPath("userData", path.join(BESIDE, "user-data"));
+
 const assetsDir = () => {
   if ( process.env.WODX_ASSETS_DIR ) return process.env.WODX_ASSETS_DIR;
   const fromData = dataDir() && path.join(dataDir(), "wodx-assets");
   return fromData && fs.existsSync(fromData) ? fromData : path.join(app.getPath("userData"), "wodx-assets");
 };
-const worldDir = () => process.env.WODX_WORLD_DIR || path.join(app.getPath("userData"), "world");
+const worldDir = () => process.env.WODX_WORLD_DIR || (BESIDE ? path.join(BESIDE, "world") : path.join(app.getPath("userData"), "world"));
 
 /** Map a request path to a file inside one of the allowed roots, or null. */
 function resolvePath(urlPath) {
