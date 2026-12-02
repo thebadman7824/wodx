@@ -12,7 +12,8 @@
     "test:phase2": "node test/phase2.spec.mjs",
     "test:phase3": "node test/phase3.spec.mjs",
     "test:phase4": "node test/phase4.spec.mjs",
-    "test:phase5": "node test/phase5.spec.mjs"
+    "test:phase5": "node test/phase5.spec.mjs",
+    "import:foundry": "node tools/import-foundry.mjs"
   },
   "devDependencies": {
     "electron": "44.10.0",
