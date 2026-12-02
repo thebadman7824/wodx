@@ -38,6 +38,9 @@ export class SceneConfig extends DocumentSheetV2 {
       <div class="form-group"><label>A space is</label><input type="number" name="grid.distance" value="${Number(g.distance)}" min="0.1" step="0.1">
         <input type="text" name="grid.units" value="${escapeHTML(g.units ?? "")}" size="4"></div>
       ${field("Show the scene bar entry", "navigation", "", "checkbox", s.navigation ? "checked" : "")}
+      ${field("Darkness (0 day to 1 night)", "environment.darknessLevel", s.environment?.darknessLevel ?? 0, "number", 'min="0" max="1" step="0.05"')}
+      ${field("Global light (everything lit while the darkness is low enough)", "environment.globalLight.enabled", "", "checkbox", s.environment?.globalLight?.enabled ? "checked" : "")}
+      ${field("Token vision (players see only what their tokens see)", "tokenVision", "", "checkbox", s.tokenVision ? "checked" : "")}
       <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>`;
     return root;
   }
@@ -56,6 +59,9 @@ export class SceneConfig extends DocumentSheetV2 {
   _prepareSubmitData(event, form, formData) {
     const d = super._prepareSubmitData(event, form, formData);
     d.navigation = !!form.querySelector('[name="navigation"]')?.checked;
+    d.tokenVision = !!form.querySelector('[name="tokenVision"]')?.checked;
+    d.environment = {...d.environment, darknessLevel: Math.max(0, Math.min(1, Number(d.environment?.darknessLevel) || 0)),
+      globalLight: {...(d.environment?.globalLight ?? {}), enabled: !!form.querySelector('[name="environment.globalLight.enabled"]')?.checked}};
     for ( const k of ["width", "height", "padding"] ) d[k] = Number(d[k]);
     d.grid = {...d.grid, type: Number(d.grid?.type), size: Number(d.grid?.size), distance: Number(d.grid?.distance)};
     if ( d.background && !d.background.src ) d.background.src = null;
@@ -80,6 +86,12 @@ export class TokenConfig extends DocumentSheetV2 {
       <div class="form-group"><label>Disposition</label><select name="disposition">${opt(D.FRIENDLY, "Friendly")}${opt(D.NEUTRAL, "Neutral")}${opt(D.HOSTILE, "Hostile")}${opt(D.SECRET, "Secret")}</select></div>
       ${field("Linked to its actor", "actorLink", "", "checkbox", s.actorLink ? "checked" : "")}
       ${field("Hidden", "hidden", "", "checkbox", s.hidden ? "checked" : "")}
+      ${field("Has sight", "sight.enabled", "", "checkbox", s.sight?.enabled ? "checked" : "")}
+      ${field(`Sees in the dark to (${escapeHTML(units())})`, "sight.range", s.sight?.range ?? 0, "number", 'min="0" step="1"')}
+      <div class="form-group"><label>Sight</label><select name="sight.visionMode">${["basic", "darkvision"].map(m => `<option value="${m}"${(s.sight?.visionMode ?? "basic") === m ? " selected" : ""}>${m === "basic" ? "Ordinary" : "Darkvision"}</option>`).join("")}</select></div>
+      <div class="form-group"><label>Gives light: dim, bright (${escapeHTML(units())})</label><input type="number" name="light.dim" value="${Number(s.light?.dim ?? 0)}" min="0" step="1">
+        <input type="number" name="light.bright" value="${Number(s.light?.bright ?? 0)}" min="0" step="1"></div>
+      ${field("Light colour", "light.color", s.light?.color ?? "", "text", 'placeholder="#ffd9a0"')}
       <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>`;
     return root;
   }
@@ -87,6 +99,40 @@ export class TokenConfig extends DocumentSheetV2 {
     const d = super._prepareSubmitData(event, form, formData);
     for ( const k of ["actorLink", "hidden"] ) d[k] = !!form.querySelector(`[name="${k}"]`)?.checked;
     for ( const k of ["width", "height", "disposition"] ) d[k] = Number(d[k]);
+    d.sight = {...d.sight, enabled: !!form.querySelector('[name="sight.enabled"]')?.checked, range: Number(d.sight?.range) || 0};
+    d.light = {...d.light, dim: Number(d.light?.dim) || 0, bright: Number(d.light?.bright) || 0, color: d.light?.color || null};
+    return d;
+  }
+}
+
+const units = () => globalThis.canvas?.scene?._source?.grid?.units || "units";
+
+/** A light's settings: its reach, colour, whether walls stop it, whether it darkens, and whether it is on. */
+export class AmbientLightConfig extends DocumentSheetV2 {
+  static DEFAULT_OPTIONS = {classes: ["ambient-light-config", "standard-form"], position: {width: 420}, window: {resizable: false},
+    form: {submitOnChange: false, closeOnSubmit: true}};
+  get title() { return "Light"; }
+  async _renderHTML() {
+    const s = this.document._source, c = s.config ?? {};
+    const root = document.createElement("div");
+    root.innerHTML = `
+      <div class="form-group"><label>Place (x, y)</label><input type="number" name="x" value="${Number(s.x)}" step="1"><input type="number" name="y" value="${Number(s.y)}" step="1"></div>
+      <div class="form-group"><label>Reach: dim, bright (${escapeHTML(units())})</label><input type="number" name="config.dim" value="${Number(c.dim ?? 0)}" min="0" step="0.5">
+        <input type="number" name="config.bright" value="${Number(c.bright ?? 0)}" min="0" step="0.5"></div>
+      ${field("Colour", "config.color", c.color ?? "", "text", 'placeholder="#ffd9a0"')}
+      ${field("Colour strength (0 to 1)", "config.alpha", c.alpha ?? 0.5, "number", 'min="0" max="1" step="0.05"')}
+      ${field("Walls stop it", "walls", "", "checkbox", s.walls !== false ? "checked" : "")}
+      ${field("Darkness (it darkens instead)", "config.negative", "", "checkbox", c.negative ? "checked" : "")}
+      ${field("Off", "hidden", "", "checkbox", s.hidden ? "checked" : "")}
+      <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>`;
+    return root;
+  }
+  _prepareSubmitData(event, form, formData) {
+    const d = super._prepareSubmitData(event, form, formData);
+    for ( const k of ["walls", "hidden"] ) d[k] = !!form.querySelector(`[name="${k}"]`)?.checked;
+    d.x = Number(d.x); d.y = Number(d.y);
+    d.config = {...d.config, dim: Number(d.config?.dim) || 0, bright: Number(d.config?.bright) || 0, alpha: Number(d.config?.alpha ?? 0.5),
+      color: d.config?.color || null, negative: !!form.querySelector('[name="config.negative"]')?.checked};
     return d;
   }
 }

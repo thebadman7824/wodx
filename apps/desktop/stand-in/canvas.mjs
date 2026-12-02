@@ -5,13 +5,15 @@
  * container with its document, actor, size, centre, control, target and a token HUD); tokens are placed by dropping an
  * actor on the map, moved by dragging or the arrow keys, and opened by a double click. The map pans by dragging empty
  * ground and zooms with the wheel. Walls and doors are drawn with their door controls (walls.mjs); the Storyteller
- * draws walls with the walls group of the tool bar. Regions and lighting are drawn by later parts of phase 5.
+ * draws walls with the walls group of the tool bar, regions with the regions group (regions.mjs) and lights with the
+ * lighting group; darkness, lights and token vision are drawn by lighting.mjs.
  * Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
 import {makeGrid} from "./grid.mjs";
 import {view, sceneDimensions} from "./scene-docs.mjs";
 import {escapeHTML} from "./utils.mjs";
 import {makeWallClasses, polygonBackends} from "./walls.mjs";
+import {Lighting, makeLightClass} from "./lighting.mjs";
 export {polygonBackends};
 
 const PIXI = () => globalThis.PIXI ?? null;
@@ -102,13 +104,26 @@ export class Token extends PlaceableObject {
   get name() { return this.document.name; }
   get w() { return (this.document._source.width ?? 1) * (globalThis.canvas?.grid?.size ?? 100); }
   get h() { return (this.document._source.height ?? 1) * (globalThis.canvas?.grid?.size ?? 100); }
-  get isVisible() { return !this.document._source.hidden || !!game.user?.isGM; }
+  /** Hidden tokens are the Storyteller's; with token vision, a token the user does not own shows only where it is seen. */
+  get isVisible() {
+    if ( this.document._source.hidden && !game.user?.isGM ) return false;
+    const v = globalThis.canvas?.visibility;
+    if ( !v?.tokenVision || this.document.isOwner ) return true;
+    return v.testVisibility(this.center, {tolerance: Math.min(this.w, this.h) / 4, object: this});
+  }
+  /** Show or hide the token and its figure as isVisible says. */
+  refreshVisibility() {
+    if ( this.destroyed ) return;
+    this.visible = this.isVisible;
+    if ( this.mesh && !this.mesh.destroyed ) this.mesh.visible = this.visible;
+  }
   get isTargeted() { return this.targeted.has(game.user); }
   get inCombat() { return this.document.inCombat; }
   get combatant() { return this.document.combatant; }
   get emitsLight() { const l = this.document._source.light ?? {}; return (l.dim ?? 0) > 0 || (l.bright ?? 0) > 0; }
   get hasSight() { return !!this.document._source.sight?.enabled; }
-  get vision() { return null; }
+  get vision() { return globalThis.canvas?.effects?.visionSources?.get(`Token.${this.id}`) ?? null; }
+  get light() { return globalThis.canvas?.effects?.lightSources?.get(`Token.${this.id}`) ?? null; }
 
   async draw() {
     const P = PIXI();
@@ -230,6 +245,9 @@ export class Token extends PlaceableObject {
       this.refreshMesh();
       if ( globalThis.canvas?.tokens?.hud?.object === this ) globalThis.canvas.tokens.hud.setPosition();
       globalThis.Hooks.callAll("refreshToken", this, {refreshPosition: true});
+      // A token that gives light or sees moves its light or its sight with it
+      const src = this.document._source;
+      if ( src.sight?.enabled || src.light?.dim || src.light?.bright || globalThis.canvas?.visibility?.tokenVision ) globalThis.canvas?.perception?.update?.();
       if ( u >= 1 ) {
         ticker.remove(step);
         this.#anim = null;
@@ -394,6 +412,7 @@ export class Note extends PlaceableObject {
 export class PlainPlaceable extends PlaceableObject {}
 
 export const {DoorControl, Wall} = makeWallClasses({PIXI: PIXI(), PlaceableObject});
+export const AmbientLight = makeLightClass({PlaceableObject});
 
 /** A region on the map: its shapes in its colour. The Storyteller sees regions while the region tools are out, and
  * always those marked for the Storyteller; everyone sees those marked always visible. */
@@ -596,6 +615,38 @@ class RegionLayer extends PlaceablesLayer {
   }
 }
 
+class LightingLayer extends PlaceablesLayer {
+  constructor() { super("lighting", "AmbientLight", AmbientLight); }
+  activate() { super.activate(); for ( const l of this.placeables ) l.refresh(); return this; }
+  deactivate() { super.deactivate(); this.releaseAll(); for ( const l of this.placeables ) l.refresh(); return this; }
+  releaseAll() { for ( const l of this.controlled ) { l.controlled = false; l.refresh(); } this.controlledObjects.clear(); return 0; }
+  /** The light whose lamp is under a point. */
+  lightAt(p) {
+    const reach = 20 / (globalThis.canvas.stage.scale?.x || 1);
+    let best = null, bd = reach;
+    for ( const l of this.placeables ) { const d = Math.hypot(l.center.x - p.x, l.center.y - p.y); if ( d <= bd ) { bd = d; best = l; } }
+    return best;
+  }
+  pick(p) {
+    this.releaseAll();
+    const l = this.lightAt(p);
+    if ( !l ) return null;
+    l.controlled = true;
+    this.controlledObjects.set(l.id, l);
+    l.refresh();
+    return l;
+  }
+  /** A new light at a point, reaching (dim) to another; its bright part is half that. */
+  async drawLight(from, to) {
+    const reach = Math.hypot(to.x - from.x, to.y - from.y);
+    const dim = Math.round(reach / (globalThis.canvas.dimensions.distancePixels || 1) * 10) / 10;
+    if ( !(dim > 0) ) return null;
+    const [made] = await globalThis.canvas.scene.createEmbeddedDocuments("AmbientLight", [{x: Math.round(from.x), y: Math.round(from.y),
+      config: {dim, bright: Math.round(dim * 5) / 10, color: "#ffd9a0", alpha: 0.5}}]);
+    return made ?? null;
+  }
+}
+
 class TileLayer extends PlaceablesLayer {
   constructor() { super("tiles", "Tile", Tile); this.hud = new PlaceableHUD("tile-hud", "TileHUD"); }
 }
@@ -690,7 +741,7 @@ export class Canvas {
     this.notes = new PlaceablesLayer("notes", "Note", Note);
     this.walls = new WallsLayer();
     this.doorControls = new ContainerBase();
-    this.lighting = new PlaceablesLayer("lighting", "AmbientLight", PlainPlaceable);
+    this.lighting = new LightingLayer();
     this.sounds = new PlaceablesLayer("sounds", "AmbientSound", PlainPlaceable);
     this.regions = new RegionLayer();
     this.drawings = new PlaceablesLayer("drawings", "Drawing", PlainPlaceable);
@@ -700,14 +751,26 @@ export class Canvas {
     this.interface = new ContainerBase();
     this.controls = new ContainerBase();
     this.effects = new ContainerBase();
-    this.visibility = {tokenVision: false, testVisibility: () => true, refresh() {}, initializeSources() {}};
-    this.perception = {update() {}, initialize() {}};
+    this.lightingManager = new Lighting(this);
+    const L = this.lightingManager;
+    this.environment = L.environment;
+    this.visibility = {get tokenVision() { return L.tokenVision; }, testVisibility: (p, o) => L.testVisibility(p, o),
+      refresh: () => L.update(), initializeSources: () => L.initializeSources()};
+    this.perception = {update: () => L.update(), initialize: () => L.update()};
+    this.#attachEffects();
     this.fog = {save: async () => {}, reset: async () => {}};
     this.mousePosition = {x: 0, y: 0};
     this._dragging = null;
     this.interface.createScrollingText = (origin, content, options) => this.#scrollingText(origin, content, options);
     view.scene = () => this.scene;
     view.objectOf = doc => (this.scene && doc.parent === this.scene ? this.layerFor(doc.documentName)?.get(doc.id) ?? null : null);
+  }
+
+  /** canvas.effects carries the light, darkness and vision sources, as in Foundry. */
+  #attachEffects() {
+    const L = this.lightingManager;
+    Object.assign(this.effects, {lightSources: L.lightSources, darknessSources: L.darknessSources, visionSources: L.visionSources,
+      get illumination() { return {}; }});
   }
 
   /** The layer holding a document type's objects. */
@@ -780,12 +843,14 @@ export class Canvas {
         }
         this.doorControls = this.stage.addChild(new P.Container()); this.doorControls.zIndex = 45;
         this.effects = this.stage.addChild(new P.Container()); this.effects.zIndex = 50;
+        this.#attachEffects();
         this.controls = this.stage.addChild(new P.Container()); this.controls.zIndex = 60;
         this.interface = this.stage.addChild(new P.Container()); this.interface.zIndex = 70;
         this.interface.createScrollingText = (origin, content, options) => this.#scrollingText(origin, content, options);
       }
       globalThis.Hooks.callAll("canvasInit", this);
       for ( const [n] of LAYERS ) await this[n].drawAll(scene);
+      this.lightingManager.draw();
       const init = scene._source.initial ?? {};
       const fitScale = this.app ? Math.min(this.app.screen.width / this.dimensions.sceneWidth, this.app.screen.height / this.dimensions.sceneHeight) : 1;
       this.pan({x: init.x ?? this.dimensions.sceneX + this.dimensions.sceneWidth / 2, y: init.y ?? this.dimensions.sceneY + this.dimensions.sceneHeight / 2,
@@ -806,6 +871,7 @@ export class Canvas {
     this.tiles.hud.close();
     for ( const u of globalThis.game?.users ?? [] ) u.targets?.clear();
     for ( const [n] of LAYERS ) this[n].clearAll();
+    this.lightingManager.tearDown();
     if ( PIXI() ) {
       // The layers are kept from scene to scene; the rest of the stage is made again by the next draw
       const keep = new Set(LAYERS.map(([n]) => this[n]));
@@ -946,6 +1012,20 @@ export class Canvas {
         }
         if ( tool === "rectangle" || tool === "ellipse" ) return this.#startRegion(p, tool);
       }
+      // With the lighting tools out, the Storyteller picks lights (drag to move, a double click opens one) or places them
+      if ( ev.button === 0 && this.lighting.active && game.user?.isGM ) {
+        const tool = globalThis.ui?.controls?.activeTool;
+        const p = this.stage.toLocal(ev.global);
+        if ( tool === "select" ) {
+          const now = Date.now();
+          const l = this.lighting.pick(p);
+          if ( l && this._lastLightClick?.id === l.id && now - this._lastLightClick.at < 350 ) { this._lastLightClick = null; return l.document.sheet?.render(true); }
+          this._lastLightClick = {id: l?.id, at: now};
+          if ( l ) return this.#moveLight(l, p);
+          return;
+        }
+        if ( tool === "light" ) return this.#startLight(p);
+      }
       // A press on empty ground: release the tokens and drag the map
       if ( ev.button === 0 && !ev.shiftKey ) { this.tokens.releaseAll(); this.tokens.hud.close(); }
       panning = {sx: ev.global.x, sy: ev.global.y, px: this.stage.pivot.x, py: this.stage.pivot.y};
@@ -970,6 +1050,12 @@ export class Canvas {
         const ids = this.regions.controlled.map(r => r.id);
         this.regions.releaseAll();
         this.scene.deleteEmbeddedDocuments("Region", ids);
+      }
+      else if ( (ev.key === "Delete" || ev.key === "Backspace") && this.lighting.active && this.lighting.controlled.length && game.user?.isGM ) {
+        ev.preventDefault();
+        const ids = this.lighting.controlled.map(l => l.id);
+        this.lighting.releaseAll();
+        this.scene.deleteEmbeddedDocuments("AmbientLight", ids);
       }
       else if ( (ev.key === "Delete" || ev.key === "Backspace") && this.walls.active && this.walls.controlled.length && game.user?.isGM ) {
         ev.preventDefault();
@@ -996,6 +1082,31 @@ export class Canvas {
       this._dragging = null;
       preview.destroy();
       this.regions.drawRegion(from, p, tool).catch(err => console.error("WoDX stand-in | the region could not be made", err));
+    };
+  }
+
+  /** Place a light: a circle follows the pointer to its reach, and the light is made where the button is let go. */
+  #startLight(from) {
+    const P = PIXI();
+    const preview = this.controls.addChild(new P.Graphics());
+    this._dragging = (ev, up) => {
+      const p = this.stage.toLocal(ev.global);
+      if ( !up ) { preview.clear().lineStyle(2, 0xffd9a0, 0.9).beginFill(0xffd9a0, 0.12).drawCircle(from.x, from.y, Math.hypot(p.x - from.x, p.y - from.y)).endFill(); return; }
+      this._dragging = null;
+      preview.destroy();
+      this.lighting.drawLight(from, p).catch(err => console.error("WoDX stand-in | the light could not be made", err));
+    };
+  }
+  /** Drag a light to a new place. */
+  #moveLight(light, from) {
+    const start = {x: light.document._source.x, y: light.document._source.y};
+    let moved = false;
+    this._dragging = (ev, up) => {
+      const p = this.stage.toLocal(ev.global);
+      const at = {x: Math.round(start.x + p.x - from.x), y: Math.round(start.y + p.y - from.y)};
+      if ( !up ) { if ( Math.hypot(p.x - from.x, p.y - from.y) > 3 ) { moved = true; light.position.set(at.x, at.y); } return; }
+      this._dragging = null;
+      if ( moved ) light.document.update(at).catch(err => { console.error("WoDX stand-in | the light could not move", err); light.refresh(); });
     };
   }
 
@@ -1064,6 +1175,17 @@ export function wireCanvas(canvas, hooks) {
     if ( ["background", "width", "height", "padding", "grid", "backgroundColor"].some(k => k in changes) ) canvas.draw(scene);
   });
   hooks.on("deleteScene", scene => { if ( scene === canvas.scene ) canvas.tearDown(); });
+  // Lighting and vision are drawn again when a light, a wall, a token's place, light or sight, or the scene's darkness
+  // changes, and when a token is controlled
+  const perceive = doc => { if ( canvas.ready && (!doc || doc.parent === canvas.scene || doc === canvas.scene) ) canvas.perception.update(); };
+  for ( const name of ["AmbientLight", "Wall", "Token"] ) for ( const ev of ["create", "update", "delete"] ) hooks.on(`${ev}${name}`, doc => {
+    if ( name !== "Token" && doc.parent === canvas.scene ) canvas.lightingManager.invalidate();
+    perceive(doc);
+  });
+  hooks.on("updateScene", (scene, changes) => {
+    if ( ["environment", "darkness", "tokenVision", "globalLight", "fog"].some(k => k in changes) ) perceive(scene);
+  });
+  hooks.on("controlToken", () => perceive(null));
   // A token shows its actor's name and picture
   hooks.on("updateActor", actor => {
     if ( !canvas.ready ) return;

@@ -198,3 +198,54 @@ test("teleportToken: a token that walks into the region is sent to a free cell o
   await new Promise(res => setTimeout(res, 20));
   assert.ok(t.y === 1000 && (t.x === 1000 || t.x === 1100), `the token is in the far region (${t.x}, ${t.y}), and did not bounce back`);
 });
+
+test("lighting: a light's area stops at walls and its radius; bright and dim parts; a token sees by its range, by light, or by the global light", async () => {
+  const {Lighting, castPolygon} = await import("../lighting.mjs");
+  const scene = await Scene.create({name: "L", width: 1000, height: 1000, padding: 0, grid: {size: 100, distance: 5}, tokenVision: true,
+    environment: {darknessLevel: 1, globalLight: {enabled: false}}});
+  await scene.createEmbeddedDocuments("Wall", [{c: [500, 100, 500, 900]}]);
+  await scene.createEmbeddedDocuments("AmbientLight", [{x: 300, y: 500, config: {dim: 20, bright: 5}}, {x: 900, y: 900, hidden: true, config: {dim: 20}}]);
+  const was = globalThis.canvas.dimensions;
+  globalThis.canvas.dimensions = sceneDimensions(scene._source);
+  try {
+    // A polygon cast from a point: walls cut it, and so does the radius
+    const p = castPolygon({x: 300, y: 500}, {type: "light", radius: 400, walls: scene.walls.contents});
+    assert.equal(p.contains(450, 500), true);
+    assert.equal(p.contains(650, 500), false, "the wall stops the light");
+    assert.equal(p.contains(300, 850), true);
+    assert.equal(p.contains(300, 950), false, "beyond the radius");
+    const open = castPolygon({x: 300, y: 500}, {type: "light", walls: scene.walls.contents});
+    assert.equal(open.contains(520, 50), true, "round the end of the wall");
+    assert.equal(open.contains(520, 150), false);
+    const token = {id: "tok", controlled: true, w: 100, h: 100, position: {x: 650, y: 450},
+      document: {isOwner: true, _source: {x: 650, y: 450, sight: {enabled: true, range: 5, visionMode: "basic"}, light: {}}}};
+    const fake = {scene, ready: true, tokens: {placeables: [token]}, lighting: {get: () => null}};
+    const L = new Lighting(fake);
+    L.initializeSources();
+    assert.equal(L.lightSources.size, 1, "a hidden light is off");
+    const [light] = L.lightSources;
+    assert.equal(light.lightAt(350, 500), true, "bright within 5 units (100 pixels)");
+    assert.equal(light.lightAt(300, 750), "dim", "dim within 20 units");
+    assert.equal(L.isLit(650, 500), false, "behind the wall it is dark");
+    // The token stands right of the wall with five units of sight in the dark
+    const vision = L.visionSources.get("Token.tok");
+    assert.equal(L.sees(vision, 780, 500), true, "within its range");
+    assert.equal(L.sees(vision, 950, 500), false, "the dark beyond it");
+    assert.equal(L.sees(vision, 300, 500), false, "behind the wall, lit or not");
+    assert.equal(L.testVisibility({x: 780, y: 500}), true);
+    assert.equal(L.testVisibility({x: 300, y: 500}), false);
+    // A light the token can see to shows what it lights, however far
+    await scene.createEmbeddedDocuments("AmbientLight", [{x: 900, y: 200, config: {dim: 10, bright: 5}}]);
+    L.initializeSources();
+    assert.equal(L.testVisibility({x: 900, y: 250}), true, "lit, in line of sight");
+    // The global light lights everything while the darkness is under its limit
+    await scene.update({"environment.darknessLevel": 0.4, "environment.globalLight.enabled": true});
+    L.initializeSources();
+    assert.equal(L.environment.globalLightSource.active, true);
+    assert.equal(L.testVisibility({x: 950, y: 700}), true);
+    assert.equal(L.testVisibility({x: 300, y: 500}), false, "walls still stop sight");
+    await scene.update({tokenVision: false});
+    assert.equal(L.testVisibility({x: 300, y: 500}), true, "without token vision everything shows");
+    assert.equal(CONFIG.Canvas.polygonBackends.sight.create({x: 300, y: 500}, {type: "sight", walls: scene.walls.contents}).contains(650, 500), false);
+  } finally { globalThis.canvas.dimensions = was; }
+});

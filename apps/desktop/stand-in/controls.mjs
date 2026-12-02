@@ -5,8 +5,8 @@
  * every module add and hide tools, and draws the groups along the top of the bar and the chosen group's visible tools
  * in order. A button tool runs its onChange(event, true) when pressed; a toggle tool flips and runs
  * onChange(event, active); any other tool becomes the group's active tool. Choosing a group brings its map layer
- * forward (the walls and regions groups show those and let the Storyteller draw them). The tokens, walls and regions
- * groups are built;
+ * forward (the walls, regions and lighting groups show those and let the Storyteller draw them). The tokens, walls,
+ * regions and lighting groups are built;
  * the other map layers' groups come with their parts of the map.
  * Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
@@ -30,6 +30,15 @@ function baseControls() {
         select: {name: "select", title: "Pick a region (a double click opens it; Delete takes it away)", icon: "fa-solid fa-expand", order: 1},
         rectangle: {name: "rectangle", title: "Draw a rectangle region", icon: "fa-regular fa-square", order: 2},
         ellipse: {name: "ellipse", title: "Draw an ellipse region", icon: "fa-regular fa-circle", order: 3}
+      }},
+    lighting: {name: "lighting", title: "Lighting", icon: "fa-regular fa-lightbulb", order: 5, activeTool: "light", visible: gm, layer: "lighting",
+      tools: {
+        select: {name: "select", title: "Pick a light (drag to move, a double click opens it; Delete takes it away)", icon: "fa-solid fa-expand", order: 1},
+        light: {name: "light", title: "Place a light (drag out its reach)", icon: "fa-solid fa-lightbulb", order: 2},
+        day: {name: "day", title: "Day: no darkness", icon: "fa-solid fa-sun", order: 3, button: true,
+          onChange: () => globalThis.canvas?.scene?.update({"environment.darknessLevel": 0})},
+        night: {name: "night", title: "Night: full darkness", icon: "fa-solid fa-moon", order: 4, button: true,
+          onChange: () => globalThis.canvas?.scene?.update({"environment.darknessLevel": 1})}
       }}
   };
 }
@@ -76,7 +85,7 @@ export function makeControls({hooks}) {
   function layers() {
     const c = globalThis.canvas;
     if ( !c?.layerFor ) return;
-    for ( const name of ["tokens", "walls", "regions"] ) {
+    for ( const name of ["tokens", "walls", "regions", "lighting"] ) {
       const layer = c[name];
       if ( !layer ) continue;
       if ( controls[active]?.layer === name ) layer.activate?.(); else layer.deactivate?.();

@@ -13,6 +13,9 @@
  *  4d. WoDX Paperdoll gives the token a sprite: the figure is drawn in the map's primary group by the token's texture
  *     settings (anchor, contain fit, double scale); a move is shown as a walk, the figure facing its way in the sheet's
  *     row and stepping through its frames;
+ *  4e. the lighting tools make night and place a light by dragging out its reach; the light clears the darkness where
+ *     it reaches and walls stop it; a double click opens its settings; a token with sight, controlled, sees what is lit
+ *     in its line of sight and nothing behind the wall, and the rest of the map is hidden;
  *  5. an unlinked token's own actor takes damage without the world actor changing, and keeps it after a restart;
  *  6. every tool on the tool bar is pressed with the token controlled, with no error;
  *  7. after a restart the active scene is drawn again with its token where it was left;
@@ -311,6 +314,61 @@ result.walk = await page.evaluate(async () => {
   result.walk = {frames: moving.length, columns: [...new Set(moving.map(s => s.fx / 96))]};
 }
 
+/* 4e. Lighting and vision */
+// The brightness of the map at a point, as drawn on the page (0 to 255)
+const shade = p => page.evaluate(({x, y}) => {
+  canvas.app.renderer.render(canvas.app.stage);
+  const g = canvas.stage.toGlobal({x, y});
+  const px = canvas.app.renderer.extract.pixels(canvas.app.stage, new PIXI.Rectangle(Math.round(g.x), Math.round(g.y), 1, 1));
+  return Math.round((px[0] + px[1] + px[2]) / 3);
+}, p);
+await page.waitForFunction(() => !canvas.tokens.placeables[0].movementAnimationPromise);
+const dayShade = await shade({x: 1360, y: 450});
+await page.click('#controls [data-control="lighting"]');
+await page.click('#controls [data-tool="night"]');
+await page.waitForFunction(() => canvas.scene.environment.darknessLevel === 1 && canvas.environment.darknessLevel === 1);
+await page.click('#controls [data-tool="light"]');
+await drag({x: 1300, y: 450}, {x: 1500, y: 450});
+await page.waitForFunction(() => canvas.scene.lights.size === 1 && canvas.effects.lightSources.size === 1);
+await page.waitForTimeout(300);
+result.light = await page.evaluate(() => { const l = canvas.scene.lights.contents[0], s = [...canvas.effects.lightSources][0];
+  return {x: l.x, y: l.y, dim: l.config.dim, bright: l.config.bright, reach: Math.round(s.radius),
+    stopped: s.shape.contains(950, 450), inside: s.shape.contains(1400, 450)}; });
+assert.deepEqual([result.light.x, result.light.y, result.light.dim, result.light.bright, result.light.reach], [1300, 450, 3, 1.5, 200],
+  "a light of 3 m (200 pixels at 1.5 m a space) where the drag began");
+assert.equal(result.light.inside, true);
+result.shades = {day: dayShade, lit: await shade({x: 1360, y: 450}), dark: await shade({x: 850, y: 550})};
+assert.ok(result.shades.dark < result.shades.day / 3, `night darkens the map (${JSON.stringify(result.shades)})`);
+assert.ok(result.shades.lit > result.shades.dark * 2, "the light clears it where it reaches");
+// A double click on the lamp opens its settings
+await page.click('#controls [data-tool="select"]');
+const lamp = await onScreen(page, {x: 1300, y: 450});
+await page.mouse.dblclick(lamp.x, lamp.y);
+const lcfg = page.locator(".wodx-window.ambient-light-config");
+await lcfg.waitFor();
+await lcfg.locator('[name="config.dim"]').fill("4");
+await lcfg.locator('button[type="submit"]').click();
+await page.waitForFunction(() => canvas.scene.lights.contents[0].config.dim === 4 && Math.round([...canvas.effects.lightSources][0].radius) === 267);
+// A token with sight, controlled, sees through its own eyes
+await page.evaluate(async () => { const t = canvas.tokens.placeables[0]; await t.document.update({sight: {enabled: true, range: 0}}); t.control(); });
+await page.waitForFunction(() => canvas.effects.visionSources.size === 1);
+await page.waitForTimeout(300);
+result.vision = await page.evaluate(() => { const v = canvas.visibility, t = canvas.tokens.placeables[0];
+  return {tokenVision: v.tokenVision, at: [t.document.x, t.document.y], lit: v.testVisibility({x: 1360, y: 450}), behindWall: v.testVisibility({x: 850, y: 550}),
+    unlit: v.testVisibility({x: 1450, y: 850})}; });
+assert.deepEqual([result.vision.tokenVision, result.vision.lit, result.vision.behindWall, result.vision.unlit], [true, true, false, false],
+  `it sees the lit ground in its line of sight, not behind the wall nor in the dark (${JSON.stringify(result.vision)})`);
+result.shades.unseen = await shade({x: 850, y: 550});
+result.shades.seen = await shade({x: 1360, y: 450});
+assert.ok(result.shades.unseen <= 3, "what it cannot see is hidden");
+assert.ok(Math.abs(result.shades.seen - result.shades.lit) <= 8, "what it sees shows as it is lit");
+// Back to day for the steps that follow; the light stays
+await page.evaluate(async () => { const t = canvas.tokens.placeables[0]; t.release(); await t.document.update({sight: {enabled: false}}); });
+await page.click('#controls [data-tool="day"]');
+await page.waitForFunction(() => canvas.environment.darknessLevel === 0);
+await page.click('#controls [data-control="tokens"]');
+await closeAll(page);
+
 /* 5. The token's own actor */
 const own = await page.evaluate(async () => {
   const tok = canvas.tokens.placeables[0];
@@ -359,6 +417,7 @@ assert.equal(back.worldStr, own.before);
 result.back = back;
 assert.deepEqual(await page.evaluate(() => canvas.scene.walls.contents.map(w => [w.c, w.door, w.ds])), savedWalls, "the walls and the locked door come back");
 assert.equal(await page.evaluate(() => canvas.walls.placeables.filter(w => w.doorControl).length), 1);
+assert.deepEqual(await page.evaluate(() => [canvas.scene.lights.size, canvas.effects.lightSources.size, canvas.scene.lights.contents[0]?.config.dim]), [1, 1, 4], "the light comes back");
 await app.close();
 
 result.consoleErrors = errors;
@@ -366,4 +425,4 @@ result.seconds = Math.round((Date.now() - started) / 100) / 10;
 mkdirSync(join(APP, "test-results"), {recursive: true});
 writeFileSync(join(APP, "test-results", `phase5-${label}.json`), JSON.stringify(result, null, 1));
 assert.deepEqual(errors, [], "no console errors");
-console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, walls and a door, regions and a teleport, a walking sprite (${result.walk.frames} frames), own actor, ${result.tools} tools, restart; ${result.seconds}s`);
+console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, walls and a door, regions and a teleport, a walking sprite (${result.walk.frames} frames), a light and token vision, own actor, ${result.tools} tools, restart; ${result.seconds}s`);

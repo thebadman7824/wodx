@@ -15,6 +15,8 @@
  * can draw them with the wall tools. Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
 
+import {castPolygon} from "./lighting.mjs";
+
 const SENSE = {NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40};
 const DOOR = {NONE: 0, DOOR: 1, SECRET: 2};
 const DS = {CLOSED: 0, OPEN: 1, LOCKED: 2};
@@ -96,8 +98,8 @@ export class WallCollisionBackend {
     if ( mode === "closest" ) return hits[0] ? {x: hits[0].x, y: hits[0].y, t0: hits[0].t0} : null;
     return hits.map(h => ({x: h.x, y: h.y, t0: h.t0}));
   }
-  /** Not built yet: the area a source sees, which lighting and vision use. */
-  static create(origin, config = {}) { return {points: [], config, origin, contains: () => true}; }
+  /** The area a source reaches from a point: {type, radius}, cast against the walls (lighting.mjs). */
+  static create(origin, config = {}) { return castPolygon(origin, config); }
 }
 export const polygonBackends = {sight: WallCollisionBackend, light: WallCollisionBackend, sound: WallCollisionBackend,
   move: WallCollisionBackend, darkness: WallCollisionBackend};

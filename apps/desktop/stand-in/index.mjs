@@ -23,7 +23,8 @@ import {JournalEntrySheet, JournalEntryPageSheet} from "./journal.mjs";
 import {addSceneCollectionAccessors} from "./scene-docs.mjs";
 import * as canvasParts from "./canvas.mjs";
 import {makeGrid, BaseGrid, SquareGrid, GridlessGrid, GRID_TYPES, GRID_DIAGONALS} from "./grid.mjs";
-import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, makeNav} from "./scene-ui.mjs";
+import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, AmbientLightConfig, makeNav} from "./scene-ui.mjs";
+import * as lighting from "./lighting.mjs";
 import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs";
 
 const {deepClone} = utils;
@@ -233,7 +234,9 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
     },
     nue: {Tour: stubs.Tour},
-    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall},
+    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall, AmbientLight: canvasParts.AmbientLight},
+      sources: {PointLightSource: lighting.PointLightSource, PointDarknessSource: lighting.PointDarknessSource, PointVisionSource: lighting.PointVisionSource,
+        GlobalLightSource: lighting.GlobalLightSource},
       containers: {DoorControl: canvasParts.DoorControl},
       TextureLoader: canvasParts.TextureLoader, loadTexture: canvasParts.loadTexture},
     grid: {BaseGrid, SquareGrid, GridlessGrid}
@@ -251,6 +254,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   CONFIG.Token.objectClass = canvasParts.Token;
   CONFIG.Tile.objectClass = canvasParts.Tile;
   CONFIG.Note.objectClass = canvasParts.Note;
+  if ( CONFIG.AmbientLight ) CONFIG.AmbientLight.objectClass = canvasParts.AmbientLight;
   g.Collection = records.Collection;
   g.CompendiumCollection = CompendiumCollection;
   g.fromUuid = records.fromUuid;
@@ -287,6 +291,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   apps.DocumentSheetConfig.registerSheet("Token", "core", TokenConfig, {label: "Token settings"});
   apps.DocumentSheetConfig.registerSheet("Region", "core", RegionConfig, {label: "Region settings"});
   apps.DocumentSheetConfig.registerSheet("RegionBehavior", "core", RegionBehaviorConfig, {label: "Behaviour settings"});
+  apps.DocumentSheetConfig.registerSheet("AmbientLight", "core", AmbientLightConfig, {label: "Light settings"});
   g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
 
   /* Settings */
