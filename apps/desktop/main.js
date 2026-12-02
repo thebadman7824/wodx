@@ -115,8 +115,9 @@ async function serve(request) {
   }
   const file = resolvePath(url.pathname);
   if ( !file ) return new Response("Not found", {status: 404});
-  // Foundry's own icons are not ours to copy: an icon the app has not drawn yet shows as a plain placeholder
-  if ( url.pathname.startsWith("/icons/") && file.endsWith(".svg") && !fs.existsSync(file) ) {
+  // Foundry's own icons are not ours to copy: an icon the app has not drawn yet (a picture of any kind Foundry ships its
+  // icons in) shows as a plain placeholder
+  if ( url.pathname.startsWith("/icons/") && /\.(svg|webp|png|jpe?g)$/i.test(file) && !fs.existsSync(file) ) {
     return new Response(PLACEHOLDER_SVG, {headers: {"content-type": "image/svg+xml"}});
   }
   try {

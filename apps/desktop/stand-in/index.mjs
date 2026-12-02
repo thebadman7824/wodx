@@ -14,6 +14,11 @@ import * as sidebarParts from "./sidebar.mjs";
 import * as settingsUI from "./settings-ui.mjs";
 import {ClientKeybindings, KEYBINDING_PRECEDENCE} from "./keybindings.mjs";
 import {Tour, ToursCollection} from "./tours.mjs";
+import {installTokenCombat, sortCombatants, wireCombatTurns} from "./combat.mjs";
+import {CombatTracker, wireCombatTracker} from "./combat-tracker.mjs";
+import {Hotbar, MacroConfig, registerHotbarKeys} from "./macros.mjs";
+import {RollTableSheet} from "./tables.mjs";
+import {makeMoreCoreBehaviors, CORE_BEHAVIOR_LABELS, DARKNESS_MODES} from "./region-behaviors.mjs";
 import {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG} from "./calendar.mjs";
 import * as data from "./data.mjs";
 import * as dice from "./dice.mjs";
@@ -87,6 +92,7 @@ function makeHooks() {
 }
 
 const CONST = Object.freeze({
+  REGION_DARKNESS_MODES: Object.freeze({OVERRIDE: 0, BRIGHTEN: 1, DARKEN: 2}),
   KEYBINDING_PRECEDENCE,
   DOCUMENT_OWNERSHIP_LEVELS: Object.freeze({INHERIT: -1, NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3}),
   USER_ROLES: Object.freeze({NONE: 0, PLAYER: 1, TRUSTED: 2, ASSISTANT: 3, GAMEMASTER: 4}),
@@ -208,7 +214,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   /* CONFIG and foundry */
   const stubs = makeStubs({ApplicationV2: apps.ApplicationV2});
   // Built now (parity phase 3): no longer stubs
-  for ( const n of ["SettingsConfig", "Tour", "game.tours", "ui.sidebar", "ui.settings", "ui.actors", "ui.items"] ) {
+  for ( const n of ["SettingsConfig", "Tour", "game.tours", "ui.sidebar", "ui.settings", "ui.actors", "ui.items", "ui.combat", "ui.hotbar"] ) {
     const i = stubs.names.indexOf(n);
     if ( i >= 0 ) stubs.names.splice(i, 1);
   }
@@ -235,6 +241,16 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     CONFIG.RegionBehavior.typeLabels[type] = "Teleport token";
     CONFIG.RegionBehavior.typeIcons[type] = "fa-solid fa-person-walking-arrow-right";
   }
+  // The other core behaviours Foundry documents (scrolling text, pause, darkness, macros, scripts, toggles...)
+  for ( const [type, Model] of Object.entries(makeMoreCoreBehaviors()) ) {
+    CONFIG.RegionBehavior.dataModels[type] = Model;
+    CONFIG.RegionBehavior.typeLabels[type] = CORE_BEHAVIOR_LABELS[type]?.[0] ?? type;
+    CONFIG.RegionBehavior.typeIcons[type] = CORE_BEHAVIOR_LABELS[type]?.[1] ?? "fa-solid fa-cube";
+  }
+  // Combat: the initiative roll the system names in its manifest (Foundry's default otherwise)
+  CONFIG.Combat.initiative = {formula: system.initiative ?? null, decimals: 2};
+  installTokenCombat(records.documentClasses.Token);
+  wireCombatTurns();
   g.CONFIG = CONFIG;
   g.CONST = CONST;
   const COLLECTION_CLASSES = {Actors: "Actor", Items: "Item", Journal: "JournalEntry", Scenes: "Scene", Folders: "Folder",
@@ -362,9 +378,18 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   apps.DocumentSheetConfig.registerSheet("Region", "core", RegionConfig, {label: "Region settings"});
   apps.DocumentSheetConfig.registerSheet("RegionBehavior", "core", RegionBehaviorConfig, {label: "Behaviour settings"});
   apps.DocumentSheetConfig.registerSheet("AmbientLight", "core", AmbientLightConfig, {label: "Light settings"});
+  apps.DocumentSheetConfig.registerSheet("Macro", "core", MacroConfig, {label: "Macro"});
+  apps.DocumentSheetConfig.registerSheet("RollTable", "core", RollTableSheet, {label: "Roll table"});
   g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
   // The sidebar (on a page only): its tabs, with the chat panel as the chat tab
-  if ( g.document?.body ) standIn.sidebar = sidebarParts.installSidebar({chatPanel: g.ui.chat});
+  if ( g.document?.body ) {
+    standIn.sidebar = sidebarParts.installSidebar({chatPanel: g.ui.chat, extra: {combat: wireCombatTracker(new CombatTracker())}});
+    // The hotbar along the foot of the map, drawn again when the user's slots or a macro change
+    g.ui.hotbar = new Hotbar();
+    const redrawBar = () => { if ( g.ui.hotbar.rendered ) g.ui.hotbar.render(); };
+    Hooks.on("updateUser", (u, changes) => { if ( u.id === g.game?.user?.id && "hotbar" in (changes ?? {}) ) redrawBar(); });
+    for ( const h of ["updateMacro", "deleteMacro"] ) Hooks.on(h, redrawBar);
+  }
 
   /* Settings */
   const registered = new Map();
@@ -540,6 +565,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   /** The world collections by document name, as Foundry's game.collections ("Actor" to game.actors). */
   game.collections = new records.Collection(Object.entries(worldColls).map(([doc, coll]) => [doc, coll]));
   g.game = game;
+  // The number keys run the hotbar's slots (Foundry's core key actions)
+  registerHotbarKeys(game.keybindings);
   addSceneCollectionAccessors(game.scenes);
 
   /* The world's compendium packs */

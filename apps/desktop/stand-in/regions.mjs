@@ -8,8 +8,9 @@
  * Events reach the behaviours of the region they happen in: a token made inside a region or moved into it (tokenEnter,
  * tokenMoveIn), out of it (tokenExit, tokenMoveOut) or within it (tokenMoveWithin), a token taken off the map
  * (tokenExit), a behaviour made, switched on or off (behaviorActivated, behaviorDeactivated), and the region's shapes
- * changed (regionBoundary, then enter and exit for the tokens it now holds or lost). Turn and round events wait for the
- * combat tracker. An event is {name, data: {token, movement}, region, behavior, user}.
+ * changed (regionBoundary, then enter and exit for the tokens it now holds or lost); tokenAnimateIn and tokenAnimateOut
+ * with the moves in and out, and the combatants' turns and rounds (tokenTurnStart, tokenTurnEnd, tokenRoundStart,
+ * tokenRoundEnd) from the combat tracker. An event is {name, data: {token, movement}, region, behavior, user}.
  *
  * The core behaviour teleportToken is built: a token that enters the region goes to a random free cell of one of its
  * destination regions (the user picks when choice is on), on this scene or another one, which is then shown.
@@ -20,7 +21,10 @@ import * as data from "./data.mjs";
 
 const {Region, RegionBehavior, Token} = documentClasses;
 const E = {BEHAVIOR_ACTIVATED: "behaviorActivated", BEHAVIOR_DEACTIVATED: "behaviorDeactivated", REGION_BOUNDARY: "regionBoundary",
-  TOKEN_ENTER: "tokenEnter", TOKEN_EXIT: "tokenExit", TOKEN_MOVE_IN: "tokenMoveIn", TOKEN_MOVE_OUT: "tokenMoveOut", TOKEN_MOVE_WITHIN: "tokenMoveWithin"};
+  TOKEN_ENTER: "tokenEnter", TOKEN_EXIT: "tokenExit", TOKEN_MOVE_IN: "tokenMoveIn", TOKEN_MOVE_OUT: "tokenMoveOut", TOKEN_MOVE_WITHIN: "tokenMoveWithin",
+  TOKEN_ANIMATE_IN: "tokenAnimateIn", TOKEN_ANIMATE_OUT: "tokenAnimateOut",
+  TOKEN_TURN_START: "tokenTurnStart", TOKEN_TURN_END: "tokenTurnEnd", TOKEN_ROUND_START: "tokenRoundStart", TOKEN_ROUND_END: "tokenRoundEnd"};
+export const REGION_EVENTS = E;
 
 /** The base of every behaviour's data model. */
 export class RegionBehaviorType extends data.TypeDataModel {
@@ -149,12 +153,12 @@ export function wireRegions(hooks) {
     const movement = options?._wodxMovement?.[t.id] ?? null;
     for ( const id of before ) if ( !after.has(id) ) {
       const r = t.parent.regions.get(id);
-      if ( r ) { fire(r, E.TOKEN_MOVE_OUT, {token: t, movement}); fire(r, E.TOKEN_EXIT, {token: t, movement}); }
+      if ( r ) { fire(r, E.TOKEN_MOVE_OUT, {token: t, movement}); fire(r, E.TOKEN_ANIMATE_OUT, {token: t, movement}); fire(r, E.TOKEN_EXIT, {token: t, movement}); }
     }
     for ( const id of after ) {
       const r = t.parent.regions.get(id);
       if ( before.has(id) ) fire(r, E.TOKEN_MOVE_WITHIN, {token: t, movement});
-      else { fire(r, E.TOKEN_ENTER, {token: t, movement}); fire(r, E.TOKEN_MOVE_IN, {token: t, movement}); }
+      else { fire(r, E.TOKEN_ENTER, {token: t, movement}); fire(r, E.TOKEN_MOVE_IN, {token: t, movement}); fire(r, E.TOKEN_ANIMATE_IN, {token: t, movement}); }
     }
   });
   hooks.on("deleteToken", t => {
@@ -188,6 +192,19 @@ export function wireRegions(hooks) {
   hooks.on("deleteRegionBehavior", b => { if ( !b._source.disabled ) dispatch(b.parent, E.BEHAVIOR_DEACTIVATED, {}, {only: b}); });
   // A scene's tokens are known to be where they are when the scene is drawn
   hooks.on("canvasReady", c => { for ( const t of c.scene?.tokens ?? [] ) remember(t); });
+  // Turns and rounds (the combat tracker): the regions a combatant's token is in hear its turn and round start and end
+  const tokenOf = c => c?.token ?? null;
+  const toRegions = (token, name, combat) => { for ( const r of token?.regions ?? [] ) fire(r, name, {token, combatant: token.combatant, combat}); };
+  hooks.on("combatTurnChange", (combat, prior, current) => {
+    // Only as the encounter goes forward (Foundry does not send turn events when a turn or round is stepped back)
+    const back = (current?.round ?? 0) < (prior?.round ?? 0) || ((current?.round ?? 0) === (prior?.round ?? 0) && (current?.turn ?? 0) < (prior?.turn ?? 0));
+    if ( back ) return;
+    const before = combat.combatants.get(prior?.combatantId), after = combat.combatants.get(current?.combatantId);
+    if ( before && (before !== after || prior.round !== current.round) ) toRegions(tokenOf(before), E.TOKEN_TURN_END, combat);
+    if ( prior?.round !== current?.round && prior?.round > 0 ) for ( const c of combat.combatants ) toRegions(tokenOf(c), E.TOKEN_ROUND_END, combat);
+    if ( prior?.round !== current?.round && current?.round > 0 ) for ( const c of combat.combatants ) toRegions(tokenOf(c), E.TOKEN_ROUND_START, combat);
+    if ( after ) toRegions(tokenOf(after), E.TOKEN_TURN_START, combat);
+  });
 }
 
 /* The core teleportToken behaviour */

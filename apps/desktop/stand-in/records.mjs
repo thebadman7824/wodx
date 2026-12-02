@@ -106,6 +106,34 @@ export class EmbeddedCollection extends Collection {
 
 /** Fields a document shows by its own accessors rather than straight from _source. */
 const OWN_ACCESSORS = new Set(["folder"]);
+/**
+ * Fields a class reads through getters of its own that can still be set on a document, as stored fields can (the value
+ * set shows until the document is rebuilt). Used for fields a document stores under the same name.
+ */
+export function assignableFields(proto, getters) {
+  for ( const [k, get] of Object.entries(getters) ) {
+    Object.defineProperty(proto, k, {configurable: true, enumerable: false,
+      get() { return this._assigned?.has(k) ? this._prepared?.[k] : get.call(this); },
+      set(v) {
+        if ( !this._assigned ) Object.defineProperty(this, "_assigned", {value: new Set(), writable: true, enumerable: false, configurable: true});
+        this._assigned.add(k);
+        if ( this._prepared ) this._prepared[k] = v;
+      }});
+  }
+}
+
+/**
+ * The getters a document class reads some of its fields through (a combatant's name falls back to its token's, a
+ * table result's description to its text), by field, from the class up to Document. Read each time, so a getter a
+ * module adds later counts too.
+ */
+function classGetter(Cls, k) {
+  for ( let p = Cls.prototype; p && p !== Document.prototype && p !== Object.prototype; p = Object.getPrototypeOf(p) ) {
+    const d = Object.getOwnPropertyDescriptor(p, k);
+    if ( d ) return typeof d.get === "function" ? d.get : null;
+  }
+  return null;
+}
 const EMBEDDED_KEYS = doc => new Set(Object.values(doc.constructor.embedded));
 
 export class Document {
@@ -172,6 +200,7 @@ export class Document {
     }
     this._prepareFields?.(out);
     this._prepared = out;
+    this._assigned?.clear();
     this.overrides = {};
     for ( const key of Object.values(this.constructor.embedded) ) for ( const d of this[key] ) d._rebuild();
   }
@@ -203,7 +232,17 @@ export class Document {
   _syncFields() {
     for ( const k of Object.keys(this._source) ) {
       if ( this._fields.has(k) || OWN_ACCESSORS.has(k) || EMBEDDED_KEYS(this).has(k) ) continue;
-      Object.defineProperty(this, k, {get: () => this._prepared[k], set: v => { this._prepared[k] = v; }, enumerable: true, configurable: true});
+      // A field the class reads through a getter of its own shows that getter, until something sets the field on the
+      // document (as preparation or a module may): then what was set shows, as before, until the document is rebuilt
+      const getter = classGetter(this.constructor, k);
+      const assigned = () => {
+        if ( !this._assigned ) Object.defineProperty(this, "_assigned", {value: new Set(), writable: true, enumerable: false, configurable: true});
+        return this._assigned;
+      };
+      Object.defineProperty(this, k, {
+        get: getter ? () => (assigned().has(k) ? this._prepared[k] : getter.call(this)) : () => this._prepared[k],
+        set: v => { assigned().add(k); this._prepared[k] = v; },
+        enumerable: true, configurable: true});
       this._fields.add(k);
     }
     for ( const k of [...this._fields] ) {
@@ -577,7 +616,7 @@ export const Region = define("Region", {embedded: {RegionBehavior: "behaviors"}}
 export const RegionBehavior = define("RegionBehavior", {defaults: {name: "", disabled: false, system: {}}, hasTypeData: true});
 export const Folder = define("Folder", {collection: "folders", defaults: {folder: null, sorting: "a"}});
 export const ChatMessage = define("ChatMessage", {collection: "messages", defaults: {content: "", whisper: [], speaker: {}, rolls: []}});
-export const Combat = define("Combat", {collection: "combats", embedded: {Combatant: "combatants"}, defaults: {active: false, round: 0, turn: 0}});
+export const Combat = define("Combat", {collection: "combats", embedded: {Combatant: "combatants"}, defaults: {active: false, round: 0, turn: null}});
 export const Combatant = define("Combatant");
 export const RollTable = define("RollTable", {collection: "tables", embedded: {TableResult: "results"}, defaults: {folder: null}});
 export const TableResult = define("TableResult");
@@ -616,10 +655,7 @@ Object.defineProperty(User.prototype, "targets", {configurable: true, get() {
   return this._targets;
 }});
 User.prototype.hasPermission = function() { return this.isGM; };
-Object.defineProperties(Combat.prototype, {
-  started: {get() { return (this._source.round ?? 0) > 0; }},
-  combatant: {get() { return this.combatants.contents[this._source.turn ?? 0] ?? null; }}
-});
+// A combat's turns, round and combatant: combat.mjs
 Object.defineProperties(Actor.prototype, {
   isToken: {configurable: true, get() { return false; }},
   token: {configurable: true, get() { return null; }}

@@ -20,6 +20,7 @@
  * has looked, and dimmed ground where they looked before (kept until the app closes: saving it is not built). Light
  * animations are not built. Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
+import {darknessAdjustments} from "./region-behaviors.mjs";
 import {collisions} from "./walls.mjs";
 
 const PIXI = () => globalThis.PIXI ?? null;
@@ -308,6 +309,14 @@ export class Lighting {
     const root = new P.Container();
     root.scale.set(res);
     root.addChild(new P.Graphics().beginFill(0x0a0a1a, dark).drawRect(0, 0, d.width, d.height).endFill());
+    // Regions that adjust the darkness: their area cleared, then darkened to their own level
+    const factor = this.environment.globalLightSource.active ? 0.45 : 0.85;
+    for ( const {region, level} of darknessAdjustments(c.scene, this.environment.darknessLevel) ) {
+      const shape = g => drawRegionShapes(g, region._source.shapes ?? []);
+      const clear = root.addChild(new P.Graphics()); clear.blendMode = P.BLEND_MODES.ERASE; clear.beginFill(0xffffff, 1); shape(clear); clear.endFill();
+      const fill = root.addChild(new P.Graphics()); fill.beginFill(0x0a0a1a, level * factor); shape(fill); fill.endFill();
+      L.darkness.visible = true;
+    }
     if ( dark > 0 ) for ( const s of this.lightSources ) {
       if ( !s.active ) continue;
       for ( const [radius, a] of [[s.data.dim, 0.6], [s.data.bright, 1]] ) {
@@ -420,4 +429,15 @@ export function makeLightClass({PlaceableObject}) {
       return this;
     }
   };
+}
+
+/** Draw a region's shapes (holes left out) into a graphics object being filled. */
+function drawRegionShapes(g, shapes) {
+  for ( const s of shapes ) {
+    if ( s.hole ) continue;
+    if ( s.type === "rectangle" ) g.drawRect((s.x ?? 0) - (s.width ?? 0) * (s.anchorX ?? 0), (s.y ?? 0) - (s.height ?? 0) * (s.anchorY ?? 0), s.width ?? 0, s.height ?? 0);
+    else if ( s.type === "ellipse" ) g.drawEllipse(s.x, s.y, s.radiusX, s.radiusY);
+    else if ( s.type === "circle" ) g.drawCircle(s.x, s.y, s.radius);
+    else if ( s.type === "polygon" && (s.points?.length ?? 0) >= 6 ) g.drawPolygon(s.points);
+  }
 }
