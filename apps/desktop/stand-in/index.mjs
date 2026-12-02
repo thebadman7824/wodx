@@ -27,6 +27,7 @@ import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, AmbientLig
 import * as lighting from "./lighting.mjs";
 import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs";
 import {KeyboardManager} from "./keyboard.mjs";
+import {Color} from "./color.mjs";
 
 const {deepClone} = utils;
 
@@ -146,7 +147,7 @@ const CORE_STATUS_EFFECTS = [
 ].map(([id, name]) => ({id, name, img: `icons/svg/${id}.svg`}));
 
 export async function installStandIn({store = memoryStore(), world = {id: "world", title: "World", flags: {}},
-  modules = [], system = {id: "worldofdarkness", title: "World of Darkness", version: "0.0.0"}, systemTemplate = {}, languages = [], lang = "en"} = {}) {
+  modules = [], system = {id: "worldofdarkness", title: "World of Darkness", version: "0.0.0"}, systemTemplate = {}, languages = [], fallbackLanguages = [], languageChoices = {en: "English"}, lang = "en", packagePacks = []} = {}) {
   const g = globalThis;
   const {files = {}} = (await store.load()) ?? {};
 
@@ -197,7 +198,6 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     return data.templateDefaults(systemTemplate, documentName, type);
   };
   records.runtime.sheetFor = apps.sheetFor;
-  for ( const coll of Object.values(worldColls) ) coll.invalidDocumentIds = new Set();
 
   /* CONFIG and foundry */
   const stubs = makeStubs({ApplicationV2: apps.ApplicationV2});
@@ -232,8 +232,31 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   const collections = Object.fromEntries(Object.entries(COLLECTION_CLASSES).map(([k, doc]) => [k, apps.sheetCollection(doc)]));
   const TextEditor = stubs.TextEditor;
   g.foundry = {
-    utils: {...utils, Collection: records.Collection,
-      fetchJsonWithTimeout: async (url, init = {}) => (await fetch(url, init)).json()},
+    utils: {...utils, Collection: records.Collection, Color,
+      fetchJsonWithTimeout: async (url, init = {}) => (await fetch(url, init)).json(),
+      /** The document class for a document name ("Actor"), as CONFIG sets it. */
+      getDocumentClass: name => g.CONFIG?.[name]?.documentClass ?? null,
+      /**
+       * Save text as a file: the app asks where with the system's save dialog (through the main process); a page
+       * without that (a test in Node) gets nothing saved and false back.
+       */
+      saveDataToFile: (data, type = "text/plain", filename = "data.txt") => {
+        const fileApi = g.wodxFile ?? g.window?.wodxFile;
+        if ( fileApi?.save ) return fileApi.save({data: String(data), type, filename});
+        console.warn("WoDX stand-in | there is no way to save a file here");
+        return Promise.resolve(false);
+      },
+      /** The text of a File the person picked. */
+      readTextFromFile: file => file.text(),
+      /** Ask for a text file with the system's open dialog: its text, or null when none is picked. */
+      openTextFile: ({title = "Open a file", extensions = ["json"]} = {}) => {
+        const fileApi = g.wodxFile ?? g.window?.wodxFile;
+        return fileApi?.open ? fileApi.open({title, extensions}) : Promise.resolve(null);
+      },
+      /** Reload the page once, a moment after the last call, with every change saved first. */
+      debouncedReload: utils.debounce(async () => {
+        try { await g.game?.wodxStandIn?.flush?.(); } finally { g.location?.reload?.(); }
+      }, 250)},
     data: {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG), fields: data.fields, regionBehaviors: {RegionBehaviorType}},
     documents: {...records.documentClasses, BaseDocument: records.Document, collections: {...collections, CompendiumCollection}},
     abstract: {Document: records.Document, DataModel: data.DataModel, TypeDataModel: data.TypeDataModel},
@@ -262,6 +285,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   };
   g.foundry.helpers = {interaction: {KeyboardManager}};
   g.KeyboardManager = KeyboardManager;
+  g.Color = Color;
+  g.getDocumentClass = name => g.CONFIG?.[name]?.documentClass ?? null;
   for ( const [name, cls] of Object.entries(records.documentClasses) ) g[name] = cls;
   g.TokenDocument = records.documentClasses.Token;
   g.TileDocument = records.documentClasses.Tile;
@@ -324,8 +349,37 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     if ( cfg.type === String ) return String(v);
     return v;
   };
+  /**
+   * The stored settings, as Foundry's game.settings.storage gives them: "world" a list of setting records (key, value,
+   * _source with the value as JSON text, delete()), "client" a store with getItem and setItem. Both read the same
+   * values the app keeps in settings.json.
+   */
+  const settingRecord = key => {
+    const value = settingValues.get(key);
+    return {key, value: deepClone(value), user: null, _source: {key, value: JSON.stringify(value ?? null)},
+      async delete() { settingValues.delete(key); markDirtyName("settings"); return this; }};
+  };
+  const scopeOf = key => registered.get(key)?.scope ?? "world";
+  const storage = new Map([
+    ["world", {
+      get contents() { return [...settingValues.keys()].filter(k => scopeOf(k) !== "client").map(settingRecord); },
+      find(fn) { return this.contents.find(fn); },
+      filter(fn) { return this.contents.filter(fn); },
+      get(id) { return this.contents.find(r => r.key === id) ?? null; },
+      getSetting(key) { return settingValues.has(key) ? settingRecord(key) : null; },
+      [Symbol.iterator]() { return this.contents[Symbol.iterator](); },
+      get size() { return this.contents.length; }
+    }],
+    ["client", {
+      getItem: key => (settingValues.has(key) ? JSON.stringify(settingValues.get(key)) : null),
+      setItem: (key, value) => { let v = value; try { v = JSON.parse(value); } catch { /* kept as text */ } settingValues.set(key, v); markDirtyName("settings"); },
+      removeItem: key => { settingValues.delete(key); markDirtyName("settings"); },
+      get length() { return [...settingValues.keys()].filter(k => scopeOf(k) === "client").length; }
+    }]
+  ]);
   const settings = {
     settings: registered,
+    storage,
     menus: new Map(),
     register(ns, key, cfg = {}) {
       if ( !ns || !key ) throw new Error("You must specify both a namespace and a key for a setting");
@@ -406,6 +460,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
 
   /* Languages */
   const i18n = makeI18n(lang);
+  // English under the chosen language (Foundry's fallback); with English chosen, the files are the same
+  for ( const l of fallbackLanguages ) i18n.addFallback(l);
   for ( const l of languages ) i18n.add(l);
 
   /* Modules */
@@ -414,7 +470,10 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   /* game */
   const game = {
     world: deepClone(world),
-    system: {...deepClone(system), get id() { return system.id; }},
+    system: {...deepClone(system), get id() { return system.id; },
+      /** The system's document types, {Actor: {Vampire: {}, ...}, Item: {...}}, from template.json as Foundry gives them. */
+      documentTypes: Object.fromEntries(Object.entries(systemTemplate ?? {}).filter(([, d]) => Array.isArray(d?.types))
+        .map(([doc, d]) => [doc, Object.fromEntries(d.types.map(t => [t, {}]))]))},
     version: "14.369",
     release: {generation: 14, build: 369, version: "14.369"},
     get data() { return {users: users.contents.map(u => u.toObject()), world: deepClone(world)}; },
@@ -443,14 +502,20 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     const Cls = records.documentClasses[doc];
     for ( const d of files[`${coll}.json`] ?? [] ) worldColls[doc].set(d._id, new Cls(d));
   }
+  /** The world collections by document name, as Foundry's game.collections ("Actor" to game.actors). */
+  game.collections = new records.Collection(Object.entries(worldColls).map(([doc, coll]) => [doc, coll]));
   g.game = game;
   addSceneCollectionAccessors(game.scenes);
 
   /* The world's compendium packs */
-  packFiles = installPacks({files, packs: game.packs, markDirty: markDirtyName, hooks: Hooks});
+  packFiles = installPacks({files, packs: game.packs, markDirty: markDirtyName, hooks: Hooks, packagePacks});
   records.runtime.pack = id => game.packs.get(id) ?? null;
 
   /* Core settings the system reads */
+  // The language: which of the system's and modules' language files are read (English fills in what one lacks). It is
+  // read before the world starts, so a change takes effect on the next start.
+  settings.register("core", "language", {name: "Language", hint: "The language of the system and modules. English fills in what a translation lacks.",
+    scope: "client", config: true, type: String, choices: {...languageChoices}, default: "en", requiresReload: true});
   settings.register("core", "rollMode", {scope: "client", config: false, type: String, default: "publicroll"});
   settings.register("core", "uiConfig", {scope: "client", config: false, type: Object, default: {colorScheme: {applications: "dark", interface: "dark"}}});
 

@@ -209,7 +209,9 @@ Hooks.once("wodxChronicleReady", () => { if ( active ) { C.registerHandlers(); I
 Hooks.once("ready", () => {
   if ( !active ) return;
   PassTime.installPassTime();
-  if ( !C.chron() ) console.warn("WoDX | WoDX Storyteller needs WoDX Chronicle; it stays idle.");
+  // WoDX Chronicle makes its api late in its own ready hook (after awaited work), so it may not be there yet; this module
+  // starts on "wodxChronicleReady" either way. Only a world without Chronicle switched on is told it stays idle.
+  if ( !C.chron() && !game.modules.get("wodx-chronicle")?.active ) console.warn("WoDX | WoDX Storyteller needs WoDX Chronicle; it stays idle.");
   C.onChange(() => A.TrackerClass().refresh());
   C.onChange(() => { try { C.chron()?.refreshClock?.(); } catch (e) { /* older Chronicle */ } });
   game.socket.on(C.SOCKET, onSocket);

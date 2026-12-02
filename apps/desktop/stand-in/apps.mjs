@@ -964,7 +964,8 @@ export class FormApplication extends Application {
   }
 
   async close(options = {}) {
-    if ( this.options.submitOnClose && options.submit !== false && this.rendered ) await this._onSubmit(new Event("submit"), {preventClose: true});
+    // A read-only form (a document in a locked pack, one the user cannot edit) has nothing to save on closing
+    if ( this.options.submitOnClose && options.submit !== false && this.rendered && this.isEditable ) await this._onSubmit(new Event("submit"), {preventClose: true});
     return super.close(options);
   }
 }
@@ -977,7 +978,8 @@ export class DocumentSheet extends FormApplication {
   get id() { return `${this.constructor.name}-${this.document.uuid.replace(/\./g, "-")}`; }
   get document() { return this.object; }
   get title() { return this.document.name; }
-  get isEditable() { return this.options.editable && !!this.document.isOwner; }
+  // As in Foundry, a document in a locked compendium pack (the system's packs always) shows read-only
+  get isEditable() { return this.options.editable && !!this.document.isOwner && !this.document.compendium?.locked; }
   getData(options = {}) {
     const data = this.document.toObject(false);
     return {cssClass: this.isEditable ? "editable" : "locked", editable: this.isEditable, document: this.document, data,

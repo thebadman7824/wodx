@@ -84,7 +84,8 @@ result.packs = await page.evaluate(() => game.packs.contents.map(p => ({id: p.co
 assert.ok(result.packs.some(p => p.id === "world.wodx-gear" && p.type === "Item" && p.size > 0), "the gear pack is made and filled");
 assert.ok(result.packs.filter(p => p.id.startsWith("world.wodx-shelf-")).every(p => p.size > 0), "the shelves are filled");
 const packFiles = readdirSync(WORLD).filter(f => f.startsWith("pack-"));
-assert.equal(packFiles.length, result.packs.length, "each pack has its file in the world folder");
+// The system's own packs (read-only, from the repository) are never written to the world folder
+assert.equal(packFiles.length, result.packs.filter(p => p.id.startsWith("world.")).length, "each world pack has its file in the world folder");
 
 /* 3. A vampire on the WoDX sheet, rolled */
 const messagesAtStart = await page.evaluate(() => game.messages.size);

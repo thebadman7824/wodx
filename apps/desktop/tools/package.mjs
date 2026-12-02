@@ -14,6 +14,7 @@
  *   resources/app/apps/desktop/...          main.js, preload.js, renderer/, stand-in/ (no tests), and the four browser
  *                                           libraries the page loads, with their licences
  *   resources/app/system/, modules/         from the repository as they are
+ *   resources/app/apps/desktop/packs-built/ the system's and modules' packs as JSON (tools/convert-packs.mjs)
  *   BUILD.json                              the commit, the date and what went in
  *   README.txt                              where the world, the data folder and the settings go
  * It refuses to write into a folder that already has a WoDX folder in it.
@@ -21,6 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
+import {buildPacks} from "./convert-packs.mjs";
 
 const APP = path.resolve(import.meta.dirname, "..");
 const REPO = path.resolve(APP, "..", "..");
@@ -69,6 +71,9 @@ export function packageApp({out = path.resolve(REPO, "..", "wodx-build")} = {}) 
     description: own.description, private: true, main: "apps/desktop/main.js"}, null, 1));
   copy(path.join(REPO, "system"), path.join(app, "system"));
   copy(path.join(REPO, "modules"), path.join(app, "modules"));
+  // The system's and modules' packs as JSON, built now: the portable folder carries no tools, and its system and
+  // modules never change, so the app uses these as they are
+  const packs = buildPacks({root: app, out: path.join(desk, "packs-built"), force: true});
 
   // What went in
   let commit = null, uncommitted = null;
@@ -78,7 +83,7 @@ export function packageApp({out = path.resolve(REPO, "..", "wodx-build")} = {}) 
     uncommitted = execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", "system", "modules", "apps/desktop"], {encoding: "utf8"}).split("\n").filter(Boolean).length;
   } catch { /* not a checkout */ }
   const modules = fs.readdirSync(path.join(app, "modules"), {withFileTypes: true}).filter(d => d.isDirectory()).map(d => d.name).sort();
-  const build = {commit, uncommitted, made: new Date().toISOString(), platform: process.platform, arch: process.arch, electron: version, program: EXE, modules,
+  const build = {commit, uncommitted, packs: packs.index.length, made: new Date().toISOString(), platform: process.platform, arch: process.arch, electron: version, program: EXE, modules,
     system: JSON.parse(fs.readFileSync(path.join(app, "system", "worldofdarkness", "system.json"), "utf8")).version};
   fs.writeFileSync(path.join(root, "BUILD.json"), JSON.stringify(build, null, 1));
   fs.writeFileSync(path.join(root, "README.txt"), [

@@ -114,15 +114,37 @@ async function start() {
   const active = new Set(manifests.map(m => m.id));
   const modules = all.map(m => ({id: m.id, title: m.title, version: m.version, flags: m.flags, documentTypes: m.documentTypes, active: active.has(m.id)}));
 
-  // Language files: the system's, then each active module's (English)
-  const languages = [];
+  // Language files: the system's, then each active module's, in the chosen language (core.language), with English read
+  // first under them for whatever a translation lacks, as Foundry does
+  const languageChoices = {};
+  for ( const man of [sys, ...manifests] ) for ( const l of man.languages ?? [] ) languageChoices[l.lang] ??= l.name ?? l.lang;
+  languageChoices.en ??= "English";
+  let lang = files["settings.json"]?.["core.language"] ?? "en";
+  if ( !(lang in languageChoices) ) lang = "en";
+  const languages = [], fallbackLanguages = [];
   const langOf = async (manifest, base) => {
-    for ( const l of manifest.languages ?? [] ) if ( l.lang === "en" ) languages.push(await fetchJson(`${base}/${l.path}`));
+    for ( const l of manifest.languages ?? [] ) {
+      try {
+        if ( l.lang === "en" ) fallbackLanguages.push(await fetchJson(`${base}/${l.path}`));
+        if ( l.lang === lang && lang !== "en" ) languages.push(await fetchJson(`${base}/${l.path}`));
+      } catch (err) { console.warn(`WoDX | language file ${base}/${l.path} could not be read`, err); }
+    }
   };
   await langOf(sys, "/systems/worldofdarkness");
   for ( const m of manifests ) await langOf(m, `/modules/${m.id}`);
 
-  const standIn = await installStandIn({store: raw, world, modules, systemTemplate, languages,
+  // The packs that ship in the system and the active modules (built as JSON by the main process)
+  const packagePacks = [];
+  try {
+    const index = await fetchJson("/packs-built/index.json");
+    for ( const p of index ) {
+      const [pkg] = p.id.split(".");
+      if ( pkg !== sys.id && !active.has(pkg) ) continue;
+      packagePacks.push(await fetchJson(`/packs-built/${p.file}`));
+    }
+  } catch (err) { console.warn("WoDX | the system's and modules' packs could not be read", err); }
+
+  const standIn = await installStandIn({store: raw, world, modules, systemTemplate, languages, fallbackLanguages, languageChoices, lang, packagePacks,
     system: {id: sys.id, title: sys.title, version: sys.version}});
 
   // Styles: the system's and the active modules'
