@@ -147,7 +147,8 @@ export class DocumentDirectory extends AbstractSidebarTab {
     const filter = q ? d => String(d.name ?? "").toLowerCase().includes(q) : null;
     const docs = (this.collection?.contents ?? []).filter(d => d.visible !== false);
     const {roots, rootEntries} = buildTree(name, docs, filter);
-    const entryHTML = d => {
+    const entryHTML = d => this._entryHTML(d) ?? defaultEntry(d);
+    const defaultEntry = d => {
       const img = d.img ?? d._source.img ?? d._source.thumb ?? null;
       const pic = img ? `<img class="thumbnail" src="${escapeHTML(img)}" alt="" loading="lazy">` : "";
       const nav = name === "Scene" && d.active ? ` <i class="fa-solid fa-star" aria-label="active"></i>` : "";
@@ -174,7 +175,7 @@ export class DocumentDirectory extends AbstractSidebarTab {
           <a class="header-control" data-action="toggleSort" data-tooltip="${sortMode === "a" ? "Sorted by name: click for manual order" : "Manual order: click to sort by name"}" aria-label="Sort"><i class="fa-solid ${sortMode === "a" ? "fa-arrow-down-a-z" : "fa-arrow-down-short-wide"}"></i></a>
           <a class="header-control" data-action="collapseFolders" data-tooltip="Fold every folder" aria-label="Fold every folder"><i class="fa-solid fa-folder-tree"></i></a>
         </div>
-      </header>
+      </header>${this._extraHeaderHTML()}
       <ol class="directory-list">${roots.map(folderHTML).join("")}${rootEntries.map(entryHTML).join("")}</ol>
       ${!roots.length && !rootEntries.length ? `<p class="empty">${q ? "Nothing matches." : `No ${escapeHTML(label)} yet.`}</p>` : ""}`;
   }
@@ -218,6 +219,11 @@ export class DocumentDirectory extends AbstractSidebarTab {
     this._entryMenu = new ContextMenu(el, ".document[data-entry-id]", () => this._getEntryContextOptions(), {});
     this._folderMenu = new ContextMenu(el, ".folder-header", () => this._getFolderContextOptions(), {});
   }
+
+  /** A directory of its own kind may draw an entry its way (null: the usual row). */
+  _entryHTML(_doc) { return null; }
+  /** What a directory of its own kind shows under the header (the playlists' volume sliders). */
+  _extraHeaderHTML() { return ""; }
 
   /** A click on an entry opens its sheet (Foundry's directories do the same). */
   async _onClickEntry(event, li) {

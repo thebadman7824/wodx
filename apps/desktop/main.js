@@ -7,6 +7,8 @@
  *   /stand-in/...                 -> apps/desktop/stand-in/...
  *   /app/... and /                -> apps/desktop/renderer/...
  *   /icons/...                    -> apps/desktop/renderer/icons/... (own drawings; a placeholder for the rest)
+ *   /sounds/...                   -> apps/desktop/renderer/sounds/... (the app's own dice, lock, notification and combat
+ *                                    sounds, made by tools/make-sounds.mjs); a sound not there is looked for in WODX_DATA_DIR
  *   /worlds/<id>/...              -> the world folder (files modules keep beside the world, as in Foundry's user data)
  *   /wodx-assets/...              -> the art folder (WODX_ASSETS_DIR, else "wodx-assets" in WODX_DATA_DIR, else
  *                                    "wodx-assets" in the app's user-data folder); the art is kept on the PCs, never in
@@ -54,7 +56,7 @@ const MIME = {".mjs": "text/javascript", ".js": "text/javascript", ".json": "app
 // in software instead, rather than showing no map at all.
 app.commandLine.appendSwitch("enable-unsafe-swiftshader");
 
-protocol.registerSchemesAsPrivileged([{scheme: SCHEME, privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true}}]);
+protocol.registerSchemesAsPrivileged([{scheme: SCHEME, privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true}}]);
 
 const dataDir = () => {
   if ( process.env.WODX_DATA_DIR ) return path.resolve(process.env.WODX_DATA_DIR);
@@ -101,6 +103,7 @@ function resolveOwn(urlPath) {
   if ( (m = p.match(/^\/wodx-assets\/(.+)$/)) ) return pick(assetsDir(), m[1]);
   if ( (m = p.match(/^\/worlds\/[^/]+\/(.+)$/)) ) return pick(worldDir(), m[1]);
   if ( (m = p.match(/^\/icons\/(.+)$/)) ) return pick(path.join(ROOTS.renderer, "icons"), m[1]);
+  if ( (m = p.match(/^\/sounds\/(.+)$/)) ) return pick(path.join(ROOTS.renderer, "sounds"), m[1]);
   if ( (m = p.match(/^\/packs-built\/(.+)$/)) ) return pick(PACKS_BUILT, m[1]);
   if ( p === "/" || p === "/index.html" ) return path.join(ROOTS.renderer, "index.html");
   return null;
@@ -121,8 +124,25 @@ async function serve(request) {
     return new Response(PLACEHOLDER_SVG, {headers: {"content-type": "image/svg+xml"}});
   }
   try {
+    const type = MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+    // A sound is read in parts (the media player asks for byte ranges to find an Ogg file's length and to seek); a
+    // player that is not answered that way refuses the file. Only the part asked for is read from the disk.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
+    if ( range && (range[1] || range[2]) ) {
+      const size = (await fs.promises.stat(file)).size;
+      let start = range[1] === "" ? Math.max(0, size - Number(range[2])) : Number(range[1]);
+      let end = range[1] !== "" && range[2] !== "" ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if ( start >= size || start > end ) {
+        return new Response(null, {status: 416, headers: {"content-range": `bytes */${size}`, "accept-ranges": "bytes"}});
+      }
+      const part = Buffer.alloc(end - start + 1);
+      const fh = await fs.promises.open(file, "r");
+      try { await fh.read(part, 0, part.length, start); } finally { await fh.close(); }
+      return new Response(part, {status: 206, headers: {"content-type": type, "accept-ranges": "bytes",
+        "content-range": `bytes ${start}-${end}/${size}`, "content-length": String(end - start + 1)}});
+    }
     const body = await fs.promises.readFile(file);
-    return new Response(body, {headers: {"content-type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream"}});
+    return new Response(body, {headers: {"content-type": type, "accept-ranges": "bytes", "content-length": String(body.length)}});
   } catch {
     return new Response("Not found", {status: 404});
   }
