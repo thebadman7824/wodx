@@ -2,18 +2,28 @@
  * ui.controls for the WoDX stand-in: the tool bar down the left of the page. As in Foundry's documented
  * getSceneControlButtons hook, it builds the controls as an object of groups by name ({tokens: {name, title, icon,
  * order, activeTool, tools: {name: {name, title, icon, order, button, toggle, active, visible, onChange}}}}), lets
- * every module add and hide tools, and draws each group's visible tools in order. A button tool runs its
- * onChange(event, true) when pressed; a toggle tool flips and runs onChange(event, active). The groups for map
- * layers (tiles, walls, lights and the rest) wait for the map, so only the tokens group shows now.
+ * every module add and hide tools, and draws the groups along the top of the bar and the chosen group's visible tools
+ * in order. A button tool runs its onChange(event, true) when pressed; a toggle tool flips and runs
+ * onChange(event, active); any other tool becomes the group's active tool. Choosing a group brings its map layer
+ * forward (the walls group shows the walls and lets the Storyteller draw them). The tokens and walls groups are built;
+ * the other map layers' groups come with their parts of the map.
  * Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
 import {escapeHTML} from "./utils.mjs";
 
 /** The groups a module may find, in Foundry's names; their tools come from the modules. */
 function baseControls() {
+  const gm = !!globalThis.game?.user?.isGM;
   return {
-    tokens: {name: "tokens", title: "Tokens", icon: "fa-solid fa-user", order: 1, activeTool: "select", visible: true,
-      tools: {select: {name: "select", title: "Select", icon: "fa-solid fa-expand", order: 1, visible: false}}}
+    tokens: {name: "tokens", title: "Tokens", icon: "fa-solid fa-user", order: 1, activeTool: "select", visible: true, layer: "tokens",
+      tools: {select: {name: "select", title: "Select", icon: "fa-solid fa-expand", order: 1, visible: false}}},
+    walls: {name: "walls", title: "Walls and doors", icon: "fa-solid fa-dungeon", order: 3, activeTool: "walls", visible: gm, layer: "walls",
+      tools: {
+        select: {name: "select", title: "Pick a wall (Delete takes it away)", icon: "fa-solid fa-expand", order: 1},
+        walls: {name: "walls", title: "Draw walls", icon: "fa-solid fa-bars", order: 2},
+        doors: {name: "doors", title: "Draw doors", icon: "fa-solid fa-door-open", order: 3},
+        windows: {name: "windows", title: "Draw windows (they let sight through)", icon: "fa-solid fa-window-maximize", order: 4}
+      }}
   };
 }
 
@@ -44,16 +54,31 @@ export function makeControls({hooks}) {
       element.addEventListener("click", onClick);
     }
     const group = controls[active];
+    const groups = sorted(controls).filter(c => c.visible !== false);
     const tools = sorted(group?.tools).filter(t => t.visible !== false);
-    element.innerHTML = `<ol class="control-tools">${tools.map(t => {
-      const on = t.toggle && t.active ? " active" : "";
+    const groupBar = groups.length > 1 ? `<ol class="control-groups">${groups.map(c => `<li><button type="button" class="scene-control${c.name === active ? " active" : ""}" data-control="${escapeHTML(c.name)}" title="${escapeHTML(c.title ?? c.name)}" aria-label="${escapeHTML(c.title ?? c.name)}"><i class="${escapeHTML(c.icon ?? "fa-solid fa-circle")}"></i></button></li>`).join("")}</ol>` : "";
+    element.innerHTML = `${groupBar}<ol class="control-tools">${tools.map(t => {
+      const on = (t.toggle && t.active) || (!t.toggle && !t.button && group.activeTool === t.name && !t.onChange) ? " active" : "";
       return `<li><button type="button" class="control-tool${on}" data-tool="${escapeHTML(t.name)}" title="${escapeHTML(t.title ?? t.name)}" aria-label="${escapeHTML(t.title ?? t.name)}"${t.toggle ? ` aria-pressed="${!!t.active}"` : ""}><i class="${escapeHTML(t.icon ?? "fa-solid fa-circle")}"></i></button></li>`;
     }).join("")}</ol>`;
     api.rendered = true;
     hooks.callAll("renderSceneControls", api, element, {});
   }
 
+  /** Bring the chosen group's map layer forward. */
+  function layers() {
+    const c = globalThis.canvas;
+    if ( !c?.layerFor ) return;
+    for ( const name of ["tokens", "walls"] ) {
+      const layer = c[name];
+      if ( !layer ) continue;
+      if ( controls[active]?.layer === name ) layer.activate?.(); else layer.deactivate?.();
+    }
+  }
+
   async function onClick(event) {
+    const groupBtn = event.target.closest("[data-control]");
+    if ( groupBtn ) return api.activate({control: groupBtn.dataset.control});
     const btn = event.target.closest("[data-tool]");
     if ( !btn ) return;
     const tool = controls[active]?.tools?.[btn.dataset.tool];
@@ -63,8 +88,11 @@ export function makeControls({hooks}) {
         tool.active = !tool.active;
         await tool.onChange?.(event, tool.active);
         draw();
-      } else {
+      } else if ( tool.button || tool.onChange || tool.onClick ) {
         await (tool.onChange ?? tool.onClick)?.(event, true);
+      } else {
+        controls[active].activeTool = tool.name;
+        draw();
       }
     } catch (err) { console.error(`WoDX stand-in | the tool "${tool.name}" failed`, err); }
   }
@@ -82,6 +110,7 @@ export function makeControls({hooks}) {
     activate({control, tool} = {}) {
       if ( control && controls[control] ) active = control;
       if ( tool && controls[active]?.tools?.[tool] ) controls[active].activeTool = tool;
+      layers();
       draw();
     },
     initialize(options) { return api.activate(options); }

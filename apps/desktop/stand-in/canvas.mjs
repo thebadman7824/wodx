@@ -4,12 +4,15 @@
  * then fires canvasReady; canvas.tearDown() fires canvasTearDown. The tokens layer holds Token objects (each a PIXI
  * container with its document, actor, size, centre, control, target and a token HUD); tokens are placed by dropping an
  * actor on the map, moved by dragging or the arrow keys, and opened by a double click. The map pans by dragging empty
- * ground and zooms with the wheel. Walls, regions and lighting are drawn by later parts of phase 5.
+ * ground and zooms with the wheel. Walls and doors are drawn with their door controls (walls.mjs); the Storyteller
+ * draws walls with the walls group of the tool bar. Regions and lighting are drawn by later parts of phase 5.
  * Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
 import {makeGrid} from "./grid.mjs";
 import {view, sceneDimensions} from "./scene-docs.mjs";
 import {escapeHTML} from "./utils.mjs";
+import {makeWallClasses, polygonBackends} from "./walls.mjs";
+export {polygonBackends};
 
 const PIXI = () => globalThis.PIXI ?? null;
 
@@ -301,8 +304,10 @@ export class Note extends PlaceableObject {
   refresh() { if ( PIXI() && !this.destroyed ) this.position.set(this.document._source.x, this.document._source.y); globalThis.Hooks.callAll("refreshNote", this, {}); return this; }
 }
 
-/** Documents drawn later in phase 5 (walls, lights, sounds, regions, drawings, templates) keep a plain object. */
+/** Documents drawn later in phase 5 (lights, sounds, regions, drawings, templates) keep a plain object. */
 export class PlainPlaceable extends PlaceableObject {}
+
+export const {DoorControl, Wall} = makeWallClasses({PIXI: PIXI(), PlaceableObject});
 
 /* ------------------------------------------------------------------ */
 /*  Layers                                                             */
@@ -374,6 +379,52 @@ class TokenLayer extends PlaceablesLayer {
     const size = globalThis.canvas.grid.size;
     const moves = this.controlled.filter(t => !t.document._source.locked).map(t => t.document.move([{x: t.document._source.x + dx * size, y: t.document._source.y + dy * size}], {method: "keyboard"}));
     return Promise.all(moves);
+  }
+}
+
+/** What each wall tool draws. */
+const WALL_KINDS = {
+  walls: {move: 20, sight: 20, light: 20, sound: 20, door: 0},
+  doors: {move: 20, sight: 20, light: 20, sound: 20, door: 1, ds: 0},
+  windows: {move: 20, sight: 0, light: 0, sound: 10, door: 0}
+};
+
+class WallsLayer extends PlaceablesLayer {
+  constructor() { super("walls", "Wall", Wall); }
+  activate() { super.activate(); for ( const w of this.placeables ) w.refresh(); return this; }
+  deactivate() { super.deactivate(); this.releaseAll(); for ( const w of this.placeables ) w.refresh(); return this; }
+  releaseAll() { for ( const w of this.controlled ) { w.controlled = false; w.refresh(); } this.controlledObjects.clear(); return 0; }
+  /** The wall nearest a point, within a few screen pixels. */
+  wallAt(p) {
+    const reach = 10 / (globalThis.canvas.stage.scale?.x || 1);
+    let best = null, bd = reach;
+    for ( const w of this.placeables ) {
+      const [x0, y0, x1, y1] = w.coords;
+      const l2 = (x1 - x0) ** 2 + (y1 - y0) ** 2;
+      const t = l2 ? Math.max(0, Math.min(1, ((p.x - x0) * (x1 - x0) + (p.y - y0) * (y1 - y0)) / l2)) : 0;
+      const d = Math.hypot(p.x - (x0 + t * (x1 - x0)), p.y - (y0 + t * (y1 - y0)));
+      if ( d <= bd ) { bd = d; best = w; }
+    }
+    return best;
+  }
+  pick(p, {additive = false} = {}) {
+    if ( !additive ) this.releaseAll();
+    const w = this.wallAt(p);
+    if ( !w ) return null;
+    w.controlled = true;
+    this.controlledObjects.set(w.id, w);
+    w.refresh();
+    return w;
+  }
+  /** A new wall of the kind the tool draws, its ends snapped to grid corners and edge middles. */
+  async drawWall(from, to, tool = "walls") {
+    const g = globalThis.canvas.grid;
+    const snap = p => g.getSnappedPoint(p, {mode: 0xFFF0 | 2});
+    const a = snap(from), b = snap(to);
+    if ( a.x === b.x && a.y === b.y ) return null;
+    const data = {c: [a.x, a.y, b.x, b.y], ...(WALL_KINDS[tool] ?? WALL_KINDS.walls)};
+    const [made] = await globalThis.canvas.scene.createEmbeddedDocuments("Wall", [data]);
+    return made ?? null;
   }
 }
 
@@ -469,7 +520,8 @@ export class Canvas {
     this.tokens = new TokenLayer();
     this.tiles = new TileLayer();
     this.notes = new PlaceablesLayer("notes", "Note", Note);
-    this.walls = new PlaceablesLayer("walls", "Wall", PlainPlaceable);
+    this.walls = new WallsLayer();
+    this.doorControls = new ContainerBase();
     this.lighting = new PlaceablesLayer("lighting", "AmbientLight", PlainPlaceable);
     this.sounds = new PlaceablesLayer("sounds", "AmbientSound", PlainPlaceable);
     this.regions = new PlaceablesLayer("regions", "Region", PlainPlaceable);
@@ -558,6 +610,7 @@ export class Canvas {
           this[n].zIndex = z;
           this.stage.addChild(this[n]);
         }
+        this.doorControls = this.stage.addChild(new P.Container()); this.doorControls.zIndex = 45;
         this.effects = this.stage.addChild(new P.Container()); this.effects.zIndex = 50;
         this.controls = this.stage.addChild(new P.Container()); this.controls.zIndex = 60;
         this.interface = this.stage.addChild(new P.Container()); this.interface.zIndex = 70;
@@ -705,6 +758,13 @@ export class Canvas {
     stage.on("pointerupoutside", up);
     stage.on("pointerdown", ev => {
       if ( !this.ready ) return;
+      // With the wall tools out, the Storyteller picks walls or draws them
+      if ( ev.button === 0 && this.walls.active && game.user?.isGM ) {
+        const tool = globalThis.ui?.controls?.activeTool;
+        const p = this.stage.toLocal(ev.global);
+        if ( tool === "select" ) { this.walls.pick(p, {additive: ev.shiftKey}); return; }
+        if ( WALL_KINDS[tool] ) return this.#startWall(p, tool);
+      }
       // A press on empty ground: release the tokens and drag the map
       if ( ev.button === 0 && !ev.shiftKey ) { this.tokens.releaseAll(); this.tokens.hud.close(); }
       panning = {sx: ev.global.x, sy: ev.global.y, px: this.stage.pivot.x, py: this.stage.pivot.y};
@@ -723,8 +783,27 @@ export class Canvas {
       const dirs = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]};
       const dir = dirs[ev.key];
       if ( dir && this.tokens.controlled.length ) { ev.preventDefault(); this.tokens.moveMany({dx: dir[0], dy: dir[1]}); }
-      else if ( ev.key === "Escape" ) { this.tokens.releaseAll(); this.tokens.hud.close(); }
+      else if ( ev.key === "Escape" ) { this.tokens.releaseAll(); this.tokens.hud.close(); this.walls.releaseAll(); }
+      else if ( (ev.key === "Delete" || ev.key === "Backspace") && this.walls.active && this.walls.controlled.length && game.user?.isGM ) {
+        ev.preventDefault();
+        const ids = this.walls.controlled.map(w => w.id);
+        this.walls.releaseAll();
+        this.scene.deleteEmbeddedDocuments("Wall", ids);
+      }
     });
+  }
+
+  /** Draw a wall from a point: a line follows the pointer, and the wall is made where the button is let go. */
+  #startWall(from, tool) {
+    const P = PIXI();
+    const preview = this.controls.addChild(new P.Graphics());
+    this._dragging = (ev, up) => {
+      const p = this.stage.toLocal(ev.global);
+      if ( !up ) { preview.clear().lineStyle(3, 0xff9829, 0.9).moveTo(from.x, from.y).lineTo(p.x, p.y); return; }
+      this._dragging = null;
+      preview.destroy();
+      this.walls.drawWall(from, p, tool).catch(err => console.error("WoDX stand-in | the wall could not be made", err));
+    };
   }
 
   /** An actor dropped on the map becomes a token there (the dropCanvasData hook may take the drop instead). */

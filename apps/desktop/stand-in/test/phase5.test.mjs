@@ -105,3 +105,42 @@ test("game.scenes.active is the scene marked active; activate() unmarks the othe
   assert.equal(game.scenes.active, b);
   assert.equal(a.active, false);
 });
+
+test("walls: testCollision by Foundry's modes; an open door stops nothing; two limited walls stop sight where one does not", async () => {
+  const scene = await Scene.create({name: "S"});
+  const be = CONFIG.Canvas.polygonBackends;
+  const walls = await scene.createEmbeddedDocuments("Wall", [
+    {c: [200, 0, 200, 400]},
+    {c: [400, 0, 400, 400], door: 1, ds: 1},
+    {c: [600, 0, 600, 400], sight: 10, light: 10, sound: 10},
+    {c: [700, 0, 700, 400], sight: 10, light: 10, sound: 10, move: 0}
+  ]);
+  const list = scene.walls.contents;
+  const at = (x0, x1, type, mode) => be[type].testCollision({x: x0, y: 200}, {x: x1, y: 200}, {type, mode, walls: list});
+  assert.equal(at(100, 300, "move", "any"), true, "a plain wall stops a move");
+  assert.equal(at(300, 500, "move", "any"), false, "an open door stops nothing");
+  assert.equal(at(500, 650, "sight", "any"), false, "one limited wall lets sight through");
+  assert.equal(at(500, 750, "sight", "any"), true, "a second limited wall stops it");
+  assert.equal(at(650, 750, "move", "any"), false, "a wall that does not stop moves lets a token through");
+  assert.deepEqual(at(100, 800, "move", "all").map(p => p.x), [200, 600]);
+  assert.equal(at(100, 800, "move", "closest").x, 200);
+  assert.equal(be.sight.testCollision({x: 200, y: 200}, {x: 100, y: 200}, {type: "sight", mode: "any", walls: list}), false, "a line that starts on a wall leaves it");
+  await walls[1].update({ds: 0});
+  assert.equal(at(300, 500, "move", "any"), true, "a shut door stops a move");
+  assert.equal(CONFIG.Canvas.doorControlClass.name, "DoorControl");
+});
+
+test("walls: a one-way wall stops only what comes from the side it faces; a proximity wall lets through what starts near it", async () => {
+  const scene = await Scene.create({name: "S", grid: {size: 100, distance: 1}});
+  const [w] = await scene.createEmbeddedDocuments("Wall", [{c: [200, 0, 200, 400], dir: 1}]);
+  const be = CONFIG.Canvas.polygonBackends.move;
+  const list = scene.walls.contents;
+  const ltr = be.testCollision({x: 100, y: 200}, {x: 300, y: 200}, {type: "move", mode: "any", walls: list});
+  const rtl = be.testCollision({x: 300, y: 200}, {x: 100, y: 200}, {type: "move", mode: "any", walls: list});
+  assert.notEqual(ltr, rtl, "one side stops, the other does not");
+  await w.update({dir: 0, sight: 30, threshold: {sight: 2}});
+  const s = CONFIG.Canvas.polygonBackends.sight;
+  globalThis.canvas.dimensions = {distancePixels: 100};
+  assert.equal(s.testCollision({x: 150, y: 200}, {x: 300, y: 200}, {type: "sight", mode: "any", walls: scene.walls.contents}), false, "within the threshold the wall is clear");
+  assert.equal(s.testCollision({x: -100, y: 200}, {x: 300, y: 200}, {type: "sight", mode: "any", walls: scene.walls.contents}), true, "beyond it the wall stops sight");
+});

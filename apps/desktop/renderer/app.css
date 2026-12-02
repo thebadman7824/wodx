@@ -111,3 +111,7 @@ body.has-scene .cast { margin-top: .5rem; }
 .scene-config .form-group > label, .token-config .form-group > label { flex: 0 0 11rem; }
 .scene-config .form-group input[type=text], .token-config .form-group input[type=text] { flex: 1; min-width: 0; }
 .scene-config .form-group input[type=number], .token-config .form-group input[type=number] { width: 5.5rem; }
+#controls .control-groups { list-style: none; margin: 0; padding: .4rem .3rem; display: flex; flex-direction: column; gap: .3rem; border-bottom: 1px solid #3a2f27; }
+#controls .scene-control { width: 2.3rem; height: 2.3rem; display: grid; place-items: center; background: #16120f; color: var(--muted);
+  border: 1px solid #4a3b2f; cursor: pointer; padding: 0; font-size: 1rem; }
+#controls .scene-control.active { color: var(--fg); border-color: #ff9829; }

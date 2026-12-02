@@ -204,7 +204,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     Dice: {rolls: [dice.Roll], terms: {d: dice.Die}, randomUniform: dice.randomUniform},
     ui: {},
     RegionBehavior: {dataModels: {}, typeLabels: {}, typeHints: {}, typeIcons: {}},
-    Canvas: {polygonBackends: {}}
+    Canvas: {polygonBackends: {...canvasParts.polygonBackends}, doorControlClass: canvasParts.DoorControl}
   };
   for ( const [name, cls] of Object.entries(records.documentClasses) ) {
     CONFIG[name] = {...(CONFIG[name] ?? {}), documentClass: cls, collection: worldColls[name] ? records.WorldCollection : records.EmbeddedCollection,
@@ -239,7 +239,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
     },
     nue: {Tour: stubs.Tour},
-    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note},
+    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall},
+      containers: {DoorControl: canvasParts.DoorControl},
       TextureLoader: canvasParts.TextureLoader, loadTexture: canvasParts.loadTexture},
     grid: {BaseGrid, SquareGrid, GridlessGrid}
   };

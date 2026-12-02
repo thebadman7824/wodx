@@ -6,6 +6,8 @@
  *  3. a click controls the token; a mouse drag moves it to the cell it is dropped in (preMoveToken and moveToken fire);
  *     an arrow key moves it one space; the grid measures the path;
  *  4. a right click opens the token HUD with the modules' own buttons in it; a double click opens the vampire's sheet;
+ *  4b. the wall tools draw a wall and a door from grid corner to grid corner; the door's control is WoDX Interactables'
+ *     own class; walls stop moves and sight; a click opens and shuts the door, a right click locks it;
  *  5. an unlinked token's own actor takes damage without the world actor changing, and keeps it after a restart;
  *  6. every tool on the tool bar is pressed with the token controlled, with no error;
  *  7. after a restart the active scene is drawn again with its token where it was left;
@@ -182,6 +184,48 @@ await page.mouse.dblclick(at.x, at.y);
 await page.locator(".wodx-window[id*=WodxVampireSheet]").first().waitFor();
 await closeAll(page);
 
+/* 4b. Walls and doors, drawn with the wall tools */
+const drag = async (a, b) => {
+  const p = await onScreen(page, a), q = await onScreen(page, b);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  await page.mouse.move(q.x, q.y, {steps: 6});
+  await page.mouse.up();
+};
+await page.click('#controls [data-control="walls"]');
+await page.click('#controls [data-tool="walls"]');
+await drag({x: 1000, y: 300}, {x: 1000, y: 800});
+await page.click('#controls [data-tool="doors"]');
+await drag({x: 1100, y: 300}, {x: 1100, y: 400});
+await page.waitForFunction(() => canvas.scene.walls.size === 2 && canvas.walls.placeables.length === 2);
+result.walls = await page.evaluate(() => {
+  const be = CONFIG.Canvas.polygonBackends;
+  const door = canvas.walls.placeables.find(w => w.isDoor);
+  return {coords: canvas.scene.walls.contents.map(w => w.c), doorClass: door.doorControl?.constructor.name,
+    blocked: be.move.testCollision({x: 950, y: 550}, {x: 1050, y: 550}, {type: "move", mode: "any"}),
+    sight: be.sight.testCollision({x: 1050, y: 350}, {x: 1150, y: 350}, {type: "sight", mode: "any"})};
+});
+assert.deepEqual(result.walls.coords, [[1000, 300, 1000, 800], [1100, 300, 1100, 400]], "the walls are drawn from grid corner to grid corner");
+assert.equal(result.walls.doorClass, "WodxDoorControl", "the door control is WoDX Interactables' own class");
+assert.equal(result.walls.blocked, true);
+assert.equal(result.walls.sight, true, "a shut door stops sight");
+await page.click('#controls [data-control="tokens"]');
+const doorAt = await onScreen(page, {x: 1100, y: 350});
+await page.mouse.click(doorAt.x, doorAt.y);
+await page.waitForFunction(() => canvas.scene.walls.find(w => w.door === 1)?.ds === 1);
+assert.equal(await page.evaluate(() => CONFIG.Canvas.polygonBackends.sight.testCollision({x: 1050, y: 350}, {x: 1150, y: 350}, {type: "sight", mode: "any"})), false, "a click opens the door, and sight goes through");
+await page.mouse.click(doorAt.x, doorAt.y, {button: "right"});
+await page.waitForTimeout(300);
+assert.equal(await page.evaluate(() => canvas.scene.walls.find(w => w.door === 1)?.ds), 1, "an open door cannot be locked");
+await page.mouse.click(doorAt.x, doorAt.y);
+await page.waitForFunction(() => canvas.scene.walls.find(w => w.door === 1)?.ds === 0);
+await page.mouse.click(doorAt.x, doorAt.y, {button: "right"});
+await page.waitForFunction(() => canvas.scene.walls.find(w => w.door === 1)?.ds === 2);
+await page.mouse.click(doorAt.x, doorAt.y);
+await page.waitForTimeout(300);
+assert.equal(await page.evaluate(() => canvas.scene.walls.find(w => w.door === 1)?.ds), 2, "a locked door stays shut");
+await closeAll(page);
+
 /* 5. The token's own actor */
 const own = await page.evaluate(async () => {
   const tok = canvas.tokens.placeables[0];
@@ -212,6 +256,7 @@ result.tools = tools.length;
 assert.deepEqual(toolErrors, [], "no tool raised an error with a token controlled");
 
 const saved = await page.evaluate(async () => { await window.wodxTrial.flush(); const t = canvas.scene.tokens.contents[0]; return {x: t.x, y: t.y, id: t.id}; });
+const savedWalls = await page.evaluate(() => canvas.scene.walls.contents.map(w => [w.c, w.door, w.ds]));
 await page.screenshot({path: join(APP, "test-results", `phase5-${label}-map.png`)}).catch(() => {});
 await app.close();
 
@@ -225,6 +270,8 @@ assert.deepEqual(back.tokens, [saved], "the token is where it was left");
 assert.equal(back.str, 4, "the token's own actor kept its change");
 assert.equal(back.worldStr, own.before);
 result.back = back;
+assert.deepEqual(await page.evaluate(() => canvas.scene.walls.contents.map(w => [w.c, w.door, w.ds])), savedWalls, "the walls and the locked door come back");
+assert.equal(await page.evaluate(() => canvas.walls.placeables.filter(w => w.doorControl).length), 1);
 await app.close();
 
 result.consoleErrors = errors;
@@ -232,4 +279,4 @@ result.seconds = Math.round((Date.now() - started) / 100) / 10;
 mkdirSync(join(APP, "test-results"), {recursive: true});
 writeFileSync(join(APP, "test-results", `phase5-${label}.json`), JSON.stringify(result, null, 1));
 assert.deepEqual(errors, [], "no console errors");
-console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, own actor, ${result.tools} tools, restart; ${result.seconds}s`);
+console.log(`PASS ${label}: scene drawn, token dropped, dragged, moved by key, HUD (${result.hud.length} buttons), sheet, walls and a door, own actor, ${result.tools} tools, restart; ${result.seconds}s`);
