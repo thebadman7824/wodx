@@ -259,9 +259,9 @@ export function play({ev, src} = {}) {
     }
     if ( fb.flash ) flash(p);
     if ( fb.sound ) {
-      const d = canvas.scene?.grid?.distance ?? canvas.dimensions?.distance ?? 5, units = canvas.scene?.grid?.units ?? "ft";
+      const units = canvas.scene?.grid?.units ?? "ft";
       const perYard = TERMS.unitsPerYard(units);
-      const radius = fb.sound.yards * perYard / d * (canvas.grid?.size ?? 100);
+      const radius = fb.sound.yards * perYard;  // scene distance units, as playAtPosition takes them
       const layerS = canvas.sounds;
       if ( layerS?.playAtPosition ) layerS.playAtPosition(fb.sound.src, p, radius, {walls: true, easing: true, volume: 0.8});
       else if ( sees(p) ) (foundry.audio?.AudioHelper ?? globalThis.AudioHelper)?.play?.({src: fb.sound.src, volume: 0.6, loop: false, autoplay: true}, false);
