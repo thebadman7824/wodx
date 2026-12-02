@@ -621,7 +621,7 @@ export class DocumentSheetV2 extends ApplicationV2 {
   get document() { return this._document; }
   get title() { return `${localize(this.document.documentName)}: ${this.document.name}`; }
   get isVisible() { return this.document.testUserPermission(globalThis.game.user, this.options.viewPermission ?? 1); }
-  get isEditable() { return !!this.document.isOwner && !this.document.pack && !this.document.compendium?.locked; }
+  get isEditable() { return !!this.document.isOwner && !this.document.compendium?.locked; }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);

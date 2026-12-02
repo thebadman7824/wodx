@@ -17,6 +17,9 @@ import {makeI18n} from "./i18n.mjs";
 import {renderTemplate, loadTemplates, getTemplate, registerFoundryHelpers} from "./templates.mjs";
 import {installChat} from "./chat.mjs";
 import {makeNotifications} from "./notifications.mjs";
+import {CompendiumCollection, installPacks} from "./packs.mjs";
+import {makeControls} from "./controls.mjs";
+import {JournalEntrySheet, JournalEntryPageSheet} from "./journal.mjs";
 
 const {deepClone} = utils;
 
@@ -77,11 +80,47 @@ const CONST = Object.freeze({
   TABLE_RESULT_TYPES: Object.freeze({TEXT: "text", DOCUMENT: "document"}),
   CHAT_MESSAGE_STYLES: Object.freeze({OTHER: 0, OOC: 1, IC: 2, EMOTE: 3}),
   TOKEN_DISPOSITIONS: Object.freeze({SECRET: -2, HOSTILE: -1, NEUTRAL: 0, FRIENDLY: 1}),
-  SETTING_SCOPES: Object.freeze({CLIENT: "client", WORLD: "world", USER: "user"})
+  SETTING_SCOPES: Object.freeze({CLIENT: "client", WORLD: "world", USER: "user"}),
+  REGION_EVENTS: Object.freeze({BEHAVIOR_ACTIVATED: "behaviorActivated", BEHAVIOR_DEACTIVATED: "behaviorDeactivated",
+    REGION_BOUNDARY: "regionBoundary", TOKEN_ENTER: "tokenEnter", TOKEN_EXIT: "tokenExit", TOKEN_MOVE_IN: "tokenMoveIn",
+    TOKEN_MOVE_OUT: "tokenMoveOut", TOKEN_MOVE_WITHIN: "tokenMoveWithin", TOKEN_ANIMATE_IN: "tokenAnimateIn",
+    TOKEN_ANIMATE_OUT: "tokenAnimateOut", TOKEN_TURN_START: "tokenTurnStart", TOKEN_TURN_END: "tokenTurnEnd",
+    TOKEN_ROUND_START: "tokenRoundStart", TOKEN_ROUND_END: "tokenRoundEnd"})
 });
+
+/**
+ * The base of a region behaviour's system data, as Foundry documents it: a TypeDataModel with an events table and the
+ * region and scene it sits in. Regions belong to the map, which the desktop app does not have yet, so behaviours can be
+ * registered and built but no event reaches them.
+ */
+class RegionBehaviorType extends data.TypeDataModel {
+  static events = {};
+  get behavior() { return this.parent ?? null; }
+  get region() { return this.parent?.parent ?? null; }
+  get scene() { return this.parent?.parent?.parent ?? null; }
+  async _handleRegionEvent(event) {}
+}
 
 const COLLECTIONS = {Actor: "actors", Item: "items", JournalEntry: "journal", Scene: "scenes", Folder: "folders",
   ChatMessage: "messages", Combat: "combats", RollTable: "tables", Macro: "macros", Playlist: "playlists", Cards: "cards", User: "users"};
+
+/**
+ * game.model, as Foundry builds it: for each document name, each sub-type the system's template.json lists, and each
+ * type a module declares in its manifest's documentTypes (named "<module id>.<type>"), with its default system data.
+ */
+export function gameModel(systemTemplate = {}, modules = []) {
+  const model = {};
+  for ( const [doc, def] of Object.entries(systemTemplate ?? {}) ) {
+    for ( const type of def?.types ?? [] ) (model[doc] ??= {})[type] = data.templateDefaults(systemTemplate, doc, type);
+  }
+  for ( const m of modules ) {
+    if ( m.active === false ) continue;
+    for ( const [doc, types] of Object.entries(m.documentTypes ?? {}) ) {
+      for ( const type of Object.keys(types ?? {}) ) (model[doc] ??= {})[`${m.id}.${type}`] = {};
+    }
+  }
+  return model;
+}
 
 export async function installStandIn({store = memoryStore(), world = {id: "world", title: "World", flags: {}},
   modules = [], system = {id: "worldofdarkness", title: "World of Darkness", version: "0.0.0"}, systemTemplate = {}, languages = [], lang = "en"} = {}) {
@@ -100,7 +139,9 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   const flush = async () => {
     clearTimeout(timer); timer = null;
     const out = {};
+    Object.assign(out, packFiles?.filesFor([...dirty].filter(c => c === "packs" || c.startsWith("pack:"))) ?? {});
     for ( const c of dirty ) {
+      if ( c === "packs" || c.startsWith("pack:") ) continue;
       if ( c === "settings" ) out["settings.json"] = Object.fromEntries(settingValues);
       else if ( c === "time" ) out["time.json"] = {worldTime: game.time.worldTime};
       else out[`${c}.json`] = game[c].contents.map(d => d.toObject());
@@ -109,6 +150,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     if ( Object.keys(out).length ) saving = saving.then(() => store.save(out));
     await saving;
   };
+  let packFiles = null;
   const markDirtyName = name => { dirty.add(name); if ( !timer ) timer = setTimeout(() => { flush().catch(err => console.error("WoDX stand-in | saving failed", err)); }, 50); };
 
   /* Records engine wiring */
@@ -119,6 +161,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   records.runtime.markDirty = doc => {
     let root = doc;
     while ( root.parent ) root = root.parent;
+    if ( root.pack ) return markDirtyName(`pack:${root.pack}`);
     const c = root.constructor.collectionName;
     if ( c ) markDirtyName(c);
   };
@@ -141,7 +184,9 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     TextEditor: {enrichers: []},
     ChatMessage: {}, statusEffects: [], specialStatusEffects: {}, weatherEffects: {}, debug: {hooks: false},
     Dice: {rolls: [dice.Roll], terms: {d: dice.Die}, randomUniform: dice.randomUniform},
-    ui: {}
+    ui: {},
+    RegionBehavior: {dataModels: {}, typeLabels: {}, typeHints: {}, typeIcons: {}},
+    Canvas: {polygonBackends: {}}
   };
   for ( const [name, cls] of Object.entries(records.documentClasses) ) {
     CONFIG[name] = {...(CONFIG[name] ?? {}), documentClass: cls, collection: worldColls[name] ? records.WorldCollection : records.EmbeddedCollection,
@@ -157,8 +202,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   g.foundry = {
     utils: {...utils, Collection: records.Collection,
       fetchJsonWithTimeout: async (url, init = {}) => (await fetch(url, init)).json()},
-    data: {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG), fields: data.fields},
-    documents: {...records.documentClasses, BaseDocument: records.Document, collections},
+    data: {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG), fields: data.fields, regionBehaviors: {RegionBehaviorType}},
+    documents: {...records.documentClasses, BaseDocument: records.Document, collections: {...collections, CompendiumCollection}},
     abstract: {Document: records.Document, DataModel: data.DataModel, TypeDataModel: data.TypeDataModel},
     dice: {Roll: dice.Roll, terms: {Die: dice.Die, DiceTerm: dice.DiceTerm, NumericTerm: dice.NumericTerm, OperatorTerm: dice.OperatorTerm, RollTerm: dice.RollTerm}},
     applications: {
@@ -181,6 +226,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   g.TokenDocument = records.documentClasses.Token;
   g.TileDocument = records.documentClasses.Tile;
   g.Collection = records.Collection;
+  g.CompendiumCollection = CompendiumCollection;
   g.fromUuid = records.fromUuid;
   g.fromUuidSync = records.fromUuidSync;
   Object.assign(g, {Application: apps.Application, FormApplication: apps.FormApplication, Dialog: apps.Dialog,
@@ -200,6 +246,10 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     notifications: makeNotifications({i18n: () => g.game?.i18n ?? null, listener: () => standIn.onToast}),
     ...stubs.ui
   };
+  g.ui.controls = makeControls({hooks: Hooks});
+  // The core sheets: what a journal entry opens on unless a module registers its own
+  apps.DocumentSheetConfig.registerSheet("JournalEntry", "core", JournalEntrySheet, {label: "Journal entry"});
+  apps.DocumentSheetConfig.registerSheet("JournalEntryPage", "core", JournalEntryPageSheet, {label: "Journal page"});
   g.canvas = stubs.canvas;
   g.ui.chat = installChat({records, Roll: dice.Roll, hooks: Hooks, withPanel: !!g.document?.body});
 
@@ -317,7 +367,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     keybindings: {actions: new Map(), register(ns, key, cfg) { this.actions.set(`${ns}.${key}`, cfg); }},
     tours: stubs.tours,
     packs: Object.assign(new records.Collection(), {documentName: "Pack"}),
-    model: {},
+    model: gameModel(systemTemplate, modules),
     paused: false,
     togglePause(pause, {broadcast = false} = {}) { this.paused = pause ?? !this.paused; Hooks.callAll("pauseGame", this.paused); return this.paused; },
     get combat() { return worldColls.Combat.find(c => c.active) ?? null; },
@@ -332,14 +382,29 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   }
   g.game = game;
 
+  /* The world's compendium packs */
+  packFiles = installPacks({files, packs: game.packs, markDirty: markDirtyName, hooks: Hooks});
+  records.runtime.pack = id => game.packs.get(id) ?? null;
+
   /* Core settings the system reads */
   settings.register("core", "rollMode", {scope: "client", config: false, type: String, default: "publicroll"});
   settings.register("core", "uiConfig", {scope: "client", config: false, type: Object, default: {colorScheme: {applications: "dark", interface: "dark"}}});
 
   /** Prepare every document, as Foundry does once the world has loaded (after "setup", before "ready"). */
   standIn.prepareDocuments = () => {
+    // The world's documents were read before the system and modules set their document classes (CONFIG.Actor.
+    // documentClass and the rest) in init; Foundry makes them after that, so each is made again in its class now.
+    const recast = coll => {
+      for ( const d of [...coll.values()] ) {
+        const Cls = g.CONFIG?.[d.documentName]?.documentClass;
+        if ( Cls && d.constructor !== Cls ) coll.set(d.id, new Cls(d.toObject(), {pack: d.pack}));
+      }
+    };
+    for ( const coll of Object.values(worldColls) ) recast(coll);
+    for ( const pack of game.packs ) recast(pack);
     records.runtime.documentsReady = true;
     for ( const coll of Object.values(worldColls) ) for ( const d of coll ) d.reset();
+    for ( const pack of game.packs ) for ( const d of pack ) d.reset();
   };
   return standIn;
 }

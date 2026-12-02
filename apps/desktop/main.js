@@ -7,6 +7,9 @@
  *   /stand-in/...                 -> apps/desktop/stand-in/...
  *   /app/... and /                -> apps/desktop/renderer/...
  *   /icons/...                    -> apps/desktop/renderer/icons/... (own drawings; a placeholder for the rest)
+ *   /worlds/<id>/...              -> the world folder (files modules keep beside the world, as in Foundry's user data)
+ *   /wodx-assets/...              -> the art folder (WODX_ASSETS_DIR, or "wodx-assets" in the app's user-data folder);
+ *                                    the art is kept on the PCs, never in the repository
  *   /vendor/handlebars.js, /vendor/jquery.js -> the npm packages' browser builds
  *   /vendor/fontawesome/...       -> the Font Awesome Free package (icons CC BY 4.0, fonts SIL OFL 1.1, code MIT)
  * The world is a folder of JSON files (WODX_WORLD_DIR, or "world" in the app's user-data folder).
@@ -37,6 +40,7 @@ const MIME = {".mjs": "text/javascript", ".js": "text/javascript", ".json": "app
 
 protocol.registerSchemesAsPrivileged([{scheme: SCHEME, privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true}}]);
 
+const assetsDir = () => process.env.WODX_ASSETS_DIR || path.join(app.getPath("userData"), "wodx-assets");
 const worldDir = () => process.env.WODX_WORLD_DIR || path.join(app.getPath("userData"), "world");
 
 /** Map a request path to a file inside one of the allowed roots, or null. */
@@ -53,6 +57,8 @@ function resolvePath(urlPath) {
   if ( (m = p.match(/^\/app\/(.+)$/)) ) return pick(ROOTS.renderer, m[1]);
   if ( (m = p.match(/^\/vendor\/fontawesome\/((?:css|webfonts)\/.+)$/)) ) return pick(FONTAWESOME, m[1]);
   if ( (m = p.match(/^\/vendor\/(.+)$/)) ) return VENDOR[m[1]] ?? null;
+  if ( (m = p.match(/^\/wodx-assets\/(.+)$/)) ) return pick(assetsDir(), m[1]);
+  if ( (m = p.match(/^\/worlds\/[^/]+\/(.+)$/)) ) return pick(worldDir(), m[1]);
   if ( (m = p.match(/^\/icons\/(.+)$/)) ) return pick(path.join(ROOTS.renderer, "icons"), m[1]);
   if ( p === "/" || p === "/index.html" ) return path.join(ROOTS.renderer, "index.html");
   return null;

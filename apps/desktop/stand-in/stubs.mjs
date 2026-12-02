@@ -36,7 +36,7 @@ export function makeStubs({ApplicationV2}) {
   const canvas = stub("canvas", {ready: false, scene: null, tokens: {placeables: [], controlled: []}, tiles: {placeables: []},
     ping() {}, animatePan() {}});
   const uiParts = {};
-  for ( const k of ["sidebar", "controls", "settings", "players", "hotbar", "nav", "combat", "actors", "items"] ) {
+  for ( const k of ["sidebar", "settings", "players", "hotbar", "nav", "combat", "actors", "items"] ) {
     uiParts[k] = stub(`ui.${k}`, {render() {}, rendered: false, element: null});
   }
 
