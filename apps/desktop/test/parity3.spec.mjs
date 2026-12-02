@@ -55,6 +55,8 @@ else {
     background: {src: null}, grid: {size: 100, type: 1}, tokenVision: false, tokens: [], walls: [], lights: [], notes: [], sounds: [], regions: [], drawings: [], templates: [], tiles: []}]));
   writeFileSync(join(WORLD, "settings.json"), JSON.stringify({"worldofdarkness.worldVersion": "7.3.2", "worldofdarkness.readmessage01": true}));
 }
+// A file with a space in its name, for the file listing (review 15)
+writeFileSync(join(WORLD, "p3 notes.txt"), "a note");
 
 async function launch(tag) {
   const env = {...process.env, WODX_WORLD_DIR: WORLD};
@@ -70,6 +72,8 @@ async function launch(tag) {
     const url = msg.location()?.url ?? lastFailed ?? "";
     if ( /Failed to load resource/.test(text) && EXPECTED_404.test(url) ) return;
     if ( OFFLINE_PICTURE.test(text) ) return;
+    // The error the review 11 check asks for on purpose (a pack name used twice)
+    if ( /The pack could not be made: The world already has a compendium pack named/.test(text) ) return;
     errors.push(`[${tag} console] ${text.slice(0, 400)} ${url}`);
   });
   page.on("pageerror", err => errors.push(`[${tag} pageerror] ${err.message}`));
@@ -368,6 +372,155 @@ assert.equal(typed, 1, "a key action does not run while typing");
 result.keys = {...keys, fired: await page.evaluate(() => window.__keys)};
 await page.evaluate(async () => { for ( const a of [...foundry.applications.instances.values()] ) await a.close(); for ( const w of Object.values(ui.windows) ) await w.close(); });
 
+/* Fixes from the independent review of P3 (each check names the finding) */
+const review = {};
+// 1: a folder dropped into a folder inside it stays where it was
+review.folderLoop = await page.evaluate(async () => {
+  await ui.sidebar.changeTab("actors", "primary");
+  const outer = game.folders.find(f => f.name === "Ferry folk"), inner = game.folders.find(f => f.name === "Boatmen");
+  const dt = new DataTransfer();
+  dt.setData("text/plain", JSON.stringify({type: "Folder", uuid: outer.uuid}));
+  document.querySelector(`#actors .folder[data-folder-id="${inner.id}"]`).dispatchEvent(new DragEvent("drop", {bubbles: true, cancelable: true, dataTransfer: dt}));
+  await new Promise(r => setTimeout(r, 400));
+  return {outerParent: outer._source.folder ?? null, listed: !!document.querySelector(`#actors .folder[data-folder-id="${outer.id}"]`)};
+});
+assert.equal(review.folderLoop.outerParent, null, "review 1: the outer folder did not move into its own subfolder");
+assert.ok(review.folderLoop.listed);
+// 14: folding every folder in one directory leaves the others as they are
+review.foldPerDirectory = await page.evaluate(async () => {
+  const f = game.folders.find(x => x.name === "Ferry folk");
+  const open = () => !document.querySelector(`#actors .folder[data-folder-id="${f.id}"]`)?.classList.contains("collapsed");
+  if ( !open() ) { document.querySelector(`#actors .folder[data-folder-id="${f.id}"] > .folder-header .folder-name`).click(); await new Promise(r => setTimeout(r, 300)); }
+  await ui.sidebar.changeTab("items", "primary");
+  document.querySelector("#items [data-action=collapseFolders]").click();
+  await new Promise(r => setTimeout(r, 300));
+  await ui.sidebar.changeTab("actors", "primary");
+  await ui.actors.render();
+  return open();
+});
+assert.ok(review.foldPerDirectory, "review 14: Fold every folder in Items leaves the Actors folders open");
+// 4: a click in the sidebar does not raise it over a window
+review.sidebarUnder = await page.evaluate(async () => {
+  const a = game.actors.contents[0];
+  await a.sheet.render(true);
+  await new Promise(r => setTimeout(r, 1500));
+  const el = a.sheet.element instanceof HTMLElement ? a.sheet.element : a.sheet.element?.[0];
+  document.querySelector("#sidebar-tabs").dispatchEvent(new PointerEvent("pointerdown", {bubbles: true}));
+  const z = e => Number(getComputedStyle(e).zIndex) || 0;
+  const out = {sheet: z(el), sidebar: z(document.getElementById("sidebar"))};
+  await a.sheet.close();
+  return out;
+});
+assert.ok(review.sidebarUnder.sidebar < review.sidebarUnder.sheet, `review 4: the sidebar stays under windows (${JSON.stringify(review.sidebarUnder)})`);
+// 6 and 7: the header controls hooks fire when the menu opens, not on drawing; the menu closes cleanly each way
+review.controls = await page.evaluate(async () => {
+  let n = 0;
+  Hooks.on("getHeaderControlsDocumentSheetV2", () => n++);
+  const a = game.actors.contents[0];
+  await a.sheet.render(true);
+  await new Promise(r => setTimeout(r, 1500));
+  const el = a.sheet.element instanceof HTMLElement ? a.sheet.element : a.sheet.element?.[0];
+  const afterRender = n;
+  const toggle = el.querySelector(".window-header [data-action=toggleControls]");
+  toggle?.click(); await new Promise(r => setTimeout(r, 50));
+  const openOnce = !!el.querySelector("menu.controls-dropdown");
+  toggle?.click(); await new Promise(r => setTimeout(r, 50));
+  const shut = !el.querySelector("menu.controls-dropdown") && !a.sheet._closeControls;
+  await a.sheet.close();
+  return {afterRender, afterOpen: n, openOnce, shut, v2: a.sheet instanceof foundry.applications.api.ApplicationV2};
+});
+if ( review.controls.v2 ) {
+  assert.equal(review.controls.afterRender, 0, "review 6: no header-controls hook on drawing");
+  assert.equal(review.controls.afterOpen, 1, "review 6: one hook call per menu opening");
+  assert.ok(review.controls.openOnce && review.controls.shut, "review 7: the menu opens and shuts, and its click-away listener goes with it");
+}
+// 8: Enter in a search box searches, and the window stays open
+review.enterInSearch = await page.evaluate(async () => {
+  const app = new foundry.applications.settings.SettingsConfig();
+  await app.render({force: true});
+  await new Promise(r => setTimeout(r, 500));
+  const box = app.element.querySelector("input[name=__search]");
+  box.focus();
+  const ev = new KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true});
+  box.dispatchEvent(ev);
+  await new Promise(r => setTimeout(r, 400));
+  const open = app.rendered;
+  await app.close();
+  return {prevented: ev.defaultPrevented, open};
+});
+assert.ok(review.enterInSearch.prevented && review.enterInSearch.open, "review 8: Enter in the settings search does not save and close");
+// 2: closing Configure Controls while it waits for a key stops it waiting
+review.recorder = await page.evaluate(async () => {
+  const app = new foundry.applications.sidebar.apps.ControlsConfig();
+  await app.render({force: true});
+  await app._record("wodx-chronicle.referee");
+  await app.close();
+  await new Promise(r => setTimeout(r, 100));
+  window.dispatchEvent(new KeyboardEvent("keydown", {code: "KeyQ", key: "q", bubbles: true, cancelable: true}));
+  await new Promise(r => setTimeout(r, 300));
+  return game.settings.get("core", "keybindings")?.["wodx-chronicle.referee"] ?? null;
+});
+assert.equal(review.recorder, null, "review 2: a key pressed after the window is shut is not taken as a binding");
+// 9: drawing the sidebar again at start does not fire changeSidebarTab
+review.startTab = await page.evaluate(async () => {
+  let n = 0;
+  Hooks.on("changeSidebarTab", () => n++);
+  await game.wodxStandIn.sidebar.render();
+  return n;
+});
+assert.equal(review.startTab, 0, "review 9: no changeSidebarTab without a tab change by the person");
+// 10: a compendium menu entry a module adds late shows; the lock icon redraws
+review.packMenu = await page.evaluate(async () => {
+  await ui.sidebar.changeTab("compendium", "primary");
+  Hooks.on("getCompendiumContextOptions", (app, o) => o.push({name: "Parity 3 pack entry", icon: '<i class="fa-solid fa-star"></i>', callback: () => {}}));
+  return true;
+});
+const packMenu = await rightClick(page, "#compendium [data-pack]");
+await page.keyboard.press("Escape");
+assert.ok(packMenu.includes("Parity 3 pack entry"), `review 10: a late compendium menu entry shows: ${packMenu.join(", ")}`);
+// 11: a pack name used twice says why, with no unhandled error
+review.packTwice = await page.evaluate(async () => {
+  // What the error notification says (a busy world may queue notifications behind others on the page)
+  const said = [];
+  const wasError = ui.notifications.error;
+  ui.notifications.error = (msg, o) => { said.push(String(msg)); return wasError.call(ui.notifications, msg, o); };
+  // A label that makes the same name as a world pack has (the name is made from the label)
+  const name = game.packs.find(p => p.metadata.packageType === "world")?.metadata.name ?? null;
+  if ( !name ) return {skipped: true};
+  const D = foundry.applications.api.DialogV2;
+  const was = D.input;
+  D.input = async () => ({label: name, type: "Item"});
+  try { document.querySelector("#compendium [data-action=createPack]").click(); await new Promise(r => setTimeout(r, 600)); }
+  finally { D.input = was; ui.notifications.error = wasError; }
+  return {notes: said};
+});
+if ( !review.packTwice.skipped ) assert.ok(review.packTwice.notes.some(t => /could not be made/.test(t)), `review 11: the error is shown: ${JSON.stringify(review.packTwice)}`);
+// 15: the file listing gives paths URL-encoded, as Foundry does
+review.listing = await page.evaluate(async () => (await FilePicker.browse("data", `worlds/${game.world.id}`)).files.filter(f => /notes/.test(f)));
+assert.ok(review.listing.some(f => f.endsWith("/p3%20notes.txt")), `review 15: the listed path is encoded: ${review.listing.join(", ")}`);
+// 16: chatMessage gets ui.chat (the ChatLog)
+review.chatHookApp = await page.evaluate(async () => {
+  let got = null;
+  const id = Hooks.on("chatMessage", app => { got = app === ui.chat; });
+  await ui.chat.processMessage("Parity 3 hook check");
+  Hooks.off("chatMessage", id);
+  return got;
+});
+assert.equal(review.chatHookApp, true, "review 16: chatMessage receives ui.chat");
+// 17: a key an action handles does not reach the page's own key listeners
+review.keyStops = await page.evaluate(() => {
+  let reached = 0;
+  const l = ev => { if ( ev.code === "KeyP" ) reached++; };
+  document.addEventListener("keydown", l);
+  window.dispatchEvent(new KeyboardEvent("keydown", {code: "KeyP", key: "p", ctrlKey: true, altKey: true, bubbles: true, cancelable: true}));
+  document.body.dispatchEvent(new KeyboardEvent("keydown", {code: "KeyP", key: "p", ctrlKey: true, altKey: true, bubbles: true, cancelable: true}));
+  document.removeEventListener("keydown", l);
+  return {reached, pings: window.__keys.filter(k => k === "ping").length};
+});
+assert.equal(review.keyStops.reached, 0, "review 17: the handled key is stopped before the document's listeners");
+await page.evaluate(async () => { for ( const a of [...foundry.applications.instances.values()] ) await a.close(); for ( const w of Object.values(ui.windows) ) await w.close(); });
+result.review = review;
+
 /* 7. The sheet choice */
 const sheetChoice = await page.evaluate(async () => {
   const a = game.actors.contents[0];
@@ -395,6 +548,25 @@ const tour = await page.evaluate(async () => {
   return {first, keys: [...game.tours.keys()]};
 });
 assert.ok(tour.first.box && tour.first.lit, "the first step shows, its element lit");
+// Review 5: a step that lights a window leaves the window fixed in its place
+const tourOnWindow = await page.evaluate(async () => {
+  const a = game.actors.contents[0];
+  await a.sheet.render(true);
+  await new Promise(r => setTimeout(r, 1200));
+  const el = a.sheet.element instanceof HTMLElement ? a.sheet.element : a.sheet.element?.[0];
+  const t = new foundry.nue.Tour({id: "parity3w", namespace: "core", title: "Window", steps: [{id: "w", selector: `#${CSS.escape(el.id)}`, title: "A sheet", content: "<p>This.</p>"}]});
+  game.tours.register("core", "parity3w", t);
+  const before = getComputedStyle(el).position;
+  await t.start();
+  const during = getComputedStyle(el).position, lit = el.classList.contains("tour-highlight");
+  await t.exit();
+  await a.sheet.close();
+  // Back to the first tour, at the step it reached
+  await game.tours.get("core.parity3").start();
+  return {before, during, lit};
+});
+assert.equal(tourOnWindow.during, tourOnWindow.before, `review 5: the lit window keeps its position (${JSON.stringify(tourOnWindow)})`);
+assert.ok(tourOnWindow.lit);
 await shot(page, "tour-step");
 await page.click(".wodx-tour button[data-action=next]");
 await page.waitForFunction(() => document.querySelector(".wodx-tour .step-title")?.textContent === "The chat box");

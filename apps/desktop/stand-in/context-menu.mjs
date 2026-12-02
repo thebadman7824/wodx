@@ -41,7 +41,10 @@ export class ContextMenu {
 
   /** The Foundry 12 way: make a menu for an app's element, letting modules add entries through get<hookName>Context. */
   static create(app, html, selector, menuItems, {hookName = "EntryContext", ...options} = {}) {
-    globalThis.Hooks?.call?.(`get${app?.constructor?.name ?? ""}${hookName}`, app, menuItems);
+    // Every class of the app, from the base down, as Foundry 12 names the hook: get<Class><hookName>
+    const chain = [];
+    for ( let c = app?.constructor; c && c !== Object && c !== Function.prototype; c = Object.getPrototypeOf(c) ) chain.unshift(c);
+    for ( const c of chain ) globalThis.Hooks?.callAll?.(`get${c.name}${hookName}`, app, menuItems);
     return new this(html, selector, menuItems, options);
   }
 

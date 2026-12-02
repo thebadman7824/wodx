@@ -401,9 +401,10 @@ export class ApplicationV2 {
     const header = document.createElement("header");
     header.className = "window-header";
     const icon = this.options.window?.icon ? `<i class="window-icon ${escapeHTML(this.options.window.icon)}"></i>` : "";
-    // The window's controls menu (the three dots), when the app or a module (getHeaderControls<Class>) gives it any
-    let hasControls = false;
-    try { hasControls = [...this._headerControlButtons()].length > 0; } catch (err) { console.error("WoDX stand-in | header controls failed", err); }
+    // The window's controls menu (the three dots): on a document's window (modules add their controls there) or when
+    // the app has controls of its own. The getHeaderControls<Class> hooks fire when the menu opens, not here.
+    let hasControls = !!this.document;
+    try { hasControls ||= this._getHeaderControls().length > 0; } catch (err) { console.error("WoDX stand-in | header controls failed", err); }
     const toggle = hasControls ? `<button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" data-action="toggleControls" data-tooltip="Controls" aria-label="Controls"></button>` : "";
     header.innerHTML = `${icon}<h1 class="window-title">${escapeHTML(this.title)}</h1>${toggle}<button type="button" class="header-control" data-action="close" aria-label="Close">&times;</button>`;
     const content = document.createElement(this.options.window?.contentTag ?? "section");
@@ -536,8 +537,9 @@ export class ApplicationV2 {
     if ( !header ) return;
     let menu = header.querySelector(":scope > menu.controls-dropdown");
     const open = expanded ?? !menu?.classList.contains("expanded");
-    if ( !open ) { menu?.remove(); return; }
-    menu?.remove();
+    // Shutting the menu, whichever way, also stops listening for a click away from it
+    this._closeControls?.();
+    if ( !open ) return;
     menu = document.createElement("menu");
     menu.className = "controls-dropdown expanded";
     for ( const c of this._headerControlButtons() ) {
@@ -550,7 +552,7 @@ export class ApplicationV2 {
       btn.innerHTML = `<i class="control-icon fa-fw ${escapeHTML(c.icon ?? "")}"></i><span class="control-label">${escapeHTML(localize(c.label ?? c.action ?? ""))}</span>`;
       btn.addEventListener("click", async ev => {
         ev.preventDefault(); ev.stopPropagation();
-        menu.remove();
+        this._closeControls?.();
         try {
           if ( typeof c.onClick === "function" ) return await c.onClick.call(this, ev);
           const entry = this.options.actions?.[c.action];
@@ -561,10 +563,17 @@ export class ApplicationV2 {
       li.append(btn);
       menu.append(li);
     }
+    if ( !menu.children.length ) menu.innerHTML = `<li class="header-control empty"><span class="control-label">No controls</span></li>`;
     const toggle = header.querySelector("[data-action=toggleControls]");
     toggle ? toggle.after(menu) : header.append(menu);
-    const away = ev => { if ( !menu.contains(ev.target) && ev.target !== toggle ) { menu.remove(); document.removeEventListener("pointerdown", away, true); } };
-    setTimeout(() => document.addEventListener("pointerdown", away, true), 0);
+    const away = ev => { if ( !menu.contains(ev.target) && !toggle?.contains(ev.target) ) this._closeControls?.(); };
+    const timer = setTimeout(() => document.addEventListener("pointerdown", away, true), 0);
+    this._closeControls = () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", away, true);
+      menu.remove();
+      this._closeControls = null;
+    };
   }
   changeTab(tab, group, {force = false} = {}) {
     this.tabGroups[group] = tab;
@@ -1196,7 +1205,9 @@ export class DocumentSheetConfig {
   static async updateDefaultSheets(setting = {}) {
     const all = deepClone(chosenDefaults());
     for ( const [doc, types] of Object.entries(setting ?? {}) ) Object.assign(all[doc] ??= {}, types);
-    return globalThis.game?.settings?.set("core", "sheetClasses", all);
+    const r = await globalThis.game?.settings?.set("core", "sheetClasses", all);
+    for ( const [doc, types] of Object.entries(setting ?? {}) ) forgetSheets(doc, Object.keys(types ?? {}));
+    return r;
   }
   static registerSheet(documentClass, scope, sheetClass, {label, types, makeDefault = false} = {}) {
     const name = typeof documentClass === "string" ? documentClass : documentClass.documentName;
@@ -1239,6 +1250,18 @@ export function sheetEntries(documentName, type) {
   const seen = new Set();
   return [...(sheets[documentName]?.[type ?? "base"] ?? []), ...(type ? (sheets[documentName]?.base ?? []) : [])]
     .filter(e => !seen.has(e.id) && seen.add(e.id));
+}
+
+/**
+ * A new default sheet for some types: documents of those types that are not showing a sheet now open on the new one
+ * next time (their sheet is made again).
+ */
+export function forgetSheets(documentName, types = []) {
+  const coll = globalThis.game?.collections?.get?.(documentName);
+  for ( const d of coll?.contents ?? [] ) {
+    if ( types.length && !types.includes(d.type ?? "base") ) continue;
+    if ( d._sheet && !d._sheet.rendered ) Object.defineProperty(d, "_sheet", {value: null, writable: true, enumerable: false});
+  }
 }
 
 /** The Storyteller's chosen default sheets, {Actor: {Vampire: "<scope>.<Class>"}} (the core.sheetClasses setting). */
@@ -1293,6 +1316,7 @@ export class DocumentSheetConfigApp extends ApplicationV2 {
       const all = deepClone(chosenDefaults());
       (all[doc.documentName] ??= {})[type] = data.defaultClass;
       await globalThis.game.settings.set("core", "sheetClasses", all);
+      forgetSheets(doc.documentName, [type]);
     }
     const own = data.sheetClass || null;
     if ( (getProperty(doc._source, "flags.core.sheetClass") ?? null) !== own ) await doc.update({"flags.core.sheetClass": own});

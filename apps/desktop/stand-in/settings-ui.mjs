@@ -49,6 +49,11 @@ function groupLabel(ns) {
   return g?.modules?.get(ns)?.title ?? ns;
 }
 
+/** Enter in a window's search box searches; it does not save and close the form. */
+function searchEnterStays(el) {
+  el.addEventListener("keydown", ev => { if ( ev.key === "Enter" && ev.target?.name === "__search" ) ev.preventDefault(); });
+}
+
 export class SettingsConfig extends ApplicationV2 {
   static DEFAULT_OPTIONS = {id: "settings-config", classes: ["settings-config", "wodx-form"], tag: "form",
     window: {title: "Configure Settings", icon: "fa-solid fa-gears", resizable: true}, position: {width: 640, height: 680},
@@ -121,6 +126,7 @@ export class SettingsConfig extends ApplicationV2 {
     // Older modules listen for renderSettingsConfig with the form; the hook fires from the render cycle already
     if ( el.dataset.wired ) return;
     el.dataset.wired = "1";
+    searchEnterStays(el);
     el.addEventListener("input", ev => {
       if ( ev.target.type === "range" ) { const out = ev.target.parentElement.querySelector("output"); if ( out ) out.textContent = ev.target.value; }
       if ( ev.target.name !== "__search" ) return;
@@ -213,7 +219,9 @@ export class ModuleManagement extends ApplicationV2 {
   get modules() { return [...(globalThis.game?.modules?.values?.() ?? [])].sort((a, b) => String(a.title ?? a.id).localeCompare(String(b.title ?? b.id))); }
 
   async _renderHTML() {
-    const chosen = this._chosen ??= Object.fromEntries(this.modules.map(m => [m.id, !!m.active]));
+    // What is saved for the next start (world.json activeModules), which may differ from what runs now
+    const saved = globalThis.game?.world?.activeModules;
+    const chosen = this._chosen ??= Object.fromEntries(this.modules.map(m => [m.id, Array.isArray(saved) ? saved.includes(m.id) : !!m.active]));
     const q = (this._query ?? "").trim().toLowerCase();
     const row = m => {
       const req = (m.relationships?.requires ?? []).map(r => r.id ?? r);
@@ -225,7 +233,8 @@ export class ModuleManagement extends ApplicationV2 {
         ${req.length ? `<p class="hint">Needs: ${req.map(id => escapeHTML(globalThis.game.modules.get(id)?.title ?? id)).join(", ")}</p>` : ""}${warn}${warn2}</li>`;
     };
     const list = this.modules.filter(m => !q || `${m.title ?? ""} ${m.id}`.toLowerCase().includes(q));
-    const changed = this.modules.filter(m => !!m.active !== !!chosen[m.id]).length;
+    const savedList = Array.isArray(saved) ? saved : this.modules.filter(m => m.active).map(m => m.id);
+    const changed = this.modules.filter(m => savedList.includes(m.id) !== !!chosen[m.id]).length;
     return `<div class="flexrow"><input type="search" name="__search" value="${escapeHTML(this._query ?? "")}" placeholder="Search modules" aria-label="Search modules">
         <button type="button" data-action="allOn">All on</button><button type="button" data-action="allOff">All off</button></div>
       <ol class="package-list scrollable">${list.map(row).join("")}</ol>
@@ -238,6 +247,7 @@ export class ModuleManagement extends ApplicationV2 {
     const el = this._element;
     if ( el.dataset.wired ) return;
     el.dataset.wired = "1";
+    searchEnterStays(el);
     el.addEventListener("change", ev => {
       if ( ev.target.type !== "checkbox" ) return;
       this._chosen[ev.target.name] = ev.target.checked;
@@ -264,7 +274,9 @@ export class ModuleManagement extends ApplicationV2 {
   /** Save the choice in the world's activeModules (world.json); it applies on the next start. */
   static async #onSubmit() {
     const on = this.modules.filter(m => this._chosen[m.id]).map(m => m.id);
-    const changed = this.modules.some(m => !!m.active !== !!this._chosen[m.id]);
+    const saved = globalThis.game?.world?.activeModules;
+    const savedList = Array.isArray(saved) ? saved : this.modules.filter(m => m.active).map(m => m.id);
+    const changed = this.modules.some(m => savedList.includes(m.id) !== !!this._chosen[m.id]);
     if ( !changed ) return;
     // Every module a module on needs: warn, but save as chosen (Foundry asks the same)
     const missing = [];
@@ -338,22 +350,35 @@ export class ControlsConfig extends ApplicationV2 {
 
   /** The next key pressed (with its modifiers) becomes the action's key. */
   async _record(id) {
+    // One recording at a time, and none once the window is shut (_onClose stops it)
+    this._stopRecording();
     this._recording = id;
     await this.render();
     const MOD_CODES = ["ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight"];
     const on = async ev => {
       if ( MOD_CODES.includes(ev.code) ) return;
       ev.preventDefault(); ev.stopPropagation();
-      window.removeEventListener("keydown", on, true);
-      this._recording = null;
+      this._stopRecording();
       if ( ev.code !== "Escape" ) {
         const modifiers = [ev.ctrlKey || ev.metaKey ? "Control" : null, ev.shiftKey ? "Shift" : null, ev.altKey ? "Alt" : null].filter(Boolean);
         const [ns, ...rest] = id.split(".");
         await globalThis.game.keybindings.set(ns, rest.join("."), [{key: ev.code, modifiers}]);
       }
-      this.render();
+      if ( this.rendered ) this.render();
     };
     window.addEventListener("keydown", on, true);
+    this._recorder = on;
+  }
+
+  _stopRecording() {
+    if ( this._recorder ) window.removeEventListener("keydown", this._recorder, true);
+    this._recorder = null;
+    this._recording = null;
+  }
+
+  _onClose(options) {
+    this._stopRecording();
+    super._onClose(options);
   }
 }
 

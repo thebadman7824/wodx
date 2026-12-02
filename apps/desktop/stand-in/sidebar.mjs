@@ -70,6 +70,9 @@ export class AbstractSidebarTab extends ApplicationV2 {
 
   /** A tab is part of the sidebar: closing it (as a loop over every open application does) leaves it in place. */
   async close(options = {}) { return this; }
+
+  /** The sidebar stays under the windows: a click in it does not raise it. */
+  bringToFront() {}
 }
 
 /** The document types a directory can make: the system's and the modules', as game.model lists them. */
@@ -106,8 +109,9 @@ function buildTree(documentName, docs, filter) {
   return {roots, rootEntries};
 }
 
-/** Folders the person has opened, by id, kept for the session (Foundry's game.folders._expanded). */
-const expanded = new Set();
+/** Folders the person has opened, by directory then id, kept for the session (Foundry's game.folders._expanded). */
+const openFolders = new Map();
+const expandedOf = name => { if ( !openFolders.has(name) ) openFolders.set(name, new Set()); return openFolders.get(name); };
 
 /**
  * A directory of one kind of world document (Foundry's DocumentDirectory): folders, entries, search, buttons to make
@@ -134,7 +138,7 @@ export class DocumentDirectory extends AbstractSidebarTab {
       return `<li class="directory-item document entry" data-entry-id="${d.id}" data-document-id="${d.id}" data-uuid="${escapeHTML(d.uuid)}" draggable="true">${pic}<a class="entry-name">${escapeHTML(d.name ?? "")}${nav}</a></li>`;
     };
     const folderHTML = n => {
-      const open = q ? true : expanded.has(n.folder.id);
+      const open = q ? true : expandedOf(name).has(n.folder.id);
       const color = n.folder._source.color ? ` style="border-left: 4px solid ${escapeHTML(n.folder._source.color)}"` : "";
       return `<li class="directory-item folder${open ? "" : " collapsed"}" data-folder-id="${n.folder.id}" data-uuid="${escapeHTML(n.folder.uuid)}" data-depth="${n.depth}"${color}>
         <header class="folder-header" draggable="true"><i class="fa-solid fa-folder${open ? "-open" : ""}"></i> <span class="folder-name">${escapeHTML(n.folder.name)}</span>
@@ -220,12 +224,13 @@ export class DocumentDirectory extends AbstractSidebarTab {
         if ( ui ) ui.sortModes[this.documentName] = (ui.sortModes[this.documentName] ?? "a") === "a" ? "m" : "a";
         return this.render();
       }
-      case "collapseFolders": expanded.clear(); return this.render();
+      case "collapseFolders": expandedOf(this.documentName).clear(); return this.render();
     }
   }
 
   _toggleFolder(id) {
-    if ( expanded.has(id) ) expanded.delete(id); else expanded.add(id);
+    const set = expandedOf(this.documentName);
+    if ( set.has(id) ) set.delete(id); else set.add(id);
     return this.render();
   }
 
@@ -261,8 +266,8 @@ export class DocumentDirectory extends AbstractSidebarTab {
         + `<div class="form-group"><label>Sort</label><select name="sorting"><option value="a">By name</option><option value="m">By hand</option></select></div>`});
     if ( !got?.name ) return null;
     const made = await globalThis.Folder.create({name: got.name, type: this.documentName, folder, sorting: got.sorting ?? "a"});
-    if ( folder ) expanded.add(folder);
-    if ( made ) expanded.add(made.id);
+    if ( folder ) expandedOf(this.documentName).add(folder);
+    if ( made ) expandedOf(this.documentName).add(made.id);
     return made;
   }
 
@@ -279,6 +284,11 @@ export class DocumentDirectory extends AbstractSidebarTab {
     const folderId = target.classList.contains("folder") ? target.dataset.folderId : null;
     if ( data.type === "Folder" ) {
       if ( doc.type !== this.documentName || doc.id === folderId ) return;
+      // Not into itself or a folder inside it: that would make a loop and hide both
+      if ( folderId && isWithin(folderId, doc.id) ) {
+        globalThis.ui?.notifications?.warn(`${doc.name} cannot go inside one of its own folders.`);
+        return;
+      }
       return doc.update({folder: folderId});
     }
     if ( doc.documentName !== this.documentName ) return;
@@ -340,6 +350,18 @@ export class DocumentDirectory extends AbstractSidebarTab {
     if ( ok ) return doc.delete();
     return null;
   }
+}
+
+/** Whether a folder is the given folder or inside it (at any depth). */
+export function isWithin(folderId, ancestorId) {
+  const seen = new Set();
+  let f = globalThis.game?.folders?.get(folderId);
+  while ( f && !seen.has(f.id) ) {
+    if ( f.id === ancestorId ) return true;
+    seen.add(f.id);
+    f = globalThis.game.folders.get(f._source.folder);
+  }
+  return false;
 }
 
 /** One entry per name: a module that answers both menu hooks adds its entries once. */
@@ -444,17 +466,23 @@ export class CompendiumDirectory extends AbstractSidebarTab {
     });
     el.addEventListener("click", async ev => {
       const a = ev.target.closest("[data-action=createPack]");
-      if ( a ) return this.createPack();
+      if ( a ) {
+        try { return await this.createPack(); }
+        catch (err) { globalThis.ui?.notifications?.error(`The pack could not be made: ${err.message}`); return null; }
+      }
       const li = ev.target.closest("[data-pack]");
       if ( li ) return new CompendiumApp({collection: li.dataset.pack}).render({force: true});
     });
-    const menu = [
-      {name: "Lock / unlock", icon: '<i class="fa-solid fa-lock"></i>', condition: li => isGM() && !globalThis.game.packs.get(li.dataset.pack)?.isPackagePack,
-        callback: li => { const p = globalThis.game.packs.get(li.dataset.pack); return p?.configure({locked: !p.locked}); }}
-    ];
-    hooks()?.callAll("getCompendiumContextOptions", this, menu);
-    hooks()?.callAll("getCompendiumDirectoryEntryContext", this, menu);
-    this._menu = new ContextMenu(el, "[data-pack]", dedupe(menu));
+    // Read when the menu opens, so a module's late hook still shows
+    this._menu = new ContextMenu(el, "[data-pack]", () => {
+      const menu = [
+        {name: "Lock / unlock", icon: '<i class="fa-solid fa-lock"></i>', condition: li => isGM() && !globalThis.game.packs.get(li.dataset.pack)?.isPackagePack,
+          callback: async li => { const p = globalThis.game.packs.get(li.dataset.pack); await p?.configure({locked: !p.locked}); return this.render(); }}
+      ];
+      hooks()?.callAll("getCompendiumContextOptions", this, menu);
+      hooks()?.callAll("getCompendiumDirectoryEntryContext", this, menu);
+      return dedupe(menu);
+    });
   }
 
   async createPack() {
@@ -523,12 +551,14 @@ export class CompendiumApp extends ApplicationV2 {
       ev.dataTransfer.setData("text/plain", JSON.stringify({type: this.collection.documentName, uuid: li.dataset.uuid, pack: this.collection.collection, id: li.dataset.documentId}));
     });
     const get = li => this.collection;
-    const menuOptions = [
-      {name: "Import", icon: '<i class="fa-solid fa-download"></i>', condition: () => isGM() && !!globalThis.game?.collections?.get(this.collection?.documentName),
-        callback: li => globalThis.game.collections.get(get(li).documentName).importFromCompendium(get(li), li.dataset.documentId)}
-    ];
-    hooks()?.callAll(`get${this.collection?.documentName}ContextOptions`, this, menuOptions);
-    this._menu = new ContextMenu(el, "[data-document-id]", dedupe(menuOptions));
+    this._menu = new ContextMenu(el, "[data-document-id]", () => {
+      const menuOptions = [
+        {name: "Import", icon: '<i class="fa-solid fa-download"></i>', condition: () => isGM() && !!globalThis.game?.collections?.get(this.collection?.documentName),
+          callback: li => globalThis.game.collections.get(get(li).documentName).importFromCompendium(get(li), li.dataset.documentId)}
+      ];
+      hooks()?.callAll(`get${this.collection?.documentName}ContextOptions`, this, menuOptions);
+      return dedupe(menuOptions);
+    });
   }
 }
 
@@ -666,7 +696,7 @@ export class Sidebar extends ApplicationV2 {
   }
 
   /** Bring a tab forward: its application draws if it has not yet, and changeSidebarTab fires. */
-  async changeTab(tab, group = "primary", {force = false} = {}) {
+  async changeTab(tab, group = "primary", {force = false, _initial = false} = {}) {
     if ( !SIDEBAR_TABS.some(t => t.id === tab) ) return;
     const changed = this.tabGroups.primary !== tab;
     this.tabGroups.primary = tab;
@@ -679,12 +709,14 @@ export class Sidebar extends ApplicationV2 {
     const app = globalThis.ui?.[tab];
     if ( app && (!app.rendered || force) ) await app.render({force: true});
     for ( const sec of document.querySelectorAll("#sidebar-content > [data-tab]") ) sec.classList.toggle("active", sec.dataset.tab === tab);
-    if ( changed || force ) hooks()?.callAll("changeSidebarTab", app ?? this);
+    // The first drawing at start is not a change the person made
+    if ( (changed || force) && !_initial ) hooks()?.callAll("changeSidebarTab", app ?? this);
     return app;
   }
 
-  /** The sidebar stays on the page. */
+  /** The sidebar stays on the page, under the windows. */
   async close(options = {}) { return this; }
+  bringToFront() {}
 
   expand() { this._setExpanded(true); }
   collapse() { this._setExpanded(false); }
@@ -729,7 +761,7 @@ export function installSidebar({chatPanel}) {
     sidebar, apps,
     async render() {
       await sidebar.render({force: true});
-      await sidebar.changeTab(sidebar.activeTab ?? "chat", "primary", {force: true});
+      await sidebar.changeTab(sidebar.activeTab ?? "chat", "primary", {force: true, _initial: true});
     }
   };
 }

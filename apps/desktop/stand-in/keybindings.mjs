@@ -128,9 +128,10 @@ export class ClientKeybindings {
   /** Listen to the page's keys (in the browser only). */
   bind(target = globalThis.window) {
     if ( this._bound || !target?.addEventListener ) return this;
+    // Caught on the way down (capture), so a key an action handles never reaches the map's own key listeners
     const on = ev => { if ( this._handle(ev) ) { ev.preventDefault(); ev.stopPropagation(); } };
-    target.addEventListener("keydown", on);
-    target.addEventListener("keyup", on);
+    target.addEventListener("keydown", on, {capture: true});
+    target.addEventListener("keyup", on, {capture: true});
     this._bound = true;
     return this;
   }

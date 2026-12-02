@@ -173,3 +173,51 @@ test("the parts built in this phase are no longer listed as stubs; ContextMenu, 
     assert.equal(typeof foundry.applications.sidebar.tabs[k], "function", k);
   }
 });
+
+/* Fixes from the independent review of P3 (each test names the finding) */
+
+test("review 1: a folder cannot be dropped into a folder inside it (isWithin sees the whole chain)", async () => {
+  const {isWithin} = await import("../sidebar.mjs");
+  const a = await Folder.create({name: "A", type: "Actor"});
+  const b = await Folder.create({name: "B", type: "Actor", folder: a.id});
+  const c = await Folder.create({name: "C", type: "Actor", folder: b.id});
+  assert.equal(isWithin(c.id, a.id), true);
+  assert.equal(isWithin(b.id, a.id), true);
+  assert.equal(isWithin(a.id, c.id), false);
+  assert.equal(isWithin(a.id, a.id), true, "a folder is within itself");
+});
+
+test("review 3: Manage Modules starts from the saved choice (world.json), not the running modules", async () => {
+  await ModuleManagement.saveActive(["wodx-chronicle"]);
+  const app = new ModuleManagement();
+  const html = await app._renderHTML();
+  assert.equal(app._chosen["wodx-voices"], false, "the module saved off shows off, though it still runs");
+  assert.equal(app._chosen["wodx-chronicle"], true);
+  assert.match(html, /data-module-id="wodx-voices"><label class="package-title"><input type="checkbox" name="wodx-voices">/);
+});
+
+test("review 12: ContextMenu.create fires get<Class><hookName> for each class from the base down, and every listener runs", async () => {
+  const {ContextMenu} = await import("../context-menu.mjs");
+  class BaseDir {}
+  class MyDir extends BaseDir {}
+  const seen = [];
+  Hooks.on("getBaseDirEntryContext", (app, items) => { seen.push("base"); items.push({name: "a"}); return false; });
+  Hooks.on("getMyDirEntryContext", (app, items) => { seen.push("mine"); items.push({name: "b"}); });
+  const items = [];
+  ContextMenu.create(new MyDir(), null, "li", items);
+  assert.deepEqual(seen, ["base", "mine"]);
+  assert.deepEqual(items.map(i => i.name), ["a", "b"]);
+});
+
+test("review 13: a new default sheet for a type is used by every document of it not showing a sheet now", async () => {
+  class SheetA extends ApplicationV2 { constructor(o) { super(o); this.document = o.document; } }
+  class SheetB extends ApplicationV2 { constructor(o) { super(o); this.document = o.document; } }
+  DocumentSheetConfig.registerSheet("Actor", "t2", SheetA, {types: ["Mortal"], makeDefault: true});
+  DocumentSheetConfig.registerSheet("Actor", "t2", SheetB, {types: ["Mortal"]});
+  const one = await Actor.create({name: "One", type: "Mortal"});
+  const two = await Actor.create({name: "Two", type: "Mortal"});
+  assert.ok(one.sheet instanceof SheetA && two.sheet instanceof SheetA);
+  await DocumentSheetConfig.updateDefaultSheets({Actor: {Mortal: "t2.SheetB"}});
+  assert.ok(one.sheet instanceof SheetB, "the first document's sheet is made again");
+  assert.ok(two.sheet instanceof SheetB, "and so is the second's");
+});

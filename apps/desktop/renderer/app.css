@@ -203,8 +203,9 @@ body.sidebar-collapsed #board, body.sidebar-collapsed #navigation { right: 2.6re
 .wodx-form .tour .status { font-size: .8rem; color: var(--muted); }
 .wodx-form .tour .status.completed { color: #8fc98f; }
 /* A tour step */
-.tour-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 9000; pointer-events: none; }
-.tour-highlight { position: relative; z-index: 9001; outline: 3px solid #ff9829; outline-offset: 2px; border-radius: 4px; }
+/* The lit element keeps its own place on the page (a window stays fixed): only an outline and a glow mark it */
+.tour-overlay { display: none; }
+.tour-highlight { outline: 3px solid #ff9829 !important; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(255,152,41,.35), 0 0 24px 6px rgba(255,152,41,.45) !important; }
 .wodx-tour { position: fixed; z-index: 9002; width: 20rem; background: #1d1814; color: var(--fg); border: 1px solid #ff9829; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.7); padding: .6rem .8rem; }
 .wodx-tour.centered { left: 50%; top: 30%; transform: translateX(-50%); }
 .wodx-tour header { display: flex; justify-content: space-between; align-items: center; }
