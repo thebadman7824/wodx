@@ -28,14 +28,6 @@ function watch(name, obj, depth = 0) {
   });
 }
 
-function toast(kind, text) {
-  const el = document.createElement("div");
-  el.className = `toast ${kind}`;
-  el.textContent = text;
-  $("toasts").append(el);
-  setTimeout(() => el.remove(), 6000);
-}
-
 const fetchJson = async url => {
   const res = await fetch(url);
   if ( !res.ok ) throw new Error(`${url}: ${res.status}`);
@@ -126,7 +118,6 @@ async function start() {
 
   const standIn = await installStandIn({store: raw, world, modules, systemTemplate, languages,
     system: {id: sys.id, title: sys.title, version: sys.version}});
-  standIn.onToast = toast;
 
   // Styles: the system's and the active modules'
   addStyles((sys.styles ?? []).map(s => `systems/worldofdarkness/${s}`));
@@ -154,9 +145,12 @@ async function start() {
   game.time.initializeCalendar();
   await Hooks.callAllAsync("i18nInit");
   if ( isNew ) {
-    // A new world starts in 1197: vampires are made for the Dark Ages, and the system's welcome pages are skipped
+    // A new world starts in 1197: vampires are made for the Dark Ages, and the system's welcome pages are skipped.
+    // It is made at the system's own version, so the system has nothing to bring up to date (its world update is
+    // for worlds made by older versions); the system's settings check still runs at every start.
     await game.settings.set("worldofdarkness", "eraVampire", "darkages");
     await game.settings.set("worldofdarkness", "readmessage01", true);
+    await game.settings.set("worldofdarkness", "worldVersion", sys.version.split("-wodx")[0]);
   }
   await Hooks.callAllAsync("setup");
   standIn.prepareDocuments();

@@ -9,13 +9,15 @@
     "start": "electron .",
     "test:stand-in": "node --test \"stand-in/test/*.test.mjs\"",
     "test:trial": "node test/trial.spec.mjs",
-    "test:phase2": "node test/phase2.spec.mjs"
+    "test:phase2": "node test/phase2.spec.mjs",
+    "test:phase3": "node test/phase3.spec.mjs"
   },
   "devDependencies": {
     "electron": "44.10.0",
     "playwright": "1.63.0"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "7.3.1",
     "handlebars": "4.7.8",
     "jquery": "3.7.1"
   }

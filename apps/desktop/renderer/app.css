@@ -8,10 +8,13 @@ h1 { font-weight: normal; letter-spacing: .08em; margin: 0 0 .5rem; }
 .stamp { color: var(--muted); font-family: Consolas, monospace; margin: .25rem 0 0; }
 button { background: var(--accent); color: var(--fg); border: 0; padding: .6rem 1.1rem; font: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
-#toasts { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem; max-width: 24rem; }
-.toast { background: #2a221c; border-left: 3px solid var(--muted); padding: .5rem .75rem; font-size: .9rem; }
-.toast.warn { border-color: #c08a2b; }
-.toast.error { border-color: #c0392b; }
+#notifications { position: fixed; top: .5rem; left: 50%; transform: translateX(-50%); z-index: 100000; list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: .4rem; width: min(36rem, calc(100vw - 2rem)); pointer-events: none; }
+#notifications .notification { pointer-events: auto; cursor: pointer; background: #2a221c; color: var(--fg); border-left: 4px solid var(--muted);
+  padding: .5rem .75rem; font-size: .9rem; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+#notifications .notification.warning { border-color: #c08a2b; }
+#notifications .notification.error { border-color: #c0392b; }
+#notifications .notification.success { border-color: #4f8a3c; }
 .cast { margin-top: 2rem; }
 .cast h2 { font-weight: normal; font-size: 1.2rem; margin: 0 0 .5rem; }
 #actors { list-style: none; padding: 0; margin: 0 0 1rem; }
@@ -25,6 +28,10 @@ button:disabled { opacity: .5; cursor: default; }
 .wodx-window > .window-header .window-title { flex: 1; font-size: 1rem; font-weight: normal; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wodx-window > .window-header [data-action=close], .wodx-window > .window-header .close { background: none; color: var(--fg); padding: 0 .3rem; cursor: pointer; text-decoration: none; }
 .wodx-window > .window-content { flex: 1; overflow: auto; padding: .5rem; font: 14px/1.4 Georgia, serif; }
+.wodx-window.minimized { height: auto !important; min-width: 0; }
+.wodx-window.minimized > :not(.window-header) { display: none !important; }
+.wodx-window > .window-resize-handle { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; z-index: 1;
+  background: linear-gradient(135deg, transparent 50%, rgba(166,154,136,.7) 50%, rgba(166,154,136,.7) 60%, transparent 60%, transparent 75%, rgba(166,154,136,.7) 75%, rgba(166,154,136,.7) 85%, transparent 85%); }
 .wodx-window .dialog-buttons, .wodx-window .form-footer { display: flex; gap: .5rem; margin-top: .75rem; }
 .wodx-window .dialog-buttons button, .wodx-window .form-footer button { flex: 1; }
 .wodx-window .tab:not(.active) { display: none; }
@@ -35,6 +42,20 @@ button:disabled { opacity: .5; cursor: default; }
 #chat h2 { font-weight: normal; font-size: 1rem; margin: 0; padding: .5rem .75rem; border-bottom: 1px solid #3a2f27; }
 #chat-log { list-style: none; margin: 0; padding: .5rem; overflow-y: auto; flex: 1; }
 #chat-log .chat-message { background: #f3eee4; color: #1b1b1b; margin-bottom: .5rem; padding: .4rem .5rem; font-size: .9rem; }
-#chat-log .message-header { display: flex; justify-content: space-between; color: #5b4c3f; }
-#chat-log .message-sender { margin: 0; font-size: .9rem; }
+#chat-log .message-header { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; color: #5b4c3f; }
+#chat-log .message-avatar { width: 28px; height: 28px; object-fit: cover; border: 1px solid #a69a88; }
+#chat-log .message-sender { margin: 0; font-size: .9rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#chat-log .message-metadata { display: flex; gap: .4rem; align-items: center; font-size: .8rem; }
+#chat-log .message-delete { color: inherit; cursor: pointer; }
+#chat-log .whisper-to, #chat-log .flavor-text { flex-basis: 100%; font-size: .8rem; font-style: italic; }
+#chat-log .chat-message.whisper { border-left: 3px solid #7a5ea8; }
+#chat-log .chat-message.blind { border-left-color: #a83a3a; }
+#chat-form { display: flex; flex-direction: column; gap: .3rem; padding: .5rem; border-top: 1px solid #3a2f27; }
+#chat-form .chat-speaker { display: flex; gap: .4rem; align-items: center; font-size: .85rem; color: var(--fg); }
+#chat-form select { flex: 1; min-width: 0; }
+#chat-form textarea { resize: vertical; font: 14px/1.4 Georgia, serif; background: #f3eee4; color: #1b1b1b; border: 1px solid #4a3b2f; padding: .3rem; }
 main { margin-right: 19rem; }
+
+/* Two icons the WoDX code names are not in Font Awesome Free: the nearest free icons stand in */
+.fa-dice-d10 { --fa: "\f6cf"; } /* dice-d20 */
+.fa-memo { --fa: "\f15c"; }     /* file-lines */

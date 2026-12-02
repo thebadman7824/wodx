@@ -8,6 +8,7 @@
  *   /app/... and /                -> apps/desktop/renderer/...
  *   /icons/...                    -> apps/desktop/renderer/icons/... (own drawings; a placeholder for the rest)
  *   /vendor/handlebars.js, /vendor/jquery.js -> the npm packages' browser builds
+ *   /vendor/fontawesome/...       -> the Font Awesome Free package (icons CC BY 4.0, fonts SIL OFL 1.1, code MIT)
  * The world is a folder of JSON files (WODX_WORLD_DIR, or "world" in the app's user-data folder).
  */
 const {app, BrowserWindow, protocol, session, ipcMain} = require("electron");
@@ -26,6 +27,7 @@ const VENDOR = {
   "handlebars.js": require.resolve("handlebars/dist/handlebars.min.js"),
   "jquery.js": require.resolve("jquery/dist/jquery.min.js")
 };
+const FONTAWESOME = path.dirname(require.resolve("@fortawesome/fontawesome-free/package.json"));
 const PLACEHOLDER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#2a221c"/><circle cx="32" cy="32" r="14" fill="none" stroke="#a69a88" stroke-width="4"/></svg>';
 const SCHEME = "wodx";
 const ORIGIN = `${SCHEME}://app`;
@@ -49,6 +51,7 @@ function resolvePath(urlPath) {
   if ( (m = p.match(/^\/modules\/(.+)$/)) ) return pick(ROOTS.modules, m[1]);
   if ( (m = p.match(/^\/stand-in\/(.+)$/)) ) return pick(ROOTS.standIn, m[1]);
   if ( (m = p.match(/^\/app\/(.+)$/)) ) return pick(ROOTS.renderer, m[1]);
+  if ( (m = p.match(/^\/vendor\/fontawesome\/((?:css|webfonts)\/.+)$/)) ) return pick(FONTAWESOME, m[1]);
   if ( (m = p.match(/^\/vendor\/(.+)$/)) ) return VENDOR[m[1]] ?? null;
   if ( (m = p.match(/^\/icons\/(.+)$/)) ) return pick(path.join(ROOTS.renderer, "icons"), m[1]);
   if ( p === "/" || p === "/index.html" ) return path.join(ROOTS.renderer, "index.html");

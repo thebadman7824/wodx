@@ -40,6 +40,73 @@ function makeDraggable(app, handle) {
   });
 }
 
+const MIN_SIZE = {width: 200, height: 120};
+
+/** Keep a window inside the page: never larger than the page, and moved back in when any edge would leave it. */
+export function keepOnScreen(p, el = null) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  if ( typeof p.width === "number" ) p.width = Math.min(Math.max(p.width, MIN_SIZE.width), vw);
+  if ( typeof p.height === "number" ) p.height = Math.min(Math.max(p.height, MIN_SIZE.height), vh);
+  const r = el?.getBoundingClientRect?.();
+  const w = typeof p.width === "number" ? p.width : (r?.width ?? 0);
+  const h = typeof p.height === "number" ? p.height : (r?.height ?? 0);
+  if ( typeof p.left === "number" ) p.left = Math.round(Math.min(Math.max(p.left, 0), Math.max(0, vw - w)));
+  if ( typeof p.top === "number" ) p.top = Math.round(Math.min(Math.max(p.top, 0), Math.max(0, vh - h)));
+  return p;
+}
+
+/** A corner handle that resizes the window by dragging. */
+function makeResizable(app, el) {
+  const handle = document.createElement("div");
+  handle.className = "window-resize-handle";
+  handle.setAttribute("aria-hidden", "true");
+  handle.addEventListener("pointerdown", ev => {
+    if ( ev.button !== 0 ) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const r = el.getBoundingClientRect();
+    const start = {x: ev.clientX, y: ev.clientY, width: r.width, height: r.height};
+    const move = e => app.setPosition({width: Math.round(start.width + e.clientX - start.x), height: Math.round(start.height + e.clientY - start.y)});
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+  el.append(handle);
+}
+
+/** Double-clicking a title bar folds the window to its title bar and back, as in Foundry. */
+function makeMinimizable(app, header) {
+  header.addEventListener("dblclick", ev => {
+    if ( ev.target.closest("button, a, [data-action]") ) return;
+    return app.minimized ? app.maximize() : app.minimize();
+  });
+}
+
+/** Fold a window to its title bar, or open it again. */
+async function fold(app, el, minimize) {
+  if ( !el || app._minimized === minimize ) return;
+  app._minimized = minimize;
+  el.classList.toggle("minimized", minimize);
+  if ( minimize ) {
+    app._unfolded = {width: app.position.width, height: app.position.height};
+    el.style.height = "";
+    el.style.width = `${Math.min(el.getBoundingClientRect().width, 300)}px`;
+  } else {
+    el.style.width = "";
+    app.setPosition(app._unfolded ?? {});
+  }
+}
+
+/* Windows stay reachable when the app window shrinks */
+let watchingScreen = false;
+function watchScreen() {
+  if ( watchingScreen || typeof window === "undefined" ) return;
+  watchingScreen = true;
+  window.addEventListener("resize", () => {
+    for ( const app of [...instances.values(), ...Object.values(v1Windows)] ) if ( app.rendered && !app.minimized ) app.setPosition({});
+  });
+}
+
 /** Turn an HTML string into one element (the first element when there are several roots). */
 function htmlToElement(html) {
   const t = document.createElement("template");
@@ -337,6 +404,9 @@ export class ApplicationV2 {
     content.className = ["window-content", ...(this.options.window?.contentClasses ?? [])].join(" ");
     el.append(header, content);
     makeDraggable(this, header);
+    if ( this.options.window?.minimizable ) makeMinimizable(this, header);
+    if ( this.options.window?.resizable ) { el.classList.add("resizable"); makeResizable(this, el); }
+    watchScreen();
     return el;
   }
 
@@ -417,8 +487,10 @@ export class ApplicationV2 {
     const p = this.position;
     if ( p.left === null || p.left === undefined ) p.left = Math.max(20, Math.round((window.innerWidth - (Number(p.width) || 480)) / 2));
     if ( p.top === null || p.top === undefined ) p.top = Math.max(20, Math.round((window.innerHeight - (Number(p.height) || 400)) / 3));
+    keepOnScreen(p, el);
     el.style.left = `${p.left}px`;
     el.style.top = `${p.top}px`;
+    if ( this._minimized ) return this.position;
     el.style.width = typeof p.width === "number" ? `${p.width}px` : "";
     el.style.height = typeof p.height === "number" ? `${p.height}px` : "";
     return this.position;
@@ -429,8 +501,8 @@ export class ApplicationV2 {
     this.position.zIndex = nextZ();
     this._element.style.zIndex = String(this.position.zIndex);
   }
-  async minimize() { this._minimized = true; this._content?.style.setProperty("display", "none"); }
-  async maximize() { this._minimized = false; this._content?.style.removeProperty("display"); }
+  async minimize() { if ( this.options.window?.minimizable !== false ) return fold(this, this._element, true); }
+  async maximize() { return fold(this, this._element, false); }
   toggleControls() {}
   changeTab(tab, group, {force = false} = {}) {
     this.tabGroups[group] = tab;
@@ -760,6 +832,9 @@ export class Application {
     content.className = "window-content";
     el.append(header, content);
     makeDraggable(this, header);
+    if ( this.options.minimizable ) makeMinimizable(this, header);
+    if ( this.options.resizable ) { el.classList.add("resizable"); makeResizable(this, el); }
+    watchScreen();
     el.addEventListener("pointerdown", () => this.bringToTop(), {capture: true});
     return el;
   }
@@ -805,8 +880,10 @@ export class Application {
     if ( !el || !this.popOut ) return p;
     if ( p.left === null || p.left === undefined ) p.left = Math.max(20, Math.round((window.innerWidth - (Number(p.width) || 480)) / 2));
     if ( p.top === null || p.top === undefined ) p.top = Math.max(20, Math.round((window.innerHeight - (Number(p.height) || 400)) / 3));
+    keepOnScreen(p, el);
     el.style.left = `${p.left}px`;
     el.style.top = `${p.top}px`;
+    if ( this._minimized ) return p;
     if ( typeof p.width === "number" ) el.style.width = `${p.width}px`;
     if ( typeof p.height === "number" ) el.style.height = `${p.height}px`;
     return p;
@@ -818,8 +895,9 @@ export class Application {
     this._element.style.zIndex = String(this.position.zIndex);
   }
   bringToFront() { return this.bringToTop(); }
-  async minimize() {}
-  async maximize() {}
+  get minimized() { return !!this._minimized; }
+  async minimize() { if ( this.popOut && this.options.minimizable ) return fold(this, this._element, true); }
+  async maximize() { return fold(this, this._element, false); }
 }
 
 export class FormApplication extends Application {
@@ -916,10 +994,25 @@ export class DocumentSheet extends FormApplication {
 
 export class ActorSheet extends DocumentSheet {
   get actor() { return this.object; }
+  /** As Foundry's v1 actor sheet: the actor itself, and its items and effects as plain data. */
+  getData(options = {}) {
+    const data = super.getData(options);
+    data.actor = this.actor;
+    data.items = data.data.items ?? this.actor.items.map(i => i.toObject(false));
+    data.effects = data.data.effects ?? this.actor.effects.map(e => e.toObject(false));
+    return data;
+  }
 }
 
 export class ItemSheet extends DocumentSheet {
   get item() { return this.object; }
+  get actor() { return this.item.actor; }
+  /** As Foundry's v1 item sheet: the item itself under "item". */
+  getData(options = {}) {
+    const data = super.getData(options);
+    data.item = this.item;
+    return data;
+  }
 }
 
 export class Dialog extends Application {

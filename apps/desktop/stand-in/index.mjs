@@ -16,6 +16,7 @@ import * as apps from "./apps.mjs";
 import {makeI18n} from "./i18n.mjs";
 import {renderTemplate, loadTemplates, getTemplate, registerFoundryHelpers} from "./templates.mjs";
 import {installChat} from "./chat.mjs";
+import {makeNotifications} from "./notifications.mjs";
 
 const {deepClone} = utils;
 
@@ -187,23 +188,16 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     Roll: dice.Roll, Die: dice.Die, renderTemplate, loadTemplates, getTemplate, FormDataExtended: apps.FormDataExtended});
   if ( g.Handlebars ) registerFoundryHelpers();
 
-  /* Notifications: to the console and to the page's toast */
+  /* Notifications: to the console, the page and any listener (onToast) */
   const standIn = {
     stubs: stubs.names,
     flush,
     onToast: null,
     store
   };
-  const notify = (kind, text, opts) => {
-    const msg = String(text);
-    (kind === "error" ? console.error : kind === "warn" ? console.warn : console.info)(`WoDX notification (${kind}): ${msg}`);
-    try { standIn.onToast?.(kind, msg, opts); } catch {}
-    return {id: Date.now(), message: msg};
-  };
   g.ui = {
     windows: apps.v1Windows,
-    notifications: {info: (t, o) => notify("info", t, o), warn: (t, o) => notify("warn", t, o), error: (t, o) => notify("error", t, o),
-      success: (t, o) => notify("info", t, o), notify: (t, kind = "info", o) => notify(kind, t, o), remove() {}, clear() {}},
+    notifications: makeNotifications({i18n: () => g.game?.i18n ?? null, listener: () => standIn.onToast}),
     ...stubs.ui
   };
   g.canvas = stubs.canvas;
