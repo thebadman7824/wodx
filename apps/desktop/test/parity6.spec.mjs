@@ -325,7 +325,8 @@ if ( !SOURCE ) {
   const saved = await page.evaluate(async () => {
     const sid = canvas.scene.id;
     await canvas.draw(game.scenes.getName("Tower"));
-    await new Promise(r => setTimeout(r, 400));
+    // The picture is written out in the background as the scene closes; with software drawing that takes over a second
+    for ( let i = 0; i < 150 && !game.wodxStandIn.fog.get(sid, game.user.id); i++ ) await new Promise(r => setTimeout(r, 100));
     await game.wodxStandIn.flush();
     return {length: game.wodxStandIn.fog.get(sid, game.user.id)?.length ?? 0, scene: sid};
   });
