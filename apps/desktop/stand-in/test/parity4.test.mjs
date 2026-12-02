@@ -273,3 +273,171 @@ test("a combatant's turn reaches the regions its token is in (tokenTurnStart, to
   assert.ok(globalThis.__p4turns.includes("tokenTurnStart Bo"));
   assert.ok(tokens.length === 2);
 });
+
+/* Fixes from the independent review of P4 (each test names the finding) */
+
+test("review 1: whose turn it is stays put when combatants are added, re-ordered or taken out", async () => {
+  const {combat, scene} = await encounter(["Ana", "Bo", "Cy"]);
+  await combat.updateEmbeddedDocuments("Combatant", combat.combatants.contents.map((c, i) => ({_id: c.id, initiative: [9, 5, 1][i]})));
+  await combat.startCombat();
+  await combat.nextTurn();
+  assert.equal(combat.combatant.name, "Bo");
+  const d = await Actor.create({name: "Dee", type: "Mortal"});
+  const [t] = await scene.createEmbeddedDocuments("Token", [{name: "Dee", actorId: d.id, actorLink: true}]);
+  await combat.createEmbeddedDocuments("Combatant", [{tokenId: t.id, sceneId: scene.id, actorId: d.id, initiative: 20}]);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(combat.combatant.name, "Bo", "a faster newcomer does not take the turn");
+  await combat.setInitiative(combat.combatants.find(c => c.name === "Cy").id, 30);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(combat.combatant.name, "Bo", "a new initiative re-orders without moving the turn");
+  // The current combatant leaves: the next in order takes the turn; the last one leaving keeps the index in range
+  const order = combat.turns.map(c => c.name);
+  await combat.combatant.delete();
+  await new Promise(r => setTimeout(r, 20));
+  // (Bo was last in the new order, so the turn stays at the end: the one before)
+  assert.equal(combat.combatant?.name, order[order.indexOf("Bo") + 1] ?? order[order.indexOf("Bo") - 1]);
+  await combat.update({turn: combat.turns.length - 1});
+  await combat.combatant.delete();
+  await new Promise(r => setTimeout(r, 20));
+  assert.ok(combat.combatant, "the turn stays on someone");
+});
+
+test("review 6 and 7: combatTurnChange fires for any turn change (a plain update too), before updateCombat", async () => {
+  const {combat} = await encounter(["Ana", "Bo"]);
+  await combat.startCombat();
+  const order = [];
+  Hooks.on("combatTurnChange", () => order.push("turnChange"));
+  Hooks.on("updateCombat", () => order.push("updateCombat"));
+  await combat.update({turn: 1});
+  assert.deepEqual(order, ["turnChange", "updateCombat"]);
+});
+
+test("review 8: going back sends no region turn events; with one combatant a new round ends its turn first", async () => {
+  const {scene, combat} = await encounter(["Ana"]);
+  const [region] = await scene.createEmbeddedDocuments("Region", [{name: "Hall", shapes: [{type: "rectangle", x: 0, y: 0, width: 4000, height: 4000}]}]);
+  await region.createEmbeddedDocuments("RegionBehavior", [{type: "executeScript", system: {events: ["tokenTurnStart", "tokenTurnEnd", "tokenRoundStart", "tokenRoundEnd"], source: "(globalThis.__p4b ??= []).push(event.name);"}}]);
+  await combat.startCombat();
+  await combat.nextTurn();
+  await new Promise(r => setTimeout(r, 50));
+  globalThis.__p4b = [];
+  await combat.previousTurn();
+  await new Promise(r => setTimeout(r, 50));
+  assert.deepEqual(globalThis.__p4b, [], "no events stepping back");
+  await combat.nextRound();
+  await new Promise(r => setTimeout(r, 50));
+  assert.ok(globalThis.__p4b.includes("tokenTurnEnd") && globalThis.__p4b.includes("tokenTurnStart"), JSON.stringify(globalThis.__p4b));
+});
+
+test("review 9: a hidden combatant's initiative card is for the Storyteller; messageOptions.rollMode is used", async () => {
+  const {combat} = await encounter(["Ana", "Bo"]);
+  const [a, b] = combat.combatants.contents;
+  await a.update({hidden: true});
+  await combat.rollInitiative([a.id]);
+  assert.ok((game.messages.contents.at(-1)._source.whisper ?? []).length > 0, "hidden: whispered");
+  await combat.rollInitiative([b.id], {messageOptions: {rollMode: "gmroll"}});
+  assert.ok((game.messages.contents.at(-1)._source.whisper ?? []).length > 0, "gmroll asked: whispered");
+});
+
+test("review 10: previous round goes to the last turn of the round before; next turn before the start is the next round", async () => {
+  const {combat} = await encounter(["Ana", "Bo", "Cy"]);
+  const seen = [];
+  Hooks.on("combatStart", () => seen.push("start"));
+  Hooks.on("combatRound", () => seen.push("round"));
+  await combat.nextTurn();
+  assert.deepEqual([combat.round, combat.turn], [1, 0]);
+  assert.deepEqual(seen, ["round"]);
+  await combat.nextRound();
+  await combat.previousRound();
+  assert.deepEqual([combat.round, combat.turn], [1, 2]);
+});
+
+test("review 11: a token joins the encounter on its own scene, not the active one elsewhere", async () => {
+  const a = await encounter(["Ana"]);
+  const other = await Scene.create({name: "Elsewhere"});
+  const actor = await Actor.create({name: "Eve", type: "Mortal"});
+  const [t] = await other.createEmbeddedDocuments("Token", [{name: "Eve", actorId: actor.id, actorLink: true}]);
+  await t.toggleCombatant();
+  const mine = game.combats.find(c => c._source.scene === other.id);
+  assert.ok(mine && mine !== a.combat, "a new encounter on its scene");
+  assert.equal(a.combat.combatants.size, 1, "the other scene's encounter is untouched");
+});
+
+test("review 2 and 3: without replacement a draw finds what is left; when nothing is left it draws nothing (no reset)", async () => {
+  const results = Array.from({length: 100}, (_, i) => ({text: `r${i + 1}`, range: [i + 1, i + 1], drawn: i < 99}));
+  const t = await RollTable.create({name: "Big", formula: "1d100", replacement: false, results});
+  CONFIG.Dice.randomUniform = Math.random;
+  const one = await t.draw({displayChat: false});
+  assert.equal(one.results[0]?.text, "r100", "the one result left is found");
+  const none = await t.draw({displayChat: false});
+  assert.deepEqual(none.results, [], "nothing left: nothing drawn");
+  assert.equal(t.results.filter(r => r.drawn).length, 100, "and the table is not reset");
+  const gaps = await RollTable.create({name: "Gaps", formula: "1d10", results: [{text: "only", range: [1, 1]}]});
+  assert.equal((await gaps.draw({displayChat: false})).results[0]?.text, "only", "a table with gaps rolls until it lands");
+});
+
+test("review 3 and 16: drawMany takes each result once (without replacement), fires the draw hooks once, one card", async () => {
+  const t = await RollTable.create({name: "Three", formula: "1d3", replacement: false, results: [{text: "a", range: [1, 1]}, {text: "b", range: [2, 2]}, {text: "c", range: [3, 3]}]});
+  let pre = 0, post = 0;
+  Hooks.on("preDrawRollTable", () => { pre++; });
+  Hooks.on("drawRollTable", () => { post++; });
+  const before = game.messages.size;
+  const got = await t.drawMany(5);
+  assert.deepEqual(got.results.map(r => r.text).sort(), ["a", "b", "c"]);
+  assert.deepEqual([pre, post], [1, 1]);
+  assert.equal(game.messages.size, before + 1);
+  const empty = await RollTable.create({name: "Empty", formula: "1d6"});
+  await empty.normalize();
+  assert.equal(empty.formula, "1d6", "an empty table keeps its formula");
+});
+
+test("review 4: a nested draw sets aside the outer result that named the subtable and the inner result drawn", async () => {
+  const inner = await RollTable.create({name: "Inner", formula: "1d2", replacement: false, results: [{text: "i1", range: [1, 1]}, {text: "i2", range: [2, 2]}]});
+  const outer = await RollTable.create({name: "Outer", formula: "1d1", replacement: false, results: [{type: "document", documentUuid: inner.uuid, name: "Inner", range: [1, 1]}]});
+  const got = await outer.draw({displayChat: false});
+  assert.ok(["i1", "i2"].includes(got.results[0].text));
+  assert.equal(outer.results.contents[0].drawn, true, "the pointer is set aside");
+  assert.equal(inner.results.find(r => r.text === got.results[0].text).drawn, true, "the inner result is set aside");
+});
+
+test("review 5 and 17: once runs once for events fired together; a failing script says so and is still spent", async () => {
+  const scene = await Scene.create({name: "Once"});
+  const [region] = await scene.createEmbeddedDocuments("Region", [{name: "A", shapes: [{type: "rectangle", x: 0, y: 0, width: 100, height: 100}]}]);
+  const [b] = await region.createEmbeddedDocuments("RegionBehavior", [{type: "executeScript", system: {events: ["tokenMoveIn", "tokenAnimateIn"], once: true, source: "globalThis.__p4once = (globalThis.__p4once ?? 0) + 1;"}}]);
+  globalThis.__p4once = 0;
+  await Promise.all([dispatch(region, REGION_EVENTS.TOKEN_MOVE_IN, {}), dispatch(region, REGION_EVENTS.TOKEN_ANIMATE_IN, {})]);
+  assert.equal(globalThis.__p4once, 1);
+  assert.equal(b._source.disabled, true);
+  const said = [];
+  const was = ui.notifications.error;
+  ui.notifications.error = m => { said.push(m); };
+  try {
+    const [bad] = await region.createEmbeddedDocuments("RegionBehavior", [{type: "executeScript", system: {events: ["tokenEnter"], once: true, source: "throw new Error('broken');"}}]);
+    await dispatch(region, REGION_EVENTS.TOKEN_ENTER, {}, {only: bad});
+    assert.ok(said.some(m => /broken/.test(m)), "the failure is told");
+    assert.equal(bad._source.disabled, true, "and once still applies");
+  } finally { ui.notifications.error = was; }
+});
+
+test("review 14 and 15: a field read through a getter can still be set (until rebuilt); an old scene's img is kept", async () => {
+  const {combat} = await encounter(["Ana"]);
+  const c = combat.combatants.contents[0];
+  c.initiative = 7;
+  assert.equal(c.initiative, 7);
+  await c.update({initiative: 4});
+  assert.equal(c.initiative, 4, "the stored value again after an update");
+  const s = await Scene.create({name: "Old", img: "maps/old.webp"});
+  assert.equal(s.img, "maps/old.webp");
+});
+
+test("review 17: who may run a macro (players need limited permission; scripts need a trusted player); a reserved scope key", async () => {
+  const m = await Macro.create({name: "S", type: "script", command: "return scope.class;", ownership: {default: 1}});
+  const chat = await Macro.create({name: "C", type: "chat", command: "hi", ownership: {default: 0}});
+  assert.equal(await m.execute({class: "x"}), "x", "a key that is a reserved word is read through scope");
+  game.user._source.role = 1;
+  try {
+    assert.equal(m.canExecute, false, "a plain player may not run a script macro");
+    assert.equal(chat.canExecute, false, "nor a chat macro without permission");
+    game.user._source.role = 2;
+    assert.equal(m.canExecute, true, "a trusted player with limited permission may");
+  } finally { game.user._source.role = 4; }
+});

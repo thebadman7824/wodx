@@ -53,7 +53,8 @@ Object.defineProperties(Scene.prototype, {
   /** The map's measures in pixels: the scene with its padding round it, and the grid's distance. */
   dimensions: {configurable: true, get() { return sceneDimensions(this._source); }},
   /** Foundry's v1 accessors for the scene's flattened grid fields. */
-  img: {configurable: true, get() { return mapPicture(this._source); }}
+  // The map picture (on the scene's level in Foundry 14), else an older scene's own img field
+  img: {configurable: true, get() { return mapPicture(this._source) ?? this._source.img ?? null; }}
 });
 
 /**

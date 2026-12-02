@@ -28,13 +28,32 @@ export function adjustedDarkness(level, {mode = DARKNESS_MODES.OVERRIDE, modifie
   return m;
 }
 
+/** Behaviours with once that have started running (they are switched off as soon as the update is made). */
+const spent = new WeakSet();
+
 /** A behaviour that runs on the events chosen in it (its events field), and switches itself off after once. */
 class EventsBehaviorType extends RegionBehaviorType {
   get chosenEvents() { return new Set(this.events ?? []); }
   async _handleRegionEvent(event) {
     if ( !this.chosenEvents.has(event.name) ) return;
-    const ran = await this._run(event);
-    if ( ran !== false && this.once && event.behavior && globalThis.game?.user?.isGM ) await event.behavior.update({disabled: true});
+    const b = event.behavior;
+    // Once: spent the moment it starts, so events fired together for one move (enter, move in, animate in) run it once
+    if ( this.once && b ) {
+      if ( b._source.disabled || spent.has(b) ) return;
+      spent.add(b);
+    }
+    let ran = false;
+    try { ran = await this._run(event); }
+    catch (err) {
+      ran = true;
+      globalThis.ui?.notifications?.error(`The region behaviour "${b?.name || b?._source?.type}" in ${event.region?.name ?? "a region"} failed: ${err.message}`);
+      console.error("WoDX stand-in | region behaviour failed", err);
+    }
+    if ( this.once && b ) {
+      if ( ran === false ) { spent.delete(b); return; }
+      if ( globalThis.game?.user?.isGM ) await b.update({disabled: true});
+      spent.delete(b);
+    }
   }
   async _run(event) {}
 }
@@ -98,7 +117,11 @@ export function makeMoreCoreBehaviors() {
     async _run(event) {
       const macro = this.uuid ? await globalThis.fromUuid(this.uuid) : null;
       if ( macro?.documentName !== "Macro" ) return false;
-      await macro.execute({event, region: event.region, behavior: event.behavior, speaker: globalThis.ChatMessage.getSpeaker?.({}), token: event.data?.token?.object ?? null});
+      // The macro runs for the token that set it off: its speaker, its actor, its token (drawn or not) and the scene
+      const tokenDoc = event.data?.token ?? null;
+      const speaker = globalThis.ChatMessage.getSpeaker?.({token: tokenDoc, actor: tokenDoc?.actor, alias: tokenDoc?.name}) ?? {};
+      await macro.execute({event, region: event.region, behavior: event.behavior, scene: this.scene, speaker,
+        token: tokenDoc?.object ?? null, actor: tokenDoc?.actor ?? null});
       return true;
     }
   }

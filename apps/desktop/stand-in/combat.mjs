@@ -7,6 +7,7 @@
  * Written for WoDX from Foundry's documented API; no Foundry source, styles or art were used.
  */
 import {Combat, Combatant} from "./records.mjs";
+import {assignableFields} from "./records.mjs";
 import {escapeHTML} from "./utils.mjs";
 
 const hooks = () => globalThis.Hooks;
@@ -23,19 +24,11 @@ export function sortCombatants(a, b) {
 
 Object.defineProperties(Combatant.prototype, {
   combat: {configurable: true, get() { return this.parent ?? null; }},
-  sceneId: {configurable: true, get() { return this._source.sceneId ?? this.parent?._source.scene ?? null; }},
-  tokenId: {configurable: true, get() { return this._source.tokenId ?? null; }},
-  actorId: {configurable: true, get() { return this._source.actorId ?? null; }},
-  initiative: {configurable: true, get() { const v = this._source.initiative; return v === null || v === undefined || v === "" ? null : Number(v); }},
-  defeated: {configurable: true, get() { return !!this._source.defeated; }},
-  hidden: {configurable: true, get() { return !!this._source.hidden; }},
   token: {configurable: true, get() {
     const scene = globalThis.game?.scenes?.get(this.sceneId);
     return scene?.tokens?.get(this.tokenId) ?? null;
   }},
   actor: {configurable: true, get() { return this.token?.actor ?? globalThis.game?.actors?.get(this.actorId) ?? null; }},
-  name: {configurable: true, get() { return this._source.name || this.token?.name || this.actor?.name || "Unknown"; }},
-  img: {configurable: true, get() { return this._source.img || this.token?._source?.texture?.src || this.actor?.img || null; }},
   isNPC: {configurable: true, get() { return !this.actor || !this.actor.hasPlayerOwner; }},
   isDefeated: {configurable: true, get() {
     const dead = globalThis.CONFIG?.specialStatusEffects?.DEFEATED ?? "dead";
@@ -62,12 +55,9 @@ Combatant.prototype.rollInitiative = async function(formula) {
 Object.defineProperties(Combat.prototype, {
   /** The combatants in turn order. */
   turns: {configurable: true, get() { return this.combatants.contents.slice().sort(sortCombatants); }},
-  round: {configurable: true, get() { return Number(this._source.round ?? 0); }},
-  turn: {configurable: true, get() { const t = this._source.turn; return t === null || t === undefined ? null : Number(t); }},
   started: {configurable: true, get() { return this.round > 0; }},
   combatant: {configurable: true, get() { return this.turn === null ? null : this.turns[this.turn] ?? null; }},
   nextCombatant: {configurable: true, get() { return this.turns[(this.turn ?? -1) + 1] ?? null; }},
-  scene: {configurable: true, get() { return globalThis.game?.scenes?.get(this._source.scene) ?? null; }},
   isActive: {configurable: true, get() { return !!this._source.active; }},
   /** Where the encounter stands: {round, turn, combatantId, tokenId}. */
   current: {configurable: true, get() {
@@ -100,33 +90,75 @@ Combat.prototype.activate = async function() {
 };
 
 /**
- * Move to a turn and round: combatTurn or combatRound fires before the change (a listener may change updateData),
- * combatTurnChange after it, as Foundry does.
+ * Move to a turn and round: combatTurn or combatRound fires before the change (a listener may change updateData);
+ * combatTurnChange fires from the update itself (_onUpdate), for any change of turn or round.
  */
 async function moveTo(combat, round, turn, {direction = 1, kind = "turn"} = {}) {
-  const prior = combat.current;
   const updateData = {round, turn};
   const updateOptions = {direction, worldTime: {delta: 0}, turnEvents: true};
   hooks()?.callAll(kind === "round" ? "combatRound" : "combatTurn", combat, updateData, updateOptions);
   await combat.update(updateData, updateOptions);
-  hooks()?.callAll("combatTurnChange", combat, prior, combat.current);
   return combat;
+}
+
+/*
+ * The turn as it was before an update, so combatTurnChange can say where the encounter came from; and the current
+ * combatant kept by id, so adding, taking out or re-ordering combatants never moves whose turn it is.
+ */
+Combat.prototype._preUpdate = async function(changes, options, user) {
+  this._wodxPrior = this.current;
+};
+Combat.prototype._onUpdate = function(changes, options, userId) {
+  const prior = this._wodxPrior ?? null;
+  this._wodxPrior = null;
+  this._wodxCurrentId = this.combatant?.id ?? null;
+  if ( !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !prior ) return;
+  const now = this.current;
+  if ( prior.round === now.round && prior.turn === now.turn ) return;
+  // As Foundry does, from the update itself: before the updateCombat hook, for any change of turn or round
+  hooks()?.callAll("combatTurnChange", this, prior, now);
+};
+
+/** After the roster changes: the turn index that keeps the same combatant current (or the nearest one left). */
+export function keptTurn(combat, currentId, removedAt = null) {
+  const turns = combat.turns;
+  if ( !combat.started || !turns.length ) return turns.length ? combat.turn : null;
+  const at = currentId ? turns.findIndex(t => t.id === currentId) : -1;
+  if ( at >= 0 ) return at;
+  // The current combatant went: the one after it in the order takes the turn
+  const i = removedAt ?? combat.turn ?? 0;
+  return Math.min(Math.max(0, i), turns.length - 1);
+}
+
+/** Keep whose turn it is when combatants are made, taken out or get a new initiative (the Storyteller's client). */
+export function wireCombatTurns() {
+  const H = hooks();
+  if ( !H ) return;
+  const keep = async (combat, removedAt = null) => {
+    if ( !combat?.started || !globalThis.game?.user?.isGM ) return;
+    const want = keptTurn(combat, combat._wodxCurrentId ?? null, removedAt);
+    if ( want !== combat.turn ) await combat.update({turn: want}, {wodxKeepTurn: true});
+    else combat._wodxCurrentId = combat.combatant?.id ?? null;
+  };
+  H.on("preDeleteCombatant", c => { const cb = c.parent; if ( cb ) cb._wodxRemovedAt = cb.turns.findIndex(t => t.id === c.id); });
+  H.on("createCombatant", c => keep(c.parent));
+  H.on("deleteCombatant", c => { const cb = c.parent, at = cb?._wodxRemovedAt; if ( cb ) { cb._wodxRemovedAt = null; const cur = cb._wodxCurrentId; keep(cb, cur === c.id ? at : null); } });
+  H.on("updateCombatant", (c, changes) => { if ( "initiative" in (changes ?? {}) ) keep(c.parent); });
+  H.on("createCombat", c => { c._wodxCurrentId = c.combatant?.id ?? null; });
 }
 
 /** Start the encounter: round 1, the first turn (combatStart fires first). */
 Combat.prototype.startCombat = async function() {
   const updateData = {round: 1, turn: 0};
   hooks()?.callAll("combatStart", this, updateData);
-  const prior = this.current;
   await this.update(updateData);
-  hooks()?.callAll("combatTurnChange", this, prior, this.current);
   return this;
 };
 
-/** The next turn; past the last combatant, the next round. Defeated combatants are skipped when the setting asks. */
+/** The next turn; past the last combatant, the next round (before the start, as Foundry does: the next round). */
 Combat.prototype.nextTurn = async function() {
   const turns = this.turns;
-  if ( !this.started ) return this.startCombat();
+  if ( !this.started ) return this.nextRound();
   let next = (this.turn ?? -1) + 1;
   const skip = (() => { try { return !!globalThis.game.settings.get("core", "combatTrackerConfig")?.skipDefeated; } catch { return false; } })();
   if ( skip ) while ( next < turns.length && turns[next]?.isDefeated ) next++;
@@ -150,10 +182,11 @@ Combat.prototype.nextRound = async function() {
   return moveTo(this, this.round + 1, turn ?? 0, {direction: 1, kind: "round"});
 };
 
+/** Back a round: to the last turn of the round before (as Foundry does), or out of the encounter's start. */
 Combat.prototype.previousRound = async function() {
   if ( this.round <= 0 ) return this;
   const round = this.round - 1;
-  return moveTo(this, round, round === 0 ? null : 0, {direction: -1, kind: "round"});
+  return moveTo(this, round, round === 0 ? null : Math.max(0, this.turns.length - 1), {direction: -1, kind: "round"});
 };
 
 /** End the encounter: asked first (unless {confirm: false}), then deleted. */
@@ -177,9 +210,14 @@ Combat.prototype.rollInitiative = async function(ids, {formula = null, updateTur
     await roll.evaluate();
     updates.push({_id: c.id, initiative: roll.total});
     const CM = globalThis.ChatMessage;
-    messages.push({speaker: CM.getSpeaker?.({actor: c.actor, alias: c.name}) ?? {alias: c.name}, flavor: `${escapeHTML(c.name)} rolls for Initiative!`,
+    // The roll mode asked for (messageOptions.rollMode); a hidden combatant's roll is for the Storyteller only
+    const {rollMode: askedMode, ...extra} = messageOptions ?? {};
+    const data = {speaker: CM.getSpeaker?.({actor: c.actor, alias: c.name}) ?? {alias: c.name}, flavor: `${escapeHTML(c.name)} rolls for Initiative!`,
       rolls: [roll], content: `<div class="dice-roll"><div class="dice-formula">${escapeHTML(roll.formula)}</div><h4 class="dice-total">${roll.total}</h4></div>`,
-      sound: globalThis.CONFIG?.sounds?.dice, flags: {core: {initiativeRoll: true}}, ...messageOptions});
+      sound: globalThis.CONFIG?.sounds?.dice, flags: {core: {initiativeRoll: true}}, ...extra};
+    const mode = c.hidden ? "gmroll" : (askedMode ?? null);
+    if ( mode ) CM.applyMode?.(data, mode);
+    messages.push(data);
   }
   if ( !updates.length ) return this;
   await this.updateEmbeddedDocuments("Combatant", updates);
@@ -213,7 +251,9 @@ export function installTokenCombat(Token) {
     const want = active ?? !has;
     if ( want === has ) return this;
     if ( want ) {
-      let combat = globalThis.game.combat ?? globalThis.game.combats.find(c => c._source.scene === this.parent?.id);
+      // The encounter on this token's own scene (the active one there first), never another scene's
+      const here = globalThis.game.combats.filter(c => c._source.scene === this.parent?.id);
+      let combat = here.find(c => c._source.active) ?? here[0] ?? null;
       if ( !combat ) combat = await Combat.implementation.create({scene: this.parent?.id ?? null, active: true});
       await combat.createEmbeddedDocuments("Combatant", [{tokenId: this.id, sceneId: this.parent?.id, actorId: this._source.actorId, hidden: !!this._source.hidden}]);
     } else {
@@ -223,10 +263,30 @@ export function installTokenCombat(Token) {
     return this;
   };
   Token.createCombatants = async function(tokens, {combat} = {}) {
-    combat ??= globalThis.game.combat;
+    const sceneId = tokens[0]?.parent?.id ?? null;
+    combat ??= globalThis.game.combats.find(c => c._source.scene === sceneId && c._source.active) ?? globalThis.game.combats.find(c => c._source.scene === sceneId);
     if ( !combat ) combat = await Combat.implementation.create({scene: tokens[0]?.parent?.id ?? null, active: true});
     const fresh = tokens.filter(t => !combat.getCombatantByToken(t.id));
     await combat.createEmbeddedDocuments("Combatant", fresh.map(t => ({tokenId: t.id, sceneId: t.parent?.id, actorId: t._source.actorId, hidden: !!t._source.hidden})));
     return combat;
   };
 }
+
+// Fields stored under the same names: read through these getters, and still settable
+assignableFields(Combatant.prototype, {
+  sceneId() { return this._source.sceneId ?? this.parent?._source.scene ?? null; },
+  tokenId() { return this._source.tokenId ?? null; },
+  actorId() { return this._source.actorId ?? null; },
+  initiative() { const v = this._source.initiative; return v === null || v === undefined || v === "" ? null : Number(v); },
+  defeated() { return !!this._source.defeated; },
+  hidden() { return !!this._source.hidden; },
+  name() { return this._source.name || this.token?.name || this.actor?.name || "Unknown"; },
+  img() { return this._source.img || this.token?._source?.texture?.src || this.actor?.img || null; }
+});
+
+// Fields stored under the same names: read through these getters, and still settable
+assignableFields(Combat.prototype, {
+  round() { return Number(this._source.round ?? 0); },
+  turn() { const t = this._source.turn; return t === null || t === undefined ? null : Number(t); },
+  scene() { return globalThis.game?.scenes?.get(this._source.scene) ?? null; }
+});

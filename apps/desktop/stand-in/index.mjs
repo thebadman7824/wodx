@@ -14,7 +14,7 @@ import * as sidebarParts from "./sidebar.mjs";
 import * as settingsUI from "./settings-ui.mjs";
 import {ClientKeybindings, KEYBINDING_PRECEDENCE} from "./keybindings.mjs";
 import {Tour, ToursCollection} from "./tours.mjs";
-import {installTokenCombat, sortCombatants} from "./combat.mjs";
+import {installTokenCombat, sortCombatants, wireCombatTurns} from "./combat.mjs";
 import {CombatTracker, wireCombatTracker} from "./combat-tracker.mjs";
 import {Hotbar, MacroConfig, registerHotbarKeys} from "./macros.mjs";
 import {RollTableSheet} from "./tables.mjs";
@@ -250,6 +250,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   // Combat: the initiative roll the system names in its manifest (Foundry's default otherwise)
   CONFIG.Combat.initiative = {formula: system.initiative ?? null, decimals: 2};
   installTokenCombat(records.documentClasses.Token);
+  wireCombatTurns();
   g.CONFIG = CONFIG;
   g.CONST = CONST;
   const COLLECTION_CLASSES = {Actors: "Actor", Items: "Item", Journal: "JournalEntry", Scenes: "Scene", Folders: "Folder",

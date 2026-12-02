@@ -7,6 +7,7 @@
  * Written for WoDX from Foundry's documented API; no Foundry source, styles or art were used.
  */
 import {AbstractSidebarTab} from "./sidebar.mjs";
+import {instances} from "./apps.mjs";
 import {ContextMenu} from "./context-menu.mjs";
 import {escapeHTML} from "./utils.mjs";
 
@@ -149,7 +150,13 @@ export class CombatTracker extends AbstractSidebarTab {
 /** Draw the tracker again when an encounter or a combatant changes. */
 export function wireCombatTracker(tracker) {
   let t = null;
-  const soon = () => { clearTimeout(t); t = setTimeout(() => { if ( tracker.rendered ) tracker.render().catch(() => null); }, 40); };
+  const soon = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      // The sidebar's tracker and, when it is popped out, its window
+      for ( const app of [tracker, instances.get("combat-popout")] ) if ( app?.rendered ) app.render().catch(() => null);
+    }, 40);
+  };
   for ( const h of ["createCombat", "updateCombat", "deleteCombat", "createCombatant", "updateCombatant", "deleteCombatant", "updateActor", "canvasReady"] ) hooks()?.on(h, soon);
   return tracker;
 }

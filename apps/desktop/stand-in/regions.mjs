@@ -196,8 +196,11 @@ export function wireRegions(hooks) {
   const tokenOf = c => c?.token ?? null;
   const toRegions = (token, name, combat) => { for ( const r of token?.regions ?? [] ) fire(r, name, {token, combatant: token.combatant, combat}); };
   hooks.on("combatTurnChange", (combat, prior, current) => {
+    // Only as the encounter goes forward (Foundry does not send turn events when a turn or round is stepped back)
+    const back = (current?.round ?? 0) < (prior?.round ?? 0) || ((current?.round ?? 0) === (prior?.round ?? 0) && (current?.turn ?? 0) < (prior?.turn ?? 0));
+    if ( back ) return;
     const before = combat.combatants.get(prior?.combatantId), after = combat.combatants.get(current?.combatantId);
-    if ( before && (prior.round === current.round || before !== after) ) toRegions(tokenOf(before), E.TOKEN_TURN_END, combat);
+    if ( before && (before !== after || prior.round !== current.round) ) toRegions(tokenOf(before), E.TOKEN_TURN_END, combat);
     if ( prior?.round !== current?.round && prior?.round > 0 ) for ( const c of combat.combatants ) toRegions(tokenOf(c), E.TOKEN_ROUND_END, combat);
     if ( prior?.round !== current?.round && current?.round > 0 ) for ( const c of combat.combatants ) toRegions(tokenOf(c), E.TOKEN_ROUND_START, combat);
     if ( after ) toRegions(tokenOf(after), E.TOKEN_TURN_START, combat);

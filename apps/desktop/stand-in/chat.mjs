@@ -181,6 +181,8 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
     }
     const c = parseChatCommand(text);
     if ( c.type === "unknown" ) { globalThis.ui?.notifications?.warn(`The chat box does not know /${c.command}.`); return null; }
+    // A whisper that did not read as "/w Name text" (no one named, or nothing to say) goes nowhere
+    if ( c.type === "whisper" ) { globalThis.ui?.notifications?.warn("Write a whisper as /w Name text."); return null; }
     if ( c.type === "roll" ) {
       if ( !c.formula ) { globalThis.ui?.notifications?.warn("Give a roll to make: /r 2d10cs>=6"); return null; }
       let roll;

@@ -8,25 +8,35 @@
  * Written for WoDX from Foundry's documented API; no Foundry source, styles or art were used.
  */
 import {Macro, User} from "./records.mjs";
+import {assignableFields} from "./records.mjs";
 import {ApplicationV2, DialogV2} from "./apps.mjs";
 import {ContextMenu} from "./context-menu.mjs";
 import {escapeHTML} from "./utils.mjs";
 
 const hooks = () => globalThis.Hooks;
 const AsyncFunction = (async function() {}).constructor;
+/** Words a scope key cannot be as a variable name: such a key is reached through scope only. */
+const RESERVED = new Set(("break case catch class const continue debugger default delete do else enum export extends false finally for function if " +
+  "implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof var " +
+  "void while with yield await arguments eval").split(" "));
 
 /* Macro */
 
 Object.defineProperties(Macro.prototype, {
-  command: {configurable: true, get() { return this._source.command ?? ""; }},
   isAuthor: {configurable: true, get() { return (this._source.author ?? null) === globalThis.game?.user?.id; }},
-  /** Whether the user may run it: the Storyteller always; a player a chat macro, or a script macro they own. */
+  /**
+   * Whether the user may run it, as Foundry's defaults set it: the Storyteller always; anyone else needs at least
+   * limited permission on the macro, and a script macro also needs a trusted player (Foundry's MACRO_SCRIPT default).
+   */
   canExecute: {configurable: true, get() {
     const u = globalThis.game?.user;
     if ( !u ) return false;
     if ( u.isGM ) return true;
+    const LIMITED = 1;
+    const level = this.isOwner ? 3 : Math.max(Number(this._source.ownership?.[u.id] ?? -1), Number(this._source.ownership?.default ?? 0));
+    if ( level < LIMITED ) return false;
     if ( (this._source.type ?? "script") === "chat" ) return true;
-    return !!this.isOwner;
+    return (u._source?.role ?? 0) >= 2;
   }}
 });
 
@@ -45,14 +55,14 @@ Macro.prototype.execute = async function(scope = {}) {
     return chat?.processMessage ? chat.processMessage(this.command) : globalThis.ChatMessage.create({content: this.command});
   }
   const g = globalThis;
-  const speaker = g.ChatMessage.getSpeaker?.({}) ?? {};
+  const speaker = scope.speaker ?? g.ChatMessage.getSpeaker?.({}) ?? {};
   const controlled = g.canvas?.tokens?.controlled ?? [];
   const token = scope.token ?? controlled[0] ?? null;
   const actor = scope.actor ?? token?.actor ?? g.game.user?.character ?? null;
   const character = g.game.user?.character ?? null;
   const event = scope.event ?? null;
   // The scope's own keys, other than the names above, are in reach by name too
-  const extra = Object.keys(scope).filter(k => !["speaker", "actor", "token", "character", "event", "scope"].includes(k) && /^[A-Za-z_$][\w$]*$/.test(k));
+  const extra = Object.keys(scope).filter(k => !["speaker", "actor", "token", "character", "event", "scope"].includes(k) && /^[A-Za-z_$][\w$]*$/.test(k) && !RESERVED.has(k));
   let fn;
   try { fn = new AsyncFunction("speaker", "actor", "token", "character", "event", "scope", ...extra, `{${this.command}\n}`); }
   catch (err) { g.ui?.notifications?.error(`The macro ${this.name} could not be read: ${err.message}`); console.error(err); return undefined; }
@@ -66,7 +76,7 @@ Macro.prototype.execute = async function(scope = {}) {
 
 /* The user's hotbar */
 
-Object.defineProperty(User.prototype, "hotbar", {configurable: true, get() { return {...(this._source.hotbar ?? {})}; }});
+assignableFields(User.prototype, {hotbar() { return {...(this._source.hotbar ?? {})}; }});
 
 /** The macros of one hotbar page (1 to 5), slot by slot: [{slot, macro}]. */
 User.prototype.getHotbarMacros = function(page = 1) {
@@ -199,3 +209,8 @@ export function registerHotbarKeys(keybindings) {
       onDown: () => { const s = globalThis.ui?.hotbar?.slots?.[n - 1]; if ( !s?.macro ) return false; s.macro.execute(); return true; }});
   }
 }
+
+// Fields stored under the same names: read through these getters, and still settable
+assignableFields(Macro.prototype, {
+  command() { return this._source.command ?? ""; }
+});

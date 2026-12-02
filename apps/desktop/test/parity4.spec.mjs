@@ -134,6 +134,23 @@ await page.click(".dialog button[data-action=yes]");
 await page.waitForFunction(() => !game.combat);
 result.combat = {...where, tracked, first, after: combatResult};
 
+// Review 12: a popped-out tracker follows the encounter
+const popTracker = await page.evaluate(async () => {
+  const c = await Combat.implementation.create({scene: canvas.scene.id, active: true});
+  const t = canvas.scene.tokens.find(x => x.actor);
+  await c.createEmbeddedDocuments("Combatant", [{tokenId: t.id, sceneId: canvas.scene.id, actorId: t._source.actorId}]);
+  const app = foundry.applications.sidebar.AbstractSidebarTab.popOut("combat");
+  await new Promise(r => setTimeout(r, 800));
+  await c.combatants.contents[0].update({initiative: 17});
+  await new Promise(r => setTimeout(r, 600));
+  const shown = document.querySelector("#combat-popout .token-initiative")?.textContent.trim();
+  await app.close();
+  await c.delete();
+  return shown;
+});
+assert.equal(popTracker, "17", "the popped-out tracker shows the new initiative");
+result.popTracker = popTracker;
+
 /* 2. Macros and the hotbar */
 const macroId = await page.evaluate(async () => {
   const m = await Macro.create({name: "Parity 4 macro", type: "script", command: "window.__p4m = (window.__p4m ?? 0) + 1; return window.__p4m;"});
@@ -194,6 +211,10 @@ assert.equal(chat[0].total, chat[0].faces.filter(f => f >= 6).length, "/r counts
 assert.match(chat[0].flavor, /Parity 4 roll/);
 assert.ok(chat[1].rolls === 1 && chat[1].whisper > 0, "/gmr whispers to the Storyteller");
 assert.match(chat[2].content, /stretches/);
+// Review 13: a whisper with no words is refused, not posted to everyone
+const n1 = await page.evaluate(() => game.messages.size);
+await sendLine("/w Somebody");
+assert.equal(await page.evaluate(() => game.messages.size), n1, "a whisper with nothing to say posts nothing");
 // A message pops out from its menu
 await page.click("#chat-log .chat-message:last-child", {button: "right"});
 await page.waitForSelector("#context-menu");
