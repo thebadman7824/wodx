@@ -113,6 +113,14 @@ body.has-scene .cast { margin-top: .5rem; }
   border: 1px solid #4a3b2f; border-radius: 6px; cursor: pointer; }
 .placeable-hud .control-icon.active { border-color: #ff9829; color: #ff9829; }
 .placeable-hud .token-name { background: rgba(29,24,20,.9); padding: 0 .4rem; font-size: .85rem; white-space: nowrap; }
+.placeable-hud .col.right { position: relative; }
+.placeable-hud .status-effects { display: none; position: absolute; left: 44px; top: 0; grid-template-columns: repeat(6, 28px); gap: 3px; padding: 4px;
+  max-height: 60vh; overflow-y: auto; background: rgba(29,24,20,.95); border: 1px solid #4a3b2f; border-radius: 6px; }
+.placeable-hud .status-effects.active { display: grid; }
+.placeable-hud .effect-control { width: 28px; height: 28px; object-fit: contain; opacity: .45; cursor: pointer; border-radius: 4px; }
+.placeable-hud .effect-control:hover { opacity: .8; }
+.placeable-hud .effect-control.active { opacity: 1; outline: 2px solid #ff9829; }
+.placeable-hud .effect-control.overlay { outline-color: #e64a2e; }
 .scene-config .form-group, .token-config .form-group { display: flex; gap: .5rem; align-items: center; margin-bottom: .4rem; }
 .scene-config .form-group > label, .token-config .form-group > label { flex: 0 0 11rem; }
 .scene-config .form-group input[type=text], .token-config .form-group input[type=text] { flex: 1; min-width: 0; }

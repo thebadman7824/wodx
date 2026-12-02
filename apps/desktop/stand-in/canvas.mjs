@@ -154,7 +154,9 @@ export class Token extends PlaceableObject {
       this.nameplate.anchor.set(0.5, 0);
       this.nameplate.zIndex = 4;
       this.hitArea = new P.Rectangle(0, 0, this.w, this.h);
-      this.#listen();
+      // A token drawn again (its picture or size changed) keeps the one set of listeners it was given first:
+      // listening twice made a right-click open the HUD and close it again at once
+      if ( !this.#listening ) { this.#listening = true; this.#listen(); }
     }
     globalThis.Hooks.callAll("drawToken", this);
     this.refresh();
@@ -307,6 +309,7 @@ export class Token extends PlaceableObject {
     if ( was !== targeted ) globalThis.Hooks.callAll("targetToken", user, this, targeted);
   }
 
+  #listening = false;
   #listen() {
     let drag = null;
     let lastClick = 0;
@@ -699,11 +702,39 @@ class TokenHUD extends PlaceableHUD {
   _buttons() {
     const d = this.object.document._source;
     const icon = (action, cls, title, active = false) => `<div class="control-icon${active ? " active" : ""}" data-action="${action}" data-tooltip="${escapeHTML(title)}" aria-label="${escapeHTML(title)}"><i class="${cls}"></i></div>`;
+    const hasActor = !!this.object.actor;
     return {
       left: `${icon("sheet", "fa-solid fa-user", "Open the sheet")}${icon("target", "fa-solid fa-bullseye", "Target", this.object.isTargeted)}`,
       middle: `<div class="token-name">${escapeHTML(this.object.name)}</div>`,
-      right: `${game.user?.isGM ? icon("visibility", "fa-solid fa-eye-slash", d.hidden ? "Show the token" : "Hide the token", d.hidden) : ""}${icon("delete", "fa-solid fa-trash", "Take the token off the map")}`
+      right: `${hasActor ? icon("effects", "fa-solid fa-person-rays", "Conditions", this.paletteOpen) : ""}${game.user?.isGM ? icon("visibility", "fa-solid fa-eye-slash", d.hidden ? "Show the token" : "Hide the token", d.hidden) : ""}${icon("delete", "fa-solid fa-trash", "Take the token off the map")}${hasActor ? this._palette() : ""}`
     };
+  }
+  /** The status effects the HUD offers (CONFIG.statusEffects, less those marked hud: false), as Foundry's palette. */
+  _statusChoices() {
+    const statuses = this.object.actor?.statuses ?? new Set();
+    const overlays = new Set((this.object.actor?.effects ?? []).filter(e => e.flags?.core?.overlay).flatMap(e => [...(e.statuses ?? [])]));
+    return (CONFIG.statusEffects ?? []).filter(s => s?.id && s.hud !== false).map(s => ({id: s.id, title: game.i18n?.localize?.(s.name ?? s.label ?? s.id) ?? s.id,
+      src: s.img ?? s.icon ?? "icons/svg/aura.svg", active: statuses.has(s.id), overlay: overlays.has(s.id)}));
+  }
+  _palette() {
+    const items = this._statusChoices().map(s => `<img class="effect-control${s.active ? " active" : ""}${s.overlay ? " overlay" : ""}" data-action="effect" data-status-id="${escapeHTML(s.id)}" src="${escapeHTML(s.src)}" title="${escapeHTML(s.title)}" alt="${escapeHTML(s.title)}" data-tooltip="${escapeHTML(s.title)}">`).join("");
+    return `<div class="status-effects${this.paletteOpen ? " active" : ""}" data-palette="effects">${items}</div>`;
+  }
+  async render(...args) {
+    await super.render(...args);
+    // Right-click on a condition: put it over the whole token instead (Foundry's overlay)
+    this.element?.addEventListener("contextmenu", ev => {
+      const img = ev.target.closest("[data-status-id]");
+      if ( img ) this._toggleStatus(img.dataset.statusId, {overlay: true});
+    });
+    return this;
+  }
+  async _toggleStatus(statusId, {overlay = false} = {}) {
+    const actor = this.object?.actor;
+    if ( !actor ) return;
+    try { await actor.toggleStatusEffect(statusId, {overlay}); }
+    catch (err) { console.error(`WoDX stand-in | the condition ${statusId} could not be changed`, err); }
+    return this.render();
   }
   async _onClick(ev) {
     const btn = ev.target.closest("[data-action]");
@@ -712,10 +743,13 @@ class TokenHUD extends PlaceableHUD {
     switch ( btn.dataset.action ) {
       case "sheet": t.actor?.sheet?.render(true); break;
       case "target": t.setTarget(!t.isTargeted, {releaseOthers: false}); return this.render();
+      case "effects": this.paletteOpen = !this.paletteOpen; return this.render();
+      case "effect": return this._toggleStatus(btn.dataset.statusId);
       case "visibility": await t.document.update({hidden: !t.document._source.hidden}); return this.render();
       case "delete": this.close(); await t.document.delete(); break;
     }
   }
+  close() { this.paletteOpen = false; return super.close(); }
 }
 
 /* ------------------------------------------------------------------ */

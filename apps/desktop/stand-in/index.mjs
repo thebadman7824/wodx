@@ -26,6 +26,7 @@ import {makeGrid, BaseGrid, SquareGrid, GridlessGrid, GRID_TYPES, GRID_DIAGONALS
 import {SceneConfig, TokenConfig, RegionConfig, RegionBehaviorConfig, AmbientLightConfig, makeNav} from "./scene-ui.mjs";
 import * as lighting from "./lighting.mjs";
 import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs";
+import {KeyboardManager} from "./keyboard.mjs";
 
 const {deepClone} = utils;
 
@@ -129,6 +130,21 @@ export function gameModel(systemTemplate = {}, modules = []) {
   return model;
 }
 
+/**
+ * The status effects a Foundry world starts with (CONFIG.statusEffects), by Foundry's documented ids, so the modules'
+ * calls for "dead", "prone", "invisible" and the others find them. The names are the app's own words; the pictures
+ * are the app's placeholder icon until it has its own.
+ */
+const CORE_STATUS_EFFECTS = [
+  ["dead", "Dead"], ["unconscious", "Unconscious"], ["sleep", "Asleep"], ["stun", "Stunned"], ["prone", "Prone"],
+  ["restrain", "Restrained"], ["paralysis", "Paralysed"], ["fly", "Flying"], ["blind", "Blind"], ["deaf", "Deaf"],
+  ["silence", "Silenced"], ["fear", "Afraid"], ["burning", "Burning"], ["frozen", "Frozen"], ["shock", "Shocked"],
+  ["corrode", "Corroding"], ["bleeding", "Bleeding"], ["disease", "Diseased"], ["poison", "Poisoned"], ["curse", "Cursed"],
+  ["regen", "Regenerating"], ["degen", "Wasting"], ["hover", "Hovering"], ["burrow", "Burrowing"], ["upgrade", "Strengthened"],
+  ["downgrade", "Weakened"], ["invisible", "Invisible"], ["target", "Targeted"], ["eye", "Watched"], ["bless", "Blessed"],
+  ["fireShield", "Fire shield"], ["coldShield", "Cold shield"], ["magicShield", "Magic shield"], ["holyShield", "Holy shield"]
+].map(([id, name]) => ({id, name, img: `icons/svg/${id}.svg`}));
+
 export async function installStandIn({store = memoryStore(), world = {id: "world", title: "World", flags: {}},
   modules = [], system = {id: "worldofdarkness", title: "World of Darkness", version: "0.0.0"}, systemTemplate = {}, languages = [], lang = "en"} = {}) {
   const g = globalThis;
@@ -189,7 +205,10 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     time: {worldCalendarClass: CalendarData, worldCalendarConfig: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG),
       formatters: {timestamp: (cal, c, o) => cal.constructor.formatTimestamp(cal, c, o)}, roundTime: 6, turnTime: 0},
     TextEditor: {enrichers: []},
-    ChatMessage: {}, statusEffects: [], specialStatusEffects: {}, weatherEffects: {}, debug: {hooks: false},
+    ChatMessage: {}, statusEffects: CORE_STATUS_EFFECTS.map(e => ({...e})), weatherEffects: {}, debug: {hooks: false},
+    specialStatusEffects: {DEFEATED: "dead", INVISIBLE: "invisible", BLIND: "blind", BURROW: "burrow", HOVER: "hover", FLY: "fly"},
+    // The sounds Foundry names (dice, lock, notification, combat): empty until the app has sounds of its own
+    sounds: {dice: "", lock: "", notification: "", combat: ""},
     Dice: {rolls: [dice.Roll], terms: {d: dice.Die}, randomUniform: dice.randomUniform},
     ui: {},
     RegionBehavior: {dataModels: {}, typeLabels: {}, typeHints: {}, typeIcons: {}},
@@ -241,6 +260,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       TextureLoader: canvasParts.TextureLoader, loadTexture: canvasParts.loadTexture},
     grid: {BaseGrid, SquareGrid, GridlessGrid}
   };
+  g.foundry.helpers = {interaction: {KeyboardManager}};
+  g.KeyboardManager = KeyboardManager;
   for ( const [name, cls] of Object.entries(records.documentClasses) ) g[name] = cls;
   g.TokenDocument = records.documentClasses.Token;
   g.TileDocument = records.documentClasses.Tile;
@@ -406,6 +427,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
     modules: moduleMap,
     i18n,
     keybindings: {actions: new Map(), register(ns, key, cfg) { this.actions.set(`${ns}.${key}`, cfg); }},
+    keyboard: new KeyboardManager().bind(),
     tours: stubs.tours,
     packs: Object.assign(new records.Collection(), {documentName: "Pack"}),
     model: gameModel(systemTemplate, modules),

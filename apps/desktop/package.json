@@ -15,6 +15,7 @@
     "test:phase5": "node test/phase5.spec.mjs",
     "test:phase6": "node test/phase6.spec.mjs",
     "test:phase7": "node test/phase7.spec.mjs",
+    "test:parity1": "node test/parity1.spec.mjs",
     "package": "node tools/package.mjs",
     "import:foundry": "node tools/import-foundry.mjs"
   },
