@@ -40,7 +40,8 @@ export function packageApp({out = path.resolve(REPO, "..", "wodx-build")} = {}) 
   const root = path.join(out, "WoDX");
   if ( fs.existsSync(root) ) throw new Error(`${root} already exists: remove it or give another --out`);
   const dist = path.join(APP, "node_modules", "electron", "dist");
-  if ( !fs.existsSync(dist) ) throw new Error(`No Electron at ${dist}: run npm ci in apps/desktop first`);
+  // npm ci leaves Electron's program to be fetched on its first start; its own installer fetches it now
+  if ( !fs.existsSync(dist) ) throw new Error(`No Electron program at ${dist}: in apps/desktop run npm ci, then node node_modules/electron/install.js`);
   const version = JSON.parse(fs.readFileSync(path.join(APP, "node_modules", "electron", "package.json"), "utf8")).version;
 
   // Electron itself, renamed; its sample app is left out
