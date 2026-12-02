@@ -2,6 +2,7 @@
 
 Newest first. Moved from the module table in docs/MODULES.md on 12 November 2026; add each new release at the top.
 
+- 0.58.1 (Interactable sounds: pass playAtPosition its radius in scene distance units, not pixels. Before, the sound carried about grid size divided by grid distance times too far (20 times on a 100 px, 5 ft grid))
 - 0.58.0 (Adopt a site plan: plain walls, ways in and out linked across maps, notes and light kinds (B8240))
 - 0.57.4 (The book tables and helpers the rules package reads (the outside list: Creation, Chronicle, Library, NPC, Storyteller, Otherworlds and Actions data) moved into modules/wodx-rules, and every import points at their new place (B8069). Nothing changes in play)
 - 0.57.3 (Imports of the shared terms and the calendar point at the rules core, modules/wodx-rules/core, instead of Chronicle's old copies (B8068). Nothing changes in play)
