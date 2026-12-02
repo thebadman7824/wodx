@@ -159,7 +159,7 @@ ipcMain.handle("world:save", async (_event, files) => {
  * own dialog, so the page never names a path itself. A test sets WODX_SAVE_DIR to save without a dialog.
  */
 ipcMain.handle("file:save", async (event, {data, filename} = {}) => {
-  const name = path.basename(String(filename || "data.txt")).replace(/[<>:"|?* -]/g, "-");
+  const name = path.basename(String(filename || "data.txt")).replace(/[<>:"|?*\x00-\x1f]/g, "-");
   let target;
   if ( process.env.WODX_SAVE_DIR ) target = path.join(process.env.WODX_SAVE_DIR, name);
   else {
@@ -170,6 +170,24 @@ ipcMain.handle("file:save", async (event, {data, filename} = {}) => {
   }
   await fs.promises.writeFile(target, String(data ?? ""));
   return path.basename(target);
+});
+/**
+ * List a folder the app serves (systems/..., modules/..., worlds/<id>/..., or the Foundry data folder): its files and
+ * folders as the page names them, for FilePicker.browse. Read only, and only inside those roots.
+ */
+ipcMain.handle("file:list", async (_event, target = "") => {
+  // The target may come encoded (as browse gives paths back) or not
+  let raw = String(target ?? "").split("\\").join("/").replace(/^\/+|\/+$/g, "");
+  try { raw = decodeURI(raw); } catch { /* a bare % in a name: read as it is */ }
+  const clean = raw;
+  let dir = null;
+  // "worlds/<id>" is the world folder itself; anything deeper resolves as the page asks for it
+  try { dir = !clean ? dataDir() : /^worlds\/[^/]+$/.test(clean) ? worldDir() : resolvePath(`/${encodeURI(clean)}`); } catch { dir = null; }
+  if ( !dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory() ) return {target: clean, files: [], dirs: []};
+  const entries = await fs.promises.readdir(dir, {withFileTypes: true});
+  // Paths go back URL-encoded, as Foundry's FilePicker gives them
+  const join = n => encodeURI(clean ? `${clean}/${n}` : n);
+  return {target: encodeURI(clean), files: entries.filter(e => e.isFile()).map(e => join(e.name)).sort(), dirs: entries.filter(e => e.isDirectory()).map(e => join(e.name)).sort()};
 });
 ipcMain.handle("file:open", async (event, {title = "Open a file", extensions = ["json"]} = {}) => {
   const win = BrowserWindow.fromWebContents(event.sender);

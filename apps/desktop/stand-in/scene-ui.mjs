@@ -8,6 +8,8 @@
  * data model's schema. Pictures are named by path (the world folder, wodx-assets or a module's folder): the app has no file
  * picker yet. Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
+import {ContextMenu} from "./context-menu.mjs";
+import {sceneNavigationOptions} from "./sidebar.mjs";
 import {DocumentSheetV2} from "./apps.mjs";
 import {escapeHTML} from "./utils.mjs";
 import {srcURL} from "./canvas.mjs";
@@ -161,12 +163,8 @@ export function makeNav() {
           ev.preventDefault();
           list.scrollLeft += ev.deltaY;
         }, {passive: false});
-        element.addEventListener("contextmenu", ev => {
-          const li = ev.target.closest("[data-scene-id]");
-          if ( !li || !game.user.isGM ) return;
-          ev.preventDefault();
-          game.scenes.get(li.dataset.sceneId)?.sheet?.render(true);
-        });
+        // A right-click on a scene: the scene choices and what modules add (getSceneContextOptions)
+        new ContextMenu(element, "[data-scene-id]", () => sceneNavigationOptions(api));
       }
       const scenes = game.scenes.filter(s => s._source.navigation !== false).sort((a, b) => (a._source.navOrder ?? 0) - (b._source.navOrder ?? 0) || a.name.localeCompare(b.name));
       const viewed = globalThis.canvas?.scene;
@@ -174,7 +172,7 @@ export function makeNav() {
       element.classList.toggle("collapsed", collapsed);
       element.innerHTML = `<button type="button" class="scene-toggle" title="${collapsed ? "Show the scenes" : "Fold the scenes away"}" aria-expanded="${!collapsed}"><i class="fa-solid fa-chevron-${collapsed ? "right" : "left"}"></i> Scenes (${scenes.length})</button>
         ${collapsed && viewed ? `<span class="scene-current">${escapeHTML(viewed._source.navName || viewed.name)}</span>` : ""}
-        <ol class="scene-list">${scenes.map(s => `<li class="scene${s === viewed ? " view" : ""}${s.active ? " active" : ""}" data-scene-id="${s.id}" title="${s === viewed ? "On screen" : "Show this scene"}">${s.active ? '<i class="fa-solid fa-star" aria-label="active"></i> ' : ""}${escapeHTML(s._source.navName || s.name)}</li>`).join("")}</ol>
+        <ol class="scene-list">${scenes.map(s => `<li class="scene${s === viewed ? " view" : ""}${s.active ? " active" : ""}" data-scene-id="${s.id}" data-entry-id="${s.id}" data-document-id="${s.id}" title="${s === viewed ? "On screen" : "Show this scene"}">${s.active ? '<i class="fa-solid fa-star" aria-label="active"></i> ' : ""}${escapeHTML(s._source.navName || s.name)}</li>`).join("")}</ol>
         ${game.user.isGM ? `<button type="button" class="scene-new" title="A new scene"><i class="fa-solid fa-plus"></i> Scene</button>` : ""}
         ${viewed && game.user.isGM ? `<button type="button" class="scene-config" title="This scene's settings"><i class="fa-solid fa-gear"></i></button>` : ""}
         ${viewed && game.user.isGM && !viewed.active ? `<button type="button" class="scene-activate" title="Make this the scene the players see"><i class="fa-solid fa-star"></i></button>` : ""}`;

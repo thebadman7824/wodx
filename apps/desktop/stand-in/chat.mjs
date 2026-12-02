@@ -87,7 +87,8 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
   const panel = () => {
     if ( list ) return list;
     const aside = document.createElement("aside");
-    aside.id = "chat";
+    aside.id = "chat-panel";
+    aside.className = "chat-panel";
     aside.innerHTML = `<h2>Chat</h2><ol id="chat-log"></ol><form id="chat-form" autocomplete="off">`
       + `<label class="chat-speaker">Speak as <select name="speaker"></select></label>`
       + `<textarea id="chat-message" name="message" rows="3" placeholder="Type, then Enter. /w Name text whispers."></textarea></form>`;
@@ -124,7 +125,8 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
     const actorId = document.querySelector("#chat-form select[name=speaker]")?.value;
     const actor = actorId ? globalThis.game?.actors?.get(actorId) : null;
     const chatData = {author: globalThis.game?.user?.id, speaker: ChatMessage.getSpeaker(actor ? {actor} : {})};
-    if ( hooks.call("chatMessage", api, message, chatData) === false ) return null;
+    // The chat log the listeners know: ui.chat (the sidebar's ChatLog when there is one)
+    if ( hooks.call("chatMessage", globalThis.ui?.chat ?? api, message, chatData) === false ) return null;
     const w = String(text).trim().match(/^\/(?:w|whisper)\s+(?:\[([^\]]+)\]|(\S+))\s+([\s\S]+)$/i);
     if ( w ) {
       const names = (w[1] ?? w[2]).split(",").map(n => n.trim()).filter(Boolean);

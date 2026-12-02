@@ -102,7 +102,7 @@ result.filesSaved = readdirSync(WORLD).sort();
 ({app, page} = await launch(errors, "second"));
 const back = await readVampire(page);
 assert.deepEqual(back, v, "the vampire came back as left");
-await page.click(`#actors button[data-actor-id="${back.id}"]`);
+await page.click(`#cast button[data-actor-id="${back.id}"]`);
 const sheet2 = page.locator(".wodx-window[id^=VampireActorSheet]");
 await sheet2.waitFor();
 assert.match(await sheet2.innerText(), /Attributes/, "the sheet draws again");

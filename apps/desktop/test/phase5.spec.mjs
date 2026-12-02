@@ -146,7 +146,7 @@ await closeAll(page);
 await page.evaluate(() => canvas.pan({x: 800, y: 500, scale: 1}));
 const cellCentre = await onScreen(page, {x: 200 + 3 * 100 + 50, y: 100 + 2 * 100 + 50});
 const dataTransfer = await page.evaluateHandle(() => new DataTransfer());
-await page.dispatchEvent("#actors .actor-open", "dragstart", {dataTransfer});
+await page.dispatchEvent("#cast .actor-open", "dragstart", {dataTransfer});
 await page.dispatchEvent("#board", "dragover", {dataTransfer, clientX: cellCentre.x, clientY: cellCentre.y});
 await page.dispatchEvent("#board", "drop", {dataTransfer, clientX: cellCentre.x, clientY: cellCentre.y});
 await page.waitForFunction(() => canvas.tokens.placeables.length === 1 && canvas.tokens.placeables[0].mesh);
