@@ -270,3 +270,8 @@ body.sidebar-collapsed #hotbar { left: calc(50% - 1.3rem); }
 .playlist-sounds .sound.playing .sound-name { color: #ff9829; }
 .playlist-sounds .sound .sound-volume { flex: 0 0 4.5rem; }
 .playlist-sounds .empty { color: var(--muted); font-size: .8rem; }
+
+/* Parity phase 6: the level bar, the map tools' windows */
+#level-bar { position: fixed; top: 3rem; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; gap: .25rem; background: rgba(29,24,20,.9); border: 1px solid #4a3b2f; border-radius: 4px; padding: .2rem; }
+#level-bar .level { background: #2a221c; color: var(--fg); border: 1px solid #4a3b2f; border-radius: 3px; padding: .15rem .6rem; font: inherit; font-size: .8rem; cursor: pointer; }
+#level-bar .level.active { background: var(--accent); }

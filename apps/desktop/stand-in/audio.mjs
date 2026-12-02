@@ -628,6 +628,10 @@ function inDarknessRange(d) {
   return level >= (Number(r.min ?? 0) - 1e-9) && level <= (Number(r.max ?? 1) + 1e-9);
 }
 
+/** Which ambient sounds count (a scene's levels: only those of the level on screen; map.mjs sets it). */
+let ambientFilter = null;
+export function setAmbientFilter(fn) { ambientFilter = fn; }
+
 /** Bring the ambient sounds of the scene on screen up to date: play what is heard, at the level it is heard. */
 export function refreshAmbient({fade = 250} = {}) {
   const c = globalThis.canvas;
@@ -637,7 +641,7 @@ export function refreshAmbient({fade = 250} = {}) {
   for ( const doc of scene?.sounds?.values?.() ?? [] ) {
     const d = srcOf(doc), key = doc.uuid;
     let h = {volume: 0, muffled: false};
-    if ( d.path && !d.hidden && inDarknessRange(d) ) {
+    if ( d.path && !d.hidden && inDarknessRange(d) && (!ambientFilter || ambientFilter(doc)) ) {
       const muffle = !!d.effects?.muffled?.type;
       h = bestHearing({x: d.x, y: d.y}, Number(d.radius) * pixelsPer(), {easing: d.easing !== false, walls: d.walls !== false, muffle}, listeners);
     }

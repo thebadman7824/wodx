@@ -26,7 +26,8 @@ const ROOT = process.env.WODX_PARITY5_DIR || resolve(APP, "..", "..", "..", "par
 const WORLD = join(ROOT, "world");
 const SOURCE = process.env.WODX_PARITY5_SOURCE || null;
 const label = process.argv[2] ?? "run";
-const EXPECTED_404 = /\/worlds\/[^/]+\/wodx-sprites\/(manifest|request|status)\.json|^wodx:\/\/app\/wodx-assets\//;
+// (wodx-kits: optional sound kits a module checks for with a HEAD request; this PC may not have them)
+const EXPECTED_404 = /\/worlds\/[^/]+\/wodx-sprites\/(manifest|request|status)\.json|^wodx:\/\/app\/wodx-assets\/|^wodx:\/\/app\/wodx-kits\//;
 const OFFLINE_PICTURE = /Loading the image 'https?:\/\/[^']+' violates the following Content Security Policy directive: "img-src/;
 
 const started = Date.now();

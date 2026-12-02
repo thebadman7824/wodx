@@ -222,7 +222,8 @@ export class Lighting {
     const wallList = scene.walls?.contents ?? [];
     for ( const doc of scene.lights?.contents ?? [] ) {
       const s = doc._source, cfg = s.config ?? {};
-      if ( s.hidden ) continue;
+      // A light of another level of the scene does not light the one on screen (map.mjs sets levelFilter)
+      if ( s.hidden || (this.levelFilter && !this.levelFilter(doc)) ) continue;
       const Cls = cfg.negative ? PointDarknessSource : PointLightSource;
       const data = {x: s.x, y: s.y, dim: toPixels(cfg.dim), bright: toPixels(cfg.bright), color: cfg.color ?? null, alpha: cfg.alpha ?? 0.5, walls: s.walls !== false, wallList};
       const key = JSON.stringify([doc.id, s.x, s.y, data.dim, data.bright, data.walls, !!cfg.negative]);
@@ -284,6 +285,45 @@ export class Lighting {
     for ( const k of ["coloration", "darkness", "fog"] ) { L[k].parent?.removeChild(L[k]); if ( !L[k].destroyed ) L[k].destroy({children: true}); }
     for ( const k of ["darknessRT", "fogRT", "exploredRT"] ) L[k].destroy(true);
     this.#layers = null;
+  }
+
+  /** The texture the explored ground is drawn into (null before a scene is drawn). */
+  get exploredTexture() { return this.#layers?.exploredRT ?? null; }
+  /** The ground the user's tokens have explored on this scene, as a PNG data URL (null when there is no fog drawn). */
+  async exportExplored() {
+    const L = this.#layers, r = this.canvas.app?.renderer;
+    if ( !L || !r?.extract ) return null;
+    return r.extract.base64(L.exploredRT, "image/png");
+  }
+  /** Put back explored ground saved before (a data URL), in place of what is there. */
+  async importExplored(url) {
+    const P = PIXI(), L = this.#layers, r = this.canvas.app?.renderer;
+    if ( !P || !L || !r || !url ) return false;
+    let bmp;
+    // Read from the data URL itself (the page may not fetch data: URLs)
+    try {
+      const [head, body] = String(url).split(",", 2);
+      const type = /^data:([^;,]+)/.exec(head)?.[1] ?? "image/png";
+      const bin = atob(body ?? "");
+      const bytes = new Uint8Array(bin.length);
+      for ( let i = 0; i < bin.length; i++ ) bytes[i] = bin.charCodeAt(i);
+      bmp = await createImageBitmap(new Blob([bytes], {type}));
+    } catch { return false; }
+    if ( this.#layers !== L ) return false;
+    const tex = P.Texture.from(bmp);
+    const sp = new P.Sprite(tex);
+    sp.width = L.exploredRT.width; sp.height = L.exploredRT.height;
+    r.render(sp, {renderTexture: L.exploredRT, clear: true});
+    sp.destroy({texture: true, baseTexture: true});
+    this.update();
+    return true;
+  }
+  /** Forget the explored ground. */
+  resetExplored() {
+    const P = PIXI(), L = this.#layers, r = this.canvas.app?.renderer;
+    if ( !P || !L || !r ) return;
+    r.render(new P.Container(), {renderTexture: L.exploredRT, clear: true});
+    this.update();
   }
 
   /** Read the sources, then draw the darkness, the light colours and the fog, and show or hide the tokens. */
@@ -373,6 +413,8 @@ export class Lighting {
     toExplore.scale.set(res);
     r.render(toExplore, {renderTexture: L.exploredRT, clear: false});
     toExplore.destroy({children: true});
+    // Something may have been explored: the fog is saved a moment later (map.mjs)
+    if ( vis.length ) this.onExplored?.();
     const fog = new P.Container();
     fog.scale.set(res);
     fog.addChild(new P.Graphics().beginFill(0x000000, 1).drawRect(0, 0, d.width, d.height).endFill());

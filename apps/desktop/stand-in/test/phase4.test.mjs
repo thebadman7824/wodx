@@ -89,7 +89,8 @@ test("tool bar: getSceneControlButtons gets the tokens group; tools are listed b
   });
   ui.controls.render({reset: true});
   const tools = Object.values(ui.controls.controls.tokens.tools).filter(t => t.visible !== false).sort((x, y) => x.order - y.order).map(t => t.name);
-  assert.deepEqual(tools, ["a", "b"]);
+  // (the ruler is Foundry's own token tool, added with the map in parity phase 6)
+  assert.deepEqual(tools, ["a", "b", "ruler"]);
   assert.equal(ui.controls.control.name, "tokens");
 });
 

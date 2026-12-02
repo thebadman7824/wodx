@@ -6,8 +6,8 @@
  * in order. A button tool runs its onChange(event, true) when pressed; a toggle tool flips and runs
  * onChange(event, active); any other tool becomes the group's active tool. Choosing a group brings its map layer
  * forward (the walls, regions and lighting groups show those and let the Storyteller draw them). The tokens, walls,
- * regions and lighting groups are built;
- * the other map layers' groups come with their parts of the map.
+ * regions and lighting groups are built here; the tiles, drawings, notes, sounds and templates groups and the ruler
+ * come with the rest of the map (map.mjs).
  * Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
 import {escapeHTML} from "./utils.mjs";
@@ -85,7 +85,7 @@ export function makeControls({hooks}) {
   function layers() {
     const c = globalThis.canvas;
     if ( !c?.layerFor ) return;
-    for ( const name of ["tokens", "walls", "regions", "lighting"] ) {
+    for ( const name of ["tokens", "walls", "regions", "lighting", "tiles", "drawings", "notes", "sounds", "templates"] ) {
       const layer = c[name];
       if ( !layer ) continue;
       if ( controls[active]?.layer === name ) layer.activate?.(); else layer.deactivate?.();

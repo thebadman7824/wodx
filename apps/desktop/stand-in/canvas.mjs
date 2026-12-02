@@ -793,7 +793,11 @@ export class Canvas {
       refresh: () => L.update(), initializeSources: () => L.initializeSources()};
     this.perception = {update: () => L.update(), initialize: () => L.update()};
     this.#attachEffects();
-    this.fog = {save: async () => {}, reset: async () => {}};
+    this.fog = {save: async () => {}, reset: async () => {}, load: async () => {}};
+    /** Map tools added later (map.mjs): each gets (event, point on the map) and returns true when it took the press. */
+    this.pressHandlers = [];
+    /** Keys for those tools: each gets the key event and returns true when it took it. */
+    this.keyHandlers = [];
     this.mousePosition = {x: 0, y: 0};
     this._dragging = null;
     this.interface.createScrollingText = (origin, content, options) => this.#scrollingText(origin, content, options);
@@ -869,13 +873,8 @@ export class Canvas {
         this.background.zIndex = 0;
         const fill = new P.Graphics().beginFill(P.utils.string2hex(scene._source.backgroundColor || "#1b1714")).drawRect(0, 0, d.width, d.height).endFill();
         this.background.addChild(fill);
-        const tex = await loadTexture(mapPicture(scene._source));
-        if ( tex ) {
-          const s = new P.Sprite(tex);
-          s.position.set(d.sceneX, d.sceneY);
-          s.width = d.sceneWidth; s.height = d.sceneHeight;
-          this.background.addChild(s);
-        }
+        this.backgroundFill = fill;
+        await this.setBackground(this.backgroundSource?.(scene) ?? mapPicture(scene._source));
         this.primary = this.stage.addChild(new P.Container());
         this.primary.zIndex = 10;
         this.primary.sortableChildren = true;
@@ -907,6 +906,27 @@ export class Canvas {
       console.error("WoDX stand-in | the map could not be drawn", err);
     } finally { this.loading = false; }
     return this;
+  }
+
+  /** Show a picture as the map (a scene level's, map.mjs): in place of the one shown, over the scene's colour. */
+  async setBackground(src) {
+    const P = PIXI();
+    if ( !P || !this.background || !this.dimensions ) return null;
+    // Only the last picture asked for, on the scene it was asked for, is shown (a slow load does not win)
+    const ask = this._backgroundAsk = (this._backgroundAsk ?? 0) + 1;
+    const scene = this.scene, background = this.background;
+    const tex = await loadTexture(src);
+    if ( ask !== this._backgroundAsk || scene !== this.scene || background !== this.background ) return null;
+    const d = this.dimensions;
+    if ( this.backgroundSprite && !this.backgroundSprite.destroyed ) { this.background.removeChild(this.backgroundSprite); this.backgroundSprite.destroy(); }
+    this.backgroundSprite = null;
+    if ( !tex || !this.background || this.background.destroyed ) return null;
+    const s = new P.Sprite(tex);
+    s.position.set(d.sceneX, d.sceneY);
+    s.width = d.sceneWidth; s.height = d.sceneHeight;
+    this.background.addChild(s);
+    this.backgroundSprite = s;
+    return s;
   }
 
   async tearDown() {
@@ -1071,6 +1091,11 @@ export class Canvas {
         }
         if ( tool === "light" ) return this.#startLight(p);
       }
+      // The other map tools (tiles, drawings, notes, sounds, templates, the ruler): map.mjs
+      if ( ev.button === 0 ) {
+        const p = this.stage.toLocal(ev.global);
+        for ( const h of this.pressHandlers ) if ( h(ev, p) ) return;
+      }
       // A press on empty ground: release the tokens and drag the map
       if ( ev.button === 0 && !ev.shiftKey ) { this.tokens.releaseAll(); this.tokens.hud.close(); }
       panning = {sx: ev.global.x, sy: ev.global.y, px: this.stage.pivot.x, py: this.stage.pivot.y};
@@ -1088,6 +1113,7 @@ export class Canvas {
       if ( !this.ready || ev.target?.closest?.("input, textarea, select, [contenteditable], .wodx-window") ) return;
       const dirs = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]};
       const dir = dirs[ev.key];
+      for ( const h of this.keyHandlers ) if ( h(ev) ) { ev.preventDefault(); return; }
       if ( dir && this.tokens.controlled.length ) { ev.preventDefault(); this.tokens.moveMany({dx: dir[0], dy: dir[1]}); }
       else if ( ev.key === "Escape" ) { this.tokens.releaseAll(); this.tokens.hud.close(); this.walls.releaseAll(); }
       else if ( (ev.key === "Delete" || ev.key === "Backspace") && this.regions.active && this.regions.controlled.length && game.user?.isGM ) {

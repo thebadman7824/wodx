@@ -610,9 +610,11 @@ export const JournalEntry = define("JournalEntry", {collection: "journal", embed
 export const JournalEntryPage = define("JournalEntryPage", {defaults: {type: "text", text: {content: ""}, ...OWNED}});
 export const Scene = define("Scene", {collection: "scenes", defaults: {active: false, folder: null},
   embedded: {Token: "tokens", Tile: "tiles", Drawing: "drawings", Note: "notes", AmbientLight: "lights", AmbientSound: "sounds",
-    Wall: "walls", MeasuredTemplate: "templates", Region: "regions"}});
+    Wall: "walls", MeasuredTemplate: "templates", Region: "regions", Level: "levels"}});
 for ( const t of ["Token", "Tile", "Drawing", "Note", "AmbientLight", "AmbientSound", "Wall", "MeasuredTemplate"] ) define(t);
 export const Region = define("Region", {embedded: {RegionBehavior: "behaviors"}});
+/** A level of a scene (Foundry 14): its own map picture, for a band of elevation. */
+export const Level = define("Level", {defaults: {name: "", elevation: {bottom: 0, top: 0}, background: {src: null}}});
 export const RegionBehavior = define("RegionBehavior", {defaults: {name: "", disabled: false, system: {}}, hasTypeData: true});
 export const Folder = define("Folder", {collection: "folders", defaults: {folder: null, sorting: "a"}});
 export const ChatMessage = define("ChatMessage", {collection: "messages", defaults: {content: "", whisper: [], speaker: {}, rolls: []}});

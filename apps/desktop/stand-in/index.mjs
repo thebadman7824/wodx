@@ -39,6 +39,7 @@ import {RegionBehaviorType, wireRegions, makeCoreBehaviors} from "./regions.mjs"
 import {KeyboardManager} from "./keyboard.mjs";
 import {Color} from "./color.mjs";
 import * as audio from "./audio.mjs";
+import * as map from "./map.mjs";
 import {PlaylistDirectory, wirePlaylistDirectory} from "./playlists-ui.mjs";
 
 const {deepClone} = utils;
@@ -174,6 +175,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   let saving = Promise.resolve();
   const settingValues = new Map(Object.entries(files["settings.json"] ?? {}));
   const savedTime = files["time.json"] ?? {worldTime: 0};
+  // Explored fog, by scene then user (Foundry keeps it per user and scene): a picture of the ground seen
+  const fogStore = (files["fog.json"] && typeof files["fog.json"] === "object") ? files["fog.json"] : {};
   const flush = async () => {
     clearTimeout(timer); timer = null;
     const out = {};
@@ -182,6 +185,7 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       if ( c === "packs" || c.startsWith("pack:") ) continue;
       if ( c === "settings" ) out["settings.json"] = Object.fromEntries(settingValues);
       else if ( c === "time" ) out["time.json"] = {worldTime: game.time.worldTime};
+      else if ( c === "fog" ) out["fog.json"] = fogStore;
       else out[`${c}.json`] = game[c].contents.map(d => d.toObject());
     }
     dirty.clear();
@@ -190,6 +194,16 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   };
   let packFiles = null;
   const markDirtyName = name => { dirty.add(name); if ( !timer ) timer = setTimeout(() => { flush().catch(err => console.error("WoDX stand-in | saving failed", err)); }, 50); };
+  /** The explored fog kept with the world (fog.json). */
+  const fogFiles = {
+    get: (sceneId, userId) => fogStore[sceneId]?.[userId] ?? null,
+    set(sceneId, userId, data) { (fogStore[sceneId] ??= {})[userId] = data; markDirtyName("fog"); },
+    delete(sceneId, userId) {
+      if ( !fogStore[sceneId] ) return;
+      if ( userId ) delete fogStore[sceneId][userId]; else delete fogStore[sceneId];
+      markDirtyName("fog");
+    }
+  };
 
   /* Records engine wiring */
   const worldColls = {};
@@ -318,7 +332,8 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
       sheets: {ActorSheet: apps.ActorSheet, ItemSheet: apps.ItemSheet}
     },
     nue: {Tour},
-    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall, AmbientLight: canvasParts.AmbientLight, AmbientSound: audio.AmbientSoundObject},
+    canvas: {Canvas: canvasParts.Canvas, placeables: {Token: canvasParts.Token, Tile: canvasParts.Tile, Note: canvasParts.Note, Wall: canvasParts.Wall, AmbientLight: canvasParts.AmbientLight, AmbientSound: audio.AmbientSoundObject,
+        Drawing: map.Drawing, MeasuredTemplate: map.MeasuredTemplate},
       sources: {PointLightSource: lighting.PointLightSource, PointDarknessSource: lighting.PointDarknessSource, PointVisionSource: lighting.PointVisionSource,
         GlobalLightSource: lighting.GlobalLightSource},
       containers: {DoorControl: canvasParts.DoorControl},
@@ -377,6 +392,11 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   canvas.sounds.playAtPosition = audio.playAtPosition;
   canvas.sounds.ObjectClass = audio.AmbientSoundObject;
   canvas.sounds.options.objectClass = audio.AmbientSoundObject;
+  standIn.fog = fogFiles;
+  // The rest of the map: drawings, templates, the other layers' tools and windows, the ruler, levels and kept fog
+  map.installMap({canvas, hooks: Hooks, fogStore: fogFiles, AmbientSoundClass: audio.AmbientSoundObject, DocumentSheetConfig: apps.DocumentSheetConfig});
+  map.addLevelFields(records.documentClasses);
+  audio.setAmbientFilter(map.onViewedLevel);
   canvas.sounds.refresh = (options = {}) => audio.refreshAmbient(options);
   g.AudioHelper = audio.AudioHelper;
   audio.wireAudio(Hooks);
