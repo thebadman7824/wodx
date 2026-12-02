@@ -48,7 +48,8 @@ export class CompendiumCollection extends Collection {
   get documentName() { return this.metadata.type; }
   get documentClass() { return globalThis.CONFIG?.[this.documentName]?.documentClass ?? documentClasses[this.documentName]; }
   get title() { return this.metadata.label; }
-  get locked() { return !!this.config.locked; }
+  /** A pack shipped in the system or a module is always locked, whatever its config says. */
+  get locked() { return this.isPackagePack || !!this.config.locked; }
   get private() { return !!this.config.private; }
   get visible() { return !this.private || !!globalThis.game?.user?.isGM; }
   /** The pack's index as it stands: one entry per document, with _id, uuid, name, type and img. */

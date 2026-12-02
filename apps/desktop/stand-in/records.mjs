@@ -406,7 +406,7 @@ export class Document {
       const opts = {...options, keepId, parent, pack};
       if ( (await doc._preCreate?.(data, opts, runtime.user())) === false ) continue;
       if ( runtime.hooks.call(`preCreate${name}`, doc, data, opts, userId) === false ) continue;
-      const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
+      const coll = parent ? embeddedCollection(parent, name) : topCollection(name, pack);
       if ( !coll ) throw new Error(`There is no collection for ${name} documents`);
       coll.set(doc.id, doc);
       runtime.markDirty(doc);
@@ -429,7 +429,7 @@ export class Document {
   static async updateDocuments(updates = [], {parent = null, pack = null, ...options} = {}) {
     const name = this.documentName;
     const userId = runtime.userId();
-    const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
+    const coll = parent ? embeddedCollection(parent, name) : topCollection(name, pack);
     const done = [];
     const nested = [];
     for ( const raw of updates ) {
@@ -481,7 +481,7 @@ export class Document {
   static async deleteDocuments(ids = [], {parent = null, deleteAll = false, pack = null, ...options} = {}) {
     const name = this.documentName;
     const userId = runtime.userId();
-    const coll = parent ? parent.getEmbeddedCollection(name) : topCollection(name, pack);
+    const coll = parent ? embeddedCollection(parent, name) : topCollection(name, pack);
     if ( deleteAll ) ids = [...coll.keys()];
     const done = [];
     for ( const id of ids ) {
@@ -506,6 +506,18 @@ export class Document {
 
   static get implementation() { return globalThis.CONFIG?.[this.documentName]?.documentClass ?? this; }
   static get collection() { return runtime.worldCollection(this.documentName); }
+}
+
+/** Refuse a change to a document embedded in a locked compendium pack's document (its top document's pack). */
+function embeddedCollection(parent, name) {
+  let root = parent;
+  while ( root?.parent ) root = root.parent;
+  const packId = root?.pack;
+  if ( packId ) {
+    const p = runtime.pack(packId);
+    if ( p?.locked ) throw new Error(`The compendium pack "${packId}" is locked`);
+  }
+  return parent.getEmbeddedCollection(name);
 }
 
 /** Where top-level documents of a kind live: a compendium pack when options.pack names one, else the world. */
@@ -670,10 +682,12 @@ Actor.prototype.applyActiveEffects = function() {
 Actor.prototype.toggleStatusEffect = async function(statusId, {active, overlay = false} = {}) {
   const status = (globalThis.CONFIG?.statusEffects ?? []).find(e => e.id === statusId);
   if ( !status ) throw new Error(`Invalid status ID "${statusId}" provided to Actor#toggleStatusEffect`);
-  // Only the effects made for this one status: an effect that also carries other statuses is left alone
+  // Only the effects made for this one status (its id plus the extra statuses its entry carries): an effect that
+  // carries other statuses as well is left alone
+  const own = new Set([statusId, ...(status.statuses ?? [])]);
   const existing = this.effects.filter(e => {
     const s = e.statuses instanceof Set ? e.statuses : new Set(e.statuses ?? []);
-    return s.size === 1 && s.has(statusId);
+    return s.size === own.size && [...own].every(x => s.has(x));
   }).map(e => e.id);
   if ( existing.length ) {
     if ( active === true ) return true;

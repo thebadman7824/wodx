@@ -109,8 +109,8 @@ export function* readTable(file) {
   }
 }
 
-/** Every entry of a write-ahead log (.log): its records hold write batches. */
-export function* readLog(file) {
+/** The records of a LevelDB log-format file (a .log write-ahead log or a MANIFEST), joined across blocks. */
+export function* logRecords(file) {
   const BLOCK = 32768;
   let pos = 0;
   let pending = [];
@@ -121,12 +121,53 @@ export function* readLog(file) {
     if ( type === 0 && len === 0 ) { pos += left; continue; }
     const data = file.subarray(pos + 7, pos + 7 + len);
     pos += 7 + len;
-    if ( type === 1 ) yield* batch(data);
+    if ( type === 1 ) yield data;
     else if ( type === 2 ) pending = [data];
     else if ( type === 3 ) pending.push(data);
-    else if ( type === 4 ) { pending.push(data); yield* batch(Buffer.concat(pending)); pending = []; }
+    else if ( type === 4 ) { pending.push(data); yield Buffer.concat(pending); pending = []; }
   }
 }
+
+/** Every entry of a write-ahead log (.log): its records hold write batches. */
+export function* readLog(file) {
+  for ( const rec of logRecords(file) ) yield* batch(rec);
+}
+
+/**
+ * The live files of a database, read from the MANIFEST that CURRENT names (the LevelDB "version edit" records): the
+ * table files added and not deleted since, and the log number (logs older than it are already in tables). Null when
+ * the folder has no CURRENT or MANIFEST, so the caller falls back to every file. Table files a MANIFEST no longer
+ * lists (left behind by a compaction, or by two branches' copies of one pack) are not read: their entries were
+ * replaced or deleted.
+ */
+export function readManifest(dir) {
+  let name;
+  try { name = fs.readFileSync(path.join(dir, "CURRENT"), "utf8").trim(); } catch { return null; }
+  let file;
+  try { file = fs.readFileSync(path.join(dir, name)); } catch { return null; }
+  const live = new Set();
+  let logNumber = 0, prevLog = 0;
+  const lenPrefixed = (b, p) => { let n; [n, p] = varint(b, p); return p + n; };
+  for ( const rec of logRecords(file) ) {
+    let p = 0;
+    while ( p < rec.length ) {
+      let tag; [tag, p] = varint(rec, p);
+      switch ( tag ) {
+        case 1: p = lenPrefixed(rec, p); break;                                   // comparator name
+        case 2: [logNumber, p] = varint(rec, p); break;                             // log number
+        case 3: case 4: [, p] = varint(rec, p); break;                              // next file number, last sequence
+        case 5: [, p] = varint(rec, p); p = lenPrefixed(rec, p); break;              // compaction pointer: level, key
+        case 6: { let n; [, p] = varint(rec, p); [n, p] = varint(rec, p); live.delete(n); break; } // deleted file
+        case 7: { let n; [, p] = varint(rec, p); [n, p] = varint(rec, p); [, p] = varint(rec, p);  // new file
+          p = lenPrefixed(rec, p); p = lenPrefixed(rec, p); live.add(n); break; }
+        case 9: [prevLog, p] = varint(rec, p); break;                               // previous log number
+        default: throw new Error(`LevelDB: unknown MANIFEST tag ${tag}`);
+      }
+    }
+  }
+  return {live, logNumber, prevLog};
+}
+
 function* batch(b) {
   if ( b.length < 12 ) return;
   const lo = b.readUInt32LE(0), hi = b.readUInt32LE(4);
@@ -155,8 +196,13 @@ export function readLevelDB(dir) {
     if ( !was || e.seq > was.seq ) newest.set(k, {seq: e.seq, kind: e.kind, value: e.value});
   };
   const names = fs.readdirSync(dir);
-  for ( const n of names.filter(n => /\.(ldb|sst)$/.test(n)) ) for ( const e of readTable(fs.readFileSync(path.join(dir, n))) ) take(e);
-  for ( const n of names.filter(n => /\.log$/.test(n)) ) for ( const e of readLog(fs.readFileSync(path.join(dir, n))) ) take(e);
+  // With a MANIFEST, only the files it lists as live count (and logs not yet folded into tables)
+  const m = readManifest(dir);
+  const num = n => Number(n.split(".")[0]);
+  const isLive = n => !m || m.live.has(num(n));
+  const logLive = n => !m || num(n) >= Math.min(m.logNumber, m.prevLog || m.logNumber);
+  for ( const n of names.filter(n => /\.(ldb|sst)$/.test(n) && isLive(n)) ) for ( const e of readTable(fs.readFileSync(path.join(dir, n))) ) take(e);
+  for ( const n of names.filter(n => /\.log$/.test(n) && logLive(n)) ) for ( const e of readLog(fs.readFileSync(path.join(dir, n))) ) take(e);
   const out = new Map();
   for ( const [k, e] of [...newest].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) ) {
     if ( e.kind === 1 ) out.set(k, e.value.toString("utf8"));

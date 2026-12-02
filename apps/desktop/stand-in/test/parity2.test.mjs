@@ -281,3 +281,58 @@ test("Color: from text, numbers and rgb; css, rgb and mix; global and in foundry
   assert.equal(globalThis.Color, Color);
   assert.equal(foundry.utils.Color, Color);
 });
+
+/* Fixes from the independent review of parity phase 2 */
+
+test("a system pack's documents stay read-only: embedded writes are refused too, and config.locked cannot unlock it", async () => {
+  const pack = game.packs.get("worldofdarkness.forms");
+  const doc = await pack.getDocument("4wb0jZskSDXKmkWZ");
+  await assert.rejects(() => doc.createEmbeddedDocuments("ActiveEffect", [{name: "E"}]), /locked/);
+  pack.config.locked = false;
+  assert.ok(pack.locked, "a pack shipped in the system stays locked");
+  await assert.rejects(() => doc.update({name: "Changed"}), /locked/);
+});
+
+test("the LevelDB reader reads only the files the MANIFEST lists: a stale table file left in the folder is ignored", () => {
+  const varint = n => { const b = []; do { let x = n & 0x7f; n >>>= 7; if ( n ) x |= 0x80; b.push(x); } while ( n ); return Buffer.from(b); };
+  const put = (k, v) => Buffer.concat([Buffer.from([1]), varint(k.length), Buffer.from(k), varint(v.length), Buffer.from(v)]);
+  const batch = (seq, entries) => { const h = Buffer.alloc(12); h.writeUInt32LE(seq, 0); h.writeUInt32LE(entries.length, 8); return Buffer.concat([h, ...entries]); };
+  const record = data => { const h = Buffer.alloc(7); h.writeUInt16LE(data.length, 4); h[6] = 1; return Buffer.concat([h, data]); };
+  const dir = tmp();
+  // Two logs: 000003.log is older than the MANIFEST's log number (5), so it is already folded into tables and skipped
+  fs.writeFileSync(path.join(dir, "000003.log"), record(batch(1, [put("!items!old", "stale")])));
+  fs.writeFileSync(path.join(dir, "000005.log"), record(batch(2, [put("!items!a", "1")])));
+  // MANIFEST edit: comparator, log number 5, next file 6, last sequence 2; no table files live
+  const name = Buffer.from("leveldb.BytewiseComparator");
+  const edit = Buffer.concat([varint(1), varint(name.length), name, varint(2), varint(5), varint(3), varint(6), varint(4), varint(2)]);
+  fs.writeFileSync(path.join(dir, "MANIFEST-000004"), record(edit));
+  fs.writeFileSync(path.join(dir, "CURRENT"), "MANIFEST-000004\n");
+  assert.deepEqual([...readLevelDB(dir)], [["!items!a", "1"]]);
+});
+
+test("game.settings.storage records can be updated, as Chronicle's nightwork undo does for a setting no module registers", async () => {
+  const store = memoryStore({"settings.json": {"gone-module.choice": 1}});
+  await installStandIn({store, world: {id: "t", title: "T", flags: {}}, modules: []});
+  const find = () => game.settings.storage.get("world").find(r => r.key === "gone-module.choice");
+  assert.equal(find().value, 1);
+  const after = await find().update({value: JSON.stringify(2)});
+  assert.equal(after.value, 2);
+  assert.equal(find().value, 2);
+  await game.wodxStandIn.flush();
+  assert.equal(store.files?.["settings.json"]?.["gone-module.choice"] ?? find().value, 2);
+});
+
+test("foundry.utils.debouncedReload returns true, so `debouncedReload?.() ?? location.reload()` waits for the save", () => {
+  const reload = globalThis.location?.reload;
+  assert.equal(foundry.utils.debouncedReload(), true);
+});
+
+test("a status whose entry carries extra statuses can be switched off again (P1 review)", async () => {
+  await installStandIn({store: memoryStore(), world: {id: "t", title: "T", flags: {}}, modules: []});
+  CONFIG.statusEffects.push({id: "wodx-test-drained", name: "Drained", statuses: ["weak"]});
+  const actor = await Actor.create({name: "A", type: Object.keys(game.system?.documentTypes?.Actor ?? {})[0] ?? "base"});
+  await actor.toggleStatusEffect("wodx-test-drained");
+  assert.equal(actor.effects.size ?? actor.effects.length, 1);
+  await actor.toggleStatusEffect("wodx-test-drained");
+  assert.equal(actor.effects.size ?? actor.effects.length, 0);
+});

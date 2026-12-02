@@ -253,10 +253,16 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
         const fileApi = g.wodxFile ?? g.window?.wodxFile;
         return fileApi?.open ? fileApi.open({title, extensions}) : Promise.resolve(null);
       },
-      /** Reload the page once, a moment after the last call, with every change saved first. */
-      debouncedReload: utils.debounce(async () => {
-        try { await g.game?.wodxStandIn?.flush?.(); } finally { g.location?.reload?.(); }
-      }, 250)},
+      /**
+       * Reload the page once, a moment after the last call, with every change saved first. It returns true so a
+       * caller's `debouncedReload?.() ?? location.reload()` takes this path and does not reload before the save.
+       */
+      debouncedReload: (() => {
+        const later = utils.debounce(async () => {
+          try { await g.game?.wodxStandIn?.flush?.(); } finally { g.location?.reload?.(); }
+        }, 250);
+        return (...args) => { later(...args); return true; };
+      })()},
     data: {CalendarData, SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG: deepClone(SIMPLIFIED_GREGORIAN_CALENDAR_CONFIG), fields: data.fields, regionBehaviors: {RegionBehaviorType}},
     documents: {...records.documentClasses, BaseDocument: records.Document, collections: {...collections, CompendiumCollection}},
     abstract: {Document: records.Document, DataModel: data.DataModel, TypeDataModel: data.TypeDataModel},
@@ -357,7 +363,16 @@ export async function installStandIn({store = memoryStore(), world = {id: "world
   const settingRecord = key => {
     const value = settingValues.get(key);
     return {key, value: deepClone(value), user: null, _source: {key, value: JSON.stringify(value ?? null)},
-      async delete() { settingValues.delete(key); markDirtyName("settings"); return this; }};
+      async delete() { settingValues.delete(key); markDirtyName("settings"); return this; },
+      /** Change the stored value (given as JSON text, as Foundry stores it, or as the value itself). */
+      async update(changes = {}) {
+        if ( !("value" in changes) ) return this;
+        let v = changes.value;
+        if ( typeof v === "string" ) { try { v = JSON.parse(v); } catch { /* plain text stays text */ } }
+        settingValues.set(key, v);
+        markDirtyName("settings");
+        return settingRecord(key);
+      }};
   };
   const scopeOf = key => registered.get(key)?.scope ?? "world";
   const storage = new Map([
