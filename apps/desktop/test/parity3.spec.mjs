@@ -105,7 +105,7 @@ const tabs = await page.evaluate(async () => {
   for ( const t of ["actors", "items", "journal", "scenes", "tables", "cards", "macros", "playlists", "compendium", "settings", "chat"] ) await ui.sidebar.changeTab(t, "primary");
   return {ids, active: ui.sidebar.activeTab, changed, chatInside: !!document.querySelector("#sidebar #chat #chat-log"), apps: ["actors", "items", "journal", "scenes", "tables", "cards", "macros", "playlists", "compendium", "settings"].every(t => ui[t]?.rendered)};
 });
-assert.deepEqual(tabs.ids, ["chat", "scenes", "actors", "items", "journal", "tables", "cards", "macros", "playlists", "compendium", "settings"]);
+assert.deepEqual(tabs.ids, ["chat", "combat", "scenes", "actors", "items", "journal", "tables", "cards", "macros", "playlists", "compendium", "settings"]);
 assert.equal(tabs.changed.length, 11, "changeSidebarTab fires for each tab change");
 assert.ok(tabs.chatInside && tabs.apps, "every tab draws, and the chat is the chat tab");
 result.tabs = tabs.ids;

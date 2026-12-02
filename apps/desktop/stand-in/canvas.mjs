@@ -704,7 +704,7 @@ class TokenHUD extends PlaceableHUD {
     const icon = (action, cls, title, active = false) => `<div class="control-icon${active ? " active" : ""}" data-action="${action}" data-tooltip="${escapeHTML(title)}" aria-label="${escapeHTML(title)}"><i class="${cls}"></i></div>`;
     const hasActor = !!this.object.actor;
     return {
-      left: `${icon("sheet", "fa-solid fa-user", "Open the sheet")}${icon("target", "fa-solid fa-bullseye", "Target", this.object.isTargeted)}`,
+      left: `${icon("sheet", "fa-solid fa-user", "Open the sheet")}${icon("target", "fa-solid fa-bullseye", "Target", this.object.isTargeted)}${hasActor ? icon("combat", "fa-solid fa-hand-fist", this.object.document.inCombat ? "Take out of combat" : "Put into combat", this.object.document.inCombat) : ""}`,
       middle: `<div class="token-name">${escapeHTML(this.object.name)}</div>`,
       right: `${hasActor ? icon("effects", "fa-solid fa-person-rays", "Conditions", this.paletteOpen) : ""}${game.user?.isGM ? icon("visibility", "fa-solid fa-eye-slash", d.hidden ? "Show the token" : "Hide the token", d.hidden) : ""}${icon("delete", "fa-solid fa-trash", "Take the token off the map")}${hasActor ? this._palette() : ""}`
     };
@@ -744,6 +744,7 @@ class TokenHUD extends PlaceableHUD {
       case "sheet": t.actor?.sheet?.render(true); break;
       case "target": t.setTarget(!t.isTargeted, {releaseOthers: false}); return this.render();
       case "effects": this.paletteOpen = !this.paletteOpen; return this.render();
+      case "combat": await t.document.toggleCombatant(); return this.render();
       case "effect": return this._toggleStatus(btn.dataset.statusId);
       case "visibility": await t.document.update({hidden: !t.document._source.hidden}); return this.render();
       case "delete": this.close(); await t.document.delete(); break;

@@ -20,9 +20,10 @@ const localize = s => globalThis.game?.i18n?.localize?.(s) ?? s;
 const hooks = () => globalThis.Hooks;
 const isGM = () => !!globalThis.game?.user?.isGM;
 
-/** The tabs, in Foundry's order (the combat tracker is not built yet). */
+/** The tabs, in Foundry's order. */
 export const SIDEBAR_TABS = [
   {id: "chat", icon: "fa-solid fa-comments", label: "Chat"},
+  {id: "combat", icon: "fa-solid fa-hand-fist", label: "Combat Encounters"},
   {id: "scenes", icon: "fa-solid fa-map", label: "Scenes", documentName: "Scene", collection: "scenes"},
   {id: "actors", icon: "fa-solid fa-user", label: "Actors", documentName: "Actor", collection: "actors"},
   {id: "items", icon: "fa-solid fa-suitcase", label: "Items", documentName: "Item", collection: "items"},
@@ -44,10 +45,25 @@ export class AbstractSidebarTab extends ApplicationV2 {
   static DEFAULT_OPTIONS = {classes: ["tab", "sidebar-tab"], tag: "section", window: {frame: false, positioned: false}};
   static tabName = "";
   get tabName() { return this.constructor.tabName; }
-  get active() { return globalThis.ui?.sidebar?.activeTab === this.tabName; }
-  get id() { return this.tabName; }
+  get active() { return this.isPopout || globalThis.ui?.sidebar?.activeTab === this.tabName; }
+  get id() { return this.isPopout ? `${this.tabName}-popout` : this.tabName; }
+  /** A tab drawn in its own window (Foundry's pop-out), not in the sidebar. */
+  get isPopout() { return !!this.options.popOut; }
+  get title() { return this.isPopout ? localize(SIDEBAR_TABS.find(t => t.id === this.tabName)?.label ?? this.tabName) : super.title; }
+
+  /** The same tab in a window of its own, beside the sidebar. */
+  static popOut(tabName) {
+    const Cls = globalThis.ui?.[tabName]?.constructor;
+    if ( !Cls || tabName === "chat" ) return null;
+    const open = instances.get(`${tabName}-popout`);
+    if ( open ) { open.bringToFront(); return open; }
+    const app = new Cls({popOut: true, window: {frame: true, positioned: true, resizable: true}, position: {width: 320, height: 560}});
+    app.render({force: true});
+    return app;
+  }
 
   _insertElement(element) {
+    if ( this.isPopout ) return super._insertElement(element);
     // Always into the sidebar's content: another element with the same id elsewhere on the page is not this tab
     const host = document.querySelector("#sidebar-content") ?? document.body;
     const existing = host.querySelector(`:scope > [id="${CSS.escape(element.id)}"]`);
@@ -69,10 +85,10 @@ export class AbstractSidebarTab extends ApplicationV2 {
   activate() { return globalThis.ui?.sidebar?.changeTab(this.tabName, "primary"); }
 
   /** A tab is part of the sidebar: closing it (as a loop over every open application does) leaves it in place. */
-  async close(options = {}) { return this; }
+  async close(options = {}) { return this.isPopout ? super.close(options) : this; }
 
-  /** The sidebar stays under the windows: a click in it does not raise it. */
-  bringToFront() {}
+  /** The sidebar stays under the windows: a click in it does not raise it (a popped-out tab is a window like any). */
+  bringToFront() { if ( this.isPopout ) super.bringToFront(); }
 }
 
 /** The document types a directory can make: the system's and the modules', as game.model lists them. */
@@ -687,6 +703,13 @@ export class Sidebar extends ApplicationV2 {
     await super._onRender(context, options);
     this._element.classList.toggle("collapsed", !this._expanded);
     document.body.classList.toggle("sidebar-collapsed", !this._expanded);
+    if ( !this._tabMenu ) {
+      // Right-click on a tab: open it in a window of its own (the chat stays in the sidebar)
+      this._tabMenu = new ContextMenu(this._element, "#sidebar-tabs [data-tab]", () => [
+        {name: "Pop Out", icon: '<i class="fa-solid fa-up-right-from-square"></i>', condition: li => li.dataset.tab !== "chat",
+          callback: li => AbstractSidebarTab.popOut(li.dataset.tab)}
+      ]);
+    }
   }
 
   async _onClickAction(event, target) {
@@ -734,17 +757,18 @@ export class Sidebar extends ApplicationV2 {
  * Put the sidebar on the page: ui.sidebar and every tab application (ui.chat keeps the chat panel), each directory
  * drawn again when its documents or folders change.
  */
-export function installSidebar({chatPanel}) {
+export function installSidebar({chatPanel, extra = {}}) {
   const ui = globalThis.ui;
   const sidebar = new Sidebar();
   const apps = {
     chat: new ChatLog(chatPanel), scenes: new SceneDirectory(), actors: new ActorDirectory(), items: new ItemDirectory(),
     journal: new JournalDirectory(), tables: new RollTableDirectory(), cards: new CardsDirectory(), macros: new MacroDirectory(),
-    playlists: new PlaylistDirectory(), compendium: new CompendiumDirectory(), settings: new Settings()
+    playlists: new PlaylistDirectory(), compendium: new CompendiumDirectory(), settings: new Settings(), ...extra
   };
   Object.assign(ui, {sidebar, ...apps});
   const refresh = documentName => {
-    for ( const app of Object.values(apps) ) {
+    const popouts = Object.keys(apps).map(k => instances.get(`${k}-popout`)).filter(Boolean);
+    for ( const app of [...Object.values(apps), ...popouts] ) {
       if ( !(app instanceof DocumentDirectory) || !app.rendered ) continue;
       if ( !documentName || app.documentName === documentName ) app.render().catch(() => null);
     }

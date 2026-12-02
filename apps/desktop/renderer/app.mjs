@@ -145,7 +145,7 @@ async function start() {
   } catch (err) { console.warn("WoDX | the system's and modules' packs could not be read", err); }
 
   const standIn = await installStandIn({store: raw, world, modules, systemTemplate, languages, fallbackLanguages, languageChoices, lang, packagePacks,
-    system: {id: sys.id, title: sys.title, version: sys.version}});
+    system: {id: sys.id, title: sys.title, version: sys.version, initiative: sys.initiative ?? null}});
 
   // Styles: the system's and the active modules'
   addStyles((sys.styles ?? []).map(s => `systems/worldofdarkness/${s}`));
@@ -204,6 +204,7 @@ async function start() {
   // The sidebar and its tabs (the chat tab shows the messages)
   if ( game.wodxStandIn.sidebar ) await game.wodxStandIn.sidebar.render();
   else await ui.chat?.render();
+  await ui.hotbar?.render?.({force: true});
   ui.controls.render({reset: true});
   $("advance").disabled = false;
   $("advance").addEventListener("click", async () => {

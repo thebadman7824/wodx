@@ -7,6 +7,50 @@
  * documented API; no Foundry source was used.
  */
 import {escapeHTML} from "./utils.mjs";
+import {ApplicationV2} from "./apps.mjs";
+import {ContextMenu} from "./context-menu.mjs";
+
+/** The chat commands Foundry documents, by what they are typed as: rolls with their roll mode, speech and emotes. */
+const COMMANDS = {
+  r: {type: "roll", mode: null}, roll: {type: "roll", mode: null},
+  pr: {type: "roll", mode: "publicroll"}, publicroll: {type: "roll", mode: "publicroll"},
+  gmr: {type: "roll", mode: "gmroll"}, gmroll: {type: "roll", mode: "gmroll"},
+  br: {type: "roll", mode: "blindroll"}, broll: {type: "roll", mode: "blindroll"}, blindroll: {type: "roll", mode: "blindroll"},
+  sr: {type: "roll", mode: "selfroll"}, selfroll: {type: "roll", mode: "selfroll"},
+  ic: {type: "ic"}, ooc: {type: "ooc"}, em: {type: "emote"}, emote: {type: "emote"}, me: {type: "emote"},
+  w: {type: "whisper"}, whisper: {type: "whisper"}
+};
+
+/**
+ * Read a chat line: {type, mode, formula, flavor, body, command} for a command ("/r 2d10cs>=6 # Strength" rolls with
+ * the flavor after #), {type: "none", body} for a plain line, or {type: "unknown", command} for a "/word" that is not one.
+ */
+export function parseChatCommand(text) {
+  const t = String(text ?? "").trim();
+  const m = t.match(/^\/([a-z]+)(?:\s+([\s\S]*))?$/i);
+  if ( !m ) return {type: "none", body: t};
+  const cmd = COMMANDS[m[1].toLowerCase()];
+  if ( !cmd ) return {type: "unknown", command: m[1]};
+  const rest = (m[2] ?? "").trim();
+  if ( cmd.type === "roll" ) {
+    const [formula, ...flavor] = rest.split("#");
+    return {type: "roll", command: m[1].toLowerCase(), mode: cmd.mode, formula: formula.trim(), flavor: flavor.join("#").trim() || null};
+  }
+  return {type: cmd.type, command: m[1].toLowerCase(), body: rest};
+}
+
+/** A chat message in its own window (Foundry's ChatPopout). */
+export class ChatPopout extends ApplicationV2 {
+  static DEFAULT_OPTIONS = {id: "chat-popout-{id}", classes: ["chat-popout"], window: {resizable: true, icon: "fa-solid fa-comment"}, position: {width: 320}};
+  constructor(message, options = {}) {
+    super(options);
+    this.message = message;
+    this._id = `chat-popout-${message.id}`;
+  }
+  get title() { return this.message.alias || "Chat message"; }
+  async _renderHTML() { return this.message.renderHTML({canDelete: false}); }
+  _replaceHTML(result, content) { content.replaceChildren(result); }
+}
 
 export function installChat({records, Roll, hooks, withPanel = true}) {
   const {ChatMessage} = records;
@@ -135,13 +179,49 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
       const body = escapeHTML(w[3].trim()).replace(/\n/g, "<br>");
       return ChatMessage.create({...chatData, content: `<p>${body}</p>`, whisper: [...new Set(users.map(u => u.id))]});
     }
-    if ( /^\//.test(text.trim()) ) { globalThis.ui?.notifications?.warn(`The chat box does not know ${text.trim().split(/\s/)[0]}.`); return null; }
+    const c = parseChatCommand(text);
+    if ( c.type === "unknown" ) { globalThis.ui?.notifications?.warn(`The chat box does not know /${c.command}.`); return null; }
+    if ( c.type === "roll" ) {
+      if ( !c.formula ) { globalThis.ui?.notifications?.warn("Give a roll to make: /r 2d10cs>=6"); return null; }
+      let roll;
+      try { roll = await new Roll(c.formula, actor?.getRollData?.() ?? {}).evaluate(); }
+      catch (err) { globalThis.ui?.notifications?.error(`That roll cannot be read: ${c.formula}`); return null; }
+      return roll.toMessage({...chatData, flavor: c.flavor ? escapeHTML(c.flavor) : undefined, content: await roll.render(), sound: globalThis.CONFIG?.sounds?.dice},
+        {rollMode: c.mode ?? globalThis.game?.settings?.get?.("core", "rollMode") ?? "publicroll"});
+    }
+    const body = c.body ?? "";
+    if ( c.type === "ooc" ) return ChatMessage.create({...chatData, speaker: ChatMessage.getSpeaker({}), content: `<p>${escapeHTML(body).replace(/\n/g, "<br>")}</p>`, style: 1});
+    if ( c.type === "ic" ) {
+      if ( !actor && !globalThis.canvas?.tokens?.controlled?.length && !globalThis.game?.user?.character ) { globalThis.ui?.notifications?.warn("Pick a character to speak as first."); return null; }
+      return ChatMessage.create({...chatData, content: `<p>${escapeHTML(body).replace(/\n/g, "<br>")}</p>`, style: 2});
+    }
+    if ( c.type === "emote" ) {
+      const who = chatData.speaker?.alias ?? globalThis.game?.user?.name ?? "";
+      return ChatMessage.create({...chatData, content: `<p class="emote">${escapeHTML(who)} ${escapeHTML(body)}</p>`, style: 3, flags: {core: {emote: true}}});
+    }
     return ChatMessage.create({...chatData, content: message});
   }
+  /** A message's right-click menu: pop it out, show it to everyone, delete it; modules add theirs. */
+  const messageMenu = () => {
+    const get = li => globalThis.game?.messages?.get(li?.dataset?.messageId ?? li?.closest?.("[data-message-id]")?.dataset?.messageId);
+    const options = [
+      {name: "Pop Out", icon: '<i class="fa-solid fa-up-right-from-square"></i>', callback: li => { const m = get(li); if ( m ) new ChatPopout(m).render({force: true}); }},
+      {name: "Reveal to Everyone", icon: '<i class="fa-solid fa-eye"></i>', condition: li => !!globalThis.game?.user?.isGM && (get(li)?._source.whisper ?? []).length > 0,
+        callback: li => get(li)?.update({whisper: [], blind: false})},
+      {name: "Delete", icon: '<i class="fa-solid fa-trash"></i>', condition: li => !!globalThis.game?.user?.isGM || !!get(li)?.isAuthor, callback: li => get(li)?.delete()}
+    ];
+    hooks.callAll("getChatMessageContextOptions", globalThis.ui?.chat ?? api, options);
+    hooks.callAll("getChatLogEntryContext", globalThis.ui?.chat ?? api, options);
+    const seen = new Set();
+    return options.filter(o => o && !seen.has(o.name) && seen.add(o.name));
+  };
+  let menuBound = false;
+  const bindMenu = () => { if ( menuBound || !list ) return; menuBound = true; new ContextMenu(list, "[data-message-id]", messageMenu); };
   const postOne = async message => {
     if ( !message.visible ) return;
     const el = await message.renderHTML();
     panel().append(el);
+    bindMenu();
     el.scrollIntoView({block: "end"});
   };
   for ( const h of ["createActor", "updateActor", "deleteActor"] ) hooks.on(h, () => fillSpeakers());
@@ -154,7 +234,7 @@ export function installChat({records, Roll, hooks, withPanel = true}) {
 
   api = {
     send,
-    render: async () => { panel().replaceChildren(); for ( const m of globalThis.game.messages ) await postOne(m); },
+    render: async () => { panel().replaceChildren(); bindMenu(); for ( const m of globalThis.game.messages ) await postOne(m); },
     postOne,
     get element() { return panel().parentElement; },
     scrollBottom() { panel().lastElementChild?.scrollIntoView({block: "end"}); },
