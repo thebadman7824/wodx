@@ -568,7 +568,50 @@ Actor.prototype.applyActiveEffects = function() {
     overrides[c.key] = next;
   }
   this.overrides = expandObject(overrides);
-  this.statuses = new Set([...this.allApplicableEffects()].filter(e => !e.disabled).flatMap(e => e.statuses ?? []));
+  this.statuses = new Set([...this.allApplicableEffects()].filter(e => !e.disabled).flatMap(e => [...(e.statuses ?? [])]));
+};
+
+/**
+ * Turn a status effect (an entry of CONFIG.statusEffects) on or off for this actor, as Foundry's
+ * Actor#toggleStatusEffect does: an active effect carrying that status is made or deleted. active: true only turns it
+ * on, false only off, undefined flips it; overlay marks the effect to cover the token. Returns the new effect when
+ * one is made, false when it is taken off, and true when it was already as asked.
+ */
+Actor.prototype.toggleStatusEffect = async function(statusId, {active, overlay = false} = {}) {
+  const status = (globalThis.CONFIG?.statusEffects ?? []).find(e => e.id === statusId);
+  if ( !status ) throw new Error(`Invalid status ID "${statusId}" provided to Actor#toggleStatusEffect`);
+  // Only the effects made for this one status: an effect that also carries other statuses is left alone
+  const existing = this.effects.filter(e => {
+    const s = e.statuses instanceof Set ? e.statuses : new Set(e.statuses ?? []);
+    return s.size === 1 && s.has(statusId);
+  }).map(e => e.id);
+  if ( existing.length ) {
+    if ( active === true ) return true;
+    await this.deleteEmbeddedDocuments("ActiveEffect", existing);
+    return false;
+  }
+  if ( active === false ) return true;
+  const Cls = globalThis.CONFIG?.ActiveEffect?.documentClass ?? ActiveEffect;
+  const data = await (Cls.fromStatusEffect ?? ActiveEffect.fromStatusEffect).call(Cls, statusId);
+  if ( overlay ) setProperty(data, "flags.core.overlay", true);
+  const [created] = await this.createEmbeddedDocuments("ActiveEffect", [data]);
+  return created ?? true;
+};
+
+/** The data of an active effect for one status effect, as Foundry's ActiveEffect.fromStatusEffect makes it. */
+ActiveEffect.fromStatusEffect = async function(statusId, options = {}) {
+  const status = (globalThis.CONFIG?.statusEffects ?? []).find(e => e.id === statusId);
+  if ( !status ) throw new Error(`Invalid status ID "${statusId}" provided to ActiveEffect.fromStatusEffect`);
+  const {id, label, icon, hud, ...rest} = deepClone(status);
+  const name = rest.name ?? label ?? id;
+  const data = {...rest, name: globalThis.game?.i18n?.localize?.(name) ?? name, img: rest.img ?? icon ?? null,
+    statuses: [...new Set([id, ...(rest.statuses ?? [])])]};
+  delete data._id;
+  return data;
+};
+/** An active effect's statuses are a Set, as in Foundry; the stored data keeps a list. */
+ActiveEffect.prototype._prepareFields = function(out) {
+  out.statuses = new Set(Array.isArray(out.statuses) ? out.statuses : [...(out.statuses ?? [])]);
 };
 Object.defineProperties(Item.prototype, {
   actor: {get() { return this.parent instanceof Actor ? this.parent : null; }},

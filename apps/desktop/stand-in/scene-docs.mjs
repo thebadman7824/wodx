@@ -237,6 +237,10 @@ Token.prototype.toggleActiveEffect = async function(effectData, {active, overlay
   const id = effectData?.id ?? effectData;
   return this.actor?.toggleStatusEffect?.(id, {active, overlay}) ?? false;
 };
+/** Whether the token's actor has a status effect on (Foundry's TokenDocument#hasStatusEffect). */
+Token.prototype.hasStatusEffect = function(statusId) {
+  return this.actor?.statuses?.has?.(statusId) ?? false;
+};
 
 /* Actors on the map */
 /** A token made from the actor's prototype token (not saved anywhere until it is created in a scene). */
