@@ -10,7 +10,7 @@
  * Written for WoDX from Foundry's documented API; no Foundry source was used.
  */
 import {makeGrid} from "./grid.mjs";
-import {view, sceneDimensions} from "./scene-docs.mjs";
+import {view, sceneDimensions, mapPicture} from "./scene-docs.mjs";
 import {escapeHTML} from "./utils.mjs";
 import {makeWallClasses, polygonBackends} from "./walls.mjs";
 import {Lighting, makeLightClass} from "./lighting.mjs";
@@ -824,7 +824,7 @@ export class Canvas {
         this.background.zIndex = 0;
         const fill = new P.Graphics().beginFill(P.utils.string2hex(scene._source.backgroundColor || "#1b1714")).drawRect(0, 0, d.width, d.height).endFill();
         this.background.addChild(fill);
-        const tex = await loadTexture(scene._source.background?.src);
+        const tex = await loadTexture(mapPicture(scene._source));
         if ( tex ) {
           const s = new P.Sprite(tex);
           s.position.set(d.sceneX, d.sceneY);

@@ -53,8 +53,20 @@ Object.defineProperties(Scene.prototype, {
   /** The map's measures in pixels: the scene with its padding round it, and the grid's distance. */
   dimensions: {configurable: true, get() { return sceneDimensions(this._source); }},
   /** Foundry's v1 accessors for the scene's flattened grid fields. */
-  img: {configurable: true, get() { return this._source.background?.src ?? null; }}
+  img: {configurable: true, get() { return mapPicture(this._source); }}
 });
+
+/**
+ * The scene's map picture: its own background, or (as Foundry 14 keeps it) the background of the level shown first:
+ * the scene's initial level, else the lowest one.
+ */
+export function mapPicture(src) {
+  if ( src?.background?.src ) return src.background.src;
+  const levels = (Array.isArray(src?.levels) ? src.levels : []).filter(l => l && typeof l === "object");
+  const first = levels.find(l => l._id && l._id === src.initialLevel)
+    ?? [...levels].sort((a, b) => (a.elevation?.bottom ?? 0) - (b.elevation?.bottom ?? 0))[0];
+  return first?.background?.src || levels.find(l => l.background?.src)?.background.src || null;
+}
 Scene.prototype.view = async function() { return globalThis.canvas?.draw?.(this); };
 Scene.prototype.activate = async function() {
   const others = this.collection?.filter(s => s.active && s.id !== this.id) ?? [];

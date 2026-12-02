@@ -157,6 +157,13 @@ export function importWorld(src, out, {worldId = null, dataDir = null, repo = pa
         if ( s.key === "core.moduleConfiguration" ) moduleConfiguration = v;
         settings[s.key] = v;
       }
+      // The system's v6 welcome pages are for a world moving up to v6: a world already on a later version has seen
+      // that move, so they are marked read (the setting is only ever set when a GM ticks the last page)
+      const major = Number(String(settings["worldofdarkness.worldVersion"] ?? "").split(".")[0]);
+      if ( major >= 6 && settings["worldofdarkness.readmessage01"] === undefined ) {
+        settings["worldofdarkness.readmessage01"] = true;
+        (report.settingsAdded ??= []).push("worldofdarkness.readmessage01 = true (the world is on system " + settings["worldofdarkness.worldVersion"] + ")");
+      }
       report.collections.settings = {records: records.length, written: Object.keys(settings).length};
       continue;
     }

@@ -2,8 +2,9 @@
  * Phase 6 (a world brought over from Foundry), run by Playwright's Electron driver:
  *  1. a made-up Foundry export with 60 scenes, a map picture kept in a Foundry data folder and a portrait in another
  *     world's folder there is imported with --data: every picture counts as servable;
- *  2. the app opens the imported world with WODX_DATA_DIR set: the active scene is drawn with its map picture, which
- *     comes from the data folder; the portrait is served too;
+ *  2. the app opens the imported world with WODX_DATA_DIR set: the active scene is drawn with its map picture, kept on
+ *     the scene's level as Foundry 14 keeps it and served from the data folder; the portrait is served too; the
+ *     system's v6 welcome pages stay shut, the world being on system 7 already;
  *  3. the data folder never stands in for the app's own code: a module path is served from the repository, and a path
  *     that climbs out of the data folder is refused;
  *  4. the scene bar keeps the 60 scenes on one row that scrolls sideways, so the map stays in view; it folds away to
@@ -84,14 +85,19 @@ for ( let i = 0; i < 60; i++ ) {
   const id = `S${String(i).padStart(15, "0")}`;
   const first = i === 0;
   scenes.push(rec(`!scenes!${id}`, {_id: id, name: first ? "Toll-post and the ferry" : `A long scene name number ${i}`, active: first, navigation: true, navOrder: i,
-    width: 1500, height: 1000, padding: 0, background: {src: first ? "rothenstein-world/maps/ferry.png" : null}, grid: {size: 100, type: 1},
+    width: 1500, height: 1000, padding: 0, background: {src: null}, grid: {size: 100, type: 1},
+    // As Foundry 14 keeps it: the map picture on the scene's level, not on the scene
+    levels: first ? ["defaultLevel0000"] : [],
     tokens: [], walls: [], lights: [], notes: [], sounds: [], regions: [], drawings: [], templates: [], tiles: []}));
 }
+scenes.push(rec("!scenes.levels!S000000000000000.defaultLevel0000", {_id: "defaultLevel0000", name: "Ground", elevation: {bottom: 0, top: 20}, background: {src: "rothenstein-world/maps/ferry.png"}}));
 writeFileSync(join(EXPORT, "scenes.json"), JSON.stringify(scenes));
 writeFileSync(join(EXPORT, "actors.json"), JSON.stringify([rec("!actors!A000000000000001", {_id: "A000000000000001", name: "Ivo the ferryman", type: "Mortal", img: "worlds/old-world/portrait.png", items: [], effects: []})]));
-writeFileSync(join(EXPORT, "settings.json"), JSON.stringify([rec("!settings!s1", {_id: "s1", key: "core.time", value: "115765200"})]));
+writeFileSync(join(EXPORT, "settings.json"), JSON.stringify([rec("!settings!s1", {_id: "s1", key: "core.time", value: "115765200"}),
+  rec("!settings!s2", {_id: "s2", key: "worldofdarkness.worldVersion", value: "\"7.3.2\""})]));
 const report = importWorld(EXPORT, WORLD, {dataDir: DATA});
 assert.deepEqual(report.media.unresolved, {}, "every picture the world names is in its folder or the data folder");
+assert.deepEqual(report.settingsAdded, ["worldofdarkness.readmessage01 = true (the world is on system 7.3.2)"]);
 result.import = {collections: report.collections, media: report.media};
 
 /* 2. The app opens it */
@@ -100,14 +106,16 @@ await page.waitForFunction(() => canvas.ready && canvas.scene?.name === "Toll-po
 await page.waitForFunction(() => canvas.primary?.background?.texture?.baseTexture?.width === 1500 || canvas.scene?.background?.src && [...canvas.primary.children].some(c => c.texture?.baseTexture?.width === 1500), null, {timeout: 30000})
   .catch(() => null);
 const drawn = await page.evaluate(async () => {
+  const welcome = [...document.querySelectorAll("body *")].some(e => e.children.length === 0 && /Welcome to WoD20 v6/.test(e.textContent));
   const sizes = [];
   const walk = o => { if ( o.texture?.baseTexture?.valid ) sizes.push(o.texture.baseTexture.width); for ( const c of o.children ?? [] ) walk(c); };
   walk(canvas.stage);
   const ok = async u => (await fetch(u)).status;
-  return {scenes: game.scenes.size, worldTime: game.time.worldTime, mapSizes: sizes,
+  return {welcome, scenes: game.scenes.size, worldTime: game.time.worldTime, mapSizes: sizes,
     map: await ok("/rothenstein-world/maps/ferry.png"), portrait: await ok("/worlds/old-world/portrait.png")};
 });
 assert.equal(drawn.scenes, 60);
+assert.equal(drawn.welcome, false, "the system's v6 welcome pages do not open for a world already past v6");
 assert.equal(drawn.worldTime, 115765200);
 assert.equal(drawn.map, 200, "the map picture is served from the data folder");
 assert.equal(drawn.portrait, 200, "another world's file is served from the data folder");

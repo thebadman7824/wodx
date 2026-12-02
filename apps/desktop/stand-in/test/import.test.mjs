@@ -41,7 +41,8 @@ function makeExport(dir) {
     rec("!settings!s2", {_id: "s2", key: "core.moduleConfiguration", value: JSON.stringify({"wodx-chronicle": true, "wodx-gone": true, "wodx-npc": false})}),
     rec("!settings!s3", {_id: "s3", key: "wodx-chronicle.era", value: "\"dark-ages\""}),
     rec("!settings!s4", {_id: "s4", key: "core.uiScale", value: "1.2", user: "U1"}),
-    rec("!settings!s5", {_id: "s5", key: "wodx-chronicle.era", value: "\"victorian\""})
+    rec("!settings!s5", {_id: "s5", key: "wodx-chronicle.era", value: "\"victorian\""}),
+    rec("!settings!s6", {_id: "s6", key: "worldofdarkness.worldVersion", value: "\"7.3.2\""})
   ]);
   w("users.json", [rec("!users!U1", {_id: "U1", name: "Storyteller", role: 4, password: "secret", passwordSalt: "salt"})]);
   w("fog.json", [rec("!fog!F1", {_id: "F1"})]);
@@ -69,7 +70,9 @@ test("importWorld: a Foundry export becomes an app world folder the stand-in ope
   assert.equal(actors[0].items[1].effects[0].name, "Poisoned edge");
   const token = read("scenes.json")[0].tokens[0];
   assert.equal(token.delta.items[0].name, "Halberd", "an unlinked token's delta and its items");
-  assert.deepEqual(read("settings.json"), {"core.time": 12345, "core.moduleConfiguration": {"wodx-chronicle": true, "wodx-gone": true, "wodx-npc": false}, "wodx-chronicle.era": "dark-ages"});
+  assert.deepEqual(read("settings.json"), {"core.time": 12345, "core.moduleConfiguration": {"wodx-chronicle": true, "wodx-gone": true, "wodx-npc": false}, "wodx-chronicle.era": "dark-ages",
+    "worldofdarkness.worldVersion": "7.3.2", "worldofdarkness.readmessage01": true}, "a world already on system 7 has its v6 welcome marked read");
+  assert.equal(r.settingsAdded.length, 1);
   assert.deepEqual(read("time.json"), {worldTime: 12345});
   assert.deepEqual(read("world.json").activeModules, ["wodx-chronicle"]);
   assert.deepEqual(r.modulesOnInFoundryNotInRepo, ["wodx-gone"]);
