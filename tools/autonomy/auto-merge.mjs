@@ -51,7 +51,7 @@ export function eligibility(pr, results, held = []) {
  * the reasons the bundles do not match (empty: they do). Absolute output paths (files on a PC) are not repo files and
  * are not matched; a bundle with only those lists none of the pull request's files. */
 export function outputsMatchPr(bundles, changed) {
-  const slash = f => String(f ?? "").replace(/\\/g, "/");
+  const slash = f => String(f ?? "").replace(/\\/g, "/").replace(/^(\.\/)+/, "");
   const why = [], ch = new Set(changed.map(slash)), listed = new Set();
   const isAbs = f => /^([A-Za-z]:)?\//.test(f);
   for ( const b of bundles ) {
@@ -89,7 +89,8 @@ function proofsOk(pr) {
       if ( !/^PASS/m.test(out) ) why.push(`${f} does not pass: ${out.split("\n").slice(1, 3).join(" ").trim()}`);
     }
     // rule 5: the bundles' outputs against the pull request's own changed files
-    const changed = git("diff", "--name-only", mb, head).split("\n").map(f => f.trim()).filter(Boolean);
+    // deleted files are left out (a bundle cannot hash a file that is gone); quotepath off keeps non-ASCII names plain
+    const changed = execFileSync("git", ["-C", ROOT, "-c", "core.quotepath=off", "diff", "--name-only", "--diff-filter=d", mb, head], {encoding: "utf8", maxBuffer: 64 * 1024 * 1024}).split("\n").map(f => f.trim()).filter(Boolean);
     const read = added.map(f => { try { return {file: f, outputs: JSON.parse(fs.readFileSync(path.join(wt, f), "utf8")).outputs}; } catch { return {file: f, outputs: []}; } });
     why.push(...outputsMatchPr(read, changed));
     let tier = "";

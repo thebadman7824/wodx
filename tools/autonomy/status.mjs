@@ -118,7 +118,9 @@ export function summarisePcs(all, now) {
   return list.filter(p => p && typeof p === "object" && (p.host || p.time)).map(p => {
     const lanes = Array.isArray(p.lanes) ? p.lanes : [];
     const busy = p.laneBusy ? Object.values(p.laneBusy).filter(Boolean).length : 0;
-    const age = p.time ? Math.round((Date.parse(now) - Date.parse(p.time)) / 60000) : null;
+    // an unreadable time, or one more than 5 minutes in the future (clock skew), is no reading: never a live PC
+    const t = p.time ? Date.parse(p.time) : NaN, raw = Number.isFinite(t) ? Math.round((Date.parse(now) - t) / 60000) : null;
+    const age = raw !== null && raw >= -5 ? raw : null;
     return {host: p.host ?? "?", time: p.time ?? null, ageMinutes: age, noReading: age === null || age > STALE_MIN, runnerUp: p.runnerUp ?? null,
       lanesUp: lanes.filter(l => l.up).length, lanes: lanes.length, lanesBusy: busy,
       gpuLoadPct: p.gpu?.loadPct ?? null, gpuHeld: p.gpu?.jobHeld ?? null,
@@ -283,7 +285,7 @@ export function render(doc, {pub = false} = {}) {
   L.push(`## Book overlap`);
   L.push(v(s.overlap, o => o.last ? `- Last run ${o.last.time} on main ${o.last.main}: exit ${o.last.exit}, failing runs ${o.last.failingRuns}, ${o.last.minutes} min (${o.runs} runs recorded)` : `- No run recorded`), ``);
   L.push(`## PCs`);
-  L.push(v(s.pcStatus, pcs => pcs.map(p => p.noReading ? `- ${p.host}: no reading (${p.why ?? (p.ageMinutes === null ? "no time in its file" : `the newest is ${p.ageMinutes} min old, over ${STALE_MIN}`)})` : `- ${p.host}: reading ${p.ageMinutes ?? "?"} min old, runner ${p.runnerUp ? "up" : "down"}, lanes ${p.lanesUp}/${p.lanes} up, ${p.lanesBusy} busy, GPU ${p.gpuLoadPct ?? "?"}%${p.ocr ? `, OCR workers ${p.ocr.workers}, last OCR output ${p.ocr.lastOutputMin} min ago` : ""}`).join("\n") || "- none listed"), ``);
+  L.push(v(s.pcStatus, pcs => pcs.map(p => p.noReading ? `- ${p.host}: no reading (${p.why ?? (p.ageMinutes === null ? "no usable time in its file" : `the newest is ${p.ageMinutes} min old, over ${STALE_MIN}`)})` : `- ${p.host}: reading ${p.ageMinutes ?? "?"} min old, runner ${p.runnerUp ? "up" : "down"}, lanes ${p.lanesUp}/${p.lanes} up, ${p.lanesBusy} busy, GPU ${p.gpuLoadPct ?? "?"}%${p.ocr ? `, OCR workers ${p.ocr.workers}, last OCR output ${p.ocr.lastOutputMin} min ago` : ""}`).join("\n") || "- none listed"), ``);
   L.push(`## Pull requests and gates`);
   L.push(v(s.prs, prs => prs.length ? [`| PR | draft | checks | wodx/gates | wodx/merge-rules | labels |`, `|---|---|---|---|---|---|`,
     ...prs.map(p => `| #${p.number} | ${p.draft ? "yes" : "no"} | ${p.checks} | ${p["wodx/gates"]} | ${p["wodx/merge-rules"]} | ${p.labels.join(", ")} |`)].join("\n") : "- No open pull requests"));

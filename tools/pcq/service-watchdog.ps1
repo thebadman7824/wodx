@@ -65,11 +65,17 @@ else {
     if (-not $ProcessJson) {
       try {
         $a = (Get-ScheduledTask -TaskName $StatusTask -ErrorAction Stop).Actions | Select-Object -First 1
-        if ($a.Execute) { $cmd = "$($a.Execute) $($a.Arguments)".Trim(); if ($a.WorkingDirectory) { $dir = $a.WorkingDirectory } }
+        if ($a.Execute) {
+          # as Task Scheduler runs it: %VAR% expanded, a program path with spaces quoted
+          $exe = [Environment]::ExpandEnvironmentVariables($a.Execute.Trim('"'))
+          if ($exe -match '\s') { $exe = "`"$exe`"" }
+          $cmd = "$exe $([Environment]::ExpandEnvironmentVariables([string]$a.Arguments))".Trim()
+          if ($a.WorkingDirectory) { $dir = [Environment]::ExpandEnvironmentVariables($a.WorkingDirectory) }
+        }
       } catch {}
     }
     if (-not $cmd) {
-      if (Test-Path $StatusStarter) { $cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $StatusStarter" }
+      if (Test-Path $StatusStarter) { $cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$StatusStarter`"" }
       else { Write-Log "status push: no task action and no starter at $StatusStarter; not started"; $failed++ }
     }
     if ($cmd -and -not (Start-Detached $cmd $dir)) { $failed++ }
@@ -84,6 +90,12 @@ else {
     if ($line -notmatch '^\s*start\s+"[^"]*".*"(?<run>[^"]+\\run\.cmd)"\s*$') { continue }
     $dirR = Split-Path -Parent $Matches.run
     $listener = $procs | Where-Object { $_.Name -eq 'Runner.Listener.exe' -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$dirR\", [StringComparison]::OrdinalIgnoreCase) }
+    # a listener whose path this account cannot read (elevated, or another account's) may be this one: never start
+    # a second runner beside it
+    if (-not $listener) {
+      $hidden = $procs | Where-Object { $_.Name -eq 'Runner.Listener.exe' -and -not $_.ExecutablePath }
+      if ($hidden) { Write-Log "GitHub runner in ${dirR}: a Runner.Listener.exe with an unreadable path runs; counted as this runner, not started"; continue }
+    }
     if ($listener) { continue }
     Write-Log "GitHub runner in ${dirR}: no Runner.Listener.exe runs from it"
     if (-not (Test-Path $Matches.run)) { Write-Log "GitHub runner: $($Matches.run) is missing; not started"; $failed++; continue }

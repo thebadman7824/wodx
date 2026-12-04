@@ -36,6 +36,10 @@ test("each PC is read from its own file; one stale PC does not make the others s
 test("a reading of exactly 30 minutes still counts; 31 is no reading", () => {
   const pcs = S.summarisePcs([{host: "a", time: ago(30)}, {host: "b", time: ago(31)}, {host: "c"}], NOW);
   assert.deepEqual(pcs.map(p => p.noReading), [false, true, true]);
+  // an unreadable time or one far in the future never counts as a live PC (review of 4 Dec)
+  const odd = S.summarisePcs([{host: "d", time: "garbage", runnerUp: true}, {host: "e", time: "2099-01-01T00:00:00Z"}, {host: "f", time: new Date(Date.parse(NOW) + 3 * 60000).toISOString()}], NOW);
+  assert.deepEqual(odd.map(p => [p.host, p.noReading, p.ageMinutes]), [["d", true, null], ["e", true, null], ["f", false, -3]]);
+  assert.match(S.render(S.build({pcStatus: {ok: true, value: odd}}, NOW)), /- d: no reading \(no usable time in its file\)/);
 });
 
 test("collect reads the PC files, not all.json, and the status file says no reading", () => {
@@ -137,8 +141,15 @@ test("watchdog: a dead status push and a dead runner are each started the way th
   const r = runWatch([{Name: "node.exe", CommandLine: "node runner.mjs"}, {Name: "Runner.Listener.exe", ExecutablePath: "C:\\elsewhere\\bin\\Runner.Listener.exe"}]);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /status push: no node process runs status-push\.mjs/);
-  assert.ok(r.out.includes(`would start: powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ${r.starter}`), r.out);
+  assert.ok(r.out.includes(`would start: powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${r.starter}"`), r.out);
   assert.ok(r.out.includes(`would start: cmd.exe /c start "WoDX gh runner main-1" /belownormal /min "${path.join(r.runDir, "run.cmd")}"`), r.out);
+});
+
+test("watchdog: a listener whose path cannot be read is never doubled", {skip}, () => {
+  const r = runWatch([{Name: "node.exe", CommandLine: "node status-push.mjs"}, {Name: "Runner.Listener.exe", CommandLine: null, ExecutablePath: null}]);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /would start/);
+  assert.match(r.out, /unreadable path runs; counted as this runner/);
 });
 
 test("watchdog: the off switches are obeyed", {skip}, () => {
@@ -198,6 +209,8 @@ test("auto-merge: a bundle's outputs must be the pull request's own changed file
   assert.match(A.outputsMatchPr([{file: "e.json", outputs: []}], changed).join(), /e\.json lists none/);
   // one that mixes in files the pull request does not change
   assert.match(A.outputsMatchPr([{file: "m.json", outputs: out("tools/autonomy/proof.mjs", "tools/harness/x.test.mjs", "tools/other.mjs")}], changed).join(), /m\.json lists outputs this pull request does not change: tools\/other\.mjs/);
+  // "./" in front of a path is the same file
+  assert.deepEqual(A.outputsMatchPr([{file: "a", outputs: out("./tools/autonomy/proof.mjs", "tools/harness/x.test.mjs")}], changed), []);
   // a changed file no bundle lists
   assert.match(A.outputsMatchPr([{file: "p.json", outputs: out("tools/autonomy/proof.mjs")}], changed).join(), /changed files no proof bundle lists as an output: tools\/harness\/x\.test\.mjs$/);
 });
