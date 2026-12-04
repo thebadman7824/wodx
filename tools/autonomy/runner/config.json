@@ -1,0 +1,10 @@
+{
+ "_about": "Where the job runner keeps its state on the Main PC (4 Dec 2026 autonomy plan, step 1). keyFile is the runner's HMAC key; it is never created by the runner. Ben makes it under the wodxrun account (see BEN-RUN-THESE.md), and until then every job is refused for want of a key. WODX_RUNNER_CONFIG points the runner at another copy of this file; WODX_RUNNER_KEY overrides keyFile.",
+ "keyFile": "D:/WoDX/status/keys/runner.key",
+ "ledger": "D:/WoDX/status/job-ledger.jsonl",
+ "store": "D:/WoDX/status/runner-store",
+ "proofs": "D:/WoDX/proofs/runner",
+ "outputs": "D:/WoDX/status/runner-out",
+ "maxSnapshotBytes": 536870912,
+ "defaultTimeoutSec": 3600
+}

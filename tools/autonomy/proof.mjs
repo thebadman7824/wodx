@@ -37,6 +37,11 @@
  *  10. the read log's chain is intact (every line links to the one before and its signature verifies);
  *  11. the tier and plan cover are judged by the rules and plan with the recorded hashes, found in git history, not by
  *      today's files. Schema 1 bundles keep rules 1 to 7.
+ * Runner bundles (4 Dec 2026 plan, step 1) add one rule:
+ *  12. a bundle for a class with a runner block in registry/autonomy.yaml, or one that says writtenBy "runner" or carries
+ *      a signature, must say writtenBy "runner" and carry an HMAC signature that verifies with the runner's key
+ *      (tools/autonomy/runner/bundle.mjs; the key file from runner/config.json or WODX_RUNNER_KEY). A bundle for such a
+ *      class written any other way fails, so only the runner can make one pass.
  * It writes <id>.verdict.json beside the bundle: {pass, problems, bundleSha256, verifierSha256, at}.
  *
  *   node tools/autonomy/proof.mjs verify <bundle.json> [...]      exit 0 when every bundle passes, 1 when one fails
@@ -49,6 +54,7 @@ import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {parseTsv} from "./status.mjs";
 import {verifyChain, receiptFor, requiredItem, logLines, loadKey, READ_DEFAULTS} from "./read.mjs";
+import {signatureProblems} from "./runner/bundle.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, "../..");
@@ -231,6 +237,11 @@ export function verify(bundle, ctx) {
       }
     }
   }
+  // 12. runner bundles: written and signed by the job runner
+  if ( cls?.runner || bundle.writtenBy === "runner" || bundle.signature ) {
+    if ( bundle.writtenBy !== "runner" ) add(`class "${bundle.class}" runs only through the job runner, and this bundle was not written by it`);
+    else for ( const p of signatureProblems(bundle, ctx.runnerKey ?? null) ) add(p);
+  }
   // 6. labels
   const labels = new Set(rules.labels ?? []);
   for ( const [i, c] of bundle.claims.entries() ) {
@@ -352,8 +363,13 @@ export async function defaultCtx({asOf = false} = {}) {
   };
   let readLog = null;
   try { readLog = verifyChain(logLines(process.env.WODX_READ_LOG ?? READ_DEFAULTS.log), loadKey(process.env.WODX_READ_KEY ?? READ_DEFAULTS.key, {create: false})); } catch {}
+  let runnerKey = null;
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(HERE, "runner", "config.json"), "utf8"));
+    runnerKey = loadKey(process.env.WODX_RUNNER_KEY ?? cfg.keyFile, {create: false});
+  } catch {}
   const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
-  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, readLog, planAt, historyProblem: () => historyProblem(), graderProofs: graderProofBooks(),
+  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, readLog, planAt, historyProblem: () => historyProblem(), graderProofs: graderProofBooks(), runnerKey,
     // Only a command written in registry/autonomy.yaml reaches here. It is split on spaces and run with no shell.
     rerun: cmd => { const tmp = fs.mkdtempSync(path.join(ROOT, ".proof-rerun-"));
       const [exe, ...args] = cmd.split(/\s+/).filter(Boolean).map(a => a.replace("{tmp}", tmp));

@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+/**
+ * The WoDX job runner (4 Dec 2026 autonomy plan, step 1). It runs only job classes with a runner block in
+ * registry/autonomy.yaml (see classes.mjs), each a fixed command with no shell, and writes the job's proof bundle
+ * itself, signed with the runner's key, so a passing bundle for a runner class cannot come from anyone else.
+ *
+ * One job, in order:
+ *   1. queued: the job file is read and its id taken (a file with no usable id, or an id already in the ledger, is
+ *      refused into <proofs>/refused.jsonl, since the ledger cannot hold it).
+ *   2. validated or refused: the job file against job.schema.json (unknown fields refused); the class is listed, has a
+ *      runner block, is enabled and well formed; the plan is in the class's plans, exists and carries a full approval
+ *      record; params fit the class; every input is a file under the class's read paths; the tier the tier script
+ *      gives (registry tiers, the plan, the GREEN suspension) is covered by the plan. Every refusal writes its reason.
+ *   3. cache: when the class allows it (only a class that writes nothing outside {out}) and the job is not a spot audit,
+ *      a passing signed verdict with the same key (class version, filled command, input hashes) whose bundle still
+ *      verifies is reused: validated > checked > passed, no command runs and nothing on disk changes.
+ *   4. running: every file under the write paths goes into the store (the snapshot); the command runs with
+ *      WODX_JOB_ID set, killed at the class timeout.
+ *   5. checked: every post-check runs; outputs are the files in the job's {out} folder and those new or changed under
+ *      the write paths. It passes when every exit is 0, the outputs reach minOutputs and the threshold holds.
+ *   6. passed, or failed: a failed job's write paths are put back from the snapshot (and the class's undo runs).
+ *      Either way the runner writes the signed schema 2 bundle, and the ledger's last line carries the verdict and the
+ *      time from queued to verdict.
+ *
+ *   node tools/autonomy/runner/run.mjs run <job.json>        exit 0 passed, 1 failed, 3 refused
+ *   node tools/autonomy/runner/run.mjs classes               checks every runner class in the rules; exit 1 on a fault
+ *   node tools/autonomy/runner/run.mjs overdue               unfinished jobs past their timeout; exit 1 when any
+ */
+import fs from "node:fs";
+import path from "node:path";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {validate, loadJobSchema} from "./schema.mjs";
+import {classProblems, paramProblems, fill, fillAll} from "./classes.mjs";
+import {Ledger, overdueJobs, readLines, verifyLedger} from "./ledger.mjs";
+import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, filesUnder, inside, sha256} from "./store.mjs";
+import {signBundle, signatureProblems} from "./bundle.mjs";
+import {loadKey} from "../read.mjs";
+import {classify, loadState} from "../tier.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../../..");
+export const RUNNER_VERSION = 1;
+export const CONFIG_FILE = path.join(HERE, "config.json");
+
+/** The runner's settings: config.json (or WODX_RUNNER_CONFIG), with WODX_RUNNER_KEY over keyFile, plus the rules file
+ * and plan folders of this checkout. Tests pass their own. */
+export function loadConfig(file = process.env.WODX_RUNNER_CONFIG ?? CONFIG_FILE) {
+  const c = JSON.parse(fs.readFileSync(file, "utf8"));
+  return {rulesFile: path.join(ROOT, "registry", "autonomy.yaml"), planDirs: [path.join(ROOT, "registry", "plans"), path.join(ROOT, "registry", "standing-plans")],
+    stateFiles: undefined, ...c, keyFile: process.env.WODX_RUNNER_KEY ?? c.keyFile};
+}
+
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
+function findPlan(id, dirs) {
+  for ( const d of dirs ) {
+    if ( !fs.existsSync(d) ) continue;
+    for ( const f of fs.readdirSync(d).filter(f => f.endsWith(".json")).sort() ) {
+      const file = path.join(d, f);
+      try { const buf = fs.readFileSync(file), p = JSON.parse(buf.toString("utf8")); if ( p.id === id ) return {plan: p, file, sha: sha256(buf)}; } catch {}
+    }
+  }
+  return null;
+}
+const approvalProblem = p => { const a = p?.approval; return a?.by && /^cmsg_/.test(a.messageId ?? "") && ISO.test(a.at ?? "") && String(a.words ?? "").trim() ? null : "has no full approval record (by, messageId, at, words)"; };
+
+function exec(argv, {cwd, env, timeoutSec, log, stdoutTo}) {
+  const t0 = Date.now();
+  const r = spawnSync(argv[0], argv.slice(1), {cwd, env, timeout: timeoutSec * 1000, windowsHide: true, maxBuffer: 256 * 1024 * 1024, shell: false});
+  const timedOut = r.error?.code === "ETIMEDOUT" || (r.signal && Date.now() - t0 >= timeoutSec * 1000 - 50);
+  const exit = timedOut ? 124 : r.error ? 127 : r.status ?? 1;
+  const out = r.stdout ?? Buffer.alloc(0), err = r.stderr ?? Buffer.alloc(0);
+  fs.mkdirSync(path.dirname(log), {recursive: true});
+  fs.writeFileSync(log, Buffer.concat([Buffer.from(`$ ${JSON.stringify(argv)}\n# cwd ${cwd ?? "(runner's)"}\n# exit ${exit}${timedOut ? ` (killed after ${timeoutSec} s)` : ""}${r.error && !timedOut ? ` (${r.error.message})` : ""}\n--- stdout\n`), out, Buffer.from("\n--- stderr\n"), err]));
+  if ( stdoutTo ) { fs.mkdirSync(path.dirname(stdoutTo), {recursive: true}); fs.writeFileSync(stdoutTo, out); }
+  return {exit, timedOut, ms: Date.now() - t0};
+}
+
+function thresholdProblem(t, vars) {
+  if ( t.kind === "exit" ) return null;
+  const file = fill(t.file, vars);
+  if ( !fs.existsSync(file) ) return `threshold file ${file} is missing`;
+  const text = fs.readFileSync(file, "utf8");
+  if ( t.kind === "regex" ) return new RegExp(t.pattern, "u").test(text) ? null : `threshold: ${file} does not match ${t.pattern}`;
+  let v; try { v = t.field.split(".").reduce((o, k) => o?.[k], JSON.parse(text)); } catch { return `threshold file ${file} is not JSON`; }
+  if ( typeof v !== "number" ) return `threshold: ${t.field} in ${file} is not a number`;
+  if ( t.min !== undefined && v < t.min ) return `threshold: ${t.field} is ${v}, under ${t.min}`;
+  if ( t.max !== undefined && v > t.max ) return `threshold: ${t.field} is ${v}, over ${t.max}`;
+  return null;
+}
+
+/** Runs one job (a file path or a parsed job). Returns {id, state, reason?, bundleFile?, cacheHit?}. */
+export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) {
+  const key = loadKey(cfg.keyFile, {create: false});
+  const proofsRefused = path.join(cfg.proofs, "refused.jsonl");
+  const early = (reason, id = null, raw = null) => {
+    fs.mkdirSync(cfg.proofs, {recursive: true});
+    fs.appendFileSync(proofsRefused, JSON.stringify({at: now(), id, jobSha256: raw ? sha256(raw) : null, reason}) + "\n");
+    return {id, state: "refused", reason};
+  };
+  let raw = null, job;
+  if ( typeof jobIn === "string" ) {
+    try { raw = fs.readFileSync(jobIn); job = JSON.parse(raw.toString("utf8")); } catch (e) { return early(`the job file is not readable JSON: ${e.message}`, null, raw); }
+  } else { job = jobIn; raw = Buffer.from(JSON.stringify(jobIn)); }
+  if ( !key ) return early(`no runner key at ${cfg.keyFile}; the runner signs nothing without it`, job?.id ?? null, raw);
+  const id = job?.id;
+  if ( typeof id !== "string" || !/^[a-z0-9][a-z0-9._-]{2,80}$/.test(id) ) return early("the job has no usable id", null, raw);
+  const ledger = new Ledger(cfg.ledger, key);
+  let entries;
+  try { entries = ledger.entries().entries; } catch (e) { return early(e.message, id, raw); }
+  if ( entries.some(e => e.id === id) ) return early(`job id ${id} is already in the ledger; ids are never reused`, id, raw);
+
+  const queued = ledger.append(id, "queued", {jobSha256: sha256(raw), class: job.class ?? null}, now());
+  const refuse = reason => { ledger.append(id, "refused", {reason, verdictAt: now(), queueToVerdictMs: Date.parse(now()) - Date.parse(queued.at)}, now()); return {id, state: "refused", reason}; };
+
+  // 2. validation
+  const schemaProblems = validate(job, loadJobSchema());
+  if ( schemaProblems.length ) return refuse(`the job file fails job.schema.json: ${schemaProblems.join("; ")}`);
+  const rulesBuf = fs.readFileSync(cfg.rulesFile), rules = JSON.parse(rulesBuf.toString("utf8"));
+  const cls = rules.classes?.[job.class];
+  if ( !cls ) return refuse(`job class ${job.class} is not in ${path.basename(cfg.rulesFile)}`);
+  if ( !cls.runner ) return refuse(`job class ${job.class} has no runner block, so the runner does not run it`);
+  const r = cls.runner;
+  const cp = classProblems(job.class, cls, {jobSchema: loadJobSchema()});
+  if ( cp.length ) return refuse(`the class definition is faulty: ${cp.join("; ")}`);
+  if ( !r.enabled ) return refuse(`job class ${job.class} is disabled: ${r.why}`);
+  if ( !r.plans.includes(job.plan) ) return refuse(`plan ${job.plan} is not one of class ${job.class}'s plans (${r.plans.join(", ")})`);
+  const found = findPlan(job.plan, cfg.planDirs);
+  if ( !found ) return refuse(`plan ${job.plan} is not in the plan folders`);
+  const ap = approvalProblem(found.plan);
+  if ( ap ) return refuse(`plan ${job.plan} ${ap}`);
+  const pp = paramProblems(r, job.params ?? {});
+  if ( pp.length ) return refuse(pp.join("; "));
+  const outDir = path.join(cfg.outputs, id, "out");
+  const vars = {...(job.params ?? {}), node: process.execPath, out: outDir};
+  let argv, readRoots, writeRoots, fixedInputs, cwd;
+  try { argv = fillAll(r.argv, vars); readRoots = fillAll(r.read, vars); writeRoots = fillAll(r.write, vars); fixedInputs = fillAll(r.inputs, vars); cwd = r.cwd ? fill(r.cwd, vars) : undefined; }
+  catch (e) { return refuse(e.message); }
+  const inputPaths = [...fixedInputs, ...(job.inputs ?? [])].map(p => path.resolve(cwd ?? ".", p));
+  for ( const p of job.inputs ?? [] ) if ( !inside(path.resolve(cwd ?? ".", p), readRoots) ) return refuse(`input ${p} is outside the class's read paths`);
+  for ( const p of inputPaths ) if ( !fs.existsSync(p) || !fs.statSync(p).isFile() ) return refuse(`input ${p} is not a file`);
+  const change = {actions: r.actions, files: writeRoots.map(p => ({path: p.replace(/\\/g, "/"), status: "M", added: 0, removed: 0}))};
+  const tier = classify(change, {rules, plan: found.plan, state: loadState(cfg.stateFiles)});
+  if ( !tier.covered ) return refuse(`tier ${tier.tier} is not covered by plan ${job.plan}: needs ${tier.needs} (${tier.rules.map(x => x.rule).join("; ")})`);
+
+  const store = new Store(cfg.store);
+  const inputs = inputPaths.map(p => ({path: p, sha256: store.putFile(p)}));
+  // the key holds the command with {out} unfilled: each job has its own output folder, which must not split the key
+  const ckey = cacheKey({classVersion: `${job.class}@${r.version}`, argv: fillAll(r.argv, {...vars, out: "{out}"}), inputs});
+  ledger.append(id, "validated", {class: job.class, plan: job.plan, tier: tier.tier, timeoutSec: r.timeoutSec, cacheKey: ckey}, now());
+
+  const month = now().slice(0, 7), bdir = path.join(cfg.proofs, month), logDir = path.join(bdir, "logs", id);
+  const bundleFile = path.join(bdir, `${id}.json`);
+  const base = {schema: 2, id, class: job.class, tier: tier.tier, plan: job.plan, pc: job.pc, decisionsRead: [], pagesOpened: [],
+    rulesSha256: sha256(rulesBuf), planSha256: found.sha, job: {actions: r.actions, paths: change.files.map(f => f.path)}, writtenBy: "runner"};
+  const finish = (bundle, state, extra = {}) => {
+    const verdictAt = now(), ms = Date.parse(verdictAt) - Date.parse(queued.at);
+    bundle.runner = {...bundle.runner, queuedAt: queued.at, verdictAt, queueToVerdictMs: ms};
+    const signed = signBundle(bundle, key);
+    fs.mkdirSync(bdir, {recursive: true});
+    const text = JSON.stringify(signed, null, 1) + "\n";
+    fs.writeFileSync(bundleFile, text);
+    const verdict = {pass: state === "passed", bundle: bundleFile, bundleSha256: sha256(text), problems: extra.problems ?? []};
+    ledger.append(id, state, {verdict, queueToVerdictMs: ms, verdictAt}, verdictAt);
+    if ( verdict.pass && r.cache && !extra.cacheHit ) saveVerdict(store, ckey, {pass: true, job: id, bundle: bundleFile, bundleSha256: verdict.bundleSha256, outputs: signed.outputs, at: verdictAt}, key);
+    return {id, state, bundleFile, cacheHit: !!extra.cacheHit, problems: verdict.problems, queueToVerdictMs: ms};
+  };
+
+  // 3. cache
+  if ( r.cache && !job.spotAudit ) {
+    const {verdict} = findVerdict(store, ckey, key);
+    let earlier = null;
+    try { earlier = verdict ? JSON.parse(fs.readFileSync(verdict.bundle, "utf8")) : null; } catch {}
+    if ( earlier && !signatureProblems(earlier, key).length && earlier.result === "pass" ) {
+      ledger.append(id, "checked", {cache: ckey, from: earlier.id}, now());
+      const {signature, ...prev} = earlier;
+      const started = now();
+      return finish({...prev, ...base, started, ended: now(), result: "pass", inputs: prev.inputs, outputs: prev.outputs, checks: prev.checks, claims: prev.claims,
+        report: `${prev.report}\nReused the passing verdict of job ${earlier.id} (same cache key) [V] signed cache entry`,
+        runner: {...prev.runner, version: RUNNER_VERSION, cacheHit: true, from: earlier.id, cacheKey: ckey}}, "passed", {cacheHit: true});
+    }
+  }
+
+  // 4. snapshot and run
+  let snap;
+  try { snap = snapshot(store, writeRoots, {maxBytes: cfg.maxSnapshotBytes}); } catch (e) { return refuse(`no snapshot, so the job does not run: ${e.message}`); }
+  fs.rmSync(outDir, {recursive: true, force: true}); fs.mkdirSync(outDir, {recursive: true});
+  const started = now();
+  ledger.append(id, "running", {argv, snapshotFiles: snap.files.length}, started);
+  const env = {...process.env, WODX_JOB_ID: id, WODX_RUNNER_OUT: outDir};
+  const checks = [], problems = [];
+  const run = (name, a, stdoutTo) => {
+    const log = path.join(logDir, `${name}.log`);
+    const x = exec(a, {cwd, env, timeoutSec: r.timeoutSec, log, stdoutTo: stdoutTo ? fill(stdoutTo, vars) : null});
+    checks.push({name, command: a.join(" "), exit: x.exit, log, logSha256: sha256(fs.readFileSync(log))});
+    if ( x.exit !== 0 ) problems.push(`${name} exited ${x.exit}${x.timedOut ? ` (killed after the class timeout of ${r.timeoutSec} s)` : ""}`);
+    return x;
+  };
+  const cmd = run("command", argv, r.stdoutTo);
+  if ( !cmd.timedOut && cmd.exit !== 127 ) for ( const c of r.checks ) run(c.name, fillAll(c.argv, vars), c.stdoutTo);
+
+  // 5. outputs and threshold
+  const {changed, deleted} = changesSince(snap);
+  const outFiles = filesUnder(outDir).filter(f => !changed.some(c => c.path === f));
+  const outputs = [...outFiles.map(f => ({path: f, sha256: store.putFile(f)})), ...changed.map(c => ({path: c.path, sha256: store.putFile(c.path)}))];
+  if ( outputs.length < r.minOutputs ) problems.push(`${outputs.length} outputs, under the class minimum of ${r.minOutputs}`);
+  const tp = problems.length ? null : thresholdProblem(r.threshold, vars);
+  if ( tp ) problems.push(tp);
+  if ( !cmd.timedOut ) ledger.append(id, "checked", {pass: !problems.length, problems, outputs: outputs.length}, now());
+
+  // 6. roll back on failure
+  let rolledBack = null;
+  if ( problems.length ) {
+    try { rolledBack = restore(store, snap); } catch (e) { problems.push(`rollback failed: ${e.message}`); }
+    if ( r.undo ) run("undo", fillAll(r.undo, vars));
+  }
+  const pass = !problems.length;
+  const n = (x, unit) => `${x} ${unit}`;
+  const claims = [{text: `the command exited ${cmd.exit}`, label: "verified", source: checks[0].log},
+    ...checks.slice(1).map(c => ({text: `check ${c.name} exited ${c.exit}`, label: "verified", source: c.log})),
+    {text: `${outputs.length} outputs (class minimum ${r.minOutputs})`, label: "verified", source: "the runner's listing of the output folder and write paths"}];
+  const report = [`Job ${id}, class ${job.class} v${r.version}: ${pass ? "passed" : "failed"} [V] runner`,
+    ...checks.map(c => `${c.name}: exit ${c.exit} [V] ${c.log}`),
+    `${n(outputs.length, "outputs")}, ${n(deleted.length, "files removed")}, minimum ${r.minOutputs} [V] runner listing`,
+    ...problems.map(p => `Problem: ${p} [V] runner`),
+    ...(rolledBack ? [`Rolled back: ${rolledBack.rewritten.length} rewritten, ${rolledBack.removed.length} removed [V] snapshot`] : [])].join("\n");
+  return finish({...base, started, ended: now(), result: pass ? "pass" : "fail", inputs, outputs, checks, claims, report,
+    runner: {version: RUNNER_VERSION, classVersion: r.version, argv, cacheKey: ckey, cacheHit: false, spotAudit: !!job.spotAudit, deleted, rolledBack}},
+    pass ? "passed" : "failed", {problems});
+}
+
+function main() {
+  const [cmd, arg] = process.argv.slice(2);
+  const cfg = loadConfig();
+  if ( cmd === "run" && arg ) {
+    const res = runJob(arg, cfg);
+    console.log(`${res.state.toUpperCase()} ${res.id ?? "(no id)"}${res.reason ? `: ${res.reason}` : ""}${res.bundleFile ? ` bundle ${res.bundleFile}` : ""}${res.cacheHit ? " (cache hit)" : ""}`);
+    for ( const p of res.problems ?? [] ) console.log(`  - ${p}`);
+    process.exit(res.state === "passed" ? 0 : res.state === "refused" ? 3 : 1);
+  }
+  if ( cmd === "classes" ) {
+    const rules = JSON.parse(fs.readFileSync(arg ?? cfg.rulesFile, "utf8")), schema = loadJobSchema();
+    let bad = 0;
+    for ( const [name, cls] of Object.entries(rules.classes ?? {}).filter(([, c]) => c.runner) ) {
+      const p = classProblems(name, cls, {jobSchema: schema});
+      console.log(`${p.length ? "FAULT" : "ok   "} ${name}${cls.runner.enabled ? "" : ` (disabled: ${cls.runner.why})`}`); for ( const x of p ) console.log(`  - ${x}`);
+      if ( p.length ) bad++;
+    }
+    process.exit(bad ? 1 : 0);
+  }
+  if ( cmd === "overdue" ) {
+    const key = loadKey(cfg.keyFile, {create: false});
+    const v = verifyLedger(readLines(cfg.ledger), key);
+    if ( !v.ok ) console.log(`ledger chain: ${v.problems.slice(0, 3).join("; ")}`);
+    const late = overdueJobs(v.entries, new Date().toISOString(), {defaultSec: cfg.defaultTimeoutSec});
+    for ( const j of late ) console.log(`OVERDUE ${j.id}: ${j.problem}`);
+    console.log(`${late.length} overdue job(s) in ${cfg.ledger}`);
+    process.exit(late.length || !v.ok ? 1 : 0);
+  }
+  console.error("usage: run.mjs run <job.json> | run.mjs classes [rules file] | run.mjs overdue"); process.exit(2);
+}
+
+if ( process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ) main();

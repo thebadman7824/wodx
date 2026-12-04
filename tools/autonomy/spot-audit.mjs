@@ -42,6 +42,7 @@ import {bundles} from "./digest.mjs";
 import {defaultCtx, verifyFile, verify, loadRules, ROOT, sha256, hashFile, mergedBase} from "./proof.mjs";
 import {DEFAULTS} from "./status.mjs";
 import {read, appendReceipt, loadKey, logLines, verifyChain, canon} from "./read.mjs";
+import {overdueJobs} from "./runner/ledger.mjs";
 
 export const MAX_FAILURES = 1;
 export const STATE_PC = path.join(DEFAULTS.out, "autonomy-state.json");
@@ -63,19 +64,28 @@ export function ledgerUnverified(file) {
   return [...last.values()].filter(e => !e.verdict && e.state !== "refused").map(e => ({id: e.id, file: `ledger:${e.id}`, ledger: true}));
 }
 
+/** Ledger jobs left unfinished past their timeout (4 Dec 2026 plan, step 1: each is an audit failure, picked or not).
+ * null when there is no ledger file. */
+export function ledgerOverdue(file, now) {
+  if ( !file || !fs.existsSync(file) ) return null;
+  const entries = fs.readFileSync(file, "utf8").split("\n").filter(s => s.trim()).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  return overdueJobs(entries, now);
+}
+
 /** The audit over done items. `recheck(item)` -> {pass, problems, notes?}. `ledger`: unverified ledger jobs (they fail
- * when picked). `canaries`: [{name, failedAsExpected, problems}]. Returns the report and the suspension, if any. */
-export function audit(done, {n = 10, seedHex, recheck, now, maxFailures = MAX_FAILURES, ledger = null, canaries = null, control = null}) {
+ * when picked). `overdue`: ledger jobs past their timeout (ledgerOverdue); each is a failure whether picked or not. `canaries`: [{name, failedAsExpected, problems}]. Returns the report and the suspension, if any. */
+export function audit(done, {n = 10, seedHex, recheck, now, maxFailures = MAX_FAILURES, ledger = null, overdue = null, canaries = null, control = null}) {
   const pool = [...done, ...(ledger ?? [])];
   const chosen = pick(pool, n, seedHex);
   const results = chosen.map(it => {
     if ( it.ledger ) return {id: it.id, file: it.file, pass: false, problems: ["in the job ledger with no verdict"]};
     const v = recheck(it); return {id: it.id, file: it.file, pass: v.pass, problems: v.problems ?? [], ...(v.notes?.length ? {notes: v.notes} : {})};
   });
+  for ( const o of overdue ?? [] ) results.push({id: o.id, file: `ledger:${o.id}`, pass: false, problems: [`job ledger: ${o.problem}`], overdue: true});
   const failures = results.filter(r => !r.pass).length;
   const report = {at: now, seed: seedHex, pool: pool.length, picked: results.length, failures,
     hitRate: results.length ? Math.round((results.length - failures) / results.length * 1000) / 1000 : null,
-    ledgerUnverified: ledger ? ledger.length : null, results};
+    ledgerUnverified: ledger ? ledger.length : null, ledgerOverdue: overdue ? overdue.length : null, results};
   if ( canaries ) report.canaries = canaries;
   if ( control ) report.control = control;
   const passed = (canaries ?? []).filter(c => !c.failedAsExpected).map(c => c.name), why = [];
@@ -230,6 +240,7 @@ async function main() {
   let missing = [];
   if ( replay ) { const want = new Set(replay.results.map(r => r.id)); done = done.filter(b => want.has(b.id)); missing = [...want].filter(id => !done.some(b => b.id === id)); }
   const ledger = replay ? null : ledgerUnverified(opt("ledger") ?? LEDGER);
+  const overdue = replay ? null : ledgerOverdue(opt("ledger") ?? LEDGER, now);
   const ctx = await defaultCtx({asOf: true});
   fs.mkdirSync(out, {recursive: true});
   // Re-verify into a scratch copy so the bundle's own verdict file is left as the job wrote it
@@ -237,7 +248,7 @@ async function main() {
   // a replay keeps its receipts in its own folder, so it writes nothing to the PC's read log
   const recheck = await recheckWith(ctx, seedHex, tmp, replay ? {log: path.join(out, "replay-read-log.jsonl"), key: path.join(out, "replay-read-log.key")} : {});
   const {control, canaries} = await runCanaries({now});
-  const {report, suspend} = audit(done, {n: replay ? done.length : Number(opt("n") ?? 10), seedHex, recheck, now, ledger, canaries, control});
+  const {report, suspend} = audit(done, {n: replay ? done.length : Number(opt("n") ?? 10), seedHex, recheck, now, ledger, overdue, canaries, control});
   fs.rmSync(tmp, {recursive: true, force: true});
   if ( replay ) {
     report.replayOf = replay.at;
