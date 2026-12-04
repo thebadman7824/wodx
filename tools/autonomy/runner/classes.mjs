@@ -26,7 +26,13 @@ import path from "node:path";
 import {validate} from "./schema.mjs";
 
 /** Interpreters that take a command string: running one of these with its string flag is a shell, which is refused. */
-const SHELL_FLAGS = [[/^(cmd|cmd\.exe)$/i, /^\/[ck]$/i], [/^(powershell|powershell\.exe|pwsh|pwsh\.exe)$/i, /^-(c|command|encodedcommand|ec)$/i], [/^(bash|sh|bash\.exe|sh\.exe)$/i, /^-c$/]];
+// PowerShell takes any unambiguous prefix of -Command / -EncodedCommand, with - or /; node runs a string with -e, -p and
+// their long forms; python with -c
+const SHELL_FLAGS = [[/^(cmd|cmd\.exe)$/i, /^\/[ck]$/i],
+  [/^(powershell|powershell\.exe|pwsh|pwsh\.exe)$/i, /^[-/](c|co|com|comm|comma|comman|command|e|ec|en|enc|enco|encod|encode|encoded|encodedc\w*)$/i],
+  [/^(bash|sh|bash\.exe|sh\.exe)$/i, /^-c$/],
+  [/^(\{node\}|node|node\.exe)$/i, /^(-e|-p|--eval|--print|-pe)$/],
+  [/^(py|py\.exe|python[\d.]*|python[\d.]*\.exe)$/i, /^-[A-Za-z]*c$/]];
 const PLACE = /\{([A-Za-z][\w-]*)\}/g;
 export const BUILTIN = new Set(["node", "out"]);
 
@@ -64,7 +70,7 @@ export function classProblems(name, cls, {jobSchema} = {}) {
   }
   const used = placeholders([...(r.argv ?? []), ...(r.undo ?? []), ...(r.read ?? []), ...(r.write ?? []), ...(r.inputs ?? []), r.cwd ?? "", r.stdoutTo ?? "",
     ...(r.checks ?? []).flatMap(c => [...(c?.argv ?? []), c?.stdoutTo ?? ""]), r.threshold?.file ?? ""]);
-  for ( const u of used ) if ( !BUILTIN.has(u) && !(u in params) ) add(`placeholder {${u}} is not a declared param`);
+  for ( const u of used ) if ( !BUILTIN.has(u) && !Object.hasOwn(params, u) ) add(`placeholder {${u}} is not a declared param`);
   for ( const k of ["read", "write", "inputs"] ) if ( !Array.isArray(r[k] ?? []) ) add(`${k} must be a list`);
   // a write path must be absolute once filled: {out} is, and so is a param whose every allowed value is
   const absParam = k => k === "out" || (Array.isArray(params[k]?.enum) && params[k].enum.every(isAbs));
@@ -100,7 +106,7 @@ export function classProblems(name, cls, {jobSchema} = {}) {
 /** Problems with a job's params against the class: every declared param filled, nothing undeclared, each value fits. */
 export function paramProblems(r, given) {
   const out = [], decl = r.params ?? {};
-  for ( const k of Object.keys(given) ) if ( !(k in decl) ) out.push(`param ${k} is not one the class declares`);
+  for ( const k of Object.keys(given) ) if ( !Object.hasOwn(decl, k) ) out.push(`param ${k} is not one the class declares`);
   for ( const [k, p] of Object.entries(decl) ) {
     const v = given[k];
     if ( typeof v !== "string" ) { out.push(`param ${k} is required`); continue; }
@@ -114,6 +120,6 @@ export function paramProblems(r, given) {
 
 /** Fills placeholders. Throws on one with no value (never leaves a brace in a command). */
 export function fill(s, vars) {
-  return String(s).replace(PLACE, (m, k) => { if ( !(k in vars) ) throw new Error(`no value for ${m}`); return vars[k]; });
+  return String(s).replace(PLACE, (m, k) => { if ( !Object.hasOwn(vars, k) ) throw new Error(`no value for ${m}`); return vars[k]; });
 }
 export const fillAll = (list, vars) => (list ?? []).map(s => fill(s, vars));

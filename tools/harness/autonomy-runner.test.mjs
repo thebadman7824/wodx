@@ -60,6 +60,14 @@ test("a shell string, an unanchored pattern and a non-WoDX task name are refused
   assert.deepEqual(paramProblems(base.runner, {task: "WoDX stuck rows"}), []);
   assert.match(paramProblems(base.runner, {task: "WoDX x", extra: "y"}).join(), /param extra is not one the class declares/);
   assert.throws(() => fill("{nope}", {}), /no value for \{nope\}/);
+  assert.throws(() => fill("{constructor}", {}), /no value/);
+  assert.match(paramProblems(base.runner, {task: "WoDX x", constructor: "y", toString: "z"}).join(), /param constructor is not one the class declares.*param toString/);
+  for ( const argv of [["powershell.exe", "-enc", "AAA"], ["pwsh", "/c", "x"], ["powershell.exe", "-co", "x"], ["{node}", "-e", "1"], ["node.exe", "--eval", "1"], ["C:/Python315/python.exe", "-c", "1"], ["python3", "-Ic", "1"]] ) {
+    const x = structuredClone(base); x.runner.argv = argv;
+    assert.match(classProblems("x", x).join(), /shell string/, argv.join(" "));
+  }
+  const ok = structuredClone(base); ok.runner.argv = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "D:/x.ps1"];
+  assert.deepEqual(classProblems("wodx-task-start", ok), []);
 });
 test("write paths: a drive-letter or POSIX absolute path is accepted on any system, a relative one is not", () => {
   assert.equal(isAbs("D:/WoDX/pcq/grade-state"), true); assert.equal(isAbs(String.raw`D:\WoDX\status`), true);
@@ -70,7 +78,7 @@ test("write paths: a drive-letter or POSIX absolute path is accepted on any syst
   c.runner.write = ["state/rel"]; assert.match(classProblems("grading", c).join(), /must be absolute/);
 });
 test("a cached class may not write outside {out}", () => {
-  const c = structuredClone(realRules.classes["ocr-local-check"]); c.runner.write = ["D:/WoDX/status"];
+  const c = structuredClone(realRules.classes["ocr-local-check"]); c.runner.cache = true; c.runner.write = ["D:/WoDX/status"];
   assert.match(classProblems("x", c).join(), /cached class may write only under \{out\}/);
 });
 
@@ -89,6 +97,24 @@ test("the ledger allows only the state machine's moves and detects a changed lin
   const lines = readLines(file); lines[1] = lines[1].replace('"timeoutSec":5', '"timeoutSec":9999');
   assert.match(verifyLedger(lines, "k1").problems.join(), /line 2: signature does not verify/);
   assert.match(verifyLedger([lines[0], lines[2]], "k1").problems.join(), /prev does not match/);
+});
+test("the ledger's signed anchor shows lines cut off its end; a stale lock is cleared", () => {
+  const d = tmp(), file = path.join(d, "ledger.jsonl"), L = new Ledger(file, "k1");
+  L.append("j1", "queued"); L.append("j1", "refused", {reason: "x"}); L.append("j2", "queued");
+  const lines = readLines(file);
+  fs.writeFileSync(file, lines.slice(0, 2).join("\n") + "\n");
+  assert.throws(() => L.entries(), /fewer than the 3 anchored: lines were cut off/);
+  fs.writeFileSync(file, lines.join("\n") + "\n");
+  assert.equal(L.entries().entries.length, 3);
+  fs.rmSync(file + ".head");
+  assert.throws(() => L.entries(), /anchor \(\.head\) is missing/);
+  fs.writeFileSync(file + ".head", JSON.stringify({anchor: "wodx-job-ledger", count: 2, head: "0".repeat(64), hmac: "f".repeat(64)}));
+  assert.throws(() => L.entries(), /anchor signature does not verify/);
+  // fresh ledger: a lock left an hour ago by a dead runner does not stop the next append
+  const f2 = path.join(d, "l2.jsonl"), L2 = new Ledger(f2, "k1");
+  fs.writeFileSync(f2 + ".lock", ""); const old = new Date(Date.now() - 3600e3); fs.utimesSync(f2 + ".lock", old, old);
+  L2.append("a", "queued");
+  assert.equal(L2.stateOf("a"), "queued");
 });
 test("an unfinished job older than its timeout is overdue; a finished one never is", () => {
   const e = [{id: "a", state: "queued", at: "2026-12-04T10:00:00Z"}, {id: "a", state: "validated", at: "2026-12-04T10:00:01Z", timeoutSec: 60},
@@ -209,6 +235,9 @@ fs.appendFileSync(${JSON.stringify(p("runs.txt"))}, process.env.WODX_JOB_ID + "\
 fs.writeFileSync(s + "/a.txt", "changed"); fs.writeFileSync(s + "/new.txt", "N"); fs.rmSync(s + "/b.txt"); fs.writeFileSync(process.argv[3] + "/note.txt", "x");`);
   W(p("bin", "fail.mjs"), `process.exit(1);`);
   W(p("bin", "slow.mjs"), `setTimeout(() => {}, 20000);`);
+  W(p("bin", "mess2.mjs"), `import fs from "node:fs"; fs.writeFileSync(process.argv[2] + "/a.txt", "half done"); fs.mkdirSync(process.argv[3] + "/t");`);
+  W(p("bin", "parent.mjs"), `import {spawn} from "node:child_process"; spawn(process.execPath, [${JSON.stringify(p("bin", "child.mjs"))}], {stdio: "ignore"}); setTimeout(() => {}, 20000);`);
+  W(p("bin", "child.mjs"), `import fs from "node:fs"; setTimeout(() => fs.writeFileSync(${JSON.stringify(p("state", "late.txt"))}, "late"), 4000); setTimeout(() => {}, 6000);`);
   const ex = (cls, extra = {}) => [1, 2].map(n => ({schema: 1, id: `ex-${cls}-${n}`, class: cls, plan: PLAN, pc: "main", ...extra}));
   const cls = (name, runner, checks = []) => ({about: name, checks: [{name: "command", rerun: false}, ...checks.map(c => ({name: c.name, rerun: false}))],
     runner: {version: 1, enabled: true, params: {}, read: [], write: [], inputs: [], checks, minOutputs: 1, threshold: {kind: "exit"}, timeoutSec: 30,
@@ -220,13 +249,17 @@ fs.writeFileSync(s + "/a.txt", "changed"); fs.writeFileSync(s + "/new.txt", "N")
     "t-slow": cls("t-slow", {argv: ["{node}", p("bin", "slow.mjs")], timeoutSec: 1}),
     "t-off": cls("t-off", {argv: ["{node}", p("bin", "fail.mjs")], enabled: false, why: "not yet"}),
     "t-red": cls("t-red", {argv: ["{node}", p("bin", "fail.mjs")], actions: ["reboot"]}),
+    "t-broken": cls("t-broken", {argv: ["{node}", p("bin", "mess2.mjs"), p("state"), "{out}"], write: [p("state")], threshold: {kind: "regex", file: "{out}/t", pattern: "x"}}),
+    "t-repo": cls("t-repo", {argv: ["{node}", p("bin", "fail.mjs")], write: [p("repo", "registry", "autonomy.yaml")]}),
+    "t-tree": cls("t-tree", {argv: ["{node}", p("bin", "parent.mjs")], write: [p("state")], timeoutSec: 1}),
   }};
   W(p("rules.yaml"), JSON.stringify(rules, null, 1));
   const plan = {id: PLAN, approval: {by: "Ben", messageId: "cmsg_test", at: "2026-12-04T15:58:45Z", words: "Begin plan"}, scope: {paths: ["tools/autonomy/**"]}};
   W(p("plans", "p-ok.json"), JSON.stringify(plan));
   W(p("plans", "p-none.json"), JSON.stringify({id: "p-none", approval: {by: "Ben"}}));
   const cfg = {rulesFile: p("rules.yaml"), planDirs: [p("plans")], stateFiles: [p("no-state.json")], keyFile: p("key"), ledger: p("status", "ledger.jsonl"),
-    store: p("status", "store"), proofs: p("proofs"), outputs: p("status", "out"), maxSnapshotBytes: 10_000_000, defaultTimeoutSec: 60};
+    store: p("status", "store"), proofs: p("proofs"), outputs: p("status", "out"), maxSnapshotBytes: 10_000_000, defaultTimeoutSec: 60,
+    pc: "main", repoRoots: [p("repo")]};
   const job = (id, cls, extra = {}) => ({schema: 1, id, class: cls, plan: PLAN, pc: "main", ...extra});
   const states = id => new Ledger(cfg.ledger, key).entries().entries.filter(e => e.id === id).map(e => e.state);
   const verifyCtx = () => ({rules, plans: new Map([[PLAN, plan]]), manifestRows: [], root: d, rerun: () => 0, readLog: {ok: true, problems: [], entries: []},
@@ -330,4 +363,37 @@ test("drain runs every queued job file once, in name order, and moves each to do
   const again = drain(w.cfg, q);
   assert.equal(again[0].state, "refused"); assert.match(again[0].reason, /already in the ledger/);
   assert.equal(fs.readdirSync(path.join(q, "done")).length, 4);
+});
+
+test("review fixes: duplicate plan ids, the wrong PC, a repo path's tier, an error mid-job and a forged cache bundle", () => {
+  const w = world();
+  // a second file with the same plan id is refused, never picked by file order
+  W(w.p("plans", "0-shadow.json"), JSON.stringify({...w.plan, approval: {...w.plan.approval, allowsRed: ["action reboot"]}}));
+  assert.match(runJob(w.job("dup-plan", "t-copy"), w.cfg).reason, /plan id p-ok is in more than one file/);
+  fs.rmSync(w.p("plans", "0-shadow.json"));
+  // a job for another PC
+  assert.match(runJob(w.job("wrong-pc", "t-copy", {pc: "secondary"}), w.cfg).reason, /for the secondary PC, and this runner is on the main PC/);
+  // a write inside a repo checkout is judged by the repo's own path rules: registry/autonomy.yaml is RED
+  const rp = runJob(w.job("repo-write", "t-repo"), w.cfg);
+  assert.equal(rp.state, "refused"); assert.match(rp.reason, /tier RED .*changes registry\/autonomy\.yaml/);
+  // an error after the command ran (the threshold file is a folder) still rolls back and finishes the job
+  const br = runJob(w.job("broken-1", "t-broken"), w.cfg);
+  assert.equal(br.state, "failed"); assert.match(br.problems.join(), /runner error: .*EISDIR/);
+  assert.equal(fs.readFileSync(w.p("state", "a.txt"), "utf8"), "A");
+  assert.deepEqual(w.states("broken-1"), ["queued", "validated", "running", "failed"]);
+  // a cached verdict whose bundle file was swapped is not reused: the command runs again
+  const first = runJob(w.job("cache-a", "t-copy"), w.cfg);
+  const other = runJob(w.job("cache-b", "t-copy", {spotAudit: true}), w.cfg);
+  fs.copyFileSync(first.bundleFile, other.bundleFile);  // the spot audit's fresh run holds the newest verdict for the key
+  const again = runJob(w.job("cache-c", "t-copy"), w.cfg);
+  assert.equal(again.cacheHit, false); assert.equal(again.state, "passed");
+  assert.deepEqual(w.runs().slice(-3), ["cache-a", "cache-b", "cache-c"]);
+});
+
+test("a timeout ends the command's own children too, before the rollback", {skip: process.platform !== "win32" && "the runner's process-tree kill is for Windows"}, async () => {
+  const w = world();
+  const t = runJob(w.job("tree-1", "t-tree"), w.cfg);
+  assert.equal(t.state, "failed"); assert.match(t.problems.join(), /killed after the class timeout/);
+  await new Promise(res => setTimeout(res, 5000));
+  assert.equal(fs.existsSync(w.p("state", "late.txt")), false, "the grandchild was stopped and wrote nothing after the rollback");
 });

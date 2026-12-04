@@ -34,8 +34,8 @@ import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {validate, loadJobSchema} from "./schema.mjs";
 import {classProblems, paramProblems, fill, fillAll} from "./classes.mjs";
-import {Ledger, overdueJobs, readLines, verifyLedger} from "./ledger.mjs";
-import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, filesUnder, inside, sha256} from "./store.mjs";
+import {Ledger, overdueJobs, readLines, verifyLedger, readAnchor} from "./ledger.mjs";
+import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, filesUnder, inside, normal, sha256} from "./store.mjs";
 import {signBundle, signatureProblems} from "./bundle.mjs";
 import {loadKey} from "../read.mjs";
 import {classify, loadState} from "../tier.mjs";
@@ -54,15 +54,34 @@ export function loadConfig(file = process.env.WODX_RUNNER_CONFIG ?? CONFIG_FILE)
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
+/** The plan with this id. Two files with the same id are refused, never resolved by file order. */
 function findPlan(id, dirs) {
+  const hits = [];
   for ( const d of dirs ) {
     if ( !fs.existsSync(d) ) continue;
     for ( const f of fs.readdirSync(d).filter(f => f.endsWith(".json")).sort() ) {
       const file = path.join(d, f);
-      try { const buf = fs.readFileSync(file), p = JSON.parse(buf.toString("utf8")); if ( p.id === id ) return {plan: p, file, sha: sha256(buf)}; } catch {}
+      try { const buf = fs.readFileSync(file), p = JSON.parse(buf.toString("utf8")); if ( p.id === id ) hits.push({plan: p, file, sha: sha256(buf)}); } catch {}
     }
   }
-  return null;
+  if ( hits.length > 1 ) return {duplicate: hits.map(h => h.file)};
+  return hits[0] ?? null;
+}
+
+/** Windows: spawnSync's timeout ends only the direct child, so its children (a script's node or python) would keep
+ * writing while the runner rolls back. This ends every process whose parent chain leads to `pid`. */
+function killTree(pid) {
+  if ( process.platform !== "win32" || !pid ) return;
+  const ps = `$all = Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId; $kill = @(${Number(pid)}); $i = 0; while ($i -lt $kill.Count) { $p = $kill[$i]; $kill += @($all | Where-Object { $_.ParentProcessId -eq $p } | ForEach-Object { $_.ProcessId }); $i++ }; $kill | Select-Object -Skip 1 | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }`;
+  spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], {windowsHide: true, timeout: 30000});
+}
+
+/** A write path as the tier rules see it: a path inside a checkout of the repo becomes repo-relative, so the RED and
+ * AMBER path rules (registry/**, tools/autonomy/** ...) apply to it; any other path stays absolute. */
+function tierPath(p, repoRoots) {
+  const n = normal(p);
+  for ( const r of repoRoots ) { const b = normal(r); if ( n.startsWith(b + "/") ) return path.relative(path.resolve(r), path.resolve(p)).replace(/\\/g, "/"); }
+  return p.replace(/\\/g, "/");
 }
 const approvalProblem = p => { const a = p?.approval; return a?.by && /^cmsg_/.test(a.messageId ?? "") && ISO.test(a.at ?? "") && String(a.words ?? "").trim() ? null : "has no full approval record (by, messageId, at, words)"; };
 
@@ -70,6 +89,7 @@ function exec(argv, {cwd, env, timeoutSec, log, stdoutTo}) {
   const t0 = Date.now();
   const r = spawnSync(argv[0], argv.slice(1), {cwd, env, timeout: timeoutSec * 1000, windowsHide: true, maxBuffer: 256 * 1024 * 1024, shell: false});
   const timedOut = r.error?.code === "ETIMEDOUT" || (r.signal && Date.now() - t0 >= timeoutSec * 1000 - 50);
+  if ( timedOut ) killTree(r.pid);
   const exit = timedOut ? 124 : r.error ? 127 : r.status ?? 1;
   const out = r.stdout ?? Buffer.alloc(0), err = r.stderr ?? Buffer.alloc(0);
   fs.mkdirSync(path.dirname(log), {recursive: true});
@@ -129,8 +149,11 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   if ( !r.plans.includes(job.plan) ) return refuse(`plan ${job.plan} is not one of class ${job.class}'s plans (${r.plans.join(", ")})`);
   const found = findPlan(job.plan, cfg.planDirs);
   if ( !found ) return refuse(`plan ${job.plan} is not in the plan folders`);
+  if ( found.duplicate ) return refuse(`plan id ${job.plan} is in more than one file (${found.duplicate.join(", ")})`);
   const ap = approvalProblem(found.plan);
   if ( ap ) return refuse(`plan ${job.plan} ${ap}`);
+  const here = cfg.pc ?? "main";
+  if ( job.pc !== here ) return refuse(`the job is for the ${job.pc} PC, and this runner is on the ${here} PC`);
   const pp = paramProblems(r, job.params ?? {});
   if ( pp.length ) return refuse(pp.join("; "));
   const outDir = path.join(cfg.outputs, id, "out");
@@ -141,7 +164,8 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   const inputPaths = [...fixedInputs, ...(job.inputs ?? [])].map(p => path.resolve(cwd ?? ".", p));
   for ( const p of job.inputs ?? [] ) if ( !inside(path.resolve(cwd ?? ".", p), readRoots) ) return refuse(`input ${p} is outside the class's read paths`);
   for ( const p of inputPaths ) if ( !fs.existsSync(p) || !fs.statSync(p).isFile() ) return refuse(`input ${p} is not a file`);
-  const change = {actions: r.actions, files: writeRoots.map(p => ({path: p.replace(/\\/g, "/"), status: "M", added: 0, removed: 0}))};
+  const repoRoots = cfg.repoRoots ?? [ROOT, "D:/WoDX/pcq/repo"];
+  const change = {actions: r.actions, files: writeRoots.map(p => ({path: tierPath(p, repoRoots), status: "M", added: 0, removed: 0}))};
   const tier = classify(change, {rules, plan: found.plan, state: loadState(cfg.stateFiles)});
   if ( !tier.covered ) return refuse(`tier ${tier.tier} is not covered by plan ${job.plan}: needs ${tier.needs} (${tier.rules.map(x => x.rule).join("; ")})`);
 
@@ -149,7 +173,9 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   const inputs = inputPaths.map(p => ({path: p, sha256: store.putFile(p)}));
   // the key holds the command with {out} unfilled: each job has its own output folder, which must not split the key
   const ckey = cacheKey({classVersion: `${job.class}@${r.version}`, argv: fillAll(r.argv, {...vars, out: "{out}"}), inputs});
-  ledger.append(id, "validated", {class: job.class, plan: job.plan, tier: tier.tier, timeoutSec: r.timeoutSec, cacheKey: ckey}, now());
+  // the whole job's limit: the command, each check and the undo each get the class timeout, plus a minute for the runner
+  const jobLimit = r.timeoutSec * (1 + r.checks.length + (r.undo ? 1 : 0)) + 60;
+  ledger.append(id, "validated", {class: job.class, plan: job.plan, tier: tier.tier, timeoutSec: jobLimit, cacheKey: ckey}, now());
 
   const month = now().slice(0, 7), bdir = path.join(cfg.proofs, month), logDir = path.join(bdir, "logs", id);
   const bundleFile = path.join(bdir, `${id}.json`);
@@ -172,8 +198,9 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   if ( r.cache && !job.spotAudit ) {
     const {verdict} = findVerdict(store, ckey, key);
     let earlier = null;
-    try { earlier = verdict ? JSON.parse(fs.readFileSync(verdict.bundle, "utf8")) : null; } catch {}
-    if ( earlier && !signatureProblems(earlier, key).length && earlier.result === "pass" ) {
+    // the bundle must be the very one the signed verdict names (its hash), for this job's key
+    try { const text = verdict ? fs.readFileSync(verdict.bundle) : null; earlier = text && sha256(text) === verdict.bundleSha256 ? JSON.parse(text.toString("utf8")) : null; } catch {}
+    if ( earlier && !signatureProblems(earlier, key).length && earlier.result === "pass" && earlier.id === verdict.job && earlier.runner?.cacheKey === ckey ) {
       ledger.append(id, "checked", {cache: ckey, from: earlier.id}, now());
       const {signature, ...prev} = earlier;
       const started = now();
@@ -191,6 +218,7 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   ledger.append(id, "running", {argv, snapshotFiles: snap.files.length}, started);
   const env = {...process.env, WODX_JOB_ID: id, WODX_RUNNER_OUT: outDir};
   const checks = [], problems = [];
+  let outputs = [], deleted = [], rolledBack = null, cmd = {exit: null};
   const run = (name, a, stdoutTo) => {
     const log = path.join(logDir, `${name}.log`);
     const x = exec(a, {cwd, env, timeoutSec: r.timeoutSec, log, stdoutTo: stdoutTo ? fill(stdoutTo, vars) : null});
@@ -198,27 +226,28 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
     if ( x.exit !== 0 ) problems.push(`${name} exited ${x.exit}${x.timedOut ? ` (killed after the class timeout of ${r.timeoutSec} s)` : ""}`);
     return x;
   };
-  const cmd = run("command", argv, r.stdoutTo);
-  if ( !cmd.timedOut && cmd.exit !== 127 ) for ( const c of r.checks ) run(c.name, fillAll(c.argv, vars), c.stdoutTo);
-
-  // 5. outputs and threshold
-  const {changed, deleted} = changesSince(snap);
-  const outFiles = filesUnder(outDir).filter(f => !changed.some(c => c.path === f));
-  const outputs = [...outFiles.map(f => ({path: f, sha256: store.putFile(f)})), ...changed.map(c => ({path: c.path, sha256: store.putFile(c.path)}))];
-  if ( outputs.length < r.minOutputs ) problems.push(`${outputs.length} outputs, under the class minimum of ${r.minOutputs}`);
-  const tp = problems.length ? null : thresholdProblem(r.threshold, vars);
-  if ( tp ) problems.push(tp);
-  if ( !cmd.timedOut ) ledger.append(id, "checked", {pass: !problems.length, problems, outputs: outputs.length}, now());
-
+  // Any error from here on (a file held open, a lock, an unreadable threshold file) fails the job the same way a
+  // failed check does: rolled back, bundle written, ledger finished. It never leaves the job at "running".
+  try {
+    cmd = run("command", argv, r.stdoutTo);
+    if ( !cmd.timedOut && cmd.exit !== 127 ) for ( const c of r.checks ) run(c.name, fillAll(c.argv, vars), c.stdoutTo);
+    // 5. outputs and threshold
+    const ch = changesSince(snap); deleted = ch.deleted;
+    const outFiles = filesUnder(outDir).filter(f => !ch.changed.some(c => c.path === f));
+    outputs = [...outFiles.map(f => ({path: f, sha256: store.putFile(f)})), ...ch.changed.map(c => ({path: c.path, sha256: store.putFile(c.path)}))];
+    if ( outputs.length < r.minOutputs ) problems.push(`${outputs.length} outputs, under the class minimum of ${r.minOutputs}`);
+    const tp = problems.length ? null : thresholdProblem(r.threshold, vars);
+    if ( tp ) problems.push(tp);
+    if ( !cmd.timedOut ) ledger.append(id, "checked", {pass: !problems.length, problems, outputs: outputs.length}, now());
+  } catch (e) { problems.push(`runner error: ${e.message}`); }
   // 6. roll back on failure
-  let rolledBack = null;
   if ( problems.length ) {
     try { rolledBack = restore(store, snap); } catch (e) { problems.push(`rollback failed: ${e.message}`); }
-    if ( r.undo ) run("undo", fillAll(r.undo, vars));
+    if ( r.undo ) { try { run("undo", fillAll(r.undo, vars)); } catch (e) { problems.push(`undo failed: ${e.message}`); } }
   }
   const pass = !problems.length;
   const n = (x, unit) => `${x} ${unit}`;
-  const claims = [{text: `the command exited ${cmd.exit}`, label: "verified", source: checks[0].log},
+  const claims = [...(checks.length ? [{text: `the command exited ${cmd.exit}`, label: "verified", source: checks[0].log}] : []),
     ...checks.slice(1).map(c => ({text: `check ${c.name} exited ${c.exit}`, label: "verified", source: c.log})),
     {text: `${outputs.length} outputs (class minimum ${r.minOutputs})`, label: "verified", source: "the runner's listing of the output folder and write paths"}];
   const report = [`Job ${id}, class ${job.class} v${r.version}: ${pass ? "passed" : "failed"} [V] runner`,
@@ -241,7 +270,8 @@ export function drain(cfg, dir = cfg.queue, opts = {}) {
     // a name seen before keeps both files; the ledger refuses a reused job id either way
     const src = path.join(dir, f), dst = fs.existsSync(path.join(done, f)) ? path.join(done, `${f.slice(0, -5)}.again-${Date.now()}.json`) : path.join(done, f);
     fs.renameSync(src, dst);
-    out.push({file: f, ...runJob(dst, cfg, opts)});
+    // one job that throws (a broken ledger, a lock) is reported and the rest of the queue still runs
+    try { out.push({file: f, ...runJob(dst, cfg, opts)}); } catch (e) { out.push({file: f, state: "error", reason: e.message}); }
   }
   return out;
 }
@@ -272,7 +302,7 @@ function main() {
   }
   if ( cmd === "overdue" ) {
     const key = loadKey(cfg.keyFile, {create: false});
-    const v = verifyLedger(readLines(cfg.ledger), key);
+    const v = verifyLedger(readLines(cfg.ledger), key, readAnchor(cfg.ledger));
     if ( !v.ok ) console.log(`ledger chain: ${v.problems.slice(0, 3).join("; ")}`);
     const late = overdueJobs(v.entries, new Date().toISOString(), {defaultSec: cfg.defaultTimeoutSec});
     for ( const j of late ) console.log(`OVERDUE ${j.id}: ${j.problem}`);
