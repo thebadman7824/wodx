@@ -39,10 +39,11 @@
  *      today's files. Schema 1 bundles keep rules 1 to 7.
  * Runner bundles (4 Dec 2026 plan, step 1) add one rule:
  *  12. a bundle for a class with a runner block in registry/autonomy.yaml, or one that says writtenBy "runner" or carries
- *      a signature, must say writtenBy "runner" and carry an HMAC signature that verifies with the runner's key
- *      (tools/autonomy/runner/bundle.mjs; the key file named in runner/config.json, never an environment variable, so
- *      nobody can verify against a key of their own). A bundle for such a
- *      class written any other way fails, so only the runner can make one pass.
+ *      a signature, must say writtenBy "runner" and carry an Ed25519 signature that verifies with the runner's public
+ *      key committed at registry/keys/runner-ed25519.pub (tools/autonomy/runner/bundle.mjs). Checking needs only that
+ *      public key, never the private key or an environment variable, so nobody can verify against a key of their own.
+ *      A bundle for such a class written any other way fails, so only the runner can make one pass; a bundle signed
+ *      the earlier HMAC way is refused with that reason.
  * It writes <id>.verdict.json beside the bundle: {pass, problems, bundleSha256, verifierSha256, at}.
  *
  *   node tools/autonomy/proof.mjs verify <bundle.json> [...]      exit 0 when every bundle passes, 1 when one fails
@@ -55,10 +56,12 @@ import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {parseTsv} from "./status.mjs";
 import {verifyChain, receiptFor, requiredItem, logLines, loadKey, READ_DEFAULTS} from "./read.mjs";
-import {signatureProblems} from "./runner/bundle.mjs";
+import {signatureProblems, readKey} from "./runner/bundle.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, "../..");
+/** The runner's committed public key: the only key runner signatures are checked with. */
+export const RUNNER_PUB = path.join(ROOT, "registry", "keys", "runner-ed25519.pub");
 export const RULES_FILE = path.join(ROOT, "registry", "autonomy.yaml");
 export const PLAN_DIRS = [path.join(ROOT, "registry", "plans"), path.join(ROOT, "registry", "standing-plans")];
 export const MANIFEST = "D:/WoDX/book-text/MANIFEST.tsv";
@@ -364,11 +367,7 @@ export async function defaultCtx({asOf = false} = {}) {
   };
   let readLog = null;
   try { readLog = verifyChain(logLines(process.env.WODX_READ_LOG ?? READ_DEFAULTS.log), loadKey(process.env.WODX_READ_KEY ?? READ_DEFAULTS.key, {create: false})); } catch {}
-  let runnerKey = null;
-  try {
-    const cfg = JSON.parse(fs.readFileSync(path.join(HERE, "runner", "config.json"), "utf8"));
-    runnerKey = loadKey(cfg.keyFile, {create: false});
-  } catch {}
+  const runnerKey = readKey(RUNNER_PUB);
   const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
   return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, readLog, planAt, historyProblem: () => historyProblem(), graderProofs: graderProofBooks(), runnerKey,
     // Only a command written in registry/autonomy.yaml reaches here. It is split on spaces and run with no shell.

@@ -300,6 +300,31 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   const {signature, writtenBy, ...unsigned} = bundle;
   assert.match(V.verify(unsigned, w.verifyCtx()).join(), /runs only through the job runner/);
   assert.match(V.verify(bundle, {...w.verifyCtx(), runnerKey: K2.pub}).join(), /different runner key/);
+  assert.match(V.verify(bundle, {...w.verifyCtx(), runnerKey: null}).join(), /public key \(registry\/keys\/runner-ed25519\.pub\) is not here/);
+
+  // the spot audit checks the ledger's signatures, chain and anchor with the public key before it picks anything
+  assert.deepEqual(A.ledgerIntegrity(w.cfg.ledger, w.keys.pub), [], "the runner's own ledger verifies");
+  assert.equal(A.ledgerIntegrity(w.p("no-ledger.jsonl"), w.keys.pub), null);
+  assert.match(A.ledgerIntegrity(w.cfg.ledger, null).join(), /public key .* is not here/, "no key to check with is a failure, not a skip");
+  assert.match(A.ledgerIntegrity(w.cfg.ledger, K2.pub).join(), /signature does not verify/);
+  const auditOf = integrity => A.audit([{id: "x", file: "fx"}], {n: 10, seedHex: "ab", now: "2026-12-07T03:00:00.000Z", recheck: () => ({pass: true}), integrity}).report;
+  assert.equal(auditOf([]).failures, 0); assert.equal(auditOf([]).ledgerIntegrity, "verified");
+  {
+    const forged = w.p("forged.jsonl"), lines = readLines(w.cfg.ledger);
+    const e = JSON.parse(lines[1]); e.state = "refused";  // an edited line: its signature no longer verifies
+    fs.writeFileSync(forged, [lines[0], JSON.stringify(e), ...lines.slice(2)].join("\n") + "\n");
+    fs.copyFileSync(`${w.cfg.ledger}.head`, `${forged}.head`);
+    const bad = A.ledgerIntegrity(forged, w.keys.pub);
+    assert.match(bad.join(), /line 2: signature does not verify/); assert.match(bad.join(), /line 3: prev does not match/);
+    const r = auditOf(bad);
+    assert.equal(r.failures, 1); assert.equal(r.ledgerIntegrity, "failed");
+    assert.match(r.results.find(x => x.id === "job-ledger").problems[0], /^job ledger: line 2: signature does not verify/);
+    const cut = w.p("cut.jsonl");  // lines cut off the end: the chain alone looks whole, the anchor says otherwise
+    fs.writeFileSync(cut, lines.slice(0, -2).join("\n") + "\n"); fs.copyFileSync(`${w.cfg.ledger}.head`, `${cut}.head`);
+    assert.match(A.ledgerIntegrity(cut, w.keys.pub).join(), /lines were cut off/);
+    const noHead = w.p("nohead.jsonl"); fs.copyFileSync(w.cfg.ledger, noHead);
+    assert.match(A.ledgerIntegrity(noHead, w.keys.pub).join(), /anchor \(\.head\) is missing/);
+  }
 
   // refused jobs: each writes its reason, and nothing runs
   const refusals = [
@@ -408,4 +433,22 @@ test("a timeout ends the command's own children too, before the rollback", {skip
   assert.equal(t.state, "failed"); assert.match(t.problems.join(), /killed after the class timeout/);
   await new Promise(res => setTimeout(res, 5000));
   assert.equal(fs.existsSync(w.p("state", "late.txt")), false, "the grandchild was stopped and wrote nothing after the rollback");
+});
+
+test("make-key writes an Ed25519 pair the runner accepts, never overwrites one, and proof.mjs reads only the committed public key", async () => {
+  const {makeKey} = await import("../autonomy/runner/ops/make-key.mjs");
+  const {loadKeys, keyIdOf, readKey} = await import("../autonomy/runner/bundle.mjs");
+  const d = tmp(), priv = path.join(d, "k", "runner.key"), pub = path.join(d, "runner-ed25519.pub");
+  const id = makeKey(priv, pub);
+  assert.match(id, /^[0-9a-f]{16}$/);
+  const keys = loadKeys(priv);
+  assert.equal(keyIdOf(keys.pub), keyIdOf(readKey(pub)), "the public key file belongs to the private key");
+  assert.match(fs.readFileSync(priv, "utf8"), /BEGIN PRIVATE KEY/); assert.doesNotMatch(fs.readFileSync(pub, "utf8"), /PRIVATE/);
+  const before = fs.readFileSync(priv, "utf8");
+  assert.throws(() => makeKey(priv, path.join(d, "other.pub")), /already exists/);
+  assert.equal(fs.readFileSync(priv, "utf8"), before, "an existing key is left as it was");
+  assert.ok(!fs.existsSync(path.join(d, "other.pub")));
+  assert.equal(V.RUNNER_PUB, path.join(V.ROOT, "registry", "keys", "runner-ed25519.pub"));
+  const ctx = await V.defaultCtx();
+  assert.equal(ctx.runnerKey, readKey(V.RUNNER_PUB), "proof.mjs checks with the committed public key and nothing else");
 });

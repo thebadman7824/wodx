@@ -10,7 +10,10 @@
  *
  * Re-doing the work (4 Dec 2026 plan, step 4):
  *   - the pool also holds every job in the job ledger (once step 1 builds it) with no verdict; picking one is a failure.
- *     With no ledger file the pool is the bundles alone, and the report says so;
+ *     With no ledger file the pool is the bundles alone, and the report says so. Before anything is picked, every
+ *     ledger line's Ed25519 signature, the hash chain and the signed anchor are checked with the runner's committed
+ *     public key (runner/ledger.mjs verifyLedger); a bad signature, a broken chain, lines cut off, or no public key to
+ *     check with is an audit failure, never a skip;
  *   - every check of the bundle's class that has a command in registry/autonomy.yaml is run again (not only those
  *     marked rerun), for a repo job in a worktree at its commit with origin/main read as its base; a check with no
  *     command is listed as not re-runnable;
@@ -39,10 +42,11 @@ import crypto from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {bundles} from "./digest.mjs";
-import {defaultCtx, verifyFile, verify, loadRules, ROOT, sha256, hashFile, mergedBase} from "./proof.mjs";
+import {defaultCtx, verifyFile, verify, loadRules, ROOT, sha256, hashFile, mergedBase, RUNNER_PUB} from "./proof.mjs";
 import {DEFAULTS} from "./status.mjs";
 import {read, appendReceipt, loadKey, logLines, verifyChain, canon} from "./read.mjs";
-import {overdueJobs} from "./runner/ledger.mjs";
+import {overdueJobs, verifyLedger, readLines, readAnchor} from "./runner/ledger.mjs";
+import {readKey} from "./runner/bundle.mjs";
 
 export const MAX_FAILURES = 1;
 export const STATE_PC = path.join(DEFAULTS.out, "autonomy-state.json");
@@ -64,6 +68,15 @@ export function ledgerUnverified(file) {
   return [...last.values()].filter(e => !e.verdict && e.state !== "refused").map(e => ({id: e.id, file: `ledger:${e.id}`, ledger: true}));
 }
 
+/** The ledger's integrity: every line's signature, the chain and the anchor, checked with the public key `pub`.
+ * null when there is no ledger file; otherwise the list of problems (empty when it all verifies). With no public key
+ * nothing can be checked, and that is itself the problem. */
+export function ledgerIntegrity(file, pub) {
+  if ( !file || !fs.existsSync(file) ) return null;
+  if ( !pub ) return ["the runner's public key (registry/keys/runner-ed25519.pub) is not here, so the ledger's signatures cannot be checked"];
+  return verifyLedger(readLines(file), pub, readAnchor(file)).problems;
+}
+
 /** Ledger jobs left unfinished past their timeout (4 Dec 2026 plan, step 1: each is an audit failure, picked or not).
  * null when there is no ledger file. */
 export function ledgerOverdue(file, now) {
@@ -73,19 +86,22 @@ export function ledgerOverdue(file, now) {
 }
 
 /** The audit over done items. `recheck(item)` -> {pass, problems, notes?}. `ledger`: unverified ledger jobs (they fail
- * when picked). `overdue`: ledger jobs past their timeout (ledgerOverdue); each is a failure whether picked or not. `canaries`: [{name, failedAsExpected, problems}]. Returns the report and the suspension, if any. */
-export function audit(done, {n = 10, seedHex, recheck, now, maxFailures = MAX_FAILURES, ledger = null, overdue = null, canaries = null, control = null}) {
+ * when picked). `overdue`: ledger jobs past their timeout (ledgerOverdue); each is a failure whether picked or not.
+ * `integrity`: ledgerIntegrity's problems; any problem is one failure, whatever is picked. `canaries`: [{name, failedAsExpected, problems}]. Returns the report and the suspension, if any. */
+export function audit(done, {n = 10, seedHex, recheck, now, maxFailures = MAX_FAILURES, ledger = null, overdue = null, integrity = null, canaries = null, control = null}) {
   const pool = [...done, ...(ledger ?? [])];
   const chosen = pick(pool, n, seedHex);
   const results = chosen.map(it => {
     if ( it.ledger ) return {id: it.id, file: it.file, pass: false, problems: ["in the job ledger with no verdict"]};
     const v = recheck(it); return {id: it.id, file: it.file, pass: v.pass, problems: v.problems ?? [], ...(v.notes?.length ? {notes: v.notes} : {})};
   });
+  if ( integrity?.length ) results.push({id: "job-ledger", file: "ledger", pass: false, problems: integrity.map(p => `job ledger: ${p}`), integrity: true});
   for ( const o of overdue ?? [] ) results.push({id: o.id, file: `ledger:${o.id}`, pass: false, problems: [`job ledger: ${o.problem}`], overdue: true});
   const failures = results.filter(r => !r.pass).length;
   const report = {at: now, seed: seedHex, pool: pool.length, picked: results.length, failures,
     hitRate: results.length ? Math.round((results.length - failures) / results.length * 1000) / 1000 : null,
-    ledgerUnverified: ledger ? ledger.length : null, ledgerOverdue: overdue ? overdue.length : null, results};
+    ledgerUnverified: ledger ? ledger.length : null, ledgerOverdue: overdue ? overdue.length : null,
+    ledgerIntegrity: integrity ? (integrity.length ? "failed" : "verified") : null, results};
   if ( canaries ) report.canaries = canaries;
   if ( control ) report.control = control;
   const passed = (canaries ?? []).filter(c => !c.failedAsExpected).map(c => c.name), why = [];
@@ -239,6 +255,8 @@ async function main() {
   let done = bundles(DEFAULTS.proofDirs).filter(b => b.verdict?.pass === true);
   let missing = [];
   if ( replay ) { const want = new Set(replay.results.map(r => r.id)); done = done.filter(b => want.has(b.id)); missing = [...want].filter(id => !done.some(b => b.id === id)); }
+  // the ledger is checked before anything is picked from it
+  const integrity = replay ? null : ledgerIntegrity(opt("ledger") ?? LEDGER, readKey(RUNNER_PUB));
   const ledger = replay ? null : ledgerUnverified(opt("ledger") ?? LEDGER);
   const overdue = replay ? null : ledgerOverdue(opt("ledger") ?? LEDGER, now);
   const ctx = await defaultCtx({asOf: true});
@@ -248,7 +266,7 @@ async function main() {
   // a replay keeps its receipts in its own folder, so it writes nothing to the PC's read log
   const recheck = await recheckWith(ctx, seedHex, tmp, replay ? {log: path.join(out, "replay-read-log.jsonl"), key: path.join(out, "replay-read-log.key")} : {});
   const {control, canaries} = await runCanaries({now});
-  const {report, suspend} = audit(done, {n: replay ? done.length : Number(opt("n") ?? 10), seedHex, recheck, now, ledger, overdue, canaries, control});
+  const {report, suspend} = audit(done, {n: replay ? done.length : Number(opt("n") ?? 10), seedHex, recheck, now, ledger, overdue, integrity, canaries, control});
   fs.rmSync(tmp, {recursive: true, force: true});
   if ( replay ) {
     report.replayOf = replay.at;
@@ -259,7 +277,7 @@ async function main() {
   }
   const file = path.join(out, replay ? `spot-replay-${String(replay.at).slice(0, 10)}-on-${now.slice(0, 10)}.json` : `spot-audit-${now.slice(0, 10)}.json`);
   fs.writeFileSync(file, JSON.stringify(report, null, 1) + "\n");
-  console.log(`Spot audit${replay ? ` (replay of ${replay.at})` : ""}: ${report.picked} of ${report.pool} items re-done, ${report.failures} failed, hit rate ${report.hitRate ?? "n/a"}. Ledger: ${ledger ? `${ledger.length} jobs with no verdict` : "none yet"}. Canaries: ${canaries.filter(c => c.failedAsExpected).length} of ${canaries.length} failed as they must; control ${control.pass ? "passed" : "FAILED"}. Seed ${seedHex}. Report ${file}`);
+  console.log(`Spot audit${replay ? ` (replay of ${replay.at})` : ""}: ${report.picked} of ${report.pool} items re-done, ${report.failures} failed, hit rate ${report.hitRate ?? "n/a"}. Ledger: ${ledger ? `${ledger.length} jobs with no verdict, signatures ${integrity?.length ? "FAILED" : "verified"}` : "none yet"}. Canaries: ${canaries.filter(c => c.failedAsExpected).length} of ${canaries.length} failed as they must; control ${control.pass ? "passed" : "FAILED"}. Seed ${seedHex}. Report ${file}`);
   if ( suspend && !replay ) {
     const state = opt("state") ?? STATE_PC;
     fs.writeFileSync(state, JSON.stringify(suspend, null, 1) + "\n");
