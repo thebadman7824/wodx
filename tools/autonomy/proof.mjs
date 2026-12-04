@@ -40,7 +40,8 @@
  * Runner bundles (4 Dec 2026 plan, step 1) add one rule:
  *  12. a bundle for a class with a runner block in registry/autonomy.yaml, or one that says writtenBy "runner" or carries
  *      a signature, must say writtenBy "runner" and carry an HMAC signature that verifies with the runner's key
- *      (tools/autonomy/runner/bundle.mjs; the key file from runner/config.json or WODX_RUNNER_KEY). A bundle for such a
+ *      (tools/autonomy/runner/bundle.mjs; the key file named in runner/config.json, never an environment variable, so
+ *      nobody can verify against a key of their own). A bundle for such a
  *      class written any other way fails, so only the runner can make one pass.
  * It writes <id>.verdict.json beside the bundle: {pass, problems, bundleSha256, verifierSha256, at}.
  *
@@ -366,7 +367,7 @@ export async function defaultCtx({asOf = false} = {}) {
   let runnerKey = null;
   try {
     const cfg = JSON.parse(fs.readFileSync(path.join(HERE, "runner", "config.json"), "utf8"));
-    runnerKey = loadKey(process.env.WODX_RUNNER_KEY ?? cfg.keyFile, {create: false});
+    runnerKey = loadKey(cfg.keyFile, {create: false});
   } catch {}
   const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
   return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, readLog, planAt, historyProblem: () => historyProblem(), graderProofs: graderProofBooks(), runnerKey,

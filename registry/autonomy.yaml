@@ -175,7 +175,7 @@
    ]
   },
   "ocr-local-check": {
-   "about": "A read-only check of the canonical book text on the Main PC: verify.py over D:/WoDX/book-text with its three inventories (the book-intake verify-manifest command). Writes only its own output folder.",
+   "about": "A read-only check of the canonical book text on the Main PC: verify.py over D:/WoDX/book-text with its three inventories (the book-intake verify-manifest command). Writes only its own output folder. Not cached: the cache key would hash only the manifest and inventories, not the book files verify.py reads.",
    "checks": [
     {
      "name": "command",
@@ -215,7 +215,7 @@
      "kind": "exit"
     },
     "timeoutSec": 1800,
-    "cache": true,
+    "cache": false,
     "actions": [],
     "plans": [
      "autonomy-plan-2026-12-04"
@@ -477,13 +477,6 @@
     "plans": [
      "autonomy-plan-2026-12-04"
     ],
-    "undo": [
-     "schtasks.exe",
-     "/Change",
-     "/TN",
-     "\\{task}",
-     "/DISABLE"
-    ],
     "examples": [
      {
       "schema": 1,
@@ -568,13 +561,6 @@
     ],
     "plans": [
      "autonomy-plan-2026-12-04"
-    ],
-    "undo": [
-     "schtasks.exe",
-     "/Change",
-     "/TN",
-     "\\{task}",
-     "/ENABLE"
     ],
     "examples": [
      {
