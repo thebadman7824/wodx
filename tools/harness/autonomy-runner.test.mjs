@@ -452,3 +452,63 @@ test("make-key writes an Ed25519 pair the runner accepts, never overwrites one, 
   const ctx = await V.defaultCtx();
   assert.equal(ctx.runnerKey, readKey(V.RUNNER_PUB), "proof.mjs checks with the committed public key and nothing else");
 });
+
+// ---------- step 6: the fresh-reading gate, moves and rejoin ----------
+test("the health gate: no job starts on an unhealthy PC; it moves to the healthiest allowed PC, or waits and runs once the PC rejoins", async () => {
+  const H = await import("../autonomy/health.mjs");
+  const w = world(), at = "2026-12-05T12:00:00.000Z", clock = {now: () => at};
+  const ago = min => new Date(Date.parse(at) - min * 60000).toISOString();
+  const reading = (pc, o = {}) => ({schema: 1, pc, at: ago(2), drives: [{drive: "D:", freeGb: 900}], ram: {usedPct: 40}, gpu: null, tasks: [], links: {}, offSwitches: [], queue: 0, ...o});
+  const put = (pc, r) => W(w.p("health", `${pc}.json`), JSON.stringify(r));
+  // two more classes: one that may move to any PC, and a book-text one that may run only on Main
+  const rules = JSON.parse(fs.readFileSync(w.cfg.rulesFile, "utf8"));
+  rules.classes["t-move"] = structuredClone(rules.classes["t-copy"]); Object.assign(rules.classes["t-move"].runner, {pcs: ["main", "new", "secondary"], cache: false,
+    examples: [1, 2].map(n => ({schema: 1, id: `ex-t-move-${n}`, class: "t-move", plan: PLAN, pc: "main"}))});
+  rules.classes["t-book"] = structuredClone(rules.classes["t-move"]); Object.assign(rules.classes["t-book"].runner, {pcs: undefined, actions: ["book-text"],
+    examples: [1, 2].map(n => ({schema: 1, id: `ex-t-book-${n}`, class: "t-book", plan: PLAN, pc: "main"}))});
+  fs.writeFileSync(w.cfg.rulesFile, JSON.stringify(rules, null, 1));
+  assert.deepEqual(classProblems("t-move", rules.classes["t-move"], {jobSchema: loadJobSchema()}), []);
+  const bad = structuredClone(rules.classes["t-book"]); bad.runner.pcs = ["new"];
+  assert.match(classProblems("t-book", bad, {jobSchema: loadJobSchema()}).join(), /book-text class runs on Main only/);
+  const cfg = {...w.cfg, healthDir: w.p("health"), outbox: w.p("outbox"), queue: w.p("queue"), waitingFile: w.p("status", "waiting.json")};
+
+  // Main's reading is stale: the movable job goes to the healthiest allowed PC, with a "moved" ledger line
+  put("main", reading("main", {at: ago(30)})); put("new", reading("new", {queue: 3})); put("secondary", reading("secondary", {queue: 1}));
+  const m = runJob(w.job("mv-1", "t-move", {why: "test"}), cfg, clock);
+  assert.equal(m.state, "moved"); assert.equal(m.to, "secondary");
+  assert.deepEqual(w.states("mv-1"), ["queued", "moved"]);
+  const last = new Ledger(cfg.ledger, w.keys).entries().entries.at(-1);
+  assert.equal(last.from, "main"); assert.equal(last.to, "secondary"); assert.match(last.why, /reading is 30 min old, over 10/);
+  const sent = JSON.parse(fs.readFileSync(w.p("outbox", "secondary", "mv-1.json"), "utf8"));
+  assert.equal(sent.pc, "secondary"); assert.match(sent.why, /^test \| moved from main to secondary at /);
+  assert.deepEqual(validate(sent, loadJobSchema()), [], "the moved job file is still a valid job, so the other PC's runner takes it");
+  assert.deepEqual(w.runs(), [], "nothing ran on the unhealthy PC");
+  assert.deepEqual(A.ledgerUnverified(cfg.ledger), [], "a moved job is finished here, not an unverified one");
+
+  // the book-text job may not leave Main: it waits in the queue with no ledger line
+  W(w.p("queue", "bk-1.json"), JSON.stringify(w.job("bk-1", "t-book")));
+  W(w.p("queue", "mv-2.json"), JSON.stringify(w.job("mv-2", "t-move")));
+  const d1 = drain(cfg, cfg.queue, clock);
+  assert.deepEqual(d1.map(x => [x.file, x.state]), [["bk-1.json", "waiting"], ["mv-2.json", "moved"]]);
+  assert.match(d1[0].reason, /^main fails its health gate \(the reading is 30 min old, over 10\); its class may run only on main$/);
+  assert.ok(fs.existsSync(w.p("queue", "bk-1.json")), "the waiting job is back in the queue");
+  assert.deepEqual(w.states("bk-1"), [], "waiting writes no ledger line, so the id is still free");
+  assert.deepEqual(JSON.parse(fs.readFileSync(cfg.waitingFile, "utf8")).waiting.map(x => x.id), ["bk-1"]);
+
+  // every other PC is unhealthy too: the movable job waits as well
+  put("secondary", reading("secondary", {ram: {usedPct: 99}})); put("new", reading("new", {drives: [{drive: "D:", freeGb: 1}]}));
+  assert.equal(runJob(w.job("mv-3", "t-move"), cfg, clock).state, "waiting");
+
+  // Main comes back healthy: it rejoins on its own, and the waiting job runs on the next drain
+  put("main", reading("main"));
+  const d2 = drain(cfg, cfg.queue, clock);
+  assert.deepEqual(d2.map(x => [x.file, x.state]), [["bk-1.json", "passed"]], "it ran on Main once Main was healthy");
+  assert.equal(w.states("bk-1")[0], "queued");
+  assert.deepEqual(JSON.parse(fs.readFileSync(cfg.waitingFile, "utf8")).waiting, []);
+  assert.equal(runJob(w.job("mv-4", "t-move"), cfg, clock).state, "passed", "a healthy Main runs a movable job itself");
+
+  // a missing health block is refused with its reason, never treated as healthy
+  const noHealth = {...rules}; delete noHealth.health; fs.writeFileSync(w.p("rules-nohealth.yaml"), JSON.stringify(noHealth));
+  assert.match(runJob(w.job("mv-5", "t-move"), {...cfg, rulesFile: w.p("rules-nohealth.yaml")}, clock).reason, /health limits cannot be read/);
+  assert.equal(H.allowedPcs(rules.classes["t-book"].runner)[0], "main");
+});

@@ -4,6 +4,8 @@
  *
  *   version      whole number; part of the cache key, so a changed class never reuses an old verdict
  *   enabled      false keeps the class listed but refuses its jobs (with "why")
+ *   pcs          optional: the PCs a job of the class may move to when its own PC fails its health gate (step 6;
+ *                main, new, secondary). Left out: Main only. A class with the book-text action runs on Main only.
  *   argv         the fixed command, one string per argument; never run through a shell. Placeholders: {node} (this
  *                Node), {out} (the job's own output folder) and {<param>} for a param the class declares
  *   cwd          optional folder to run in
@@ -55,6 +57,8 @@ export function classProblems(name, cls, {jobSchema} = {}) {
   if ( !Number.isInteger(r.version) || r.version < 1 ) add("version must be a whole number from 1");
   if ( typeof r.enabled !== "boolean" ) add("enabled must be true or false");
   if ( r.enabled === false && !String(r.why ?? "").trim() ) add("a disabled class must say why");
+  if ( r.pcs !== undefined && !(Array.isArray(r.pcs) && r.pcs.length && r.pcs.every(p => ["main", "new", "secondary"].includes(p))) ) add("pcs must be a list of main, new and secondary");
+  if ( Array.isArray(r.pcs) && (r.actions ?? []).includes("book-text") && r.pcs.some(p => p !== "main") ) add("a book-text class runs on Main only, where the book text is");
   if ( !isArgv(r.argv) ) add("argv must be a list of non-empty strings");
   for ( const [what, a] of [["argv", r.argv], ["undo", r.undo], ...(r.checks ?? []).map(c => [`check ${c?.name}`, c?.argv])] ) {
     if ( a === undefined && what === "undo" ) continue;

@@ -40,6 +40,7 @@ import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, resto
 import {signBundle, signatureProblems} from "./bundle.mjs";
 import {loadKeys, readKey, keyIdOf} from "./bundle.mjs";
 import {classify, loadState} from "../tier.mjs";
+import {loadHealthLimits, readReadings, gate, healthiestAllowed, allowedPcs} from "../health.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
@@ -134,6 +135,31 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   let entries;
   try { entries = ledger.entries().entries; } catch (e) { return early(e.message, id, raw); }
   if ( entries.some(e => e.id === id) ) return early(`job id ${id} is already in the ledger; ids are never reused`, id, raw);
+
+  // 1b. the fresh-reading gate (step 6): no job starts on a PC whose health reading is stale or over a limit. Its job
+  // moves to the healthiest other PC allowed to run its class (written to <outbox>/<pc>/, a "moved" ledger line), or,
+  // when none is allowed and healthy, waits in the queue with no ledger line, so it runs here once this PC is healthy
+  if ( cfg.healthDir ) {
+    let limits, rules0;
+    try { rules0 = JSON.parse(fs.readFileSync(cfg.rulesFile, "utf8")); limits = loadHealthLimits(rules0); } catch (e) { return early(`the health limits cannot be read: ${e.message}`, id, raw); }
+    const here = cfg.pc ?? "main", at = now(), readings = readReadings(cfg.healthDir);
+    const g = gate(readings[here] ?? null, limits, at);
+    if ( !g.ok ) {
+      const r0 = rules0.classes?.[job.class]?.runner;
+      const others = r0 ? allowedPcs(r0).filter(p => p !== here) : [];
+      const t = !r0 ? {pc: null, why: "its class is not one the runner runs"} : !others.length ? {pc: null, why: `its class may run only on ${here}`}
+        : healthiestAllowed(readings, others, limits, at);
+      if ( !t.pc || !cfg.outbox ) return {id, state: "waiting", reason: `${here} fails its health gate (${g.why}); ${t.pc ? "no outbox is configured" : t.why}`};
+      const q = ledger.append(id, "queued", {jobSha256: sha256(raw), class: job.class ?? null}, at);
+      const why = `moved from ${here} to ${t.pc} at ${at}: ${g.why}`;
+      const moved = {...job, pc: t.pc, why: `${job.why ? `${job.why} | ` : ""}${why}`.slice(-500)};
+      const file = path.join(cfg.outbox, t.pc, `${id}.json`);
+      fs.mkdirSync(path.dirname(file), {recursive: true});
+      fs.writeFileSync(file, JSON.stringify(moved, null, 1) + "\n");
+      ledger.append(id, "moved", {from: here, to: t.pc, why: g.why, outbox: file, verdictAt: now(), queueToVerdictMs: Date.parse(now()) - Date.parse(q.at)}, now());
+      return {id, state: "moved", to: t.pc, reason: why};
+    }
+  }
 
   const queued = ledger.append(id, "queued", {jobSha256: sha256(raw), class: job.class ?? null}, now());
   const refuse = reason => { ledger.append(id, "refused", {reason, verdictAt: now(), queueToVerdictMs: Date.parse(now()) - Date.parse(queued.at)}, now()); return {id, state: "refused", reason}; };
@@ -269,13 +295,19 @@ export function drain(cfg, dir = cfg.queue, opts = {}) {
   if ( !dir || !fs.existsSync(dir) ) return [];
   const done = path.join(dir, "done"), out = [];
   fs.mkdirSync(done, {recursive: true});
+  const waiting = [];
   for ( const f of fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort() ) {
     // a name seen before keeps both files; the ledger refuses a reused job id either way
     const src = path.join(dir, f), dst = fs.existsSync(path.join(done, f)) ? path.join(done, `${f.slice(0, -5)}.again-${Date.now()}.json`) : path.join(done, f);
     fs.renameSync(src, dst);
     // one job that throws (a broken ledger, a lock) is reported and the rest of the queue still runs
-    try { out.push({file: f, ...runJob(dst, cfg, opts)}); } catch (e) { out.push({file: f, state: "error", reason: e.message}); }
+    let res; try { res = {file: f, ...runJob(dst, cfg, opts)}; } catch (e) { res = {file: f, state: "error", reason: e.message}; }
+    // a job waiting for a healthy PC goes back in the queue untouched; it runs on a later drain once the PC rejoins
+    if ( res.state === "waiting" ) { fs.renameSync(dst, src); waiting.push({file: f, id: res.id, why: res.reason}); }
+    out.push(res);
   }
+  // what waits, and why, for the status file (written every drain, so an empty list means nothing waits)
+  if ( cfg.waitingFile ) { fs.mkdirSync(path.dirname(cfg.waitingFile), {recursive: true}); fs.writeFileSync(cfg.waitingFile, JSON.stringify({at: (opts.now ?? (() => new Date().toISOString()))(), waiting}, null, 1) + "\n"); }
   return out;
 }
 

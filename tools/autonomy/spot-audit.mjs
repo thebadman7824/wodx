@@ -59,13 +59,14 @@ export function pick(items, n, seedHex) {
   return ranked.sort((a, b) => a.k.localeCompare(b.k)).slice(0, n).map(x => x.it);
 }
 
-/** Jobs in the ledger with no verdict: the newest line per id wins; a line with a verdict (or state refused) is done.
+/** Jobs in the ledger with no verdict: the newest line per id wins; a line with a verdict (or state refused, or moved to
+ * another PC, whose own ledger then carries it) is done.
  * null when there is no ledger file (step 1 has not built it). */
 export function ledgerUnverified(file) {
   if ( !file || !fs.existsSync(file) ) return null;
   const last = new Map();
   for ( const l of fs.readFileSync(file, "utf8").split("\n").filter(s => s.trim()) ) { try { const e = JSON.parse(l); if ( e?.id ) last.set(e.id, e); } catch {} }
-  return [...last.values()].filter(e => !e.verdict && e.state !== "refused").map(e => ({id: e.id, file: `ledger:${e.id}`, ledger: true}));
+  return [...last.values()].filter(e => !e.verdict && e.state !== "refused" && e.state !== "moved").map(e => ({id: e.id, file: `ledger:${e.id}`, ledger: true}));
 }
 
 /** The ledger's integrity: every line's signature, the chain and the anchor, checked with the public key `pub`.

@@ -17,8 +17,9 @@ import crypto from "node:crypto";
 import {ZERO} from "../read.mjs";
 import {signFields, verifyFields} from "./bundle.mjs";
 
-export const NEXT = {"": ["queued"], queued: ["validated", "refused"], validated: ["running", "checked", "refused"], running: ["checked", "failed"], checked: ["passed", "failed"]};
-export const TERMINAL = new Set(["passed", "failed", "refused"]);
+// moved (step 6): the job left this PC for a healthier one before it was validated; it is finished here
+export const NEXT = {"": ["queued"], queued: ["validated", "refused", "moved"], validated: ["running", "checked", "refused"], running: ["checked", "failed"], checked: ["passed", "failed"]};
+export const TERMINAL = new Set(["passed", "failed", "refused", "moved"]);
 const sha = t => crypto.createHash("sha256").update(t).digest("hex");
 
 export const readLines = file => fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").map(l => l.replace(/\r$/, "")).filter(Boolean) : [];
