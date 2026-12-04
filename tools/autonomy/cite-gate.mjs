@@ -138,7 +138,7 @@ function main() {
   const preview = opt("preview");
   if ( preview && !PREVIEW[preview] ) { console.error("--preview takes strict, loose or none"); process.exit(2); }
   const rule = preview ? PREVIEW[preview] : rules.clean?.rule ?? null;
-  const res = run(refsOf(lines), {manifestRows, textRoot, rule, offsets: encyOffsets(), min: rules.cite?.min ?? 0.34, graderProofs: graderProofBooks()});
+  const res = run(refsOf(lines), {manifestRows, textRoot, rule, offsets: {...encyOffsets(), ...Object.fromEntries(Object.entries(BOOK_MAP.offsets ?? {}).filter(([k, v]) => typeof v === "number"))}, min: rules.cite?.min ?? 0.34, graderProofs: graderProofBooks()});
   if ( preview ) { console.log(`PREVIEW of clean rule "${preview}" (not Ben's decision; nothing enforced)`); args.splice(args.indexOf("--enforce") >>> 0, args.includes("--enforce") ? 1 : 0); }
   const count = {}; for ( const r of res ) count[r.verdict] = (count[r.verdict] ?? 0) + 1;
   for ( const r of res.filter(x => x.verdict !== "agrees") ) console.log(`${r.verdict.padEnd(8)} ${r.file}:${r.line}  ${r.book ?? "?"} ${r.pdf != null ? `pdf ${r.pdf}` : `${r.kind ?? "p."} ${r.page}`}  ${r.why}`);

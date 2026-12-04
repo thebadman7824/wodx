@@ -35,6 +35,8 @@ export const ALIASES = [
   // wodx-godot P0 (3 Dec 2026): the 2002 Dark Ages Companion and WoD: Combat (1996), as the C# port of rules.js names
   // them; ids read from MANIFEST.tsv on the Main PC that day
   ["Dark Ages Companion 2002", "da-comp"], ["WoD: Combat", "tl-v20-sourcebooks-misc-combat"],
+  // wodx-godot P1 (4 Dec 2026): the bare name too, so a line naming it does not inherit Dark Ages: Vampire from the line before
+  ["Dark Ages Companion", "da-comp"],
   ["W20 Changing Breeds", "cb"], ["Changing Breeds", "cb"], ["CB", "cb"],
   ["Dark Ages: Werewolf", "wtda"], ["DA:W", "wtda"], ["W:DA", "wtda"],
   ["Dark Ages: Mage Grimoire", "dagrim"], ["Grimoire", "dagrim"],
