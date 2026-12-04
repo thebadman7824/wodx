@@ -33,7 +33,9 @@ test("the digest counts the last day's jobs and lists what waits for Ben", () =>
   assert.match(md, /FAILED b .*check tests exited 1/);
   assert.match(md, /Plan q: Nightly overlap/);
   assert.match(md, /b is RED and needs your own words/);
-  assert.match(md, /Nightly full gates: last report 2026-11-25T08:00:00Z, failed/);
+  // 4 Dec plan, step 0: four days without a nightly report is a failure line at the top, not a health line
+  assert.match(md, /- FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:00:00Z/);
+  assert.doesNotMatch(md, /Nightly full gates: last report/);
   assert.match(md, /could not read: prs/);
   assert.ok(!/old/.test(md), "a job older than the window is left out");
 });

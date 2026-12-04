@@ -82,6 +82,14 @@ the runner's wrapper starts it again whenever it is missing. Every two minutes i
 running and, if not, starts it again and writes a line in `logs\runner-console.log`. A file named `runner-off` in
 `D:\WoDX\pcq` keeps it from restarting the runner; a file named `watchdog-off` stops the watchdog itself.
 
+`service-watchdog.ps1` (4 Dec 2026 autonomy plan, step 0) covers the two things that watchdog does not: the PC status
+push and the self-hosted GitHub Actions runners. One pass per run, meant for a scheduled task every five minutes: when
+no node process runs `status-push.mjs` it starts the status push with the action of the task "WoDX pcq status push";
+for every runner the Startup entry `WoDX-gh-runner.cmd` starts, when no `Runner.Listener.exe` runs from its folder it
+runs that same start line again. Both are started through WMI, apart from the script. Nothing else is started or
+stopped. Off switches in `D:\WoDX\pcq`: `service-watchdog-off`, `status-push-off`, `gh-runner-off`. It logs to
+`logs\service-watchdog.log`; `-DryRun` only reports. Its scheduled task is not registered: that needs Ben's words.
+
 ## Sprites asked for from the game (B6144)
 
 The Storyteller's "Draw sprites now" button (WoDX Paperdoll settings) writes `roster.json` and `request.json` into

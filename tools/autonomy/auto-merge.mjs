@@ -10,7 +10,11 @@
  *   3. the branch carries at least one proof bundle (proofs/<yyyy-mm>/*.json added on the branch) made at its head or
  *      at a commit whose changes the head keeps, and every such bundle passes `proof.mjs check`, tier and plan
  *      included; a RED tier passes only with Ben's words for each RED rule (the verifier's own rule);
- *   4. the tier script, run on the whole branch, gives no RED rule outside the plan's allowsRed, and no Live action.
+ *   4. the tier script, run on the whole branch, gives no RED rule outside the plan's allowsRed, and no Live action;
+ *   5. (4 Dec plan, step 3) each bundle's outputs are this pull request's own changed files: every repo path a bundle
+ *      lists as an output is changed by the pull request, each bundle lists at least one, and together the bundles
+ *      list every changed file except those merge-stamp writes or that hold notes, reviews and proofs. A passing
+ *      bundle about other work no longer carries a pull request onto the train.
  * Anything that fails one stays off the train; the reason is printed. Nothing else is changed.
  *
  *   node tools/autonomy/auto-merge.mjs [--dry]       every open pull request; --dry only reports
@@ -22,6 +26,7 @@ import path from "node:path";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {ROOT, loadRules, loadPlans} from "./proof.mjs";
+import {isStamped} from "../release/merge-rules.mjs";
 
 const REPO = "thebadman7824/wodx";
 const gh = a => execFileSync("gh", a, {encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"]});
@@ -39,6 +44,25 @@ export function eligibility(pr, results, held = []) {
   if ( (pr.labels ?? []).includes("hold") ) why.push("labelled hold");
   if ( (pr.labels ?? []).includes("merge-train") ) why.push("already on the merge train");
   for ( const c of NEED ) if ( results[c] !== "success" ) why.push(`${c} is ${results[c] ?? "missing"}`);
+  return why;
+}
+
+/** Rule 5, pure. bundles: [{file, outputs}] read from the head; changed: the files the pull request changes. Returns
+ * the reasons the bundles do not match (empty: they do). Absolute output paths (files on a PC) are not repo files and
+ * are not matched; a bundle with only those lists none of the pull request's files. */
+export function outputsMatchPr(bundles, changed) {
+  const slash = f => String(f ?? "").replace(/\\/g, "/");
+  const why = [], ch = new Set(changed.map(slash)), listed = new Set();
+  const isAbs = f => /^([A-Za-z]:)?\//.test(f);
+  for ( const b of bundles ) {
+    const outs = (Array.isArray(b.outputs) ? b.outputs : []).map(o => slash(o?.path)).filter(Boolean);
+    const repo = outs.filter(f => !isAbs(f)), mine = repo.filter(f => ch.has(f)), other = repo.filter(f => !ch.has(f));
+    if ( !mine.length ) { why.push(`${b.file} lists none of this pull request's changed files as outputs`); continue; }
+    if ( other.length ) why.push(`${b.file} lists outputs this pull request does not change: ${other.slice(0, 5).join(", ")}${other.length > 5 ? " ..." : ""}`);
+    for ( const f of mine ) listed.add(f);
+  }
+  const need = [...ch].filter(f => !isStamped(f) && !/^proofs\//.test(f)), missing = need.filter(f => !listed.has(f));
+  if ( missing.length ) why.push(`changed files no proof bundle lists as an output: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? ` and ${missing.length - 5} more` : ""}`);
   return why;
 }
 
@@ -64,6 +88,10 @@ function proofsOk(pr) {
       catch (e) { out = String(e.stdout ?? "") || String(e.message); }
       if ( !/^PASS/m.test(out) ) why.push(`${f} does not pass: ${out.split("\n").slice(1, 3).join(" ").trim()}`);
     }
+    // rule 5: the bundles' outputs against the pull request's own changed files
+    const changed = git("diff", "--name-only", mb, head).split("\n").map(f => f.trim()).filter(Boolean);
+    const read = added.map(f => { try { return {file: f, outputs: JSON.parse(fs.readFileSync(path.join(wt, f), "utf8")).outputs}; } catch { return {file: f, outputs: []}; } });
+    why.push(...outputsMatchPr(read, changed));
     let tier = "";
     try { tier = execFileSync("node", [path.join(wt, "tools/autonomy/tier.mjs"), "--base", mb, "--head", head, "--plan", "autonomy-framework", "--json"], {cwd: wt, encoding: "utf8"}); } catch (e) { tier = String(e.stdout ?? ""); }
     try { const t = JSON.parse(tier); if ( !t.covered ) why.push(`tier ${t.tier} not covered: ${t.needs}`); if ( t.rules.some(r => /live-change/.test(r.rule)) ) why.push("touches the Live world"); }

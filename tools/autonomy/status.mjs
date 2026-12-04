@@ -7,13 +7,19 @@
  *   manifest      D:\WoDX\book-text\MANIFEST.tsv               rows by reading-order grade, several-titles suspects
  *   intake        D:\WoDX\book-text\INTAKE-LOG.tsv             re-OCR books taken and refused
  *   overlap       D:\WoDX\reports\overlap\SUMMARY.tsv          the last book-overlap run
- *   pcStatus      origin/pc-status registry/pc-status/all.json each PC's runner, lanes, GPU, with its age
+ *   pcStatus      origin/pc-status registry/pc-status/<pc>.json  each PC's own file (not the combined all.json, which
+ *                 only the Main PC's status push rebuilds, so one dead process there made every PC look stale): runner,
+ *                 lanes, GPU, with its age; a reading older than 30 minutes counts as no reading
  *   prs           gh: open pull requests and their checks, wodx/gates and wodx/merge-rules results
  *   jobs          gh: open pc-job issues
  *   alerts        gh: open pc-alert issues
  *   nightly       gh: the newest nightly-gates issue
  *   proofs        D:\WoDX\proofs and <repo>/proofs: proof bundles and verifier verdicts (once they exist)
  * A source that cannot be read is reported as unreadable with the reason; it is never guessed or left out.
+ *
+ * Scheduled checks (step 0 of the 4 Dec autonomy plan): the status file, the daily digest, the nightly full gates, the
+ * book overlap and the weekly spot audit each have an interval (SCHEDULE). One that has not reported within twice its
+ * interval, or whose last report cannot be found, is a failure line at the top of STATUS.md, not a health line.
  *
  *   node tools/autonomy/status.mjs [--out D:\WoDX\status] [--offline] [--publish <clone dir>]
  *   --out       where STATUS.json, STATUS.md and STATUS-public.md go (default D:\WoDX\status)
@@ -34,6 +40,16 @@ export const DEFAULTS = {
   out: "D:/WoDX/status", repo: "thebadman7824/wodx",
 };
 export const SCHEMA = 1;
+/** A PC reading older than this many minutes is no reading (4 Dec plan, step 0). */
+export const STALE_MIN = 30;
+/** Every scheduled check and how often it runs (minutes), from the Main PC's scheduled tasks as of 4 Dec 2026. */
+export const SCHEDULE = [
+  {key: "status", name: "status file", intervalMin: 15},
+  {key: "digest", name: "daily digest", intervalMin: 24 * 60},
+  {key: "nightly", name: "nightly full gates", intervalMin: 24 * 60},
+  {key: "overlap", name: "book overlap", intervalMin: 24 * 60},
+  {key: "spot", name: "weekly spot audit", intervalMin: 7 * 24 * 60},
+];
 
 export const sha = buf => crypto.createHash("sha256").update(buf).digest("hex");
 
@@ -94,7 +110,8 @@ export function summariseOverlap(text) {
     failingRuns: num(c[3], "failing runs"), minutes: num(c[4], "minutes")}};
 }
 
-/** all.json from the pc-status branch: each PC with the age of its reading at `now`. */
+/** PC readings at `now`: an all.json document, or a list of each PC's own reading. A reading more than STALE_MIN
+ * minutes old, or with no time, is marked noReading. */
 export function summarisePcs(all, now) {
   const pcs = all?.pcs ?? all?.hosts ?? all;
   const list = Array.isArray(pcs) ? pcs : Object.entries(pcs ?? {}).map(([k, v]) => ({host: k, ...v}));
@@ -102,11 +119,59 @@ export function summarisePcs(all, now) {
     const lanes = Array.isArray(p.lanes) ? p.lanes : [];
     const busy = p.laneBusy ? Object.values(p.laneBusy).filter(Boolean).length : 0;
     const age = p.time ? Math.round((Date.parse(now) - Date.parse(p.time)) / 60000) : null;
-    return {host: p.host ?? "?", time: p.time ?? null, ageMinutes: age, runnerUp: p.runnerUp ?? null,
+    return {host: p.host ?? "?", time: p.time ?? null, ageMinutes: age, noReading: age === null || age > STALE_MIN, runnerUp: p.runnerUp ?? null,
       lanesUp: lanes.filter(l => l.up).length, lanes: lanes.length, lanesBusy: busy,
       gpuLoadPct: p.gpu?.loadPct ?? null, gpuHeld: p.gpu?.jobHeld ?? null,
       ocr: p.ocr ? {workers: p.ocr.workers ?? null, loopUp: p.ocr.loopUp ?? null, lastOutputMin: p.ocr.lastOutputMin ?? null} : null};
   }).sort((a, b) => a.host.localeCompare(b.host));
+}
+
+/** Each PC's own file ({name: raw JSON text}) to readings. A file that does not parse is listed as no reading with the
+ * reason, never left out. The file name stands in for a missing host. */
+export function summarisePcFiles(files, now) {
+  const good = [], bad = [];
+  for ( const [name, raw] of Object.entries(files) ) {
+    try { const p = JSON.parse(raw); good.push({...p, host: p.host ?? name}); }
+    catch (e) { bad.push({host: name, time: null, ageMinutes: null, noReading: true, why: "not readable as JSON", runnerUp: null, lanesUp: 0, lanes: 0, lanesBusy: 0, gpuLoadPct: null, gpuHeld: null, ocr: null}); }
+  }
+  return [...summarisePcs(good, now), ...bad].sort((a, b) => a.host.localeCompare(b.host));
+}
+
+/** The last report time of each scheduled check: the nightly and overlap ones from their sources, the others from
+ * `local` (status: the previous STATUS.json; digest: the previous DIGEST.md; spot: the newest spot-audit report).
+ * undefined: the source could not be read; null: it was read and holds no report. */
+export function lastRuns(src, local = {}) {
+  const from = (k, f) => src[k]?.ok ? f(src[k].value) ?? null : undefined;
+  return {status: local.status, digest: local.digest, spot: local.spot,
+    nightly: from("nightly", n => n?.created), overlap: from("overlap", o => o?.last?.time)};
+}
+
+/** Scheduled checks that have not reported within twice their interval at `now`, each with the reason. */
+export function overdue(runs, now, schedule = SCHEDULE) {
+  const out = [];
+  for ( const c of schedule ) {
+    const last = runs[c.key], limit = 2 * c.intervalMin, every = fmtMin(c.intervalMin);
+    if ( last === undefined ) { out.push({...c, last: null, ageMinutes: null, why: `its last report could not be read (due every ${every})`}); continue; }
+    if ( last === null || Number.isNaN(Date.parse(last)) ) { out.push({...c, last: null, ageMinutes: null, why: `no report found (due every ${every})`}); continue; }
+    const age = Math.round((Date.parse(now) - Date.parse(last)) / 60000);
+    if ( age > limit ) out.push({...c, last, ageMinutes: age, why: `last reported ${last}, ${fmtMin(age)} ago; due every ${every}`});
+  }
+  return out;
+}
+export const fmtMin = m => m >= 2 * 24 * 60 ? `${Math.round(m / 144) / 10} days` : m >= 120 ? `${Math.round(m / 6) / 10} h` : `${m} min`;
+
+/** The local last-report times: the previous STATUS.json in `out`, the "Built" time in `digestFile`, the newest
+ * spot-audit-*.json in `out`. A file that is missing gives null; one that cannot be read gives undefined. */
+export function readLocalRuns({out = DEFAULTS.out, digestFile = path.join(out, "DIGEST.md")} = {}) {
+  const tryRead = (f, pick) => { if ( !fs.existsSync(f) ) return null; try { return pick(fs.readFileSync(f, "utf8")) ?? null; } catch { return undefined; } };
+  const status = tryRead(path.join(out, "STATUS.json"), t => JSON.parse(t).generated);
+  const digest = tryRead(digestFile, t => (t.match(/^Built (\S+) by tools\/autonomy\/digest\.mjs/m) ?? [])[1]);
+  let spot = null;
+  try {
+    const reps = fs.existsSync(out) ? fs.readdirSync(out).filter(f => /^spot-audit-.*\.json$/.test(f)) : [];
+    for ( const f of reps ) { const at = tryRead(path.join(out, f), t => JSON.parse(t).at); if ( at === undefined ) { spot = spot ?? undefined; continue; } if ( at && (!spot || at > spot) ) spot = at; }
+  } catch { spot = undefined; }
+  return {status, digest, spot};
 }
 
 const CONTEXTS = ["checks", "wodx/gates", "wodx/merge-rules"];
@@ -151,7 +216,7 @@ function readSource(fn) {
 const gh = args => execFileSync("gh", args, {encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"]});
 
 /** Collect every source. `env` lets tests swap paths and the gh and git readers. */
-export function collect({paths = DEFAULTS, offline = false, now = new Date().toISOString(), ghRun = gh, gitShow} = {}) {
+export function collect({paths = DEFAULTS, offline = false, now = new Date().toISOString(), ghRun = gh, gitShow, pcFiles} = {}) {
   const file = p => { const raw = fs.readFileSync(p); return raw; };
   const src = {};
   src.manifest = readSource(() => { const raw = file(paths.manifest); return {raw, value: summariseManifest(parseTsv(raw.toString("utf8")))}; });
@@ -161,11 +226,12 @@ export function collect({paths = DEFAULTS, offline = false, now = new Date().toI
   if ( offline ) {
     for ( const k of ["pcStatus", "prs", "jobs", "alerts", "nightly"] ) src[k] = {ok: false, why: "not read (--offline)"};
   } else {
-    const show = gitShow ?? (() => {
-      execFileSync("git", ["-C", ROOT, "fetch", "-q", "origin", "pc-status"], {stdio: "ignore"});
-      return execFileSync("git", ["-C", ROOT, "show", "origin/pc-status:registry/pc-status/all.json"], {encoding: "utf8"});
-    });
-    src.pcStatus = readSource(() => { const raw = show(); return {raw, value: summarisePcs(JSON.parse(raw), now)}; });
+    // gitShow (tests, and the old way): the combined all.json. Otherwise each PC's own file.
+    if ( gitShow ) src.pcStatus = readSource(() => { const raw = gitShow(); return {raw, value: summarisePcs(JSON.parse(raw), now)}; });
+    else src.pcStatus = readSource(() => { const files = (pcFiles ?? readPcFiles)();
+      if ( !Object.keys(files).length ) throw new Error("no PC files on the pc-status branch");
+      const raw = Object.keys(files).sort().map(k => `${k}\n${files[k]}`).join("\n");
+      return {raw, value: summarisePcFiles(files, now)}; });
     src.prs = readSource(() => { const raw = ghRun(["pr", "list", "--repo", paths.repo, "--state", "open", "--limit", "200",
       "--json", "number,isDraft,labels,updatedAt,statusCheckRollup"]); return {raw, value: summarisePrs(JSON.parse(raw))}; });
     const issues = (label, extra = []) => ghRun(["issue", "list", "--repo", paths.repo, "--label", label, ...extra, "--limit", "200", "--json", "number,title,createdAt,updatedAt"]);
@@ -180,13 +246,24 @@ export function collect({paths = DEFAULTS, offline = false, now = new Date().toI
   return src;
 }
 
+/** Each PC's own file on the pc-status branch, {name: raw text}; all.json and the daily tallies are left out. */
+export function readPcFiles() {
+  const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], {encoding: "utf8", maxBuffer: 16 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"]});
+  git("fetch", "-q", "origin", "pc-status");
+  const names = git("ls-tree", "--name-only", "origin/pc-status", "registry/pc-status/").split("\n").map(s => s.trim())
+    .filter(f => /^registry\/pc-status\/[^/]+\.json$/.test(f) && !f.endsWith("/all.json"));
+  return Object.fromEntries(names.map(f => [path.basename(f, ".json"), git("show", `origin/pc-status:${f}`)]));
+}
+
 /** The status document. `contentHash` is taken over the sources' own hashes (or values, for the proofs count), so
  * the same inputs give the same hash whenever it is built; ages measured against `generated` are left out of it. */
-export function build(src, now) {
+export function build(src, now, {local = {}} = {}) {
   const body = {schema: SCHEMA, sources: Object.fromEntries(Object.entries(src).sort(([a], [b]) => a.localeCompare(b)))};
   const basis = Object.entries(body.sources).map(([k, x]) => [k, x.ok, x.sha256 ?? (x.ok ? x.value : x.why)]);
   const contentHash = sha(JSON.stringify([SCHEMA, basis]));
-  return {...body, generated: now, contentHash};
+  // the run times and what is overdue depend on `now`, so they stay out of the content hash
+  const runs = lastRuns(src, local);
+  return {...body, generated: now, contentHash, runs, overdue: overdue(runs, now)};
 }
 
 /** Markdown for the Main PC. `pub` leaves out local paths and source reasons that could name them. */
@@ -195,6 +272,10 @@ export function render(doc, {pub = false} = {}) {
   const v = (x, f) => x?.ok ? f(x.value) : pub ? "- not readable" : `- not readable: ${x?.why ?? "missing"}`;
   L.push(`# WoDX status`, ``, `Generated ${doc.generated} by tools/autonomy/status.mjs. Content hash ${doc.contentHash.slice(0, 16)}.`,
     `Every line below is read from a source file or GitHub; nothing is written by hand.`, ``);
+  if ( doc.overdue ) {
+    L.push(`## Failures`);
+    L.push(doc.overdue.length ? doc.overdue.map(o => `- FAILED: ${o.name} has not reported within twice its interval: ${o.why}.`).join("\n") : `- None: every scheduled check reported within twice its interval.`, ``);
+  }
   L.push(`## Book text (canonical copy on the Main PC)`);
   L.push(v(s.manifest, m => [`- Manifest rows: ${m.rows}`, `- Reading-order grades: not graded ${m.groups.notGraded}, ok ${m.groups.ok}, re-OCR passed ${m.groups.reocrPassed}, partly interleaved ${m.groups.partlyInterleaved}, interleaved ${m.groups.interleaved}, too little text ${m.groups.tooLittleText}, other ${m.groups.other}`,
     `- Same text under several titles: ${m.suspects}`, `- Ok or re-OCR passed and not a suspect: ${m.okOrReocrNotSuspect} (the strict clean rule, Ben's decision A, also needs an intake proof for a re-OCR grade and an unflagged page)`].join("\n")));
@@ -202,7 +283,7 @@ export function render(doc, {pub = false} = {}) {
   L.push(`## Book overlap`);
   L.push(v(s.overlap, o => o.last ? `- Last run ${o.last.time} on main ${o.last.main}: exit ${o.last.exit}, failing runs ${o.last.failingRuns}, ${o.last.minutes} min (${o.runs} runs recorded)` : `- No run recorded`), ``);
   L.push(`## PCs`);
-  L.push(v(s.pcStatus, pcs => pcs.map(p => `- ${p.host}: reading ${p.ageMinutes ?? "?"} min old, runner ${p.runnerUp ? "up" : "down"}, lanes ${p.lanesUp}/${p.lanes} up, ${p.lanesBusy} busy, GPU ${p.gpuLoadPct ?? "?"}%${p.ocr ? `, OCR workers ${p.ocr.workers}, last OCR output ${p.ocr.lastOutputMin} min ago` : ""}`).join("\n") || "- none listed"), ``);
+  L.push(v(s.pcStatus, pcs => pcs.map(p => p.noReading ? `- ${p.host}: no reading (${p.why ?? (p.ageMinutes === null ? "no time in its file" : `the newest is ${p.ageMinutes} min old, over ${STALE_MIN}`)})` : `- ${p.host}: reading ${p.ageMinutes ?? "?"} min old, runner ${p.runnerUp ? "up" : "down"}, lanes ${p.lanesUp}/${p.lanes} up, ${p.lanesBusy} busy, GPU ${p.gpuLoadPct ?? "?"}%${p.ocr ? `, OCR workers ${p.ocr.workers}, last OCR output ${p.ocr.lastOutputMin} min ago` : ""}`).join("\n") || "- none listed"), ``);
   L.push(`## Pull requests and gates`);
   L.push(v(s.prs, prs => prs.length ? [`| PR | draft | checks | wodx/gates | wodx/merge-rules | labels |`, `|---|---|---|---|---|---|`,
     ...prs.map(p => `| #${p.number} | ${p.draft ? "yes" : "no"} | ${p.checks} | ${p["wodx/gates"]} | ${p["wodx/merge-rules"]} | ${p.labels.join(", ")} |`)].join("\n") : "- No open pull requests"));
@@ -235,14 +316,15 @@ export function publish(clone, publicMd) {
 function main() {
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : null; };
   const out = opt("out") ?? DEFAULTS.out, now = new Date().toISOString();
-  const doc = build(collect({offline: args.includes("--offline"), now}), now);
+  const local = readLocalRuns({out});  // read before STATUS.json is overwritten: its time is the previous run's
+  const doc = build(collect({offline: args.includes("--offline"), now}), now, {local});
   fs.mkdirSync(out, {recursive: true});
   fs.writeFileSync(path.join(out, "STATUS.json"), JSON.stringify(doc, null, 1) + "\n");
   fs.writeFileSync(path.join(out, "STATUS.md"), render(doc));
   const pubMd = render(doc, {pub: true});
   fs.writeFileSync(path.join(out, "STATUS-public.md"), pubMd);
   const unread = Object.entries(doc.sources).filter(([, x]) => !x.ok).map(([k]) => k);
-  console.log(`status written to ${out}; content hash ${doc.contentHash.slice(0, 16)}; unreadable sources: ${unread.join(", ") || "none"}`);
+  console.log(`status written to ${out}; content hash ${doc.contentHash.slice(0, 16)}; unreadable sources: ${unread.join(", ") || "none"}; overdue checks: ${doc.overdue.map(o => o.key).join(", ") || "none"}`);
   const clone = opt("publish");
   if ( clone ) console.log(`publish: ${publish(clone, pubMd)}`);
 }

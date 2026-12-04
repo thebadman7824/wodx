@@ -14,11 +14,15 @@
  *   report: "..."                                 optional free text; every line holding a number must carry a label
  *
  * The verifier passes a bundle only when all of these hold:
- *   1. every field above is present and well formed, and result is "pass";
+ *   1. every field above is present and well formed, result is "pass", and outputs is not empty (a job that wrote
+ *      nothing has nothing to prove; 4 Dec plan, step 3);
  *   2. every input, output and check log still exists with the hash written in the bundle;
- *   3. the class exists, and every check the class lists is in the bundle with exit 0 and the class's own command;
+ *   3. the class exists and lists its checks, and every check the class lists is in the bundle with exit 0 and the
+ *      class's own command (a check listed by name only counts the same);
  *      a check the class marks rerun is run again from the class's command (never the bundle's) and must exit 0;
- *   4. the plan exists and carries an approval record (who, message id, time, words);
+ *   4. the plan exists and carries an approval record (who, message id, time, words), and, for a bundle that ended at
+ *      or after SCOPE_RULE_FROM, a scope.paths list (without one the tier script cannot hold the job to the plan's
+ *      scope; 4 Dec plan, step 3; older bundles are judged without this rule so the spot audit does not fail them);
  *   5. every page opened is in a manifest book whose sha256 still matches, and the clean rule (decision A) is set
  *      and passes;
  *   6. every claim has a known label, every verified claim names a source, and every number in the report has a label
@@ -42,6 +46,9 @@ export const ROOT = path.resolve(HERE, "../..");
 export const RULES_FILE = path.join(ROOT, "registry", "autonomy.yaml");
 export const PLAN_DIRS = [path.join(ROOT, "registry", "plans"), path.join(ROOT, "registry", "standing-plans")];
 export const MANIFEST = "D:/WoDX/book-text/MANIFEST.tsv";
+/** Bundles that ended at or after this time need a plan with scope.paths (4 Dec plan, step 3). 17 of the 21 passing
+ * bundles on the Main PC on 4 Dec cite a plan with none (autonomy-framework, re-ocr-zip-intake); they keep their rule. */
+export const SCOPE_RULE_FROM = "2026-12-04T00:00:00Z";
 
 export const sha256 = buf => crypto.createHash("sha256").update(buf).digest("hex");
 export const hashFile = p => sha256(fs.readFileSync(p));
@@ -126,6 +133,7 @@ export function verify(bundle, ctx) {
   else if ( bundle.ended < bundle.started ) add("ended is before started");
   if ( !["GREEN", "AMBER", "RED"].includes(bundle.tier) ) add(`tier "${bundle.tier}" is not GREEN, AMBER or RED`);
   if ( bundle.result !== "pass" ) add(`result is "${bundle.result}", not pass`);
+  if ( !bundle.outputs.length ) add("outputs is empty: a bundle must list the files its job wrote");
   // 2. files: a repo job's inputs and outputs are read as they stand at its commit, anything else from disk
   const at = p => {
     if ( bundle.commit && ctx.readAt && !path.isAbsolute(p) ) return ctx.readAt(bundle.commit, p);
@@ -140,6 +148,7 @@ export function verify(bundle, ctx) {
   // 3. checks
   const cls = rules.classes?.[bundle.class];
   if ( !cls ) add(`job class "${bundle.class}" is not in registry/autonomy.yaml`);
+  else if ( !Array.isArray(cls.checks) || !cls.checks.length ) add(`job class "${bundle.class}" lists no checks in registry/autonomy.yaml`);
   for ( const c of bundle.checks ) {
     if ( !c?.name || typeof c.exit !== "number" ) { add("check entry needs name and exit"); continue; }
     if ( c.exit !== 0 ) add(`check ${c.name} exited ${c.exit}`);
@@ -147,7 +156,9 @@ export function verify(bundle, ctx) {
     else if ( !fs.existsSync(abs(c.log)) ) add(`check ${c.name}: log ${c.log} is missing`);
     else if ( hashFile(abs(c.log)) !== c.logSha256 ) add(`check ${c.name}: log ${c.log} changed since the job`);
   }
-  for ( const need of cls?.checks ?? [] ) {
+  for ( const raw of Array.isArray(cls?.checks) ? cls.checks : [] ) {
+    const need = typeof raw === "string" ? {name: raw} : raw ?? {};
+    if ( !need.name ) { add(`job class "${bundle.class}" has a check with no name`); continue; }
     const got = bundle.checks.find(c => c?.name === need.name);
     if ( !got ) { add(`required check ${need.name} is not in the bundle`); continue; }
     if ( need.command && got.command !== need.command ) add(`check ${need.name} ran "${got.command}", not the class's command`);
@@ -159,7 +170,11 @@ export function verify(bundle, ctx) {
   // 4. plan
   const plan = plans.get(bundle.plan), ap = plan?.approval;
   if ( !plan ) add(`plan "${bundle.plan}" is not in registry/plans or registry/standing-plans`);
-  else if ( !ap?.by || !/^cmsg_/.test(ap.messageId ?? "") || !ISO.test(ap.at ?? "") || !String(ap.words ?? "").trim() ) add(`plan "${bundle.plan}" has no full approval record (by, messageId, at, words)`);
+  else {
+    if ( !ap?.by || !/^cmsg_/.test(ap.messageId ?? "") || !ISO.test(ap.at ?? "") || !String(ap.words ?? "").trim() ) add(`plan "${bundle.plan}" has no full approval record (by, messageId, at, words)`);
+    const paths = plan.scope?.paths;
+    if ( String(bundle.ended) >= SCOPE_RULE_FROM && !(Array.isArray(paths) && paths.some(x => String(x ?? "").trim())) ) add(`plan "${bundle.plan}" has no scope.paths, so the job cannot be held to the plan's scope`);
+  }
   // 5. pages
   if ( bundle.pagesOpened.length ) {
     if ( !ctx.manifestRows ) add("pages were opened but the manifest is not readable here");
