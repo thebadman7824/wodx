@@ -40,7 +40,7 @@ export const ALIASES = [
   ["Dark Ages: Mage Grimoire", "dagrim"], ["Grimoire", "dagrim"],
   ["Dark Ages: Mage", "damage"], ["DA:M", "damage"],
   ["Dark Ages: Inquisitor", "inquisitor"], ["DA:I", "inquisitor"], ["Inquisitor", "inquisitor"],
-  ["Dark Ages: Fae", "dafae"], ["DA:F", "dafae"],
+  ["Dark Ages: Fae", "dafae"], ["DA:Fae", "dafae"], ["DA:F", "dafae"],
   ["Sorcerers Crusade", "sc"], ["Sorcerer's Crusade", "sc"], ["Sorcerer", "sorcerer"],
   ["Wraith: The Great War", "greatwar"], ["Great War", "greatwar"],
   ["Wraith 20th", "wr20"], ["Wraith 20", "wr20"], ["Wr20", "wr20"],
