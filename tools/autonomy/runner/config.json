@@ -5,6 +5,7 @@
  "store": "D:/WoDX/status/runner-store",
  "proofs": "D:/WoDX/proofs/runner",
  "outputs": "D:/WoDX/status/runner-out",
+ "queue": "D:/WoDX/status/runner-queue",
  "maxSnapshotBytes": 536870912,
  "defaultTimeoutSec": 3600
 }

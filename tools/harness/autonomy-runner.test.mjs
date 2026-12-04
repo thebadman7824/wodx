@@ -13,7 +13,7 @@ import {Ledger, verifyLedger, readLines, overdueJobs, latest} from "../autonomy/
 import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, inside} from "../autonomy/runner/store.mjs";
 import {signBundle, signatureProblems} from "../autonomy/runner/bundle.mjs";
 import {healthiestPc, otherWorkCanGoOn, everyLaneBlocked, limitProblems} from "../autonomy/runner/pcs.mjs";
-import {runJob} from "../autonomy/runner/run.mjs";
+import {runJob, drain} from "../autonomy/runner/run.mjs";
 import * as V from "../autonomy/proof.mjs";
 import * as A from "../autonomy/spot-audit.mjs";
 
@@ -307,4 +307,19 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   assert.equal(t.state, "failed"); assert.match(t.problems.join(), /killed after the class timeout of 1 s/);
   assert.deepEqual(w.states("slow-1"), ["queued", "validated", "running", "failed"]);
   assert.deepEqual(overdueJobs(new Ledger(w.cfg.ledger, w.key).entries().entries, new Date(Date.now() + 864e5).toISOString()), [], "nothing is left unfinished");
+});
+
+test("drain runs every queued job file once, in name order, and moves each to done", () => {
+  const w = world(), q = w.p("queue");
+  W(path.join(q, "002-b.json"), JSON.stringify(w.job("q-b", "t-copy", {inputs: [w.p("in", "extra.txt")]})));
+  W(path.join(q, "001-a.json"), JSON.stringify(w.job("q-a", "t-copy")));
+  W(path.join(q, "003-bad.json"), "{not json");
+  const res = drain(w.cfg, q);
+  assert.deepEqual(res.map(r => [r.file, r.state]), [["001-a.json", "passed"], ["002-b.json", "passed"], ["003-bad.json", "refused"]]);
+  assert.deepEqual(fs.readdirSync(q).filter(f => f.endsWith(".json")), []);
+  assert.deepEqual(drain(w.cfg, q), [], "nothing runs twice");
+  W(path.join(q, "001-a.json"), JSON.stringify(w.job("q-a", "t-copy")));
+  const again = drain(w.cfg, q);
+  assert.equal(again[0].state, "refused"); assert.match(again[0].reason, /already in the ledger/);
+  assert.equal(fs.readdirSync(path.join(q, "done")).length, 4);
 });

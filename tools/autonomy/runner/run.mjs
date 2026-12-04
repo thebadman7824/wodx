@@ -23,6 +23,8 @@
  *      time from queued to verdict.
  *
  *   node tools/autonomy/runner/run.mjs run <job.json>        exit 0 passed, 1 failed, 3 refused
+ *   node tools/autonomy/runner/run.mjs drain [<queue folder>]  runs every *.json in the queue (config "queue") in name
+ *                                                          order, moving each to <queue>/done/ (exit 1 when any failed)
  *   node tools/autonomy/runner/run.mjs classes               checks every runner class in the rules; exit 1 on a fault
  *   node tools/autonomy/runner/run.mjs overdue               unfinished jobs past their timeout; exit 1 when any
  */
@@ -229,6 +231,21 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
     pass ? "passed" : "failed", {problems});
 }
 
+/** Runs every job file waiting in the queue folder, oldest name first; each file moves to done/ (with its outcome in
+ * the ledger), so a file is never run twice. Returns the results. */
+export function drain(cfg, dir = cfg.queue, opts = {}) {
+  if ( !dir || !fs.existsSync(dir) ) return [];
+  const done = path.join(dir, "done"), out = [];
+  fs.mkdirSync(done, {recursive: true});
+  for ( const f of fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort() ) {
+    // a name seen before keeps both files; the ledger refuses a reused job id either way
+    const src = path.join(dir, f), dst = fs.existsSync(path.join(done, f)) ? path.join(done, `${f.slice(0, -5)}.again-${Date.now()}.json`) : path.join(done, f);
+    fs.renameSync(src, dst);
+    out.push({file: f, ...runJob(dst, cfg, opts)});
+  }
+  return out;
+}
+
 function main() {
   const [cmd, arg] = process.argv.slice(2);
   const cfg = loadConfig();
@@ -237,6 +254,11 @@ function main() {
     console.log(`${res.state.toUpperCase()} ${res.id ?? "(no id)"}${res.reason ? `: ${res.reason}` : ""}${res.bundleFile ? ` bundle ${res.bundleFile}` : ""}${res.cacheHit ? " (cache hit)" : ""}`);
     for ( const p of res.problems ?? [] ) console.log(`  - ${p}`);
     process.exit(res.state === "passed" ? 0 : res.state === "refused" ? 3 : 1);
+  }
+  if ( cmd === "drain" ) {
+    const res = drain(cfg, arg ?? cfg.queue);
+    for ( const x of res ) console.log(`${x.state.toUpperCase()} ${x.file} ${x.id ?? ""}${x.reason ? `: ${x.reason}` : ""}${x.cacheHit ? " (cache hit)" : ""}`);
+    process.exit(res.some(x => x.state !== "passed") ? 1 : 0);
   }
   if ( cmd === "classes" ) {
     const rules = JSON.parse(fs.readFileSync(arg ?? cfg.rulesFile, "utf8")), schema = loadJobSchema();
@@ -257,7 +279,7 @@ function main() {
     console.log(`${late.length} overdue job(s) in ${cfg.ledger}`);
     process.exit(late.length || !v.ok ? 1 : 0);
   }
-  console.error("usage: run.mjs run <job.json> | run.mjs classes [rules file] | run.mjs overdue"); process.exit(2);
+  console.error("usage: run.mjs run <job.json> | run.mjs drain [queue folder] | run.mjs classes [rules file] | run.mjs overdue"); process.exit(2);
 }
 
 if ( process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ) main();
