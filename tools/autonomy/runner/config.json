@@ -1,5 +1,5 @@
 {
- "_about": "Where the job runner keeps its state on the Main PC (4 Dec 2026 autonomy plan, step 1). keyFile is the runner's Ed25519 private key (PEM), readable only by the wodxrun account; it is never created by the runner. Ben makes it under wodxrun with ops/make-key.mjs (see BEN-RUN-THESE.md), and until it exists and matches publicKeyFile every job is refused. publicKeyFile is the committed public key everyone checks runner signatures with (the default, registry/keys/runner-ed25519.pub in this repo, is used when it is left out). WODX_RUNNER_CONFIG points the runner at another copy of this file; WODX_RUNNER_KEY overrides keyFile for the runner only; proof.mjs and the spot audit read only the committed public key. pc is the PC this runner is on: a job for another PC is refused.",
+ "_about": "Where the job runner keeps its state on the Main PC (4 Dec 2026 autonomy plan, step 1). keyFile is the runner's Ed25519 private key (PEM), readable only by the wodxrun account; it is never created by the runner. Ben makes it under wodxrun with ops/make-key.mjs (see BEN-RUN-THESE.md), and until it exists and matches publicKeyFile every job is refused. publicKeyFile is the committed public key everyone checks runner signatures with (the default, registry/keys/runner-ed25519.pub in this repo, is used when it is left out). WODX_RUNNER_CONFIG points the runner at another copy of this file; WODX_RUNNER_KEY overrides keyFile for the runner only; proof.mjs and the spot audit read only the committed public key. pc is the PC this runner is on: a job for another PC is refused. healthDir holds every PC's health reading (tools/autonomy/health.mjs; this PC's own, and the others copied from the pc-health branch); heartbeatPs1 is where the link checks read their peers; pcNames maps computer names to main, new and secondary; outbox/<pc>/ holds jobs moved to another PC (step 6). waitingFile lists the queued jobs that wait for a healthy PC, rewritten on every drain.",
  "pc": "main",
  "keyFile": "D:/WoDX/status/keys/runner.key",
  "ledger": "D:/WoDX/status/job-ledger.jsonl",
@@ -8,5 +8,14 @@
  "outputs": "D:/WoDX/status/runner-out",
  "queue": "D:/WoDX/status/runner-queue",
  "maxSnapshotBytes": 536870912,
- "defaultTimeoutSec": 3600
+ "defaultTimeoutSec": 3600,
+ "healthDir": "D:/WoDX/status/health",
+ "heartbeatPs1": "D:/WoDX/net/heartbeat.ps1",
+ "pcNames": {
+  "DESKTOP-MRKCMRG": "main",
+  "BENJAMIN-PC": "secondary",
+  "NEW_PC_LEBRUN": "new"
+ },
+ "outbox": "D:/WoDX/status/runner-outbox",
+ "waitingFile": "D:/WoDX/status/runner-waiting.json"
 }
