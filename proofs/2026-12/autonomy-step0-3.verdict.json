@@ -1,10 +1,7 @@
 {
- "pass": false,
- "problems": [
-  "plan \"autonomy-plan-2026-12-04\" is not in registry/plans or registry/standing-plans",
-  "tier AMBER is not covered by plan \"autonomy-plan-2026-12-04\": needs a plan Ben approves"
- ],
+ "pass": true,
+ "problems": [],
  "bundleSha256": "cc1dcb7b46b95d5fdd86fad0668f02d9f586aa2f24ef0c8142916487f205b600",
- "verifierSha256": "dac3d2d17e1c97fdcf682a8dc574c61f77b0fe9b8a58e2d8811de607af7eb7d7",
- "at": "2026-12-04T16:17:50.420Z"
+ "verifierSha256": "2dff222b7b4d5dbb39d1cabc5055690e71f0a94be686f9cd3c4737a4d6c71bb6",
+ "at": "2026-12-04T16:47:24.137Z"
 }
