@@ -836,5 +836,13 @@
   "held": [
    1763
   ]
+ },
+ "freshness": {
+  "_about": "Freshness alarm (4 Dec 2026 autonomy plan, step 7; tools/autonomy/freshness.mjs, run by .github/workflows/freshness-alarm.yml on GitHub, never on a PC). One issue labelled pc-alert, titled \"Freshness alarm\", is opened or updated when any limit below is passed, and closed when everything is fresh again.",
+  "statusPushMaxMin": 30,
+  "pcReadingMaxMin": {
+   "default": 30
+  },
+  "runnerIdleMaxHours": 6
  }
 }

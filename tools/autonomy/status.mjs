@@ -18,6 +18,10 @@
  *   readLog       D:\WoDX\status\read-log.jsonl             read receipts (tools/autonomy/read.mjs): count, chain head,
  *                 and whether the chain is intact (4 Dec plan, step 2)
  *   spotAudit     D:\WoDX\status\spot-audit-*.json          the newest weekly spot audit: picks, failures, canaries (step 4)
+ *   runner        D:\WoDX\status\job-ledger.jsonl and runner-queue   the job runner: when a job last finished, how many
+ *                 are runnable (unfinished in the ledger, or waiting in the queue), and whether the ledger's signatures,
+ *                 chain and anchor verify with the committed public key. The freshness alarm (tools/autonomy/
+ *                 freshness.mjs) reads the "- Job runner:" line, so its form is fixed (step 7)
  * A source that cannot be read is reported as unreadable with the reason; it is never guessed or left out.
  *
  * Scheduled checks (step 0 of the 4 Dec autonomy plan): the status file, the daily digest, the nightly full gates, the
@@ -36,6 +40,8 @@ import crypto from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {verifyChain, logLines, loadKey} from "./read.mjs";
+import {verifyLedger, readLines, readAnchor, latest, TERMINAL} from "./runner/ledger.mjs";
+import {readKey} from "./runner/bundle.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../..");
 export const DEFAULTS = {
@@ -43,7 +49,23 @@ export const DEFAULTS = {
   overlap: "D:/WoDX/reports/overlap/SUMMARY.tsv", proofDirs: ["D:/WoDX/proofs", path.join(ROOT, "proofs")],
   out: "D:/WoDX/status", repo: "thebadman7824/wodx",
   readLog: "D:/WoDX/status/read-log.jsonl", readKey: "D:/WoDX/status/keys/read-log.key", spotDir: "D:/WoDX/status",
+  ledger: "D:/WoDX/status/job-ledger.jsonl", runnerQueue: "D:/WoDX/status/runner-queue",
+  runnerPub: path.join(ROOT, "registry", "keys", "runner-ed25519.pub"),
 };
+
+/** The job runner from its ledger lines and queue file names: last finished job, runnable count, signature check.
+ * `pub` null: the signatures are not checked, and the value says so. `anchor`: the ledger's .head (readAnchor), so lines
+ * cut off the end fail the check too. */
+export function summariseRunner(lines, queueFiles, pub, anchor) {
+  const parsed = lines.map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(e => e?.id);
+  const fin = parsed.filter(e => e.state === "passed" || e.state === "failed").map(e => e.at).filter(Boolean).sort();
+  const unfinished = [...latest(parsed).values()].filter(e => !TERMINAL.has(e.state)).length;
+  const signatures = !lines.length ? "nothing to check" : !pub ? "not checked: no public key"
+    : verifyLedger(lines, pub, anchor).ok ? "verified" : "FAILED";
+  return {lastFinished: fin.at(-1) ?? null, runnable: unfinished + queueFiles.length, ledgerUnfinished: unfinished, queued: queueFiles.length, lines: lines.length, signatures};
+}
+/** The fixed "- Job runner:" line the freshness alarm parses. */
+export const runnerLine = r => `- Job runner: last finished ${r.lastFinished ?? "none"}; runnable ${r.runnable} (ledger ${r.ledgerUnfinished}, queue ${r.queued}); ledger lines ${r.lines}, signatures ${r.signatures}`;
 export const SCHEMA = 1;
 /** A PC reading older than this many minutes is no reading (4 Dec plan, step 0). */
 export const STALE_MIN = 30;
@@ -268,6 +290,11 @@ export function collect({paths = DEFAULTS, offline = false, now = new Date().toI
   if ( paths.readLog ) src.readLog = readSource(() => { const lines = logLines(paths.readLog);
     return {raw: lines.join("\n"), value: summariseReadLog(lines, loadKey(paths.readKey, {create: false}))}; });
   if ( paths.spotDir ) src.spotAudit = readSource(() => ({value: newestSpotAudit(paths.spotDir)}));
+  if ( paths.ledger ) src.runner = readSource(() => {
+    const lines = readLines(paths.ledger);
+    const queue = fs.existsSync(paths.runnerQueue ?? "") ? fs.readdirSync(paths.runnerQueue).filter(f => f.endsWith(".json")).sort() : [];
+    const r = summariseRunner(lines, queue, readKey(paths.runnerPub), readAnchor(paths.ledger));
+    return {raw: [...lines, ...queue].join("\n"), value: r}; });
   if ( offline ) {
     for ( const k of ["pcStatus", "prs", "jobs", "alerts", "nightly"] ) src[k] = {ok: false, why: "not read (--offline)"};
   } else {
@@ -338,6 +365,10 @@ export function render(doc, {pub = false} = {}) {
   L.push(v(s.nightly, n => n ? `- Newest nightly full gate run: #${n.number}, ${n.created}, ${n.result}, ${n.ageHours} h ago` : "- No nightly full gate run recorded"), ``);
   L.push(`## Proof bundles`);
   L.push(v(s.proofs, p => `- Bundles ${p.bundles}: pass ${p.pass}, fail ${p.fail}, not yet verified ${p.unverified}${pub ? "" : `; folders: ${p.dirs.map(d => `${d.dir} (${d.present ? "present" : "absent"})`).join(", ")}`}`), ``);
+  if ( s.runner ) {
+    L.push(`## Job runner`);
+    L.push(v(s.runner, runnerLine), ``);
+  }
   if ( s.readLog ) {
     L.push(`## Read receipts`);
     L.push(v(s.readLog, r => `- ${r.receipts} receipts; chain head ${r.head.slice(0, 16)}; ${r.intact ? "intact" : `BROKEN: ${r.problems.join("; ")}`}`), ``);
