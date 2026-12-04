@@ -111,7 +111,7 @@ test("the digest puts overdue checks first as FAILED lines and no longer lists t
   // the digest itself: no earlier digest is a failure only after the first one exists; a missing status file is one
   assert.match(D.render({status: null, list: [], plans: new Map(), now: NOW, hours: 24, prevDigest: ago(60)}), /- FAILED: status file has not reported/);
   const ok = D.render({status: {...status, runs: freshRuns}, list: [], plans: new Map(), now: NOW, hours: 24, prevDigest: ago(60 * 24)});
-  assert.match(ok, /- None: every scheduled check reported within twice its interval\./);
+  assert.match(ok, /- None: every scheduled check reported within twice its interval, the read log is intact and no canary passed\./);
 });
 
 // ---- step 0a: the service watchdog

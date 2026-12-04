@@ -29,6 +29,14 @@
  *      (Ben, 29 November 2026: any figure without a verified or inferred label fails);
  *   7. the tier script, run again on the job's commit (repo jobs: commit, optional base) or its job {actions, paths},
  *      gives the bundle's tier, and the plan covers that tier (B8192).
+ * Schema 2 (4 Dec 2026 plan, step 2) adds decisionsRead: [{id, sha256}], rulesSha256 (registry/autonomy.yaml as it
+ * stood when the job ran) and planSha256 (the plan file then), and four more rules:
+ *   8. every page opened and every decision read has a receipt in the read log (tools/autonomy/read.mjs) made by this
+ *      job (its id) between its start and end;
+ *   9. every item in the plan's requiredReading has such a receipt;
+ *  10. the read log's chain is intact (every line links to the one before and its signature verifies);
+ *  11. the tier and plan cover are judged by the rules and plan with the recorded hashes, found in git history, not by
+ *      today's files. Schema 1 bundles keep rules 1 to 7.
  * It writes <id>.verdict.json beside the bundle: {pass, problems, bundleSha256, verifierSha256, at}.
  *
  *   node tools/autonomy/proof.mjs verify <bundle.json> [...]      exit 0 when every bundle passes, 1 when one fails
@@ -40,6 +48,7 @@ import crypto from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {parseTsv} from "./status.mjs";
+import {verifyChain, receiptFor, requiredItem, logLines, loadKey, READ_DEFAULTS} from "./read.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, "../..");
@@ -119,13 +128,20 @@ const HEX = /^[0-9a-f]{64}$/;
  * Verify one bundle. Everything outside the bundle comes in through `ctx`, so tests can swap it:
  *   rules, plans (Map), manifestRows (array or null when unreadable), root (folder relative paths start from),
  *   rerun(command) -> exit code
+ *   schema 2: readLog ({ok, problems, entries} from read.mjs verifyChain), planAt(id, sha256) -> the plan with that
+ *   hash or null; retier(bundle, plan) is given that plan and judges by the bundle's rulesSha256
  */
 export function verify(bundle, ctx) {
   const P = [], add = m => P.push(m);
   const {rules, plans, root = ROOT} = ctx;
   const abs = p => path.isAbsolute(p) ? p : path.join(root, p);
   // 1. form
-  if ( bundle?.schema !== 1 ) add("schema must be 1");
+  if ( ![1, 2].includes(bundle?.schema) ) add("schema must be 1 or 2");
+  const v2 = bundle?.schema === 2;
+  if ( v2 ) {
+    if ( !Array.isArray(bundle.decisionsRead) ) add("decisionsRead must be a list (schema 2)");
+    for ( const k of ["rulesSha256", "planSha256"] ) if ( !HEX.test(bundle[k] ?? "") ) add(`${k} must be a sha256 (schema 2)`);
+  }
   for ( const k of ["id", "class", "tier", "plan", "pc", "started", "ended", "result"] ) if ( typeof bundle?.[k] !== "string" || !bundle[k] ) add(`${k} is missing`);
   for ( const k of ["inputs", "outputs", "checks", "pagesOpened", "claims"] ) if ( !Array.isArray(bundle?.[k]) ) add(`${k} must be a list`);
   if ( P.length ) return P;
@@ -167,8 +183,14 @@ export function verify(bundle, ctx) {
       if ( code !== 0 ) add(`check ${need.name} failed when run again (exit ${code})`);
     }
   }
-  // 4. plan
-  const plan = plans.get(bundle.plan), ap = plan?.approval;
+  // 4. plan; schema 2 judges by the plan as it stood when the job ran (its recorded hash)
+  let plan = plans.get(bundle.plan);
+  if ( v2 && plan ) {
+    const then = ctx.planAt ? ctx.planAt(bundle.plan, bundle.planSha256) : null;
+    if ( !then ) add(`plan "${bundle.plan}" with sha256 ${bundle.planSha256.slice(0, 12)} is not in the plan file's history`);
+    else plan = then;
+  }
+  const ap = plan?.approval;
   if ( !plan ) add(`plan "${bundle.plan}" is not in registry/plans or registry/standing-plans`);
   else {
     if ( !ap?.by || !/^cmsg_/.test(ap.messageId ?? "") || !ISO.test(ap.at ?? "") || !String(ap.words ?? "").trim() ) add(`plan "${bundle.plan}" has no full approval record (by, messageId, at, words)`);
@@ -186,6 +208,25 @@ export function verify(bundle, ctx) {
         if ( row.sha256 !== pg.bookSha256 ) add(`book ${pg.book} changed since the job (manifest hash differs)`);
         const c = isClean(rules.clean?.rule, row, Number(pg.page), ctx.graderProofs ?? null);
         if ( !c.ok ) add(`book ${pg.book} page ${pg.page}: ${c.why}`);
+      }
+    }
+  }
+  // 8 to 10 (schema 2): receipts in the read log
+  if ( v2 ) {
+    const log = ctx.readLog;
+    if ( !log ) add("the read log is not readable here");
+    else {
+      if ( !log.ok ) add(`the read log's chain is broken: ${log.problems.slice(0, 3).join("; ")}`);
+      const when = {job: bundle.id, started: bundle.started, ended: bundle.ended};
+      for ( const pg of bundle.pagesOpened ) if ( !receiptFor(log.entries, {kind: "book", id: pg?.book, page: Number(pg?.page)}, when) ) add(`no receipt for book ${pg?.book} page ${pg?.page} from this job`);
+      for ( const d of bundle.decisionsRead ?? [] ) {
+        const id = `B${String(d?.id ?? "").replace(/^B/i, "")}`;
+        if ( !receiptFor(log.entries, {kind: "decision", id, ...(d?.sha256 ? {sha256: d.sha256} : {})}, when) ) add(`no receipt for decision ${id} from this job`);
+      }
+      for ( const x of plan?.requiredReading ?? [] ) {
+        const it = requiredItem(x);
+        if ( it.kind === "unknown" ) { add(`plan "${bundle.plan}" requiredReading item "${it.id}" is not a decision, book or page`); continue; }
+        if ( !receiptFor(log.entries, it, when) ) add(`required reading ${it.kind} ${it.id}${it.page !== undefined ? ` page ${it.page}` : ""} has no receipt from this job`);
       }
     }
   }
@@ -234,19 +275,66 @@ export function mergedBase(commit, main = "origin/main") {
   return lo + 1 < line.length ? line[lo + 1] : null;
 }
 
-export async function defaultCtx() {
+/** Every version of a repo file, by its sha256: the working copy and the file at every commit that changed it, on
+ * any branch. Used to judge a schema 2 bundle by the rules and plan it recorded. */
+const versionCache = new Map();
+export function versionsOf(rel, root = ROOT) {
+  if ( versionCache.has(rel) ) return versionCache.get(rel);
+  const out = new Map(), git = (...a) => execFileSync("git", ["-C", root, ...a], {maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]});
+  try { const buf = fs.readFileSync(path.join(root, rel)); out.set(sha256(buf), buf); } catch {}
+  try {
+    for ( const c of git("log", "--all", "--format=%H", "-n", "500", "--", rel).toString().split("\n").filter(Boolean) ) {
+      try { const buf = git("show", `${c}:${rel}`); if ( !out.has(sha256(buf)) ) out.set(sha256(buf), buf); } catch {}
+    }
+  } catch {}
+  versionCache.set(rel, out);
+  return out;
+}
+/** The repo path of a plan's file: the file in the plan folders whose id is `id`, else <id>.json in registry/plans. */
+export function planPath(id, dirs = PLAN_DIRS) {
+  for ( const d of dirs ) {
+    if ( !fs.existsSync(d) ) continue;
+    for ( const f of fs.readdirSync(d).filter(f => f.endsWith(".json")) ) { try { if ( JSON.parse(fs.readFileSync(path.join(d, f), "utf8")).id === id ) return path.relative(ROOT, path.join(d, f)).replace(/\\/g, "/"); } catch {} }
+  }
+  return `registry/plans/${id}.json`;
+}
+/** A repo file as it stood for a schema 1 job: at its commit, or else on main at the last change before it ended. */
+export function fileAsOf(rel, b, root = ROOT) {
+  const git = (...a) => execFileSync("git", ["-C", root, ...a], {maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]});
+  try {
+    const c = b.commit ?? git("log", "-1", "--format=%H", `--before=${b.ended}`, "origin/main", "--", rel).toString().trim();
+    return c ? git("show", `${c}:${rel}`) : null;
+  } catch { return null; }
+}
+
+/** The verifier's context. asOf (the spot audit): a schema 1 bundle's tier is judged by the rules and plan as they
+ * stood at its commit (or on main when it ended), and a GREEN suspension that began after it ended does not count;
+ * so a later rule change is not counted as a fault in the work (4 Dec plan, step 4). */
+export async function defaultCtx({asOf = false} = {}) {
   let manifestRows = null;
   try { manifestRows = parseTsv(fs.readFileSync(MANIFEST, "utf8")); } catch {}
   const T = await import("./tier.mjs"), rules = loadRules();
+  const parse = buf => { try { return buf ? JSON.parse(buf.toString("utf8")) : null; } catch { return null; } };
+  const rulesFor = b => {
+    if ( b.schema === 2 ) return parse(versionsOf("registry/autonomy.yaml").get(b.rulesSha256));
+    return asOf ? parse(fileAsOf("registry/autonomy.yaml", b)) ?? rules : rules;
+  };
+  const stateFor = b => { const s = T.loadState(); return asOf && s.greenSuspended && s.since && Date.parse(s.since) > Date.parse(b.ended) ? {} : s; };
+  const planAt = (id, sha) => parse(versionsOf(planPath(id)).get(sha));
   // A repo job names its commit (and optionally its base, default origin/main); the tier is worked out from that diff.
-  const retier = (b, plan) => {
-    if ( b.class !== "repo-change" ) return b.job ? T.classify({actions: b.job.actions ?? [], files: (b.job.paths ?? []).map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules, plan, state: T.loadState()}) : {error: "a PC job bundle needs a job {actions, paths}"};
+  const retier = (b, planNow) => {
+    const r = rulesFor(b);
+    if ( !r ) return {error: `registry/autonomy.yaml with sha256 ${String(b.rulesSha256).slice(0, 12)} is not in its history`};
+    const plan = b.schema !== 2 && asOf && planNow ? parse(fileAsOf(planPath(planNow.id), b)) ?? planNow : planNow;
+    if ( b.class !== "repo-change" ) return b.job ? T.classify({actions: b.job.actions ?? [], files: (b.job.paths ?? []).map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules: r, plan, state: stateFor(b)}) : {error: "a PC job bundle needs a job {actions, paths}"};
     if ( !b.commit ) return {error: "a repo-change bundle needs its commit"};
-    try { return T.classify({files: T.diffOf(b.base ?? mergedBase(b.commit) ?? "origin/main", b.commit), actions: []}, {rules, plan, state: T.loadState()}); }
+    try { return T.classify({files: T.diffOf(b.base ?? mergedBase(b.commit) ?? "origin/main", b.commit), actions: []}, {rules: r, plan, state: stateFor(b)}); }
     catch (e) { return {error: String(e.message).split("\n")[0]}; }
   };
+  let readLog = null;
+  try { readLog = verifyChain(logLines(process.env.WODX_READ_LOG ?? READ_DEFAULTS.log), loadKey(process.env.WODX_READ_KEY ?? READ_DEFAULTS.key, {create: false})); } catch {}
   const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
-  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, graderProofs: graderProofBooks(),
+  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, readLog, planAt, graderProofs: graderProofBooks(),
     // Only a command written in registry/autonomy.yaml reaches here. It is split on spaces and run with no shell.
     rerun: cmd => { const tmp = fs.mkdtempSync(path.join(ROOT, ".proof-rerun-"));
       const [exe, ...args] = cmd.split(/\s+/).filter(Boolean).map(a => a.replace("{tmp}", tmp));

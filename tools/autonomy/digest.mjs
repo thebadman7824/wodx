@@ -17,7 +17,7 @@ import {fileURLToPath} from "node:url";
 import {loadPlans, PLAN_DIRS, ROOT} from "./proof.mjs";
 /** Standing plan drafts (B8197) wait here, outside the registry, until Ben approves one; only then does it move to registry/standing-plans. */
 export const DRAFT_DIR = path.join(ROOT, "docs", "autonomy", "standing-plan-drafts");
-import {DEFAULTS, overdue, lastRuns, STALE_MIN} from "./status.mjs";
+import {DEFAULTS, overdue, lastRuns, STALE_MIN, failureLines} from "./status.mjs";
 
 /** Bundles with their verdicts from the proof folders: [{id, class, tier, plan, ended, result, verdict}]. */
 export function bundles(dirs) {
@@ -69,7 +69,8 @@ export function render({status, list, plans, now, hours, autoLog = "", prevDiges
   L.push(`# Daily digest, ${now.slice(0, 10)}`, ``, `Built ${now} by tools/autonomy/digest.mjs from the status file${status ? ` (content hash ${status.contentHash.slice(0, 16)}, built ${status.generated})` : " (not readable)"} and the proof bundles. Nothing here is written by hand: every figure is verified, read by script from those sources.`, ``);
   const late = digestOverdue(status, prevDigest, now), lateKeys = new Set(late.map(o => o.key));
   L.push(`## Failures`);
-  L.push(late.length ? late.map(o => `- FAILED: ${o.name} has not reported within twice its interval: ${o.why}.`).join(String.fromCharCode(10)) : `- None: every scheduled check reported within twice its interval.`, ``);
+  const fails = failureLines({overdue: late, sources: status?.sources ?? {}});
+  L.push(fails.length ? fails.join(String.fromCharCode(10)) : `- None: every scheduled check reported within twice its interval, the read log is intact and no canary passed.`, ``);
   L.push(`## Jobs in the last ${hours} hours`, `- Finished: ${recent.length}. Passed the verifier: ${pass.length}. Failed it: ${fail.length}. Not verified yet: ${unver.length}.`);
   for ( const b of fail ) L.push(`- FAILED ${b.id} (${b.class}, ${b.tier}): ${(b.verdict.problems ?? []).slice(0, 3).join("; ")}`);
   for ( const b of unver ) L.push(`- NOT VERIFIED ${b.id} (${b.class}, ${b.tier})`);
@@ -97,6 +98,8 @@ export function render({status, list, plans, now, hours, autoLog = "", prevDiges
     if ( none ) L.push(`- ${p.host}: no reading (${p.ageMinutes === null ? "none found" : `the newest is ${p.ageMinutes} min old`}).`);
     else if ( p.runnerUp === false ) L.push(`- ${p.host}: reading ${p.ageMinutes} min old, runner down.`);
   }
+  if ( ok("spotAudit") && s.spotAudit.value ) { const a = s.spotAudit.value; L.push(`- Spot audit ${a.at}: ${a.picked} re-done, ${a.failures} failed${a.canaries ? `; canaries ${a.canaries.failedAsExpected} of ${a.canaries.run} failed as they must` : ""}.`); }
+  if ( ok("readLog") && s.readLog.value.intact ) L.push(`- Read receipts: ${s.readLog.value.receipts}, chain intact, head ${s.readLog.value.head.slice(0, 16)}.`);
   if ( ok("manifest") ) L.push(`- Book text: ${s.manifest.value.groups.notGraded} of ${s.manifest.value.rows} manifest rows not graded.`);
   const unread = Object.entries(s).filter(([, x]) => !x.ok).map(([k]) => k);
   if ( unread.length ) L.push(`- Sources the status file could not read: ${unread.join(", ")}.`);

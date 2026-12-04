@@ -15,6 +15,9 @@
  *   alerts        gh: open pc-alert issues
  *   nightly       gh: the newest nightly-gates issue
  *   proofs        D:\WoDX\proofs and <repo>/proofs: proof bundles and verifier verdicts (once they exist)
+ *   readLog       D:\WoDX\status\read-log.jsonl             read receipts (tools/autonomy/read.mjs): count, chain head,
+ *                 and whether the chain is intact (4 Dec plan, step 2)
+ *   spotAudit     D:\WoDX\status\spot-audit-*.json          the newest weekly spot audit: picks, failures, canaries (step 4)
  * A source that cannot be read is reported as unreadable with the reason; it is never guessed or left out.
  *
  * Scheduled checks (step 0 of the 4 Dec autonomy plan): the status file, the daily digest, the nightly full gates, the
@@ -32,12 +35,14 @@ import path from "node:path";
 import crypto from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
+import {verifyChain, logLines, loadKey} from "./read.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../..");
 export const DEFAULTS = {
   manifest: "D:/WoDX/book-text/MANIFEST.tsv", intake: "D:/WoDX/book-text/INTAKE-LOG.tsv",
   overlap: "D:/WoDX/reports/overlap/SUMMARY.tsv", proofDirs: ["D:/WoDX/proofs", path.join(ROOT, "proofs")],
   out: "D:/WoDX/status", repo: "thebadman7824/wodx",
+  readLog: "D:/WoDX/status/read-log.jsonl", readKey: "D:/WoDX/status/keys/read-log.key", spotDir: "D:/WoDX/status",
 };
 export const SCHEMA = 1;
 /** A PC reading older than this many minutes is no reading (4 Dec plan, step 0). */
@@ -207,6 +212,38 @@ export function summariseProofs(dirs, fsx = fs) {
   return out;
 }
 
+/** The read log: receipts, chain head and whether the chain is intact. A missing log is an empty, intact chain. */
+export function summariseReadLog(lines, key) {
+  const c = verifyChain(lines, key);
+  return {receipts: c.count, head: c.head, intact: c.ok, problems: c.problems.slice(0, 3)};
+}
+
+/** The newest spot-audit-*.json in `dir` (by its own "at"), summarised; null when there is none. */
+export function newestSpotAudit(dir, fsx = fs) {
+  if ( !fsx.existsSync(dir) ) return null;
+  let best = null;
+  for ( const f of fsx.readdirSync(dir).filter(f => /^spot-audit-.*\.json$/.test(f)) ) {
+    const r = JSON.parse(fsx.readFileSync(path.join(dir, f), "utf8"));
+    if ( !best || String(r.at) > String(best.at) ) best = r;
+  }
+  if ( !best ) return null;
+  const can = best.canaries ?? null;
+  return {at: best.at, seed: best.seed, pool: best.pool, picked: best.picked, failures: best.failures, hitRate: best.hitRate,
+    ledgerUnverified: best.ledgerUnverified ?? null,
+    canaries: can ? {run: can.length, failedAsExpected: can.filter(c => c.failedAsExpected).length, passed: can.filter(c => !c.failedAsExpected).map(c => c.name)} : null};
+}
+
+/** Every failure line the status file and the digest put at the top: overdue checks, a broken read-log chain, and a
+ * spot-audit canary that passed (it should have failed). */
+export function failureLines(doc) {
+  const out = (doc.overdue ?? []).map(o => `- FAILED: ${o.name} has not reported within twice its interval: ${o.why}.`);
+  const rl = doc.sources?.readLog;
+  if ( rl?.ok && !rl.value.intact ) out.push(`- FAILED: the read log's chain is broken: ${rl.value.problems.join("; ")}.`);
+  const sa = doc.sources?.spotAudit;
+  if ( sa?.ok && sa.value?.canaries?.passed?.length ) out.push(`- FAILED: spot-audit canaries passed that must fail: ${sa.value.canaries.passed.join(", ")}.`);
+  return out;
+}
+
 function sortKeys(o) { return Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b))); }
 
 /** Reads one source; returns {ok, value, sha256} or {ok: false, why}. */
@@ -225,6 +262,10 @@ export function collect({paths = DEFAULTS, offline = false, now = new Date().toI
   src.intake = readSource(() => { const raw = file(paths.intake); return {raw, value: summariseIntake(parseTsv(raw.toString("utf8")))}; });
   src.overlap = readSource(() => { const raw = file(paths.overlap); return {raw, value: summariseOverlap(raw.toString("utf8"))}; });
   src.proofs = readSource(() => ({value: summariseProofs(paths.proofDirs)}));
+  // read before anything else is collected, so a test's own paths (without these) leave them out
+  if ( paths.readLog ) src.readLog = readSource(() => { const lines = logLines(paths.readLog);
+    return {raw: lines.join("\n"), value: summariseReadLog(lines, loadKey(paths.readKey, {create: false}))}; });
+  if ( paths.spotDir ) src.spotAudit = readSource(() => ({value: newestSpotAudit(paths.spotDir)}));
   if ( offline ) {
     for ( const k of ["pcStatus", "prs", "jobs", "alerts", "nightly"] ) src[k] = {ok: false, why: "not read (--offline)"};
   } else {
@@ -275,8 +316,9 @@ export function render(doc, {pub = false} = {}) {
   L.push(`# WoDX status`, ``, `Generated ${doc.generated} by tools/autonomy/status.mjs. Content hash ${doc.contentHash.slice(0, 16)}.`,
     `Every line below is read from a source file or GitHub; nothing is written by hand.`, ``);
   if ( doc.overdue ) {
+    const f = failureLines(doc);
     L.push(`## Failures`);
-    L.push(doc.overdue.length ? doc.overdue.map(o => `- FAILED: ${o.name} has not reported within twice its interval: ${o.why}.`).join("\n") : `- None: every scheduled check reported within twice its interval.`, ``);
+    L.push(f.length ? f.join("\n") : `- None: every scheduled check reported within twice its interval, the read log is intact and no canary passed.`, ``);
   }
   L.push(`## Book text (canonical copy on the Main PC)`);
   L.push(v(s.manifest, m => [`- Manifest rows: ${m.rows}`, `- Reading-order grades: not graded ${m.groups.notGraded}, ok ${m.groups.ok}, re-OCR passed ${m.groups.reocrPassed}, partly interleaved ${m.groups.partlyInterleaved}, interleaved ${m.groups.interleaved}, too little text ${m.groups.tooLittleText}, other ${m.groups.other}`,
@@ -294,6 +336,15 @@ export function render(doc, {pub = false} = {}) {
   L.push(v(s.nightly, n => n ? `- Newest nightly full gate run: #${n.number}, ${n.created}, ${n.result}, ${n.ageHours} h ago` : "- No nightly full gate run recorded"), ``);
   L.push(`## Proof bundles`);
   L.push(v(s.proofs, p => `- Bundles ${p.bundles}: pass ${p.pass}, fail ${p.fail}, not yet verified ${p.unverified}${pub ? "" : `; folders: ${p.dirs.map(d => `${d.dir} (${d.present ? "present" : "absent"})`).join(", ")}`}`), ``);
+  if ( s.readLog ) {
+    L.push(`## Read receipts`);
+    L.push(v(s.readLog, r => `- ${r.receipts} receipts; chain head ${r.head.slice(0, 16)}; ${r.intact ? "intact" : `BROKEN: ${r.problems.join("; ")}`}`), ``);
+  }
+  if ( s.spotAudit ) {
+    L.push(`## Spot audit`);
+    L.push(v(s.spotAudit, a => !a ? "- No spot audit recorded" : [`- Last run ${a.at}: ${a.picked} of ${a.pool} done items re-done, ${a.failures} failed, hit rate ${a.hitRate ?? "n/a"}${a.ledgerUnverified != null ? `; ${a.ledgerUnverified} ledger jobs with no verdict in the pool` : ""}`,
+      a.canaries ? `- Canaries: ${a.canaries.failedAsExpected} of ${a.canaries.run} failed as they must${a.canaries.passed.length ? `; PASSED (must fail): ${a.canaries.passed.join(", ")}` : ""}` : `- Canaries: none in this report (an audit from before canaries)`].join("\n")), ``);
+  }
   L.push(`## Sources`);
   for ( const [k, x] of Object.entries(s) ) L.push(`- ${k}: ${x.ok ? `read${x.sha256 ? `, sha256 ${x.sha256.slice(0, 16)}` : ""}` : pub ? "not readable" : `not readable (${x.why})`}`);
   return L.join("\n") + "\n";
