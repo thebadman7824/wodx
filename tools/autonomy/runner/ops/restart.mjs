@@ -14,7 +14,8 @@ import {execFileSync} from "node:child_process";
 export const SERVICES = {
   // the "WoDX pcq status push" task runs start-status-push-main.ps1, which runs node ...\gpu-tools\status-push.mjs
   "status-push": {match: String.raw`\\pcq\\gpu-tools\\status-push\.mjs`, start: ["schtasks.exe", "/Run", "/TN", String.raw`\WoDX pcq status push`]},
-  // how the Main PC's GitHub runner is started is not confirmed yet (no task or service runs it on 4 Dec), so no start
+  // the Main PC's GitHub runner is started by the Startup entry WoDX-gh-runner.cmd as Ben's user, and the step 0
+  // watchdog restarts it from that line; run from the job runner it would start as wodxrun, so there is no start here
   "gh-runner": {match: String.raw`\\gh-runner\\main-1\\bin\\Runner\.(Listener|Worker)`, start: null},
 };
 

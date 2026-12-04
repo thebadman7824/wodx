@@ -374,7 +374,7 @@
    "runner": {
     "version": 1,
     "enabled": false,
-    "why": "how the Main PC's GitHub runner is started is not confirmed (on 4 Dec no task, service or process runs it), so restart.mjs has no start command for it",
+    "why": "the runner is started by the Startup entry WoDX-gh-runner.cmd as Ben's user, and the step 0 watchdog (tools/pcq/service-watchdog.ps1) already restarts it from that line; started by the job runner it would run as wodxrun over Ben's runner folder, so it stays off until that is decided",
     "argv": [
      "{node}",
      "D:/WoDX/pcq/repo/tools/autonomy/runner/ops/restart.mjs",
