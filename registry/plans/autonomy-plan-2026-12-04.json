@@ -1,0 +1,54 @@
+{
+ "id": "autonomy-plan-2026-12-04",
+ "title": "Autonomy plan of 4 Dec: services watchdog, read receipts, stricter proofs, spot audit with canaries, and the steps after them",
+ "plan": "https://claude.ai/artifact/Ps7rDup2q1f1FboHy9zeh8",
+ "tier": "AMBER",
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLRpFMmdKqr7QmNnC1xcY4R7",
+  "at": "2026-12-04T15:58:45Z",
+  "words": "Begin plan",
+  "allowsRed": [
+   "changes registry/plans/",
+   "changes registry/autonomy.yaml",
+   "changes registry/standing-plans/"
+  ],
+  "red": {
+   "desk": "https://claude.ai/artifact/88czjy7U4fupfbn1zgGRGB",
+   "pick": "plan",
+   "at": "2026-12-04T16:39:48Z",
+   "words": "Allow",
+   "covers": "creating this plan record, and editing registry/autonomy.yaml and registry/standing-plans for this plan (required reading, class minimums, thresholds)"
+  }
+ },
+ "scope": {
+  "paths": [
+   "tools/autonomy/**",
+   "tools/pcq/**",
+   "tools/harness/**",
+   "registry/**",
+   "docs/**",
+   "changes/**",
+   "proofs/**"
+  ]
+ },
+ "excludes": [],
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "requiredReading": [],
+ "desk": {
+  "url": "https://claude.ai/artifact/88czjy7U4fupfbn1zgGRGB",
+  "picks": {
+   "plan": {"words": "Allow", "at": "2026-12-04T16:39:48Z"},
+   "watchdog": {"words": "Register it", "at": "2026-12-04T16:39:51Z"},
+   "nightly": {"words": "Remove it", "at": "2026-12-04T16:39:53Z"},
+   "standing": {"words": "Approve all six", "at": "2026-12-04T16:39:59Z"},
+   "admin": {"words": "Give my user rights", "at": "2026-12-04T16:41:13Z"},
+   "live": {"words": "Stop it", "at": "2026-12-04T16:41:22Z"},
+   "creds": {"words": "Restrict them", "at": "2026-12-04T16:41:23Z"},
+   "allow": {"words": "Draft and test on Main", "at": "2026-12-04T16:41:36Z"},
+   "runner": {"words": "Investigate, then use wodxrun", "at": "2026-12-04T16:41:40Z"},
+   "green": {"words": "Keep suspended", "at": "2026-12-04T16:42:00Z"},
+   "scope": {"words": "Confirm 4 Dec onward", "at": "2026-12-04T16:42:12Z"}
+  }
+ }
+}
