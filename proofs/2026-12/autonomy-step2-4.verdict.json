@@ -1,0 +1,10 @@
+{
+ "pass": false,
+ "problems": [
+  "plan \"autonomy-plan-2026-12-04\" is not in registry/plans or registry/standing-plans",
+  "tier AMBER is not covered by plan \"autonomy-plan-2026-12-04\": needs a plan Ben approves"
+ ],
+ "bundleSha256": "9ef144d2e5d3595bef8d10f5b4e90da37c5101e98879cc22ee2c3457f11d08bf",
+ "verifierSha256": "2dff222b7b4d5dbb39d1cabc5055690e71f0a94be686f9cd3c4737a4d6c71bb6",
+ "at": "2026-12-04T16:46:01.838Z"
+}

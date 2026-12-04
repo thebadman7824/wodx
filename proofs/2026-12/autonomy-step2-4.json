@@ -1,0 +1,17 @@
+{
+ "schema": 1, "id": "autonomy-step2-4", "class": "repo-change", "tier": "AMBER", "plan": "autonomy-plan-2026-12-04",
+ "pc": "Main PC (DESKTOP-MRKCMRG)", "started": "2026-12-04T16:19:00Z", "ended": "2026-12-04T16:45:59Z", "result": "pass",
+ "commit": "036ccc81", "base": "53a538c57e89",
+ "inputs": [],
+ "outputs": [{"path":"tools/autonomy/read.mjs","sha256":"55f39ecb48c531b99d1cf00c4604bd3c75aeee6d82760d47dc3c209af4d927ab"},{"path":"tools/autonomy/proof.mjs","sha256":"2dff222b7b4d5dbb39d1cabc5055690e71f0a94be686f9cd3c4737a4d6c71bb6"},{"path":"tools/autonomy/status.mjs","sha256":"22c81c9224b3adc185216babd1555bf03ba9a93ac5da8fd8a8432aedebbf256f"},{"path":"tools/autonomy/digest.mjs","sha256":"22029c2e5ded60eec1ecc83a8f0aae352b0c6ffad63c79613f14e6adbe2e6356"},{"path":"tools/autonomy/spot-audit.mjs","sha256":"a8f78ed8e52cae21ee519baca6d45f20747c88294b7270340e331e70bcc13ea4"},{"path":"tools/harness/autonomy-receipts.test.mjs","sha256":"a43e12dbdff76d5bc1019a98447212053763dabf71afcc79a099ea2ed2b7f267"},{"path":"tools/harness/autonomy-watch.test.mjs","sha256":"10d61774366bed8dbb820454af473074ff6c900a97f18e0d57c2a0520e76777f"},{"path":"changes/pending-review/autonomy-step2-4.md","sha256":"c861a7a619837747ec6179590577e227c19a5bb58ea8721d5d9becd1caddab69"}],
+ "checks": [
+  {"name": "tests", "command": "node --test autonomy-auto-merge.test.mjs autonomy-books.test.mjs autonomy-cite.test.mjs autonomy-digest.test.mjs autonomy-proof.test.mjs autonomy-status.test.mjs autonomy-tier.test.mjs autonomy-watch.test.mjs autonomy-receipts.test.mjs (in tools/harness)", "exit": 0, "log": "proofs/2026-12/logs/autonomy-step2-4/tests.log", "logSha256": "a7fa9dba6c1ebd24f3ce41cf97c6210ccccd12e974bef84b262c4328c758c9dc"},
+  {"name": "merge-rules", "command": "node tools/release/merge-rules.mjs --base origin/main", "exit": 0, "log": "proofs/2026-12/logs/autonomy-step2-4/merge-rules.log", "logSha256": "65ff7177dce8bb652e70f4b9c09e5eaca3eefb6d66ceb13c07dc1f72bf13a63f"}
+ ],
+ "pagesOpened": [],
+ "claims": [
+  {"text": "87 of 87 tests pass", "label": "verified", "source": "proofs/2026-12/logs/autonomy-step2-4/tests.log"},
+  {"text": "merge rules exit 0 on 036ccc81", "label": "verified", "source": "proofs/2026-12/logs/autonomy-step2-4/merge-rules.log"}
+ ],
+ "report": "Tests: 87 of 87 pass [V] tests.log\nMerge rules exit 0 [V] merge-rules.log"
+}
