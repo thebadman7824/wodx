@@ -3,7 +3,7 @@
  *
  * Store: every input and output a job touches is kept once, by its sha256, under <store>/objects/<2 hex>/<sha256>.
  * Cache: the key is sha256 of the canonical JSON of {classVersion, argv, inputs: [{path, sha256}] sorted}. A job whose
- *   key has a passing verdict signed with the runner's key, and whose outputs are all in the store, is not run again:
+ *   key has a passing verdict signed with the runner's Ed25519 key, and whose outputs are all in the store, is not run again:
  *   the verdict is reused. A spot-audit job never reads the cache (the caller enforces that; see run.mjs).
  * Snapshot: before a job runs, every file under its write paths is put in the store and listed; when a post-check fails
  *   the write paths are put back exactly (changed files rewritten, new files removed, removed files restored).
@@ -11,7 +11,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import {canon, hmacOf} from "../read.mjs";
+import {canon} from "../read.mjs";
+import {signFields, verifyFields} from "./bundle.mjs";
 
 export const sha256 = buf => crypto.createHash("sha256").update(buf).digest("hex");
 const HEX = /^[0-9a-f]{64}$/;
@@ -46,22 +47,22 @@ export function cacheKey({classVersion, argv, inputs}) {
 }
 
 /** Writes a signed verdict for a cache key. Only a passing verdict is ever written. */
-export function saveVerdict(store, key, verdict, secret) {
+export function saveVerdict(store, key, verdict, keys) {
   if ( !verdict.pass ) return null;
   const fields = {...verdict, key};
   const file = store.cacheFile(key);
   fs.mkdirSync(path.dirname(file), {recursive: true});
-  fs.writeFileSync(file, JSON.stringify({...fields, hmac: hmacOf(secret, fields)}, null, 1) + "\n");
+  fs.writeFileSync(file, JSON.stringify({...fields, sig: signFields(keys.priv, "verdict", fields)}, null, 1) + "\n");
   return file;
 }
 
 /** A reusable verdict for the key, or {verdict: null, why}. */
-export function findVerdict(store, key, secret) {
+export function findVerdict(store, key, pub) {
   const file = store.cacheFile(key);
   if ( !fs.existsSync(file) ) return {verdict: null, why: "no verdict for this key"};
   let v; try { v = JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {verdict: null, why: "the cached verdict is not readable"}; }
-  const {hmac, ...fields} = v;
-  if ( hmac !== hmacOf(secret, fields) ) return {verdict: null, why: "the cached verdict's signature does not verify"};
+  const {sig, ...fields} = v;
+  if ( !verifyFields(pub, "verdict", fields, sig) ) return {verdict: null, why: "the cached verdict's signature does not verify"};
   if ( fields.key !== key || fields.pass !== true ) return {verdict: null, why: "the cached verdict is not a pass for this key"};
   const gone = (fields.outputs ?? []).filter(o => !store.has(o.sha256));
   if ( gone.length ) return {verdict: null, why: `outputs missing from the store: ${gone.map(o => o.path).join(", ")}`};

@@ -4,8 +4,9 @@
  *   queued > validated > running > checked > passed | failed        and refused from queued or validated
  *   validated > checked is allowed only for a cache hit (the line names the cache key)
  *
- * A line is {v, id, state, at, ...details, prev, hmac}: prev is the sha256 of the line before (64 zeros for the first),
- * hmac is HMAC-SHA256 over the other fields with the runner's key (the same canonical JSON as the read log). Editing,
+ * A line is {v, id, state, at, ...details, prev, sig}: prev is the sha256 of the line before (64 zeros for the first),
+ * sig is the runner's Ed25519 signature over the other fields (bundle.mjs, domain "ledger"), so anyone holding the
+ * committed public key can check a line and only the runner can write one. Editing,
  * dropping or reordering a line breaks the chain. A move the state machine does not allow is refused and not written.
  * Terminal lines (passed, failed) carry the verdict, which is what the spot audit's ledgerUnverified looks for.
  * One runner writes the ledger at a time: appends take a lock file (<ledger>.lock, created exclusively).
@@ -13,7 +14,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import {hmacOf, ZERO} from "../read.mjs";
+import {ZERO} from "../read.mjs";
+import {signFields, verifyFields} from "./bundle.mjs";
 
 export const NEXT = {"": ["queued"], queued: ["validated", "refused"], validated: ["running", "checked", "refused"], running: ["checked", "failed"], checked: ["passed", "failed"]};
 export const TERMINAL = new Set(["passed", "failed", "refused"]);
@@ -22,7 +24,7 @@ const sha = t => crypto.createHash("sha256").update(t).digest("hex");
 export const readLines = file => fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").map(l => l.replace(/\r$/, "")).filter(Boolean) : [];
 
 /** The signed anchor beside the ledger (<ledger>.head): how many lines it held and the hash of the last, after the
- * last append. A chain alone cannot show lines cut off its end; the anchor can, and only the key can move it. */
+ * last append. A chain alone cannot show lines cut off its end; the anchor can, and only the runner's key can move it. */
 export const anchorFields = (count, head) => ({anchor: "wodx-job-ledger", count, head});
 export const readAnchor = file => { try { return JSON.parse(fs.readFileSync(`${file}.head`, "utf8")); } catch { return null; } };
 
@@ -30,22 +32,22 @@ export const readAnchor = file => { try { return JSON.parse(fs.readFileSync(`${f
  * checked), the ledger must hold at least the anchored count of lines and the anchored line must be the one there:
  * lines cut off the end, or a missing anchor beside a ledger with lines, are problems. A line past the anchor is
  * allowed (a runner stopped between writing the line and the anchor); its own signature still has to verify. */
-export function verifyLedger(lines, key, anchor) {
+export function verifyLedger(lines, pub, anchor) {
   const problems = [], entries = [], hashes = [];
   let prev = ZERO;
   for ( const [i, line] of lines.entries() ) {
     let e; try { e = JSON.parse(line); } catch { e = null; }
     if ( !e || typeof e !== "object" ) { problems.push(`line ${i + 1} is not a ledger entry`); prev = sha(line); continue; }
-    const {hmac, ...fields} = e;
+    const {sig, ...fields} = e;
     if ( e.prev !== prev ) problems.push(`line ${i + 1}: prev does not match line ${i}'s hash`);
-    if ( !key || hmac !== hmacOf(key, fields) ) problems.push(`line ${i + 1}: signature does not verify`);
+    if ( !verifyFields(pub, "ledger", fields, sig) ) problems.push(`line ${i + 1}: signature does not verify`);
     entries.push(e); prev = sha(line); hashes.push(prev);
   }
   if ( anchor !== undefined ) {
     if ( !anchor ) { if ( lines.length ) problems.push("the ledger's anchor (.head) is missing"); }
     else {
-      const {hmac, ...f} = anchor;
-      if ( !key || hmac !== hmacOf(key, anchorFields(f.count, f.head)) ) problems.push("the ledger's anchor signature does not verify");
+      const {sig, ...f} = anchor;
+      if ( !verifyFields(pub, "anchor", anchorFields(f.count, f.head), sig) ) problems.push("the ledger's anchor signature does not verify");
       else if ( lines.length < f.count ) problems.push(`the ledger holds ${lines.length} lines, fewer than the ${f.count} anchored: lines were cut off`);
       else if ( f.count && hashes[f.count - 1] !== f.head ) problems.push(`line ${f.count} is not the anchored line`);
     }
@@ -80,9 +82,10 @@ export function overdueJobs(entries, now, {defaultSec = 3600, graceSec = 60} = {
 }
 
 export class Ledger {
-  constructor(file, key) { this.file = file; this.key = key; }
+  /** keys: {priv, pub} (bundle.mjs loadKeys); a ledger opened with only {pub} can be read but not written. */
+  constructor(file, keys) { this.file = file; this.keys = keys; }
   entries() {
-    const v = verifyLedger(readLines(this.file), this.key, readAnchor(this.file));
+    const v = verifyLedger(readLines(this.file), this.keys?.pub, readAnchor(this.file));
     if ( !v.ok ) throw new Error(`the job ledger ${this.file} is broken: ${v.problems.slice(0, 3).join("; ")}`);
     return v;
   }
@@ -102,10 +105,10 @@ export class Ledger {
       if ( !(NEXT[cur] ?? []).includes(state) ) throw new Error(`job ${id}: ${cur || "(new)"} > ${state} is not allowed`);
       if ( cur === "validated" && state === "checked" && !details.cache ) throw new Error(`job ${id}: validated > checked is only for a cache hit`);
       const fields = {v: 1, id, state, at, ...details, prev: head};
-      const line = JSON.stringify({...fields, hmac: hmacOf(this.key, fields)});
+      const line = JSON.stringify({...fields, sig: signFields(this.keys.priv, "ledger", fields)});
       fs.appendFileSync(this.file, line + "\n");
       const count = readLines(this.file).length, a = anchorFields(count, sha(line));
-      fs.writeFileSync(`${this.file}.head.tmp`, JSON.stringify({...a, hmac: hmacOf(this.key, a)}) + "\n");
+      fs.writeFileSync(`${this.file}.head.tmp`, JSON.stringify({...a, sig: signFields(this.keys.priv, "anchor", a)}) + "\n");
       fs.renameSync(`${this.file}.head.tmp`, `${this.file}.head`);
       return fields;
     } finally { fs.closeSync(fd); fs.rmSync(lock, {force: true}); }

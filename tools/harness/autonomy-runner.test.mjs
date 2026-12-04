@@ -11,7 +11,8 @@ import {validate, loadJobSchema} from "../autonomy/runner/schema.mjs";
 import {classProblems, paramProblems, fill, runnerClasses, isAbs} from "../autonomy/runner/classes.mjs";
 import {Ledger, verifyLedger, readLines, overdueJobs, latest} from "../autonomy/runner/ledger.mjs";
 import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, inside} from "../autonomy/runner/store.mjs";
-import {signBundle, signatureProblems} from "../autonomy/runner/bundle.mjs";
+import {signBundle, signatureProblems, newKeyPair, verifyFields} from "../autonomy/runner/bundle.mjs";
+const K1 = newKeyPair(), K2 = newKeyPair();
 import {healthiestPc, otherWorkCanGoOn, everyLaneBlocked, limitProblems} from "../autonomy/runner/pcs.mjs";
 import {runJob, drain} from "../autonomy/runner/run.mjs";
 import * as V from "../autonomy/proof.mjs";
@@ -84,7 +85,7 @@ test("a cached class may not write outside {out}", () => {
 
 // ---------- ledger ----------
 test("the ledger allows only the state machine's moves and detects a changed line", () => {
-  const d = tmp(), file = path.join(d, "ledger.jsonl"), L = new Ledger(file, "k1");
+  const d = tmp(), file = path.join(d, "ledger.jsonl"), L = new Ledger(file, K1);
   L.append("j1", "queued"); L.append("j1", "validated", {timeoutSec: 5});
   assert.throws(() => L.append("j1", "passed"), /validated > passed is not allowed/);
   assert.throws(() => L.append("j1", "checked"), /only for a cache hit/);
@@ -92,14 +93,14 @@ test("the ledger allows only the state machine's moves and detects a changed lin
   assert.throws(() => L.append("j1", "running"), /passed > running is not allowed/);
   assert.throws(() => L.append("j2", "running"), /\(new\) > running/);
   assert.deepEqual(L.entries().entries.map(e => e.state), ["queued", "validated", "running", "checked", "passed"]);
-  assert.equal(verifyLedger(readLines(file), "k1").ok, true);
-  assert.equal(verifyLedger(readLines(file), "other-key").ok, false);
+  assert.equal(verifyLedger(readLines(file), K1.pub).ok, true);
+  assert.equal(verifyLedger(readLines(file), K2.pub).ok, false);
   const lines = readLines(file); lines[1] = lines[1].replace('"timeoutSec":5', '"timeoutSec":9999');
-  assert.match(verifyLedger(lines, "k1").problems.join(), /line 2: signature does not verify/);
-  assert.match(verifyLedger([lines[0], lines[2]], "k1").problems.join(), /prev does not match/);
+  assert.match(verifyLedger(lines, K1.pub).problems.join(), /line 2: signature does not verify/);
+  assert.match(verifyLedger([lines[0], lines[2]], K1.pub).problems.join(), /prev does not match/);
 });
 test("the ledger's signed anchor shows lines cut off its end; a stale lock is cleared", () => {
-  const d = tmp(), file = path.join(d, "ledger.jsonl"), L = new Ledger(file, "k1");
+  const d = tmp(), file = path.join(d, "ledger.jsonl"), L = new Ledger(file, K1);
   L.append("j1", "queued"); L.append("j1", "refused", {reason: "x"}); L.append("j2", "queued");
   const lines = readLines(file);
   fs.writeFileSync(file, lines.slice(0, 2).join("\n") + "\n");
@@ -108,10 +109,10 @@ test("the ledger's signed anchor shows lines cut off its end; a stale lock is cl
   assert.equal(L.entries().entries.length, 3);
   fs.rmSync(file + ".head");
   assert.throws(() => L.entries(), /anchor \(\.head\) is missing/);
-  fs.writeFileSync(file + ".head", JSON.stringify({anchor: "wodx-job-ledger", count: 2, head: "0".repeat(64), hmac: "f".repeat(64)}));
+  fs.writeFileSync(file + ".head", JSON.stringify({anchor: "wodx-job-ledger", count: 2, head: "0".repeat(64), sig: "AAAA"}));
   assert.throws(() => L.entries(), /anchor signature does not verify/);
   // fresh ledger: a lock left an hour ago by a dead runner does not stop the next append
-  const f2 = path.join(d, "l2.jsonl"), L2 = new Ledger(f2, "k1");
+  const f2 = path.join(d, "l2.jsonl"), L2 = new Ledger(f2, K1);
   fs.writeFileSync(f2 + ".lock", ""); const old = new Date(Date.now() - 3600e3); fs.utimesSync(f2 + ".lock", old, old);
   L2.append("a", "queued");
   assert.equal(L2.stateOf("a"), "queued");
@@ -153,14 +154,14 @@ test("the cache key changes with the class version, the command and any input, n
 });
 test("a cached verdict is used only when signed with the key, passing and with its outputs in the store", () => {
   const s = new Store(tmp()), k = "a".repeat(64), out = s.put(Buffer.from("o"));
-  assert.equal(saveVerdict(s, k, {pass: false}, "key"), null);
-  saveVerdict(s, k, {pass: true, job: "j", outputs: [{path: "/o", sha256: out}]}, "key");
-  assert.equal(findVerdict(s, k, "key").verdict.job, "j");
-  assert.match(findVerdict(s, k, "other").why, /signature/);
+  assert.equal(saveVerdict(s, k, {pass: false}, K1), null);
+  saveVerdict(s, k, {pass: true, job: "j", outputs: [{path: "/o", sha256: out}]}, K1);
+  assert.equal(findVerdict(s, k, K1.pub).verdict.job, "j");
+  assert.match(findVerdict(s, k, K2.pub).why, /signature/);
   const f = s.cacheFile(k), v = JSON.parse(fs.readFileSync(f, "utf8")); v.job = "forged"; fs.writeFileSync(f, JSON.stringify(v));
-  assert.match(findVerdict(s, k, "key").why, /signature/);
-  saveVerdict(s, k, {pass: true, job: "j", outputs: [{path: "/gone", sha256: "b".repeat(64)}]}, "key");
-  assert.match(findVerdict(s, k, "key").why, /missing from the store/);
+  assert.match(findVerdict(s, k, K1.pub).why, /signature/);
+  saveVerdict(s, k, {pass: true, job: "j", outputs: [{path: "/gone", sha256: "b".repeat(64)}]}, K1);
+  assert.match(findVerdict(s, k, K1.pub).why, /missing from the store/);
 });
 test("a snapshot puts changed, new and removed files back exactly", () => {
   const d = tmp(), s = new Store(path.join(d, "store")), root = path.join(d, "w");
@@ -181,12 +182,20 @@ test("a snapshot puts changed, new and removed files back exactly", () => {
 
 // ---------- signed bundles ----------
 test("a runner signature verifies only unchanged, with the same key", () => {
-  const b = signBundle({id: "j", report: "x"}, "k");
-  assert.deepEqual(signatureProblems(b, "k"), []);
-  assert.match(signatureProblems({...b, report: "y"}, "k").join(), /changed after the runner wrote it/);
-  assert.match(signatureProblems(b, "k2").join(), /different runner key/);
-  assert.match(signatureProblems(b, null).join(), /not readable here/);
-  assert.match(signatureProblems({id: "j"}, "k").join(), /no runner signature/);
+  const b = signBundle({id: "j", report: "x"}, K1);
+  assert.deepEqual(signatureProblems(b, K1.pub), []);
+  assert.match(signatureProblems({...b, report: "y"}, K1.pub).join(), /changed after the runner wrote it/);
+  assert.match(signatureProblems(b, K2.pub).join(), /different runner key/);
+  assert.match(signatureProblems(b, null).join(), /is not here/);
+  assert.match(signatureProblems({id: "j"}, K1.pub).join(), /no runner signature/);
+  // a bundle from the earlier HMAC signing is refused with that reason, never checked against a secret
+  assert.match(signatureProblems({id: "j", signature: {alg: "HMAC-SHA256", keyId: "x", hmac: "y"}}, K1.pub).join(), /HMAC bundles from before 4 Dec 19:00Z are no longer accepted/);
+  // a signature made for one kind of record does not pass as another
+  const {signature, ...fields} = b;
+  assert.equal(verifyFields(K1.pub, "ledger", fields, signature.sig), false);
+  assert.equal(verifyFields(K1.pub, "bundle", fields, signature.sig), true);
+  // checking needs only the public key
+  assert.equal(typeof K1.pub, "string"); assert.doesNotMatch(K1.pub, /PRIVATE/);
 });
 
 // ---------- PC rules ----------
@@ -221,9 +230,9 @@ test("every lane blocked only when no lane is open", () => {
 
 // ---------- end to end ----------
 function world() {
-  const d = tmp(), key = crypto.randomBytes(32).toString("hex");
+  const d = tmp(), keys = newKeyPair();
   const p = (...x) => path.join(d, ...x);
-  W(p("key"), key + "\n");
+  W(p("key"), keys.priv); W(p("key.pub"), keys.pub);
   W(p("in", "data.txt"), "hello\n"); W(p("in", "extra.txt"), "more\n"); W(p("outside.txt"), "no");
   W(p("state", "a.txt"), "A"); W(p("state", "b.txt"), "B");
   W(p("bin", "copy.mjs"), `import fs from "node:fs"; const [out, ...ins] = process.argv.slice(2);
@@ -257,14 +266,14 @@ fs.writeFileSync(s + "/a.txt", "changed"); fs.writeFileSync(s + "/new.txt", "N")
   const plan = {id: PLAN, approval: {by: "Ben", messageId: "cmsg_test", at: "2026-12-04T15:58:45Z", words: "Begin plan"}, scope: {paths: ["tools/autonomy/**"]}};
   W(p("plans", "p-ok.json"), JSON.stringify(plan));
   W(p("plans", "p-none.json"), JSON.stringify({id: "p-none", approval: {by: "Ben"}}));
-  const cfg = {rulesFile: p("rules.yaml"), planDirs: [p("plans")], stateFiles: [p("no-state.json")], keyFile: p("key"), ledger: p("status", "ledger.jsonl"),
+  const cfg = {rulesFile: p("rules.yaml"), planDirs: [p("plans")], stateFiles: [p("no-state.json")], keyFile: p("key"), publicKeyFile: p("key.pub"), ledger: p("status", "ledger.jsonl"),
     store: p("status", "store"), proofs: p("proofs"), outputs: p("status", "out"), maxSnapshotBytes: 10_000_000, defaultTimeoutSec: 60,
     pc: "main", repoRoots: [p("repo")]};
   const job = (id, cls, extra = {}) => ({schema: 1, id, class: cls, plan: PLAN, pc: "main", ...extra});
-  const states = id => new Ledger(cfg.ledger, key).entries().entries.filter(e => e.id === id).map(e => e.state);
+  const states = id => new Ledger(cfg.ledger, keys).entries().entries.filter(e => e.id === id).map(e => e.state);
   const verifyCtx = () => ({rules, plans: new Map([[PLAN, plan]]), manifestRows: [], root: d, rerun: () => 0, readLog: {ok: true, problems: [], entries: []},
-    planAt: () => plan, runnerKey: key});
-  return {d, p, key, cfg, rules, plan, job, states, verifyCtx, runs: () => fs.existsSync(p("runs.txt")) ? fs.readFileSync(p("runs.txt"), "utf8").split("\n").filter(Boolean) : []};
+    planAt: () => plan, runnerKey: keys.pub});
+  return {d, p, keys, cfg, rules, plan, job, states, verifyCtx, runs: () => fs.existsSync(p("runs.txt")) ? fs.readFileSync(p("runs.txt"), "utf8").split("\n").filter(Boolean) : []};
 }
 
 test("end to end: two example jobs pass, a refused job, a cache hit, a spot audit past the cache, a rollback and a timeout", () => {
@@ -282,7 +291,7 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   assert.equal(bundle.outputs.length, 2); assert.equal(typeof bundle.runner.queueToVerdictMs, "number");
   assert.deepEqual(bundle.checks.map(c => [c.name, c.exit]), [["command", 0], ["check-result", 0]]);
   assert.deepEqual(V.verify(bundle, w.verifyCtx()), [], "proof.mjs passes the runner's bundle");
-  const last = new Ledger(w.cfg.ledger, w.key).entries().entries.filter(e => e.id === ex1.id).at(-1);
+  const last = new Ledger(w.cfg.ledger, w.keys).entries().entries.filter(e => e.id === ex1.id).at(-1);
   assert.equal(last.verdict.pass, true); assert.equal(typeof last.queueToVerdictMs, "number");
   assert.deepEqual(A.ledgerUnverified(w.cfg.ledger), [], "the spot audit sees every runner job as having a verdict");
 
@@ -290,7 +299,7 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   assert.match(V.verify({...bundle, report: bundle.report + "\nmore [V] x"}, w.verifyCtx()).join(), /changed after the runner wrote it/);
   const {signature, writtenBy, ...unsigned} = bundle;
   assert.match(V.verify(unsigned, w.verifyCtx()).join(), /runs only through the job runner/);
-  assert.match(V.verify(bundle, {...w.verifyCtx(), runnerKey: "wrong"}).join(), /different runner key/);
+  assert.match(V.verify(bundle, {...w.verifyCtx(), runnerKey: K2.pub}).join(), /different runner key/);
 
   // refused jobs: each writes its reason, and nothing runs
   const refusals = [
@@ -306,7 +315,7 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
     const r = runJob(j, w.cfg);
     assert.equal(r.state, "refused", j.id); assert.match(r.reason, why, j.id);
     assert.deepEqual(w.states(j.id), ["queued", "refused"], j.id);
-    assert.match(new Ledger(w.cfg.ledger, w.key).entries().entries.filter(e => e.id === j.id).at(-1).reason, why);
+    assert.match(new Ledger(w.cfg.ledger, w.keys).entries().entries.filter(e => e.id === j.id).at(-1).reason, why);
   }
   const plansCfg = {...w.cfg}; W(w.p("rules2.yaml"), JSON.stringify({...w.rules, classes: {...w.rules.classes, "t-copy": {...w.rules.classes["t-copy"], runner: {...w.rules.classes["t-copy"].runner, plans: ["p-none"]}}}}));
   plansCfg.rulesFile = w.p("rules2.yaml");
@@ -315,6 +324,9 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   assert.equal(dup.state, "refused"); assert.match(dup.reason, /already in the ledger/);
   assert.match(fs.readFileSync(path.join(w.cfg.proofs, "refused.jsonl"), "utf8"), /already in the ledger/);
   assert.equal(runJob(ex1, {...w.cfg, keyFile: w.p("no-key")}).state, "refused");
+  assert.match(runJob(w.job("r-nopub", "t-copy"), {...w.cfg, publicKeyFile: w.p("no-pub")}).reason, /no committed public key/);
+  W(w.p("other.pub"), K2.pub);
+  assert.match(runJob(w.job("r-otherpub", "t-copy"), {...w.cfg, publicKeyFile: w.p("other.pub")}).reason, /does not match the committed public key/);
   assert.deepEqual(w.runs(), [ex1.id, ex2.id], "no refused job ran");
 
   // a cache hit: same class version, command and inputs as ex1; the command does not run
@@ -347,7 +359,7 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   const t = runJob(w.job("slow-1", "t-slow"), w.cfg);
   assert.equal(t.state, "failed"); assert.match(t.problems.join(), /killed after the class timeout of 1 s/);
   assert.deepEqual(w.states("slow-1"), ["queued", "validated", "running", "failed"]);
-  assert.deepEqual(overdueJobs(new Ledger(w.cfg.ledger, w.key).entries().entries, new Date(Date.now() + 864e5).toISOString()), [], "nothing is left unfinished");
+  assert.deepEqual(overdueJobs(new Ledger(w.cfg.ledger, w.keys).entries().entries, new Date(Date.now() + 864e5).toISOString()), [], "nothing is left unfinished");
 });
 
 test("drain runs every queued job file once, in name order, and moves each to done", () => {

@@ -2,7 +2,8 @@
 /**
  * The WoDX job runner (4 Dec 2026 autonomy plan, step 1). It runs only job classes with a runner block in
  * registry/autonomy.yaml (see classes.mjs), each a fixed command with no shell, and writes the job's proof bundle
- * itself, signed with the runner's key, so a passing bundle for a runner class cannot come from anyone else.
+ * itself, signed with the runner's Ed25519 key (bundle.mjs), so a passing bundle for a runner class cannot come from
+ * anyone else; it refuses every job until its key matches the public key committed at registry/keys/runner-ed25519.pub.
  *
  * One job, in order:
  *   1. queued: the job file is read and its id taken (a file with no usable id, or an id already in the ledger, is
@@ -37,7 +38,7 @@ import {classProblems, paramProblems, fill, fillAll} from "./classes.mjs";
 import {Ledger, overdueJobs, readLines, verifyLedger, readAnchor} from "./ledger.mjs";
 import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, filesUnder, inside, normal, sha256} from "./store.mjs";
 import {signBundle, signatureProblems} from "./bundle.mjs";
-import {loadKey} from "../read.mjs";
+import {loadKeys, readKey, keyIdOf} from "./bundle.mjs";
 import {classify, loadState} from "../tier.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -50,7 +51,7 @@ export const CONFIG_FILE = path.join(HERE, "config.json");
 export function loadConfig(file = process.env.WODX_RUNNER_CONFIG ?? CONFIG_FILE) {
   const c = JSON.parse(fs.readFileSync(file, "utf8"));
   return {rulesFile: path.join(ROOT, "registry", "autonomy.yaml"), planDirs: [path.join(ROOT, "registry", "plans"), path.join(ROOT, "registry", "standing-plans")],
-    stateFiles: undefined, ...c, keyFile: process.env.WODX_RUNNER_KEY ?? c.keyFile};
+    publicKeyFile: path.join(ROOT, "registry", "keys", "runner-ed25519.pub"), stateFiles: undefined, ...c, keyFile: process.env.WODX_RUNNER_KEY ?? c.keyFile};
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
@@ -113,7 +114,7 @@ function thresholdProblem(t, vars) {
 
 /** Runs one job (a file path or a parsed job). Returns {id, state, reason?, bundleFile?, cacheHit?}. */
 export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) {
-  const key = loadKey(cfg.keyFile, {create: false});
+  const keys = loadKeys(cfg.keyFile), committed = readKey(cfg.publicKeyFile);
   const proofsRefused = path.join(cfg.proofs, "refused.jsonl");
   const early = (reason, id = null, raw = null) => {
     fs.mkdirSync(cfg.proofs, {recursive: true});
@@ -124,10 +125,12 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   if ( typeof jobIn === "string" ) {
     try { raw = fs.readFileSync(jobIn); job = JSON.parse(raw.toString("utf8")); } catch (e) { return early(`the job file is not readable JSON: ${e.message}`, null, raw); }
   } else { job = jobIn; raw = Buffer.from(JSON.stringify(jobIn)); }
-  if ( !key ) return early(`no runner key at ${cfg.keyFile}; the runner signs nothing without it`, job?.id ?? null, raw);
+  if ( !keys ) return early(`no runner key at ${cfg.keyFile}; the runner signs nothing without it`, job?.id ?? null, raw);
+  if ( !committed ) return early(`no committed public key at ${cfg.publicKeyFile}, so nobody could check what the runner signs`, job?.id ?? null, raw);
+  if ( keyIdOf(committed) !== keyIdOf(keys.pub) ) return early(`the runner's key does not match the committed public key ${cfg.publicKeyFile}`, job?.id ?? null, raw);
   const id = job?.id;
   if ( typeof id !== "string" || !/^[a-z0-9][a-z0-9._-]{2,80}$/.test(id) ) return early("the job has no usable id", null, raw);
-  const ledger = new Ledger(cfg.ledger, key);
+  const ledger = new Ledger(cfg.ledger, keys);
   let entries;
   try { entries = ledger.entries().entries; } catch (e) { return early(e.message, id, raw); }
   if ( entries.some(e => e.id === id) ) return early(`job id ${id} is already in the ledger; ids are never reused`, id, raw);
@@ -184,23 +187,23 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   const finish = (bundle, state, extra = {}) => {
     const verdictAt = now(), ms = Date.parse(verdictAt) - Date.parse(queued.at);
     bundle.runner = {...bundle.runner, queuedAt: queued.at, verdictAt, queueToVerdictMs: ms};
-    const signed = signBundle(bundle, key);
+    const signed = signBundle(bundle, keys);
     fs.mkdirSync(bdir, {recursive: true});
     const text = JSON.stringify(signed, null, 1) + "\n";
     fs.writeFileSync(bundleFile, text);
     const verdict = {pass: state === "passed", bundle: bundleFile, bundleSha256: sha256(text), problems: extra.problems ?? []};
     ledger.append(id, state, {verdict, queueToVerdictMs: ms, verdictAt}, verdictAt);
-    if ( verdict.pass && r.cache && !extra.cacheHit ) saveVerdict(store, ckey, {pass: true, job: id, bundle: bundleFile, bundleSha256: verdict.bundleSha256, outputs: signed.outputs, at: verdictAt}, key);
+    if ( verdict.pass && r.cache && !extra.cacheHit ) saveVerdict(store, ckey, {pass: true, job: id, bundle: bundleFile, bundleSha256: verdict.bundleSha256, outputs: signed.outputs, at: verdictAt}, keys);
     return {id, state, bundleFile, cacheHit: !!extra.cacheHit, problems: verdict.problems, queueToVerdictMs: ms};
   };
 
   // 3. cache
   if ( r.cache && !job.spotAudit ) {
-    const {verdict} = findVerdict(store, ckey, key);
+    const {verdict} = findVerdict(store, ckey, keys.pub);
     let earlier = null;
     // the bundle must be the very one the signed verdict names (its hash), for this job's key
     try { const text = verdict ? fs.readFileSync(verdict.bundle) : null; earlier = text && sha256(text) === verdict.bundleSha256 ? JSON.parse(text.toString("utf8")) : null; } catch {}
-    if ( earlier && !signatureProblems(earlier, key).length && earlier.result === "pass" && earlier.id === verdict.job && earlier.runner?.cacheKey === ckey ) {
+    if ( earlier && !signatureProblems(earlier, keys.pub).length && earlier.result === "pass" && earlier.id === verdict.job && earlier.runner?.cacheKey === ckey ) {
       ledger.append(id, "checked", {cache: ckey, from: earlier.id}, now());
       const {signature, ...prev} = earlier;
       const started = now();
@@ -301,8 +304,8 @@ function main() {
     process.exit(bad ? 1 : 0);
   }
   if ( cmd === "overdue" ) {
-    const key = loadKey(cfg.keyFile, {create: false});
-    const v = verifyLedger(readLines(cfg.ledger), key, readAnchor(cfg.ledger));
+    const pub = readKey(cfg.publicKeyFile);
+    const v = verifyLedger(readLines(cfg.ledger), pub, readAnchor(cfg.ledger));
     if ( !v.ok ) console.log(`ledger chain: ${v.problems.slice(0, 3).join("; ")}`);
     const late = overdueJobs(v.entries, new Date().toISOString(), {defaultSec: cfg.defaultTimeoutSec});
     for ( const j of late ) console.log(`OVERDUE ${j.id}: ${j.problem}`);
