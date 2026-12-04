@@ -236,3 +236,23 @@ test("two receipted pages are opened again and must read the same", () => {
   assert.match(A.reopenPages(b, entries, "ab", () => { throw new Error("gone"); }).problems.join(), /could not be opened again: gone/);
   assert.match(A.reopenPages({...b, id: "other"}, entries, "ab", () => "").notes.join(), /no receipted book pages/);
 });
+
+// ---- review fixes (4 Dec): each was found by the independent review of steps 2 and 4
+test("review fixes: a null log line, a book with no page, relative page ids, a bad spot file, a failed control, schema 2 in the digest", async () => {
+  const key = R.loadKey(P("keys", "read.key")), lines = R.logLines(P("read-log.jsonl"));
+  assert.match(R.verifyChain([lines[0], "null"], key).problems.join(), /line 2 is not a receipt/);
+  assert.equal(R.requiredItem({kind: "book", id: "a"}).kind, "unknown");
+  assert.equal(R.pageId("docs/x.md"), R.pageId(path.join(path.resolve(import.meta.dirname, "../.."), "docs", "x.md")));
+  const d = P("spot2"); fs.mkdirSync(d, {recursive: true});
+  fs.writeFileSync(path.join(d, "spot-audit-2026-12-07.json"), JSON.stringify({at: "2026-12-07T03:00:00Z", picked: 1, failures: 0,
+    canaries: [{name: "a", failedAsExpected: true}], control: {pass: false, problems: ["control broke"]}}));
+  fs.writeFileSync(path.join(d, "spot-audit-2026-12-14.json"), "{not json");
+  const a = S.newestSpotAudit(d);
+  assert.equal(a.at, "2026-12-07T03:00:00Z", "a bad file never hides the others");
+  assert.deepEqual(a.control, {pass: false, problems: ["control broke"]});
+  assert.match(S.failureLines({overdue: [], sources: {spotAudit: {ok: true, value: a}}}).join(NL), /FAILED: the spot audit's control bundle did not pass/);
+  const D = await import("../autonomy/digest.mjs");
+  const pd = P("proofs2"); fs.mkdirSync(pd, {recursive: true});
+  fs.writeFileSync(path.join(pd, "j2.json"), JSON.stringify({schema: 2, id: "j2", ended: "2026-12-04T17:00:00Z"}));
+  assert.deepEqual(D.bundles([pd]).map(b => b.id), ["j2"]);
+});
