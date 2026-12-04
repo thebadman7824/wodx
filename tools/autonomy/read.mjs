@@ -68,7 +68,8 @@ export function verifyChain(lines, key) {
   const problems = [], entries = [];
   let prev = ZERO;
   for ( const [i, line] of lines.entries() ) {
-    let r; try { r = JSON.parse(line); } catch { problems.push(`line ${i + 1} is not JSON`); prev = sha(line); continue; }
+    let r; try { r = JSON.parse(line); } catch { r = undefined; }
+    if ( !r || typeof r !== "object" || Array.isArray(r) ) { problems.push(`line ${i + 1} is not a receipt`); prev = sha(line); continue; }
     const {hmac, ...fields} = r;
     if ( r.prev !== prev ) problems.push(`line ${i + 1}: prev does not match line ${i}'s hash`);
     if ( !key ) { if ( !problems.includes("no key to check the signatures") ) problems.push("no key to check the signatures"); }
@@ -114,9 +115,12 @@ export function decisionText(text, id) {
 
 /** A local page copy, only from under one of `roots`. Returns {id, text}: id is the absolute path, forward slashes. */
 export function pageText(p, roots) {
-  const abs = path.resolve(p), norm = s => path.resolve(s).replace(/\\/g, "/").toLowerCase();
-  if ( !roots.some(r => (norm(abs) + "/").startsWith(norm(r) + "/")) ) throw new Error(`${p} is not under a canonical page folder (${roots.join(", ")})`);
+  const abs = path.resolve(p);
   if ( !fs.existsSync(abs) || !fs.statSync(abs).isFile() ) throw new Error(`${p} does not exist`);
+  // real paths on both sides, so a junction or link inside a root cannot reach a file outside it
+  const real = s => { try { return fs.realpathSync.native(s); } catch { return path.resolve(s); } };
+  const norm = s => real(s).replace(/\\/g, "/").toLowerCase();
+  if ( !roots.some(r => (norm(abs) + "/").startsWith(norm(r) + "/")) ) throw new Error(`${p} is not under a canonical page folder (${roots.join(", ")})`);
   return {id: abs.replace(/\\/g, "/"), text: fs.readFileSync(abs, "utf8")};
 }
 
@@ -137,10 +141,11 @@ export function bookPageText(id, page, {textRoot, manifestRows, rule, graderProo
 
 /** Serve one item and write its receipt. `o` overrides READ_DEFAULTS and supplies manifestRows, rule, graderProofs. */
 export function read(kind, args, o = {}) {
-  const opt = {...READ_DEFAULTS, ...o};
+  // the environment's log and key count for every caller, not only the command line (the spot audit reads through here)
+  const env = process.env, opt = {...READ_DEFAULTS, ...(env.WODX_READ_LOG ? {log: env.WODX_READ_LOG} : {}), ...(env.WODX_READ_KEY ? {key: env.WODX_READ_KEY} : {}), ...(env.WODX_BOOK_TEXT ? {text: env.WODX_BOOK_TEXT} : {}), ...o};
   let item, text;
   if ( kind === "decision" ) { text = decisionText(fs.readFileSync(opt.decisions, "utf8"), args[0]); item = {kind, id: `B${String(args[0]).replace(/^B/i, "")}`}; }
-  else if ( kind === "page" ) { const p = pageText(args[0], opt.pageRoots); text = p.text; item = {kind, id: p.id}; }
+  else if ( kind === "page" ) { const p = pageText(path.isAbsolute(args[0]) ? args[0] : path.resolve(args[0]), opt.pageRoots); text = p.text; item = {kind, id: pageId(p.id)}; }
   else if ( kind === "book" ) {
     const rows = opt.manifestRows ?? parseTsv(fs.readFileSync(path.join(opt.text, "MANIFEST.tsv"), "utf8"));
     const rule = opt.rule !== undefined ? opt.rule : loadRules().clean?.rule ?? null;
@@ -160,13 +165,20 @@ export function receiptFor(entries, item, {job, started, ended}) {
     && r.job === job && Date.parse(r.at) >= a && Date.parse(r.at) <= b) ?? null;
 }
 
+/** A page's receipt id: its absolute path with forward slashes; a relative path is taken from the repository root. */
+export const pageId = p => (path.isAbsolute(p) ? path.resolve(p) : path.resolve(ROOT, p)).replace(/\\/g, "/");
+
 /** A plan's requiredReading entry to an item: "B8191", "book:<id>:<page>", "page:<path>", or {kind, id, page}. */
 export function requiredItem(x) {
-  if ( x && typeof x === "object" ) return {kind: x.kind, id: x.kind === "decision" ? `B${String(x.id).replace(/^B/i, "")}` : x.kind === "page" ? path.resolve(x.id).replace(/\\/g, "/") : x.id, ...(x.page !== undefined ? {page: Number(x.page)} : {})};
+  if ( x && typeof x === "object" ) {
+    // a book needs its page: without one any page's receipt would match
+    if ( x.kind === "book" && !Number.isInteger(Number(x.page)) ) return {kind: "unknown", id: `book ${x.id} with no page`};
+    return {kind: x.kind, id: x.kind === "decision" ? `B${String(x.id).replace(/^B/i, "")}` : x.kind === "page" ? pageId(x.id) : x.id, ...(x.page !== undefined ? {page: Number(x.page)} : {})};
+  }
   const s = String(x);
   if ( /^B?\d+$/i.test(s) ) return {kind: "decision", id: `B${s.replace(/^B/i, "")}`};
   let m = s.match(/^book:([^:]+):(\d+)$/); if ( m ) return {kind: "book", id: m[1], page: Number(m[2])};
-  m = s.match(/^page:(.+)$/); if ( m ) return {kind: "page", id: path.resolve(m[1]).replace(/\\/g, "/")};
+  m = s.match(/^page:(.+)$/); if ( m ) return {kind: "page", id: pageId(m[1])};
   return {kind: "unknown", id: s};
 }
 

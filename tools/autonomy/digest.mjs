@@ -26,7 +26,7 @@ export function bundles(dirs) {
   for ( const f of dirs.flatMap(walk) ) {
     if ( !f.endsWith(".json") || f.endsWith(".verdict.json") ) continue;
     let b; try { b = JSON.parse(fs.readFileSync(f, "utf8")); } catch { out.push({file: f, id: path.basename(f, ".json"), verdict: {pass: false, problems: ["not readable as JSON"]}}); continue; }
-    if ( b?.schema !== 1 ) continue;
+    if ( ![1, 2].includes(b?.schema) ) continue;
     const vf = f.replace(/\.json$/, ".verdict.json");
     let verdict = null; try { verdict = JSON.parse(fs.readFileSync(vf, "utf8")); } catch {}
     out.push({file: f, id: b.id, class: b.class, tier: b.tier, plan: b.plan, ended: b.ended, result: b.result, verdict});

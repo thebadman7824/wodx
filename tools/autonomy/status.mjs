@@ -223,14 +223,15 @@ export function newestSpotAudit(dir, fsx = fs) {
   if ( !fsx.existsSync(dir) ) return null;
   let best = null;
   for ( const f of fsx.readdirSync(dir).filter(f => /^spot-audit-.*\.json$/.test(f)) ) {
-    const r = JSON.parse(fsx.readFileSync(path.join(dir, f), "utf8"));
-    if ( !best || String(r.at) > String(best.at) ) best = r;
+    let r; try { r = JSON.parse(fsx.readFileSync(path.join(dir, f), "utf8")); } catch { continue; }  // one bad file never hides the rest
+    if ( r && (!best || String(r.at) > String(best.at)) ) best = r;
   }
   if ( !best ) return null;
   const can = best.canaries ?? null;
   return {at: best.at, seed: best.seed, pool: best.pool, picked: best.picked, failures: best.failures, hitRate: best.hitRate,
     ledgerUnverified: best.ledgerUnverified ?? null,
-    canaries: can ? {run: can.length, failedAsExpected: can.filter(c => c.failedAsExpected).length, passed: can.filter(c => !c.failedAsExpected).map(c => c.name)} : null};
+    canaries: can ? {run: can.length, failedAsExpected: can.filter(c => c.failedAsExpected).length, passed: can.filter(c => !c.failedAsExpected).map(c => c.name)} : null,
+    control: best.control ? {pass: !!best.control.pass, problems: (best.control.problems ?? []).slice(0, 3)} : null};
 }
 
 /** Every failure line the status file and the digest put at the top: overdue checks, a broken read-log chain, and a
@@ -241,6 +242,7 @@ export function failureLines(doc) {
   if ( rl?.ok && !rl.value.intact ) out.push(`- FAILED: the read log's chain is broken: ${rl.value.problems.join("; ")}.`);
   const sa = doc.sources?.spotAudit;
   if ( sa?.ok && sa.value?.canaries?.passed?.length ) out.push(`- FAILED: spot-audit canaries passed that must fail: ${sa.value.canaries.passed.join(", ")}.`);
+  if ( sa?.ok && sa.value?.control && !sa.value.control.pass ) out.push(`- FAILED: the spot audit's control bundle did not pass, so its canaries prove nothing: ${sa.value.control.problems.join("; ")}.`);
   return out;
 }
 

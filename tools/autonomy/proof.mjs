@@ -276,14 +276,14 @@ export function mergedBase(commit, main = "origin/main") {
 }
 
 /** Every version of a repo file, by its sha256: the working copy and the file at every commit that changed it, on
- * any branch. Used to judge a schema 2 bundle by the rules and plan it recorded. */
+ * main (origin/main). Used to judge a schema 2 bundle by the rules and plan it recorded. */
 const versionCache = new Map();
 export function versionsOf(rel, root = ROOT) {
   if ( versionCache.has(rel) ) return versionCache.get(rel);
   const out = new Map(), git = (...a) => execFileSync("git", ["-C", root, ...a], {maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]});
-  try { const buf = fs.readFileSync(path.join(root, rel)); out.set(sha256(buf), buf); } catch {}
+  // only versions that were on main: an unmerged branch or a working copy could hold looser rules or plans
   try {
-    for ( const c of git("log", "--all", "--format=%H", "-n", "500", "--", rel).toString().split("\n").filter(Boolean) ) {
+    for ( const c of git("log", "--format=%H", "-n", "500", "origin/main", "--", rel).toString().split("\n").filter(Boolean) ) {
       try { const buf = git("show", `${c}:${rel}`); if ( !out.has(sha256(buf)) ) out.set(sha256(buf), buf); } catch {}
     }
   } catch {}
@@ -298,11 +298,14 @@ export function planPath(id, dirs = PLAN_DIRS) {
   }
   return `registry/plans/${id}.json`;
 }
-/** A repo file as it stood for a schema 1 job: at its commit, or else on main at the last change before it ended. */
-export function fileAsOf(rel, b, root = ROOT) {
+/** A repo file as it stood for a schema 1 job, never from the job's own change (a job that edits the rules must not
+ * be judged by its own edit): a repo job's base (its own, else the merge's first parent), anything else main at the
+ * last change before it ended. `at` "ended" takes main before it ended for a repo job too (used for the plan, whose
+ * approval words may have been added after the job). */
+export function fileAsOf(rel, b, root = ROOT, {at = "base"} = {}) {
   const git = (...a) => execFileSync("git", ["-C", root, ...a], {maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]});
   try {
-    const c = b.commit ?? git("log", "-1", "--format=%H", `--before=${b.ended}`, "origin/main", "--", rel).toString().trim();
+    const c = at === "base" && b.commit ? b.base ?? mergedBase(b.commit) : git("log", "-1", "--format=%H", `--before=${b.ended}`, "origin/main", "--", rel).toString().trim();
     return c ? git("show", `${c}:${rel}`) : null;
   } catch { return null; }
 }
@@ -325,7 +328,7 @@ export async function defaultCtx({asOf = false} = {}) {
   const retier = (b, planNow) => {
     const r = rulesFor(b);
     if ( !r ) return {error: `registry/autonomy.yaml with sha256 ${String(b.rulesSha256).slice(0, 12)} is not in its history`};
-    const plan = b.schema !== 2 && asOf && planNow ? parse(fileAsOf(planPath(planNow.id), b)) ?? planNow : planNow;
+    const plan = b.schema !== 2 && asOf && planNow ? parse(fileAsOf(planPath(planNow.id), b, ROOT, {at: "ended"})) ?? planNow : planNow;
     if ( b.class !== "repo-change" ) return b.job ? T.classify({actions: b.job.actions ?? [], files: (b.job.paths ?? []).map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules: r, plan, state: stateFor(b)}) : {error: "a PC job bundle needs a job {actions, paths}"};
     if ( !b.commit ) return {error: "a repo-change bundle needs its commit"};
     try { return T.classify({files: T.diffOf(b.base ?? mergedBase(b.commit) ?? "origin/main", b.commit), actions: []}, {rules: r, plan, state: stateFor(b)}); }

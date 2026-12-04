@@ -39,7 +39,7 @@ import crypto from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {bundles} from "./digest.mjs";
-import {defaultCtx, verifyFile, verify, loadRules, ROOT, sha256, hashFile} from "./proof.mjs";
+import {defaultCtx, verifyFile, verify, loadRules, ROOT, sha256, hashFile, mergedBase} from "./proof.mjs";
 import {DEFAULTS} from "./status.mjs";
 import {read, appendReceipt, loadKey, logLines, verifyChain, canon} from "./read.mjs";
 
@@ -154,7 +154,7 @@ export async function runCanaries({rules = loadRules(), now = new Date().toISOSt
       retier: b => b.rulesSha256 !== rulesSha ? {error: "rules version not found"} : T.classify({actions: b.job.actions, files: b.job.paths.map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules, plan, state: {}})});
     const ctl = verify(base(), ctxOf());
     const cases = [
-      ["forged receipt", /read log's chain is broken|no receipt for decision B1/, () => {
+      ["forged receipt", /read log's chain is broken: line 1: signature does not verify/, () => {
         const lines = logLines(log), r = JSON.parse(lines[0]); r.at = started;  // moved inside the window without a new signature
         fs.writeFileSync(log, JSON.stringify(r) + "\n"); }],
       ["edited output", /output canary\/out\.txt differs from the job's/, () => { W("canary/out.txt", "canary output, edited after the job"); }],
@@ -182,23 +182,28 @@ function withWorktree(commit, fn) {
 }
 
 /** The whole re-check of one picked bundle with the real context. */
-async function recheckWith(ctx, seedHex, tmp) {
+async function recheckWith(ctx, seedHex, tmp, readOpts = {}) {
   const cite = await import("./cite-gate.mjs");
   let ghToken = ""; try { ghToken = execFileSync("gh", ["auth", "token"], {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]}).trim(); } catch {}
-  const env = {...process.env, ...(ghToken ? {GITHUB_TOKEN: ghToken, GITHUB_REPOSITORY: DEFAULTS.repo} : {})};
+  // WODX_REGISTRY points nowhere: the merge rules then judge decision blocks against the commit's own base, as CI does.
+  // The live claim registry releases a block once its branch merges, so reading it would fail every merged job.
+  const env = {...process.env, WODX_REGISTRY: path.join(os.tmpdir(), "wodx-spot-no-claim-registry.json"), ...(ghToken ? {GITHUB_TOKEN: ghToken, GITHUB_REPOSITORY: DEFAULTS.repo} : {})};
   return it => {
     const copy = path.join(tmp, `${it.id}.json`); fs.copyFileSync(it.file, copy);
     const v = verifyFile(copy, ctx, {record: false});
     const problems = [...v.problems], notes = [];
     let b; try { b = JSON.parse(fs.readFileSync(it.file, "utf8")); } catch { return {pass: false, problems}; }
     const cls = ctx.rules.classes?.[b.class];
-    const runIn = cwd => (cmd, need) => runCommand(cmd, {cwd: (String(need.about ?? "").match(/run in ([^;]+);/) ?? [])[1]?.trim() ?? cwd, base: b.base ?? null, env});
+    // the base the job was judged against: its own, else the first parent of the main merge that brought it in (as the
+    // verifier takes it), so a merged job's checks see its own change, not an empty diff against today's main
+    const base = b.commit ? b.base ?? mergedBase(b.commit) : null;
+    const runIn = cwd => (cmd, need) => runCommand(cmd, {cwd: (String(need.about ?? "").match(/run in ([^;]+);/) ?? [])[1]?.trim() ?? cwd, base, env});
     const doRepo = b.class === "repo-change" && b.commit;
     try {
       const r = doRepo ? withWorktree(b.commit, wt => {
         const x = rerunAll(b, cls, runIn(wt));
         if ( b.schema === 2 && ctx.manifestRows ) {
-          const refs = cite.refsOf(cite.addedLines(b.base ?? "origin/main", wt));
+          const refs = cite.refsOf(cite.addedLines(base ?? "origin/main", wt));
           const res = cite.run(refs, {manifestRows: ctx.manifestRows, textRoot: "D:/WoDX/book-text", rule: ctx.rules.clean?.rule ?? null, offsets: cite.encyOffsets(wt), min: ctx.rules.cite?.min ?? 0.34, graderProofs: ctx.graderProofs});
           for ( const c of res.filter(c => c.verdict !== "agrees") ) x.problems.push(`citation ${c.file}:${c.line} ${c.book} p. ${c.page}: ${c.verdict} (${c.why})`);
           x.notes.push(`citation gate run again: ${res.length} page refs`);
@@ -208,7 +213,7 @@ async function recheckWith(ctx, seedHex, tmp) {
       problems.push(...r.problems); notes.push(...r.notes);
     } catch (e) { problems.push(`the audit could not run the checks again: ${String(e.message).split("\n")[0]}`); }
     if ( b.schema === 2 ) {
-      const r = reopenPages(b, ctx.readLog?.entries ?? [], seedHex, (id, page) => read("book", [id, page], {job: `spot-audit:${seedHex}`}).text);
+      const r = reopenPages(b, ctx.readLog?.entries ?? [], seedHex, (id, page) => read("book", [id, page], {...readOpts, job: `spot-audit:${seedHex}`}).text);
       problems.push(...r.problems); notes.push(...r.notes);
     } else notes.push("schema 1: no read receipts to open again");
     return {pass: problems.length === 0, problems, notes};
@@ -222,17 +227,25 @@ async function main() {
   const seedHex = replay?.seed ?? opt("seed") ?? crypto.randomBytes(16).toString("hex");
   if ( !/^[0-9a-f]{8,64}$/.test(seedHex) ) { console.error("--seed takes 8 to 64 hex digits"); process.exit(2); }
   let done = bundles(DEFAULTS.proofDirs).filter(b => b.verdict?.pass === true);
-  if ( replay ) { const want = new Set(replay.results.map(r => r.id)); done = done.filter(b => want.has(b.id)); }
+  let missing = [];
+  if ( replay ) { const want = new Set(replay.results.map(r => r.id)); done = done.filter(b => want.has(b.id)); missing = [...want].filter(id => !done.some(b => b.id === id)); }
   const ledger = replay ? null : ledgerUnverified(opt("ledger") ?? LEDGER);
   const ctx = await defaultCtx({asOf: true});
   fs.mkdirSync(out, {recursive: true});
   // Re-verify into a scratch copy so the bundle's own verdict file is left as the job wrote it
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wodx-audit-"));
-  const recheck = await recheckWith(ctx, seedHex, tmp);
+  // a replay keeps its receipts in its own folder, so it writes nothing to the PC's read log
+  const recheck = await recheckWith(ctx, seedHex, tmp, replay ? {log: path.join(out, "replay-read-log.jsonl"), key: path.join(out, "replay-read-log.key")} : {});
   const {control, canaries} = await runCanaries({now});
   const {report, suspend} = audit(done, {n: replay ? done.length : Number(opt("n") ?? 10), seedHex, recheck, now, ledger, canaries, control});
   fs.rmSync(tmp, {recursive: true, force: true});
-  if ( replay ) report.replayOf = replay.at;
+  if ( replay ) {
+    report.replayOf = replay.at;
+    // a pick the first audit made that no longer has a passing verdict is a failure here, never dropped quietly
+    for ( const id of missing ) report.results.push({id, file: null, pass: false, problems: ["picked by the audit replayed, but no longer a bundle with a passing verdict"]});
+    report.picked = report.results.length; report.failures = report.results.filter(r => !r.pass).length;
+    report.hitRate = report.picked ? Math.round((report.picked - report.failures) / report.picked * 1000) / 1000 : null;
+  }
   const file = path.join(out, replay ? `spot-replay-${String(replay.at).slice(0, 10)}-on-${now.slice(0, 10)}.json` : `spot-audit-${now.slice(0, 10)}.json`);
   fs.writeFileSync(file, JSON.stringify(report, null, 1) + "\n");
   console.log(`Spot audit${replay ? ` (replay of ${replay.at})` : ""}: ${report.picked} of ${report.pool} items re-done, ${report.failures} failed, hit rate ${report.hitRate ?? "n/a"}. Ledger: ${ledger ? `${ledger.length} jobs with no verdict` : "none yet"}. Canaries: ${canaries.filter(c => c.failedAsExpected).length} of ${canaries.length} failed as they must; control ${control.pass ? "passed" : "FAILED"}. Seed ${seedHex}. Report ${file}`);
