@@ -187,7 +187,8 @@ export function verify(bundle, ctx) {
   let plan = plans.get(bundle.plan);
   if ( v2 && plan ) {
     const then = ctx.planAt ? ctx.planAt(bundle.plan, bundle.planSha256) : null;
-    if ( !then ) add(`plan "${bundle.plan}" with sha256 ${bundle.planSha256.slice(0, 12)} is not in the plan file's history`);
+    const why = !then && ctx.historyProblem ? ctx.historyProblem() : null;
+    if ( !then ) add(`plan "${bundle.plan}" with sha256 ${bundle.planSha256.slice(0, 12)} is not in the plan file's history${why ? `: ${why}` : ""}`);
     else plan = then;
   }
   const ap = plan?.approval;
@@ -278,8 +279,23 @@ export function mergedBase(commit, main = "origin/main") {
 /** Every version of a repo file, by its sha256: the working copy and the file at every commit that changed it, on
  * main (origin/main). Used to judge a schema 2 bundle by the rules and plan it recorded. */
 const versionCache = new Map();
+/** Why main's history cannot be searched here, or null: a shallow clone (as CI checks out) or no origin/main. A
+ * schema 2 bundle then fails with this reason, never passes. */
+const historyCache = new Map();
+export function historyProblem(root = ROOT) {
+  if ( historyCache.has(root) ) return historyCache.get(root);
+  const git = (...a) => execFileSync("git", ["-C", root, ...a], {stdio: ["ignore", "pipe", "ignore"]}).toString().trim();
+  let why = null;
+  try { if ( git("rev-parse", "--is-shallow-repository") === "true" ) why = "this checkout is shallow, so main's history cannot be searched (fetch it in full: git fetch --unshallow origin main)"; }
+  catch { why = "this folder is not a git checkout, so main's history cannot be searched"; }
+  if ( !why ) { try { git("rev-parse", "--verify", "--quiet", "origin/main"); } catch { why = "origin/main is not in this checkout, so main's history cannot be searched (git fetch origin main)"; } }
+  historyCache.set(root, why);
+  return why;
+}
 export function versionsOf(rel, root = ROOT) {
-  if ( versionCache.has(rel) ) return versionCache.get(rel);
+  const k = `${root}|${rel}`;
+  if ( versionCache.has(k) ) return versionCache.get(k);
+  if ( historyProblem(root) ) return new Map();
   const out = new Map(), git = (...a) => execFileSync("git", ["-C", root, ...a], {maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]});
   // only versions that were on main: an unmerged branch or a working copy could hold looser rules or plans
   try {
@@ -287,7 +303,7 @@ export function versionsOf(rel, root = ROOT) {
       try { const buf = git("show", `${c}:${rel}`); if ( !out.has(sha256(buf)) ) out.set(sha256(buf), buf); } catch {}
     }
   } catch {}
-  versionCache.set(rel, out);
+  versionCache.set(k, out);
   return out;
 }
 /** The repo path of a plan's file: the file in the plan folders whose id is `id`, else <id>.json in registry/plans. */
@@ -327,7 +343,7 @@ export async function defaultCtx({asOf = false} = {}) {
   // A repo job names its commit (and optionally its base, default origin/main); the tier is worked out from that diff.
   const retier = (b, planNow) => {
     const r = rulesFor(b);
-    if ( !r ) return {error: `registry/autonomy.yaml with sha256 ${String(b.rulesSha256).slice(0, 12)} is not in its history`};
+    if ( !r ) { const why = historyProblem(); return {error: `registry/autonomy.yaml with sha256 ${String(b.rulesSha256).slice(0, 12)} is not in its history${why ? `: ${why}` : ""}`}; }
     const plan = b.schema !== 2 && asOf && planNow ? parse(fileAsOf(planPath(planNow.id), b, ROOT, {at: "ended"})) ?? planNow : planNow;
     if ( b.class !== "repo-change" ) return b.job ? T.classify({actions: b.job.actions ?? [], files: (b.job.paths ?? []).map(p => ({path: p, status: "M", added: 0, removed: 0}))}, {rules: r, plan, state: stateFor(b)}) : {error: "a PC job bundle needs a job {actions, paths}"};
     if ( !b.commit ) return {error: "a repo-change bundle needs its commit"};
@@ -337,7 +353,7 @@ export async function defaultCtx({asOf = false} = {}) {
   let readLog = null;
   try { readLog = verifyChain(logLines(process.env.WODX_READ_LOG ?? READ_DEFAULTS.log), loadKey(process.env.WODX_READ_KEY ?? READ_DEFAULTS.key, {create: false})); } catch {}
   const readAt = (commit, p) => { try { return execFileSync("git", ["-C", ROOT, "show", `${commit}:${p}`], {maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"]}); } catch { return null; } };
-  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, readLog, planAt, graderProofs: graderProofBooks(),
+  return {rules, plans: loadPlans(), manifestRows, root: ROOT, retier, readAt, readLog, planAt, historyProblem: () => historyProblem(), graderProofs: graderProofBooks(),
     // Only a command written in registry/autonomy.yaml reaches here. It is split on spaces and run with no shell.
     rerun: cmd => { const tmp = fs.mkdtempSync(path.join(ROOT, ".proof-rerun-"));
       const [exe, ...args] = cmd.split(/\s+/).filter(Boolean).map(a => a.replace("{tmp}", tmp));

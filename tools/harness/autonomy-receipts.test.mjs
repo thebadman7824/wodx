@@ -146,10 +146,32 @@ test("schema 1 bundles keep the old rules: no receipts needed", () => {
   assert.deepEqual(V.verify(b, ctx({readLog: null, retier: () => ({tier: "AMBER", covered: true})})), []);
 });
 
-test("versionsOf finds every version of a repo file by sha256", () => {
-  const vs = V.versionsOf("registry/autonomy.yaml");
-  assert.ok(vs.size >= 2, `only ${vs.size} versions`);
+test("versionsOf finds every version of a repo file on main by sha256; a shallow clone fails closed with its reason", async () => {
+  // its own small repo with history, so the test never depends on how deep the checkout is (CI clones shallow)
+  const {execFileSync} = await import("node:child_process");
+  const repo = fs.mkdtempSync(P("git-")), g = (cwd, ...a) => execFileSync("git", ["-C", cwd, "-c", "user.name=t", "-c", "user.email=t@t", ...a], {stdio: ["ignore", "pipe", "ignore"]}).toString().trim();
+  g(repo, "init", "-q", "-b", "main");
+  const texts = ['{"v":1}', '{"v":2}', '{"v":3}'];
+  fs.mkdirSync(path.join(repo, "registry"));
+  for ( const t of texts ) { fs.writeFileSync(path.join(repo, "registry", "autonomy.yaml"), t); g(repo, "add", "."); g(repo, "commit", "-q", "-m", t); }
+  g(repo, "update-ref", "refs/remotes/origin/main", "HEAD");
+  // a version only on a side branch or in the working copy never counts
+  g(repo, "checkout", "-q", "-b", "side"); fs.writeFileSync(path.join(repo, "registry", "autonomy.yaml"), '{"v":"side"}'); g(repo, "commit", "-qam", "side");
+  fs.writeFileSync(path.join(repo, "registry", "autonomy.yaml"), '{"v":"working"}');
+  assert.equal(V.historyProblem(repo), null);
+  const vs = V.versionsOf("registry/autonomy.yaml", repo);
+  assert.deepEqual([...vs.keys()].sort(), texts.map(sha).sort());
   for ( const [h, buf] of vs ) assert.equal(V.sha256(buf), h);
+  const shallow = P("shallow"); execFileSync("git", ["clone", "-q", "--depth", "1", "-b", "main", `file://${repo.replace(/\\/g, "/")}`, shallow], {stdio: "ignore"});
+  assert.match(V.historyProblem(shallow), /checkout is shallow/);
+  assert.equal(V.versionsOf("registry/autonomy.yaml", shallow).size, 0);
+  assert.match(V.historyProblem(P("desks")), /not a git checkout|shallow|origin\/main/);
+  // the verifier names the reason when the plan's version cannot be found
+  const r = V.verify({schema: 2, id: "s", class: "repo-change", tier: "AMBER", plan: "p", pc: "main", started: "2026-12-04T17:00:00Z", ended: "2026-12-04T17:10:00Z",
+    result: "pass", inputs: [], outputs: [{path: "x", sha256: "0".repeat(64)}], checks: [], pagesOpened: [], decisionsRead: [], claims: [], report: "",
+    rulesSha256: "2".repeat(64), planSha256: "1".repeat(64)}, {rules: {labels: [], classes: {}}, plans: new Map([["p", {id: "p"}]]), root: repo,
+    readLog: {ok: true, problems: [], entries: []}, planAt: () => null, historyProblem: () => V.historyProblem(shallow), retier: () => ({error: "x"})});
+  assert.match(r.join(NL), /not in the plan file's history: this checkout is shallow/);
   assert.equal(V.planPath("autonomy-framework"), "registry/plans/autonomy-framework.json");
 });
 
