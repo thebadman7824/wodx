@@ -31,7 +31,8 @@
  *   node tools/autonomy/status.mjs [--out D:\WoDX\status] [--offline] [--publish <clone dir>]
  *   --out       where STATUS.json, STATUS.md and STATUS-public.md go (default D:\WoDX\status)
  *   --offline   skip the gh and git sources (each reported as not read)
- *   --publish   commit STATUS-public.md to the autonomy-status branch from this clone (never forced)
+ *   --publish   commit STATUS-public.md (as status/STATUS.md) and the signed done list (status/DONE.md, built by
+ *               tools/autonomy/done-list.mjs) to the autonomy-status branch from this clone (never forced)
  * Exit 0 when written, 2 on a usage fault.
  */
 import fs from "node:fs";
@@ -42,6 +43,7 @@ import {fileURLToPath} from "node:url";
 import {verifyChain, logLines, loadKey} from "./read.mjs";
 import {verifyLedger, readLines, readAnchor, latest, TERMINAL} from "./runner/ledger.mjs";
 import {readKey} from "./runner/bundle.mjs";
+import {buildDone} from "./done-list.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../..");
 export const DEFAULTS = {
@@ -383,8 +385,9 @@ export function render(doc, {pub = false} = {}) {
   return L.join("\n") + "\n";
 }
 
-/** Commits the public copy to the autonomy-status branch from `clone`. Fetch, write, commit, push; never forced. */
-export function publish(clone, publicMd) {
+/** Commits the public copy, and any `extra` files ({name under status/: text}), to the autonomy-status branch from
+ * `clone`. Fetch, write, commit, push; never forced. */
+export function publish(clone, publicMd, extra = {}) {
   const git = (...a) => execFileSync("git", ["-C", clone, ...a], {encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]});
   for ( let i = 0; i < 3; i++ ) {
     try { git("fetch", "-q", "origin", "autonomy-status"); git("checkout", "-q", "-B", "autonomy-status", "origin/autonomy-status"); }
@@ -392,6 +395,7 @@ export function publish(clone, publicMd) {
     fs.mkdirSync(path.join(clone, "status"), {recursive: true});
     fs.writeFileSync(path.join(clone, "status", "STATUS.md"), publicMd);
     git("add", "status/STATUS.md");
+    for ( const [name, text] of Object.entries(extra) ) { fs.writeFileSync(path.join(clone, "status", name), text); git("add", `status/${name}`); }
     if ( !git("status", "--porcelain").trim() ) return "unchanged";
     git("commit", "-q", "-m", "status file");
     try { git("push", "-q", "origin", "autonomy-status"); return "pushed"; } catch { /* someone else pushed: retry */ }
@@ -409,10 +413,12 @@ function main() {
   fs.writeFileSync(path.join(out, "STATUS.md"), render(doc));
   const pubMd = render(doc, {pub: true});
   fs.writeFileSync(path.join(out, "STATUS-public.md"), pubMd);
+  const doneMd = buildDone(now);
+  fs.writeFileSync(path.join(out, "DONE.md"), doneMd);
   const unread = Object.entries(doc.sources).filter(([, x]) => !x.ok).map(([k]) => k);
   console.log(`status written to ${out}; content hash ${doc.contentHash.slice(0, 16)}; unreadable sources: ${unread.join(", ") || "none"}; overdue checks: ${doc.overdue.map(o => o.key).join(", ") || "none"}`);
   const clone = opt("publish");
-  if ( clone ) console.log(`publish: ${publish(clone, pubMd)}`);
+  if ( clone ) console.log(`publish: ${publish(clone, pubMd, {"DONE.md": doneMd})}`);
 }
 
 if ( process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ) main();
