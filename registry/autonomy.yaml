@@ -844,5 +844,26 @@
    "default": 30
   },
   "runnerIdleMaxHours": 6
+ },
+ "health": {
+  "_about": "PC health limits (4 Dec 2026 autonomy plan, step 6; tools/autonomy/health.mjs evaluate). Blocks (the runner starts no job on a PC that fails one, and moves its queued jobs to the healthiest PC allowed to run their class): a reading older than readingMaxMin, a drive under its free-space minimum (minDriveFreeGb.<pc>.<drive>, else .<drive>, else .default), RAM in use over maxRamUsedPct, GPU memory over maxGpuMemPct, GPU over maxGpuTempC. A figure that was not read fails its limit. Alarms (shown in the status file, jobs still run): a WoDX task's failed last result, a run missed by more than missedRunGraceMin, an off switch older than offSwitchMaxHours, OCR output older than ocrOutputMaxMin.<pc>, a link down, the runner task not run within runnerMaxMin. offSwitchFiles may use %VAR% (expanded on the PC).",
+  "readingMaxMin": 10,
+  "minDriveFreeGb": {
+   "default": 20,
+   "D:": 50
+  },
+  "maxRamUsedPct": 90,
+  "maxGpuMemPct": 95,
+  "maxGpuTempC": 85,
+  "offSwitchMaxHours": 24,
+  "offSwitchFiles": [
+   "D:/WoDX/pcq/runner-hold",
+   "D:/WoDX/pcq/runner-off",
+   "%LOCALAPPDATA%/FoundryVTT/wodx-repo/lanes-clone/tools/lanes/nightly-off"
+  ],
+  "missedRunGraceMin": 15,
+  "runnerTask": "WoDX job runner",
+  "runnerMaxMin": 10,
+  "ocrOutputMaxMin": {}
  }
 }

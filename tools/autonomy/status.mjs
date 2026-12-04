@@ -21,7 +21,10 @@
  *   runner        D:\WoDX\status\job-ledger.jsonl and runner-queue   the job runner: when a job last finished, how many
  *                 are runnable (unfinished in the ledger, or waiting in the queue), and whether the ledger's signatures,
  *                 chain and anchor verify with the committed public key. The freshness alarm (tools/autonomy/
- *                 freshness.mjs) reads the "- Job runner:" line, so its form is fixed (step 7)
+ *                 freshness.mjs) reads the "- Job runner:" line, so its form is fixed (step 7). A second line counts
+ *                 the jobs moved to another PC (ledger state moved) and those waiting for a healthy PC (step 6)
+ *   health        D:\WoDX\status\health\<pc>.json         each PC's health reading against registry/autonomy.yaml
+ *                 health (tools/autonomy/health.mjs): what blocks jobs there, and its alarms (step 6)
  * A source that cannot be read is reported as unreadable with the reason; it is never guessed or left out.
  *
  * Scheduled checks (step 0 of the 4 Dec autonomy plan): the status file, the daily digest, the nightly full gates, the
@@ -44,6 +47,7 @@ import {verifyChain, logLines, loadKey} from "./read.mjs";
 import {verifyLedger, readLines, readAnchor, latest, TERMINAL} from "./runner/ledger.mjs";
 import {readKey} from "./runner/bundle.mjs";
 import {buildDone} from "./done-list.mjs";
+import {evaluate, loadHealthLimits, readReadings} from "./health.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../..");
 export const DEFAULTS = {
@@ -52,8 +56,23 @@ export const DEFAULTS = {
   out: "D:/WoDX/status", repo: "thebadman7824/wodx",
   readLog: "D:/WoDX/status/read-log.jsonl", readKey: "D:/WoDX/status/keys/read-log.key", spotDir: "D:/WoDX/status",
   ledger: "D:/WoDX/status/job-ledger.jsonl", runnerQueue: "D:/WoDX/status/runner-queue",
-  runnerPub: path.join(ROOT, "registry", "keys", "runner-ed25519.pub"),
+  runnerPub: path.join(ROOT, "registry", "keys", "runner-ed25519.pub"), runnerWaiting: "D:/WoDX/status/runner-waiting.json",
+  healthDir: "D:/WoDX/status/health", rulesFile: path.join(ROOT, "registry", "autonomy.yaml"),
 };
+
+/** Each PC's health at `now`: [{pc, ageMin, blocks, alarms}] from its reading and the limits. */
+export function summariseHealth(readings, limits, now) {
+  return Object.entries(readings).map(([pc, r]) => ({pc, ageMin: r?.at ? Math.round((Date.parse(now) - Date.parse(r.at)) / 60000) : null, ...evaluate(r, limits, now)}))
+    .map(({stale, ...x}) => x);
+}
+const healthLine = h => `- ${h.pc}: ${h.blocks.length ? `BLOCKED (no job starts here): ${h.blocks.join("; ")}` : `jobs may run (reading ${h.ageMin} min old)`}${h.alarms.length ? `; alarms: ${h.alarms.join("; ")}` : ""}`;
+/** Moves from the ledger lines and the waiting list: the second runner line. */
+export function summariseMoves(lines, waiting) {
+  const moved = lines.map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(e => e?.state === "moved");
+  const last = moved.at(-1);
+  return {moved: moved.length, last: last ? {id: last.id, from: last.from, to: last.to, at: last.at} : null, waiting: waiting?.waiting?.length ?? null, waitingIds: (waiting?.waiting ?? []).map(w => w.id)};
+}
+const movesLine = m => `- Job moves: ${m.moved} moved to another PC${m.last ? ` (last ${m.last.id}, ${m.last.from} to ${m.last.to}, ${m.last.at})` : ""}; waiting for a healthy PC: ${m.waiting ?? "not recorded yet"}${m.waitingIds.length ? ` (${m.waitingIds.join(", ")})` : ""}`;
 
 /** The job runner from its ledger lines and queue file names: last finished job, runnable count, signature check.
  * `pub` null: the signatures are not checked, and the value says so. `anchor`: the ledger's .head (readAnchor), so lines
@@ -292,10 +311,15 @@ export function collect({paths = DEFAULTS, offline = false, now = new Date().toI
   if ( paths.readLog ) src.readLog = readSource(() => { const lines = logLines(paths.readLog);
     return {raw: lines.join("\n"), value: summariseReadLog(lines, loadKey(paths.readKey, {create: false}))}; });
   if ( paths.spotDir ) src.spotAudit = readSource(() => ({value: newestSpotAudit(paths.spotDir)}));
+  if ( paths.healthDir ) src.health = readSource(() => {
+    const limits = loadHealthLimits(JSON.parse(fs.readFileSync(paths.rulesFile, "utf8"))), readings = readReadings(paths.healthDir);
+    return {raw: JSON.stringify(readings), value: summariseHealth(readings, limits, now)}; });
   if ( paths.ledger ) src.runner = readSource(() => {
     const lines = readLines(paths.ledger);
     const queue = fs.existsSync(paths.runnerQueue ?? "") ? fs.readdirSync(paths.runnerQueue).filter(f => f.endsWith(".json")).sort() : [];
     const r = summariseRunner(lines, queue, readKey(paths.runnerPub), readAnchor(paths.ledger));
+    let waiting = null; try { waiting = JSON.parse(fs.readFileSync(paths.runnerWaiting, "utf8")); } catch {}
+    r.moves = summariseMoves(lines, waiting);
     return {raw: [...lines, ...queue].join("\n"), value: r}; });
   if ( offline ) {
     for ( const k of ["pcStatus", "prs", "jobs", "alerts", "nightly"] ) src[k] = {ok: false, why: "not read (--offline)"};
@@ -369,7 +393,11 @@ export function render(doc, {pub = false} = {}) {
   L.push(v(s.proofs, p => `- Bundles ${p.bundles}: pass ${p.pass}, fail ${p.fail}, not yet verified ${p.unverified}${pub ? "" : `; folders: ${p.dirs.map(d => `${d.dir} (${d.present ? "present" : "absent"})`).join(", ")}`}`), ``);
   if ( s.runner ) {
     L.push(`## Job runner`);
-    L.push(v(s.runner, runnerLine), ``);
+    L.push(v(s.runner, r => [runnerLine(r), ...(r.moves ? [movesLine(r.moves)] : [])].join("\n")), ``);
+  }
+  if ( s.health ) {
+    L.push(`## PC health`);
+    L.push(v(s.health, hs => hs.map(healthLine).join("\n")), ``);
   }
   if ( s.readLog ) {
     L.push(`## Read receipts`);

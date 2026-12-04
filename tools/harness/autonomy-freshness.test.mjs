@@ -89,7 +89,9 @@ test("the status file's job runner line: what the freshness alarm parses is what
   const src = S.collect({paths: {...S.DEFAULTS, manifest: path.join(d, "none"), intake: path.join(d, "none"), overlap: path.join(d, "none"), proofDirs: [d],
     readLog: null, spotDir: null, ledger, runnerQueue: queue, runnerPub: pubFile}, offline: true, now: NOW});
   assert.equal(src.runner.ok, true, src.runner.why);
-  assert.deepEqual({...src.runner.value}, {lastFinished: "2026-12-05T10:01:04.000Z", runnable: 2, ledgerUnfinished: 1, queued: 1, lines: 8, signatures: "verified"});
+  const {moves, ...runner} = src.runner.value;
+  assert.deepEqual(moves, {moved: 0, last: null, waiting: null, waitingIds: []});
+  assert.deepEqual(runner, {lastFinished: "2026-12-05T10:01:04.000Z", runnable: 2, ledgerUnfinished: 1, queued: 1, lines: 8, signatures: "verified"});
   const out = S.render(S.build(src, NOW));
   assert.match(out, /## Job runner\n- Job runner: last finished 2026-12-05T10:01:04.000Z; runnable 2 \(ledger 1, queue 1\); ledger lines 8, signatures verified/);
   assert.deepEqual(F.parseRunnerLine(out), {lastFinished: "2026-12-05T10:01:04.000Z", runnable: 2, signatures: "verified"});
