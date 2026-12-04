@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import {validate, loadJobSchema} from "../autonomy/runner/schema.mjs";
-import {classProblems, paramProblems, fill, runnerClasses} from "../autonomy/runner/classes.mjs";
+import {classProblems, paramProblems, fill, runnerClasses, isAbs} from "../autonomy/runner/classes.mjs";
 import {Ledger, verifyLedger, readLines, overdueJobs, latest} from "../autonomy/runner/ledger.mjs";
 import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, inside} from "../autonomy/runner/store.mjs";
 import {signBundle, signatureProblems} from "../autonomy/runner/bundle.mjs";
@@ -60,6 +60,14 @@ test("a shell string, an unanchored pattern and a non-WoDX task name are refused
   assert.deepEqual(paramProblems(base.runner, {task: "WoDX stuck rows"}), []);
   assert.match(paramProblems(base.runner, {task: "WoDX x", extra: "y"}).join(), /param extra is not one the class declares/);
   assert.throws(() => fill("{nope}", {}), /no value for \{nope\}/);
+});
+test("write paths: a drive-letter or POSIX absolute path is accepted on any system, a relative one is not", () => {
+  assert.equal(isAbs("D:/WoDX/pcq/grade-state"), true); assert.equal(isAbs(String.raw`D:\WoDX\status`), true);
+  assert.equal(isAbs("/tmp/x"), true); assert.equal(isAbs("WoDX/status"), false); assert.equal(isAbs("D:WoDX"), false);
+  const c = structuredClone(realRules.classes["grading"]);
+  assert.deepEqual(classProblems("grading", c), []);
+  c.runner.write = ["/srv/state"]; assert.deepEqual(classProblems("grading", c), []);
+  c.runner.write = ["state/rel"]; assert.match(classProblems("grading", c).join(), /must be absolute/);
 });
 test("a cached class may not write outside {out}", () => {
   const c = structuredClone(realRules.classes["ocr-local-check"]); c.runner.write = ["D:/WoDX/status"];

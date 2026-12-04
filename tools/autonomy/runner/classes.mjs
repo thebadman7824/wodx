@@ -32,6 +32,8 @@ export const BUILTIN = new Set(["node", "out"]);
 
 export const runnerClasses = rules => Object.entries(rules?.classes ?? {}).filter(([, c]) => c?.runner).map(([name, c]) => ({name, ...c}));
 
+/** Absolute on either system: the classes name Windows paths (D:/...), and CI checks them on Linux. */
+export const isAbs = p => path.posix.isAbsolute(p) || path.win32.isAbsolute(p);
 const isArgv = a => Array.isArray(a) && a.length > 0 && a.every(s => typeof s === "string" && s.length > 0);
 function shellProblem(argv) {
   const exe = path.basename(argv[0] ?? "");
@@ -65,10 +67,10 @@ export function classProblems(name, cls, {jobSchema} = {}) {
   for ( const u of used ) if ( !BUILTIN.has(u) && !(u in params) ) add(`placeholder {${u}} is not a declared param`);
   for ( const k of ["read", "write", "inputs"] ) if ( !Array.isArray(r[k] ?? []) ) add(`${k} must be a list`);
   // a write path must be absolute once filled: {out} is, and so is a param whose every allowed value is
-  const absParam = k => k === "out" || (Array.isArray(params[k]?.enum) && params[k].enum.every(v => path.isAbsolute(v)));
+  const absParam = k => k === "out" || (Array.isArray(params[k]?.enum) && params[k].enum.every(isAbs));
   for ( const w of r.write ?? [] ) {
     const lead = String(w).match(/^\{([A-Za-z][\w-]*)\}/);
-    if ( lead ? !absParam(lead[1]) : !path.isAbsolute(w.replace(PLACE, "x")) ) add(`write path ${w} must be absolute (or start with {out} or a param whose values all are)`);
+    if ( lead ? !absParam(lead[1]) : !isAbs(w.replace(PLACE, "x")) ) add(`write path ${w} must be absolute (or start with {out} or a param whose values all are)`);
   }
   if ( !Array.isArray(r.checks) ) add("checks must be a list (it may be empty)");
   const names = ["command", ...(r.checks ?? []).map(c => c?.name)];
