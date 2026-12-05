@@ -1,10 +1,10 @@
 # WoDX status
 
-Generated 2026-12-05T14:01:32.260Z by tools/autonomy/status.mjs. Content hash 2ca6aee93f6766cb.
+Generated 2026-12-05T14:16:53.201Z by tools/autonomy/status.mjs. Content hash 68c6b7e163321d3c.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
-- FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 10.2 days ago; due every 24 h.
+- FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 10.3 days ago; due every 24 h.
 
 ## Book text (canonical copy on the Main PC)
 - Manifest rows: 1672
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-05T02:43:56.1948933Z on main 53a538c: exit 1, failing runs 221, 2.9 min (7 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 9600 min old, over 30)
-- main: reading 0 min old, runner up, lanes 4/5 up, 0 busy, GPU 100%
-- newpc: no reading (the newest is 4446 min old, over 30)
-- secondary: no reading (the newest is 655 min old, over 30)
+- laptop: no reading (the newest is 9615 min old, over 30)
+- main: reading 0 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: no reading (the newest is 4461 min old, over 30)
+- secondary: no reading (the newest is 671 min old, over 30)
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -29,10 +29,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2693 | yes | failure | none | failure |  |
 | #2765 | yes | failure | none | success |  |
 | #2786 | yes | failure | none | failure |  |
-| #2791 | yes | success | none | pending |  |
+| #2792 | yes | success | none | pending |  |
 - Open PC jobs: 9, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 6 (#1532, #2666, #2667, #2766, #2767, #2790)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 246 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 246.2 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -54,16 +54,16 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: none in this report (an audit from before canaries)
 
 ## Sources
-- alerts: read, sha256 97bd0411feb398dd
+- alerts: read, sha256 25071f4614a015dd
 - health: read, sha256 f1634c8d4da270e7
 - intake: read, sha256 e8713d51d6d7e742
 - jobs: read, sha256 3d175ef4edc5a26e
 - manifest: read, sha256 e1102109282dc02c
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 40ef49d6e7159a3e
-- pcStatus: read, sha256 3e71581553e75478
+- pcStatus: read, sha256 ebca9d6144316959
 - proofs: read
-- prs: read, sha256 f8f1fe9fa07bcfac
+- prs: read, sha256 4c5f6188f6c37b04
 - readLog: read, sha256 e3b0c44298fc1c14
 - runner: read, sha256 e3b0c44298fc1c14
 - spotAudit: read
