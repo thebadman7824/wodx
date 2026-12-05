@@ -118,3 +118,30 @@ test("pass: the off switch stops everything", async () => {
   const r = await pass({host: "benjamin-pc", cfg: CFG, base, now: T0, io: {procs: () => { called = true; return []; }}});
   assert.equal(called, false); assert.match(r.lines[0], /off found/);
 });
+
+test("decide: idleFlag present means a still log is idle, not stale; a dead process is still restarted", () => {
+  const r = readersFor(CFG, "benjamin-pc").find(x => x.id === "local-check");
+  assert.equal(r.idleFlag, "D:\\WoDX\\overlap\\localcheck\\idle.flag");
+  const procs = [{CommandLine: "py -I -W ignore D:\\WoDX\\overlap\\local-check.py"}];
+  const old = {size: 100, last: "x", time: T0 - 2 * HOUR};
+  const d = decide(r, {procs, log: old, idle: true}, {lastSize: 100}, T0);
+  assert.equal(d.action, "ok"); assert.match(d.reason, /idle/); assert.equal(d.st.lastAlive, T0);
+  assert.equal(decide(r, {procs, log: old, idle: false}, {lastSize: 100}, T0).action, "stale");
+  assert.equal(decide(r, {procs: [], log: old, idle: true}, {misses: 5}, T0).action, "restart");
+});
+
+test("pass: reads the idleFlag file, so an idle local-check raises no alert", async () => {
+  const dir = tmp(), base = path.join(dir, "pcq"), lc = path.join(dir, "lc.log"), flag = path.join(dir, "idle.flag");
+  fs.mkdirSync(base); fs.writeFileSync(lc, "old line\n"); const t = new Date(T0 - 2 * HOUR); fs.utimesSync(lc, t, t);
+  const cfg = {defaults: CFG.defaults, hosts: {h: {readers: [{id: "local-check", alive: "process+log", match: ["local-check.py"], log: lc, idleFlag: flag, command: "x", cwd: dir}]}}};
+  const io = {procs: () => [{CommandLine: "python local-check.py"}], alert: async () => { throw new Error("no alert expected"); }, start: () => { throw new Error("no start expected"); }};
+  fs.writeFileSync(path.join(base, "x"), "");
+  const st = {readers: {"local-check": {lastSize: fs.statSync(lc).size}}, pending: []};
+  fs.mkdirSync(path.join(base, "logs")); fs.writeFileSync(path.join(base, "logs", "reader-watchdog-state.json"), JSON.stringify(st));
+  fs.writeFileSync(flag, "");
+  const a = await pass({host: "h", cfg, base, now: T0, io});
+  assert.equal(a.state.pending.length, 0);
+  fs.rmSync(flag);
+  const b = await pass({host: "h", cfg, base, now: T0 + 300000, io, dry: true});
+  assert.ok(b.lines.some(l => l.includes("stale")));
+});
