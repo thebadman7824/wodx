@@ -158,7 +158,7 @@ export function startDetached(command, cwd) {
   return Number(r.stdout.trim());
 }
 
-function token() {
+export function token() {
   if ( process.env.WODX_PCQ_TOKEN ) return process.env.WODX_PCQ_TOKEN;
   const r = spawnSync("git", ["credential", "fill"], {input: "protocol=https\nhost=github.com\n\n", encoding: "utf8", windowsHide: true, timeout: 30000});
   const t = /^password=(.+)$/m.exec(r.stdout ?? "")?.[1];

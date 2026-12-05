@@ -13,8 +13,10 @@
 #      same start line again through cmd.exe, started through WMI.
 #   3. Asks waiting on Ben: runs tools/pcq/asks.mjs check, which sends one alert (a pc-alert issue) for each ask open
 #      longer than an hour and, once a day from 08:00 America/New_York, a summary of every open ask.
+#   4. Phone: runs tools/pcq/phone-alert.mjs forward, which drops each new pc-alert issue into D:WoDXpcqalerts-out
+#      for the approval watcher to send by Telegram.
 # Nothing else is started, stopped or changed. Off switches in the pcq folder: service-watchdog-off (whole script),
-# status-push-off, gh-runner-off, asks-alert-off. Every start, and every pass that finds something down, is logged to
+# status-push-off, gh-runner-off, asks-alert-off, phone-alert-off. Every start, and every pass that finds something down, is logged to
 # <pcq>\logs\service-watchdog.log.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\pcq\service-watchdog.ps1 [-DryRun]
@@ -119,6 +121,24 @@ elseif (-not $ProcessJson) {
     $rc = $LASTEXITCODE
     foreach ($l in @($out)) { if ("$l".Trim()) { Write-Log "asks: $l" } }
     if ($rc -ne 0) { Write-Log "asks: check exited $rc"; $failed++ }
+  }
+}
+
+# 4. Alerts to Ben's phone (tools/pcq/phone-alert.mjs forward, 5 Dec 2026): each new open pc-alert issue, from any
+# PC, becomes one small file in D:\WoDX\pcq\alerts-out, which the approval watcher (rev 6) sends on by Telegram. It
+# writes only into that folder; when the folder is missing (watcher not on rev 6) it does nothing.
+if (Test-Path (Join-Path $Base 'phone-alert-off')) { Write-Log 'phone-alert-off found; alerts not forwarded' }
+elseif (-not $ProcessJson) {
+  $fwd = Join-Path $PSScriptRoot 'phone-alert.mjs'
+  $node = (Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+  if (-not (Test-Path $fwd)) { Write-Log "phone: $fwd is missing; not forwarded" }
+  elseif (-not $node) { Write-Log 'phone: node.exe not found; not forwarded'; $failed++ }
+  else {
+    $fwdArgs = @($fwd, 'forward'); if ($DryRun) { $fwdArgs += '--dry-run' }
+    $out = & $node @fwdArgs 2>&1
+    $rc = $LASTEXITCODE
+    foreach ($l in @($out)) { if ("$l".Trim()) { Write-Log "phone: $l" } }
+    if ($rc -ne 0) { Write-Log "phone: forward exited $rc"; $failed++ }
   }
 }
 exit ([int]($failed -gt 0))
