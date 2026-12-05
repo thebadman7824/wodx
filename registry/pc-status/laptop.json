@@ -1,0 +1,13 @@
+{
+ "host": "laptop",
+ "time": "2026-11-28T22:02:02.152Z",
+ "runnerUp": true,
+ "lanes": [
+  {
+   "id": 7,
+   "up": true
+  }
+ ],
+ "gpu": null,
+ "issues": 0
+}
