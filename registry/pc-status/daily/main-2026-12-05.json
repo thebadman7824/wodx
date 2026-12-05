@@ -2,23 +2,23 @@
  "host": "main",
  "day": "2026-12-05",
  "stepMin": 5,
- "samples": 129,
- "runnerUpMin": 645,
+ "samples": 130,
+ "runnerUpMin": 650,
  "lanes": {
   "2": {
-   "upMin": 640,
+   "upMin": 645,
    "busyMin": 30
   },
   "3": {
-   "upMin": 635,
+   "upMin": 640,
    "busyMin": 35
   },
   "4": {
-   "upMin": 645,
+   "upMin": 650,
    "busyMin": 25
   },
   "5": {
-   "upMin": 640,
+   "upMin": 645,
    "busyMin": 30
   },
   "6": {
@@ -27,13 +27,13 @@
   }
  },
  "gpu": {
-  "busyMin": 490,
+  "busyMin": 495,
   "heldMin": {
    "art": 10
   }
  },
  "comfyRenders": 0,
  "ocrWorkingMin": 0,
- "last": "2026-12-05T13:36:02.008Z",
+ "last": "2026-12-05T13:41:05.238Z",
  "laneBusyKnown": true
 }
