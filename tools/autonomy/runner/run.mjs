@@ -6,12 +6,17 @@
  * anyone else; it refuses every job until its key matches the public key committed at registry/keys/runner-ed25519.pub.
  *
  * One job, in order:
- *   1. queued: the job file is read and its id taken (a file with no usable id, or an id already in the ledger, is
- *      refused into <proofs>/refused.jsonl, since the ledger cannot hold it).
- *   2. validated or refused: the job file against job.schema.json (unknown fields refused); the class is listed, has a
- *      runner block, is enabled and well formed; the plan is in the class's plans, exists and carries a full approval
- *      record; params fit the class; every input is a file under the class's read paths; the tier the tier script
- *      gives (registry tiers, the plan, the GREEN suspension) is covered by the plan. Every refusal writes its reason.
+ *   0. taken: drain copies the job file out of the inbox into <queue>/taken as a new file (see intake()).
+ *   1. read: the job file is read and its id taken (a file with no usable id, or an id already in the ledger, is
+ *      refused into <proofs>/refused.jsonl, since the ledger cannot hold it; an id a stopped runner left unfinished
+ *      is reported as unfinished and not run again).
+ *   1b. checked before any ledger line, health-gate move or outbox file: the job file against job.schema.json
+ *      (unknown fields refused); the class is listed, has a runner block, is enabled and well formed; the plan is in
+ *      the class's plans, exists and carries a full approval record; params fit the class; every input is a file under
+ *      the class's read paths; the tier the tier script gives (registry tiers, the plan, the GREEN suspension) is
+ *      covered by the plan. A job that fails gets exactly one signed "refused" line with its sha256 and the reason.
+ *   2. health gate, then queued and validated: a job on an unhealthy PC moves to another PC (queued, moved) or waits
+ *      with no ledger line; otherwise "queued" and "validated" are written.
  *   3. cache: when the class allows it (only a class that writes nothing outside {out}) and the job is not a spot audit,
  *      a passing signed verdict with the same key (class version, filled command, input hashes) whose bundle still
  *      verifies is reused: validated > checked > passed, no command runs and nothing on disk changes.
@@ -21,11 +26,12 @@
  *      the write paths. It passes when every exit is 0, the outputs reach minOutputs and the threshold holds.
  *   6. passed, or failed: a failed job's write paths are put back from the snapshot (and the class's undo runs).
  *      Either way the runner writes the signed schema 2 bundle, and the ledger's last line carries the verdict and the
- *      time from queued to verdict.
+ *      time from queued to verdict. Then proof.mjs verify (a separate script) writes the bundle's verdict file.
  *
  *   node tools/autonomy/runner/run.mjs run <job.json>        exit 0 passed, 1 failed, 3 refused
- *   node tools/autonomy/runner/run.mjs drain [<queue folder>]  runs every *.json in the queue (config "queue") in name
- *                                                          order, moving each to <queue>/done/ (exit 1 when any failed)
+ *   node tools/autonomy/runner/run.mjs drain                 takes the inbox (config "inbox") into <queue>/taken, then
+ *                                                          runs every job there in name order, moving each to done/ or
+ *                                                          refused/ (exit 1 when any did not pass)
  *   node tools/autonomy/runner/run.mjs classes               checks every runner class in the rules; exit 1 on a fault
  *   node tools/autonomy/runner/run.mjs overdue               unfinished jobs past their timeout; exit 1 when any
  */
@@ -35,7 +41,7 @@ import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {validate, loadJobSchema} from "./schema.mjs";
 import {classProblems, paramProblems, fill, fillAll} from "./classes.mjs";
-import {Ledger, overdueJobs, readLines, verifyLedger, readAnchor} from "./ledger.mjs";
+import {Ledger, overdueJobs, readLines, verifyLedger, readAnchor, latest, TERMINAL} from "./ledger.mjs";
 import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, restore, filesUnder, inside, normal, sha256} from "./store.mjs";
 import {signBundle, signatureProblems} from "./bundle.mjs";
 import {loadKeys, readKey, keyIdOf} from "./bundle.mjs";
@@ -100,6 +106,15 @@ function exec(argv, {cwd, env, timeoutSec, log, stdoutTo}) {
   return {exit, timedOut, ms: Date.now() - t0};
 }
 
+export const PROOF_SCRIPT = path.join(ROOT, "tools", "autonomy", "proof.mjs");
+/** Runs `proof.mjs verify <bundle>`, which writes <bundle>.verdict.json. Returns its exit and the verdict file (null
+ * when none was written). */
+export function verifyBundle(bundleFile, script = PROOF_SCRIPT) {
+  const r = spawnSync(process.execPath, [script, "verify", bundleFile], {cwd: path.resolve(path.dirname(script), "../.."), windowsHide: true, timeout: 10 * 60 * 1000, encoding: "utf8", maxBuffer: 16 * 1024 * 1024});
+  const verdictFile = bundleFile.replace(/\.json$/, ".verdict.json");
+  return {exit: r.status ?? null, verdictFile: fs.existsSync(verdictFile) ? verdictFile : null, said: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").slice(0, 5).join(" | ")};
+}
+
 function thresholdProblem(t, vars) {
   if ( t.kind === "exit" ) return null;
   const file = fill(t.file, vars);
@@ -134,37 +149,21 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   const ledger = new Ledger(cfg.ledger, keys);
   let entries;
   try { entries = ledger.entries().entries; } catch (e) { return early(e.message, id, raw); }
-  if ( entries.some(e => e.id === id) ) return early(`job id ${id} is already in the ledger; ids are never reused`, id, raw);
+  const before = latest(entries).get(id);
+  // a job a stopped runner left unfinished (its file still in queue/taken) is not run again and not refused as a reused
+  // id: the ledger's overdue check closes it as failed once its time limit passes, and reports it (lock-down plan v3.1)
+  if ( before && !TERMINAL.has(before.state) ) return {id, state: "unfinished", reason: `job ${id} was left at ${before.state} by a runner that stopped; it is not run again, and the overdue check reports it as failed once its time limit passes`};
+  if ( before ) return early(`job id ${id} is already in the ledger; ids are never reused`, id, raw);
 
-  // 1b. the fresh-reading gate (step 6): no job starts on a PC whose health reading is stale or over a limit. Its job
-  // moves to the healthiest other PC allowed to run its class (written to <outbox>/<pc>/, a "moved" ledger line), or,
-  // when none is allowed and healthy, waits in the queue with no ledger line, so it runs here once this PC is healthy
-  if ( cfg.healthDir ) {
-    let limits, rules0;
-    try { rules0 = JSON.parse(fs.readFileSync(cfg.rulesFile, "utf8")); limits = loadHealthLimits(rules0); } catch (e) { return early(`the health limits cannot be read: ${e.message}`, id, raw); }
-    const here = cfg.pc ?? "main", at = now(), readings = readReadings(cfg.healthDir);
-    const g = gate(readings[here] ?? null, limits, at);
-    if ( !g.ok ) {
-      const r0 = rules0.classes?.[job.class]?.runner;
-      const others = r0 ? allowedPcs(r0).filter(p => p !== here) : [];
-      const t = !r0 ? {pc: null, why: "its class is not one the runner runs"} : !others.length ? {pc: null, why: `its class may run only on ${here}`}
-        : healthiestAllowed(readings, others, limits, at);
-      if ( !t.pc || !cfg.outbox ) return {id, state: "waiting", reason: `${here} fails its health gate (${g.why}); ${t.pc ? "no outbox is configured" : t.why}`};
-      const q = ledger.append(id, "queued", {jobSha256: sha256(raw), class: job.class ?? null}, at);
-      const why = `moved from ${here} to ${t.pc} at ${at}: ${g.why}`;
-      const moved = {...job, pc: t.pc, why: `${job.why ? `${job.why} | ` : ""}${why}`.slice(-500)};
-      const file = path.join(cfg.outbox, t.pc, `${id}.json`);
-      fs.mkdirSync(path.dirname(file), {recursive: true});
-      fs.writeFileSync(file, JSON.stringify(moved, null, 1) + "\n");
-      ledger.append(id, "moved", {from: here, to: t.pc, why: g.why, outbox: file, verdictAt: now(), queueToVerdictMs: Date.parse(now()) - Date.parse(q.at)}, now());
-      return {id, state: "moved", to: t.pc, reason: why};
-    }
-  }
-
-  const queued = ledger.append(id, "queued", {jobSha256: sha256(raw), class: job.class ?? null}, now());
-  const refuse = reason => { ledger.append(id, "refused", {reason, verdictAt: now(), queueToVerdictMs: Date.parse(now()) - Date.parse(queued.at)}, now()); return {id, state: "refused", reason}; };
-
-  // 2. validation
+  // 1. validation, before any other ledger line, health-gate move or outbox file (lock-down plan v3.1): a job that
+  // fails it gets exactly one signed "refused" line, carrying the job file's sha256 and the reason
+  const jobSha256 = sha256(raw);
+  let queued = null;
+  const refuse = reason => {
+    const at = now();
+    ledger.append(id, "refused", {...(queued ? {} : {jobSha256, class: job.class ?? null}), reason, verdictAt: at, ...(queued ? {queueToVerdictMs: Date.parse(at) - Date.parse(queued.at)} : {})}, at);
+    return {id, state: "refused", reason};
+  };
   const schemaProblems = validate(job, loadJobSchema());
   if ( schemaProblems.length ) return refuse(`the job file fails job.schema.json: ${schemaProblems.join("; ")}`);
   const rulesBuf = fs.readFileSync(cfg.rulesFile), rules = JSON.parse(rulesBuf.toString("utf8"));
@@ -193,10 +192,34 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   const inputPaths = [...fixedInputs, ...(job.inputs ?? [])].map(p => path.resolve(cwd ?? ".", p));
   for ( const p of job.inputs ?? [] ) if ( !inside(path.resolve(cwd ?? ".", p), readRoots) ) return refuse(`input ${p} is outside the class's read paths`);
   for ( const p of inputPaths ) if ( !fs.existsSync(p) || !fs.statSync(p).isFile() ) return refuse(`input ${p} is not a file`);
-  const repoRoots = cfg.repoRoots ?? [ROOT, "D:/WoDX/pcq/repo"];
+  const repoRoots = cfg.repoRoots ?? [ROOT, "D:/WoDX/runner/code"];
   const change = {actions: r.actions, files: writeRoots.map(p => ({path: tierPath(p, repoRoots), status: "M", added: 0, removed: 0}))};
   const tier = classify(change, {rules, plan: found.plan, state: loadState(cfg.stateFiles)});
   if ( !tier.covered ) return refuse(`tier ${tier.tier} is not covered by plan ${job.plan}: needs ${tier.needs} (${tier.rules.map(x => x.rule).join("; ")})`);
+
+  // 2. the fresh-reading gate (step 6): no job starts on a PC whose health reading is stale or over a limit. Its job
+  // moves to the healthiest other PC allowed to run its class (written to <outbox>/<pc>/, a "moved" ledger line), or,
+  // when none is allowed and healthy, waits in queue/taken with no ledger line, so it runs here once this PC is healthy
+  if ( cfg.healthDir ) {
+    let limits;
+    try { limits = loadHealthLimits(rules); } catch (e) { return early(`the health limits cannot be read: ${e.message}`, id, raw); }
+    const at = now(), readings = readReadings(cfg.healthDir);
+    const g = gate(readings[here] ?? null, limits, at);
+    if ( !g.ok ) {
+      const others = allowedPcs(r).filter(p => p !== here);
+      const t = !others.length ? {pc: null, why: `its class may run only on ${here}`} : healthiestAllowed(readings, others, limits, at);
+      if ( !t.pc || !cfg.outbox ) return {id, state: "waiting", reason: `${here} fails its health gate (${g.why}); ${t.pc ? "no outbox is configured" : t.why}`};
+      const q = ledger.append(id, "queued", {jobSha256, class: job.class}, at);
+      const why = `moved from ${here} to ${t.pc} at ${at}: ${g.why}`;
+      const moved = {...job, pc: t.pc, why: `${job.why ? `${job.why} | ` : ""}${why}`.slice(-500)};
+      const file = path.join(cfg.outbox, t.pc, `${id}.json`);
+      fs.mkdirSync(path.dirname(file), {recursive: true});
+      fs.writeFileSync(file, JSON.stringify(moved, null, 1) + "\n");
+      ledger.append(id, "moved", {from: here, to: t.pc, why: g.why, outbox: file, verdictAt: now(), queueToVerdictMs: Date.parse(now()) - Date.parse(q.at)}, now());
+      return {id, state: "moved", to: t.pc, reason: why};
+    }
+  }
+  queued = ledger.append(id, "queued", {jobSha256, class: job.class}, now());
 
   const store = new Store(cfg.store);
   const inputs = inputPaths.map(p => ({path: p, sha256: store.putFile(p)}));
@@ -220,7 +243,10 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
     const verdict = {pass: state === "passed", bundle: bundleFile, bundleSha256: sha256(text), problems: extra.problems ?? []};
     ledger.append(id, state, {verdict, queueToVerdictMs: ms, verdictAt}, verdictAt);
     if ( verdict.pass && r.cache && !extra.cacheHit ) saveVerdict(store, ckey, {pass: true, job: id, bundle: bundleFile, bundleSha256: verdict.bundleSha256, outputs: signed.outputs, at: verdictAt}, keys);
-    return {id, state, bundleFile, cacheHit: !!extra.cacheHit, problems: verdict.problems, queueToVerdictMs: ms};
+    // the verifier's own verdict file, written by the runner's account (lock-down plan v3.1); the verifier stays a
+    // separate script, so the runner never judges its own bundle
+    const checkedBy = cfg.verifyBundles === false ? null : verifyBundle(bundleFile, cfg.proofScript);
+    return {id, state, bundleFile, cacheHit: !!extra.cacheHit, problems: verdict.problems, queueToVerdictMs: ms, ...(checkedBy ? {verifier: checkedBy} : {})};
   };
 
   // 3. cache
@@ -289,21 +315,73 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
     pass ? "passed" : "failed", {problems});
 }
 
-/** Runs every job file waiting in the queue folder, oldest name first; each file moves to done/ (with its outcome in
- * the ledger), so a file is never run twice. Returns the results. */
-export function drain(cfg, dir = cfg.queue, opts = {}) {
-  if ( !dir || !fs.existsSync(dir) ) return [];
-  const done = path.join(dir, "done"), out = [];
-  fs.mkdirSync(done, {recursive: true});
+export const INBOX_MAX_BYTES = 64 * 1024;
+/** A free name for `f` in `dir`: a name seen before keeps both files (the ledger refuses a reused job id either way). */
+const freeName = (dir, f) => fs.existsSync(path.join(dir, f)) ? path.join(dir, `${f.slice(0, -5)}.again-${Date.now()}.json`) : path.join(dir, f);
+function readAll(fd, size) { const b = Buffer.alloc(size); let n = 0; while ( n < size ) { const k = fs.readSync(fd, b, n, size - n, n); if ( !k ) break; n += k; } return b.subarray(0, n); }
+
+/** Why an inbox entry cannot be taken (null when it can), and its bytes. Only a plain file with a single link, at most
+ * INBOX_MAX_BYTES, is taken; the file read is checked to be the one looked at, so a swap between the two is refused. */
+function inboxBytes(src) {
+  let st; try { st = fs.lstatSync(src); } catch { return {gone: true}; }
+  if ( !st.isFile() ) return {st, problem: "it is not a plain file (a folder, junction or link)"};
+  if ( st.nlink !== 1 ) return {st, problem: `it has ${st.nlink} hard links`};
+  if ( st.size > INBOX_MAX_BYTES ) return {st, problem: `it is ${st.size} bytes, over the ${INBOX_MAX_BYTES} byte limit`};
+  let fd;
+  try {
+    fd = fs.openSync(src, "r");
+    const s2 = fs.fstatSync(fd);
+    if ( s2.ino !== st.ino || s2.dev !== st.dev || s2.nlink !== 1 || !s2.isFile() || s2.size > INBOX_MAX_BYTES ) return {st, problem: "it changed while it was being taken"};
+    return {st, bytes: readAll(fd, s2.size)};
+  } catch (e) { return {st, problem: `it cannot be read: ${e.message}`}; }
+  finally { if ( fd !== undefined ) fs.closeSync(fd); }
+}
+
+/** Takes every *.json job file out of the inbox (the one folder blebr can write; lock-down plan v3.1). Its bytes are
+ * read once and written as a NEW file in <queue>/taken, so it gets that folder's rights and owner (a rename would keep
+ * the inbox file's), and only then is the inbox copy deleted. A file that cannot be taken is left where it is, with one
+ * line in <proofs>/refused.jsonl. Nothing here reads the job; the checks run later, from the taken copy. */
+export function intake(cfg, {now = () => new Date().toISOString()} = {}) {
+  if ( !cfg.inbox || !cfg.queue || !fs.existsSync(cfg.inbox) ) return [];
+  const taken = path.join(cfg.queue, "taken"), log = path.join(cfg.proofs, "refused.jsonl"), out = [];
+  fs.mkdirSync(taken, {recursive: true});
+  const noted = new Set(readLines(log).map(l => { try { return JSON.parse(l).inboxFingerprint; } catch { return null; } }).filter(Boolean));
+  const note = (f, st, problem) => {
+    const fp = `${f}|${st?.size}|${st?.mtimeMs}|${st?.ino}`;
+    out.push({file: f, state: "left", reason: problem});
+    if ( noted.has(fp) ) return;
+    fs.mkdirSync(cfg.proofs, {recursive: true});
+    fs.appendFileSync(log, JSON.stringify({at: now(), id: null, inboxFile: f, inboxFingerprint: fp, reason: `inbox file ${f} is refused and left where it is: ${problem}`}) + "\n");
+    noted.add(fp);
+  };
+  for ( const f of fs.readdirSync(cfg.inbox).filter(f => f.endsWith(".json")).sort() ) {
+    const src = path.join(cfg.inbox, f), got = inboxBytes(src);
+    if ( got.gone ) continue;
+    if ( got.problem ) { note(f, got.st, got.problem); continue; }
+    const dst = freeName(taken, f);
+    fs.writeFileSync(dst, got.bytes, {flag: "wx"});
+    // the inbox copy must go, or the next drain would take it again; when it cannot be deleted the taken copy goes instead
+    try { fs.rmSync(src); } catch (e) { fs.rmSync(dst, {force: true}); note(f, got.st, `its inbox copy cannot be deleted (${e.code ?? e.message}), so it was not taken`); continue; }
+    out.push({file: f, state: "taken", to: dst});
+  }
+  return out;
+}
+
+/** One drain: the inbox is taken into <queue>/taken, then every job file in taken/ runs, oldest name first. A finished
+ * job's file moves to <queue>/done, a refused one's to <queue>/refused (with its outcome in the ledger), so a file is
+ * never run twice; a job waiting for a healthy PC stays in taken/ and is looked at again on every drain. */
+export function drain(cfg, opts = {}) {
+  if ( !cfg.queue ) return [];
+  intake(cfg, opts);
+  const taken = path.join(cfg.queue, "taken"), done = path.join(cfg.queue, "done"), refusedDir = path.join(cfg.queue, "refused"), out = [];
+  for ( const d of [taken, done, refusedDir] ) fs.mkdirSync(d, {recursive: true});
   const waiting = [];
-  for ( const f of fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort() ) {
-    // a name seen before keeps both files; the ledger refuses a reused job id either way
-    const src = path.join(dir, f), dst = fs.existsSync(path.join(done, f)) ? path.join(done, `${f.slice(0, -5)}.again-${Date.now()}.json`) : path.join(done, f);
-    fs.renameSync(src, dst);
-    // one job that throws (a broken ledger, a lock) is reported and the rest of the queue still runs
-    let res; try { res = {file: f, ...runJob(dst, cfg, opts)}; } catch (e) { res = {file: f, state: "error", reason: e.message}; }
-    // a job waiting for a healthy PC goes back in the queue untouched; it runs on a later drain once the PC rejoins
-    if ( res.state === "waiting" ) { fs.renameSync(dst, src); waiting.push({file: f, id: res.id, why: res.reason}); }
+  for ( const f of fs.readdirSync(taken).filter(f => f.endsWith(".json")).sort() ) {
+    const src = path.join(taken, f);
+    // one job that throws (a broken ledger, a lock) is reported, its file stays in taken/, and the rest still run
+    let res; try { res = {file: f, ...runJob(src, cfg, opts)}; } catch (e) { res = {file: f, state: "error", reason: e.message}; }
+    if ( res.state === "waiting" ) waiting.push({file: f, id: res.id, why: res.reason});
+    else if ( res.state !== "error" ) fs.renameSync(src, freeName(res.state === "refused" ? refusedDir : done, f));
     out.push(res);
   }
   // what waits, and why, for the status file (written every drain, so an empty list means nothing waits)
@@ -321,8 +399,8 @@ function main() {
     process.exit(res.state === "passed" ? 0 : res.state === "refused" ? 3 : 1);
   }
   if ( cmd === "drain" ) {
-    const res = drain(cfg, arg ?? cfg.queue);
-    for ( const x of res ) console.log(`${x.state.toUpperCase()} ${x.file} ${x.id ?? ""}${x.reason ? `: ${x.reason}` : ""}${x.cacheHit ? " (cache hit)" : ""}`);
+    const res = drain(cfg);
+    for ( const x of res ) console.log(`${x.state.toUpperCase()} ${x.file} ${x.id ?? ""}${x.reason ? `: ${x.reason}` : ""}${x.cacheHit ? " (cache hit)" : ""}${x.verifier ? ` verifier exit ${x.verifier.exit}${x.verifier.verdictFile ? "" : " (no verdict file)"}` : ""}`);
     process.exit(res.some(x => x.state !== "passed") ? 1 : 0);
   }
   if ( cmd === "classes" ) {
@@ -344,7 +422,7 @@ function main() {
     console.log(`${late.length} overdue job(s) in ${cfg.ledger}`);
     process.exit(late.length || !v.ok ? 1 : 0);
   }
-  console.error("usage: run.mjs run <job.json> | run.mjs drain [queue folder] | run.mjs classes [rules file] | run.mjs overdue"); process.exit(2);
+  console.error("usage: run.mjs run <job.json> | run.mjs drain | run.mjs classes [rules file] | run.mjs overdue"); process.exit(2);
 }
 
 if ( process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ) main();
