@@ -1,0 +1,34 @@
+{
+ "_about": "The long-running readers tools/pcq/reader-watchdog.mjs keeps alive, per PC (keyed by lower-case computer name). Facts from the OCR thread, 5 Dec 2026 13:00-13:15Z. Every reader is started with Win32_Process Create (never inside an SSH session: SSH-started processes die with the session). alive: 'endpoint' (GET url answers and lists model), 'log' (the log grew, or its newest timestamped line matching pattern is younger than staleMinutes) and 'process' (a process whose command line holds every string in match). doneMarker: a log whose last line holds it means the reader finished; it is never restarted. restart false with alive 'none': listed only so it is never restarted (qwen-run comes and goes with each page). sideMove: after a restart, files matching these globs written since the reader was last seen alive go to a side folder so their pages are redone. staleMinutes only ever raises an alert; the watchdog never stops a running process.",
+ "defaults": {"missPasses": 2, "staleMinutes": 30, "maxRestartsPerHour": 3},
+ "hosts": {
+  "benjamin-pc": {
+   "python": "C:\\Users\\Benjamin\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+   "readers": [
+    {"id": "glm-11435", "alive": "endpoint", "url": "http://127.0.0.1:11435/api/tags", "model": "glm-ocr:latest",
+     "command": "cmd /c set OLLAMA_HOST=127.0.0.1:11435&& set OLLAMA_MODELS=D:\\WoDX\\ollama\\models&& D:\\WoDX\\tools\\Ollama\\ollama.exe serve",
+     "cwd": "D:\\WoDX\\overlap",
+     "sideMove": {"root": "D:\\WoDX\\overlap\\localcheck", "globs": ["check-*.tsv", "reads/**/*.fail"], "to": "fail-outage-{stamp}"}},
+    {"id": "local-check", "alive": "process+log", "match": ["local-check.py"], "log": "D:\\WoDX\\overlap\\localcheck\\local-check.log",
+     "command": "{python} -I -W ignore D:\\WoDX\\overlap\\local-check.py", "cwd": "D:\\WoDX\\overlap"},
+    {"id": "prefetch-glm", "alive": "process+log", "match": ["prefetch-glm.py"], "log": "D:\\WoDX\\overlap\\localcheck\\local-check.log", "pattern": "prefetch:",
+     "command": "{python} -I -W ignore D:\\WoDX\\overlap\\prefetch-glm.py", "cwd": "D:\\WoDX\\overlap"},
+    {"id": "settle", "alive": "process+log", "match": ["settle.py"], "log": "D:\\WoDX\\overlap\\localcheck\\settle.log",
+     "command": "{python} -I -W ignore D:\\WoDX\\overlap\\settle.py", "cwd": "D:\\WoDX\\overlap"},
+    {"id": "drive-local", "alive": "process+log", "match": ["q392\\drive.py", " local"], "log": "D:\\WoDX\\overlap\\q392\\_drive-local.txt", "doneMarker": "ALL DONE",
+     "command": "{python} -I -W ignore D:\\WoDX\\overlap\\q392\\drive.py local", "cwd": "D:\\WoDX\\overlap\\q392"},
+    {"id": "drive-main", "alive": "process+log", "match": ["q392\\drive.py", " main"], "log": "D:\\WoDX\\overlap\\q392\\_drive-main.txt", "doneMarker": "ALL DONE",
+     "command": "{python} -I -W ignore D:\\WoDX\\overlap\\q392\\drive.py main", "cwd": "D:\\WoDX\\overlap\\q392"},
+    {"id": "drive-newpc", "alive": "process+log", "match": ["q392\\drive.py", " newpc"], "log": "D:\\WoDX\\overlap\\q392\\_drive-newpc.txt", "doneMarker": "ALL DONE",
+     "command": "{python} -I -W ignore D:\\WoDX\\overlap\\q392\\drive.py newpc", "cwd": "D:\\WoDX\\overlap\\q392"},
+    {"id": "qwen-run", "alive": "none", "match": ["qwen-run.py"], "restart": false, "note": "a child of the drive.py workers; never restarted alone"}
+   ]
+  },
+  "new_pc_lebrun": {
+   "readers": [
+    {"id": "ollama-11434", "alive": "endpoint", "url": "http://127.0.0.1:11434/api/tags",
+     "command": "C:\\Users\\blebr\\AppData\\Local\\Programs\\Ollama\\ollama.exe serve", "cwd": "C:\\Users\\blebr"}
+   ]
+  }
+ }
+}
