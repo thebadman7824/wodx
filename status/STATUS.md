@@ -1,10 +1,10 @@
 # WoDX status
 
-Generated 2026-12-05T16:15:04.445Z by tools/autonomy/status.mjs. Content hash 7dfcd5222a392f4b.
+Generated 2026-12-05T16:30:03.998Z by tools/autonomy/status.mjs. Content hash 87c05f88d915397e.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
-- FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 10.3 days ago; due every 24 h.
+- FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 10.4 days ago; due every 24 h.
 
 ## Book text (canonical copy on the Main PC)
 - Manifest rows: 1672
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-05T02:43:56.1948933Z on main 53a538c: exit 1, failing runs 221, 2.9 min (7 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 9733 min old, over 30)
-- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 92%
-- newpc: no reading (the newest is 4579 min old, over 30)
-- secondary: no reading (the newest is 789 min old, over 30)
+- laptop: no reading (the newest is 9748 min old, over 30)
+- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: no reading (the newest is 4594 min old, over 30)
+- secondary: no reading (the newest is 804 min old, over 30)
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 9, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 6 (#1532, #2666, #2667, #2766, #2767, #2790)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 248.2 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 248.5 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -60,7 +60,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - manifest: read, sha256 e1102109282dc02c
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 40ef49d6e7159a3e
-- pcStatus: read, sha256 0d452c0ff8e204b6
+- pcStatus: read, sha256 e7bcaaf9da0d7cca
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
