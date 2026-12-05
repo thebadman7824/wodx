@@ -1,0 +1,31 @@
+{
+ "id": "re-ocr-intake",
+ "standing": true,
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLBmG1omYVFSZZzgNpNwX8BM",
+  "at": "2026-12-05T19:57:00Z",
+  "words": "I approve the standing plans",
+  "earlier": "desk pick 'standing' = 'Approve all six', https://claude.ai/artifact/88czjy7U4fupfbn1zgGRGB, 2026-12-04T16:39:59Z"
+ },
+ "title": "Take passed re-OCR books from the Secondary PC into D:/WoDX/book-text",
+ "pc": "Main PC",
+ "class": "book-intake",
+ "commands": [
+  "python -I D:/WoDX/book-text-work/intake.py"
+ ],
+ "schedule": "every 5 minutes (intake-loop.ps1, already running)",
+ "checks": [
+  "verify-manifest",
+  "grader-output"
+ ],
+ "job": {
+  "actions": [
+   "book-text"
+  ],
+  "paths": [
+   "D:/WoDX/book-text/**"
+  ]
+ },
+ "note": "Waits on decision I (the header bug) and decision A (what the grader output must show)."
+}
