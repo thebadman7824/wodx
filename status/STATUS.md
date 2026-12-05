@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-05T23:15:04.770Z by tools/autonomy/status.mjs. Content hash 207bb281377fa6c1.
+Generated 2026-12-05T23:30:04.299Z by tools/autonomy/status.mjs. Content hash c9d4da35dc73084c.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-05T02:43:56.1948933Z on main 53a538c: exit 1, failing runs 221, 2.9 min (7 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 10153 min old, over 30)
-- main: reading 4 min old, runner up, lanes 4/5 up, 0 busy, GPU 61%
-- newpc: no reading (the newest is 4999 min old, over 30)
-- secondary: reading 3 min old, runner up, lanes 1/1 up, 0 busy, GPU 96%, OCR workers 0, last OCR output 14254 min ago
+- laptop: no reading (the newest is 10168 min old, over 30)
+- main: reading 4 min old, runner up, lanes 4/5 up, 0 busy, GPU 100%
+- newpc: no reading (the newest is 5014 min old, over 30)
+- secondary: reading 2 min old, runner up, lanes 1/1 up, 0 busy, GPU 91%, OCR workers 0, last OCR output 14269 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 9, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 15 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 255.2 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 255.5 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -60,7 +60,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - manifest: read, sha256 6c2651c1512b2558
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 40ef49d6e7159a3e
-- pcStatus: read, sha256 6bb9e1a2352a8005
+- pcStatus: read, sha256 f59e93721239c0eb
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
