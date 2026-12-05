@@ -160,17 +160,19 @@ function token() {
   return t.trim();
 }
 
-/** Opens one pc-alert issue for host/key, unless one with its mark is already open. Throws when GitHub cannot be reached. */
-export async function raiseAlert(host, key, title, detail) {
+/** Opens one pc-alert issue for host/key, unless one with its mark is already open. Throws when GitHub cannot be reached.
+ * `by` names the tool in the title and body (tools/pcq/asks.mjs uses it too); `note` replaces the closing sentence. */
+export async function raiseAlert(host, key, title, detail, {by = "Reader watchdog", source = "tools/pcq/reader-watchdog.mjs",
+  note = "It does not restart this reader again until a person looks."} = {}) {
   const tk = token();
   const api = (u, o = {}) => fetch(`https://api.github.com/repos/${OWNER}/${REPO_NAME}${u}`, {...o, signal: AbortSignal.timeout(20000),
-    headers: {Authorization: `token ${tk}`, "User-Agent": "wodx-reader-watchdog", Accept: "application/vnd.github+json", "Content-Type": "application/json"}});
+    headers: {Authorization: `token ${tk}`, "User-Agent": `wodx-${by.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, Accept: "application/vnd.github+json", "Content-Type": "application/json"}});
   const mark = alertMark(host, key);
   const open = await (await api(`/issues?state=open&labels=${LABEL.alert}&per_page=100`)).json();
   const have = (Array.isArray(open) ? open : []).find(i => String(i.body ?? "").includes(mark));
   if ( have ) return have.number;
-  const res = await api("/issues", {method: "POST", body: JSON.stringify({title: `Reader watchdog (${host}): ${title}`, labels: [LABEL.alert],
-    body: `${title}\n\n\`\`\`\n${String(detail).slice(-3000)}\n\`\`\`\n\nRaised by tools/pcq/reader-watchdog.mjs on ${host}. It does not restart this reader again until a person looks.\n\n${mark}`})});
+  const res = await api("/issues", {method: "POST", body: JSON.stringify({title: `${by} (${host}): ${title}`, labels: [LABEL.alert],
+    body: `${title}\n\n\`\`\`\n${String(detail).slice(-3000)}\n\`\`\`\n\nRaised by ${source} on ${host}.${note ? ` ${note}` : ""}\n\n${mark}`})});
   if ( !res.ok ) throw new Error(`GitHub ${res.status}`);
   return (await res.json()).number;
 }

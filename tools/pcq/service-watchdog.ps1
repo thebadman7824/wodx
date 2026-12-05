@@ -11,8 +11,10 @@
 #   2. GitHub runners: for every runner the Startup entry WoDX-gh-runner.cmd starts (a line
 #      start "<title>" /belownormal /min "<dir>\run.cmd"), when no Runner.Listener.exe runs from <dir>, it runs that
 #      same start line again through cmd.exe, started through WMI.
+#   3. Asks waiting on Ben: runs tools/pcq/asks.mjs check, which sends one alert (a pc-alert issue) for each ask open
+#      longer than an hour and, once a day from 08:00 America/New_York, a summary of every open ask.
 # Nothing else is started, stopped or changed. Off switches in the pcq folder: service-watchdog-off (whole script),
-# status-push-off, gh-runner-off. Every start, and every pass that finds something down, is logged to
+# status-push-off, gh-runner-off, asks-alert-off. Every start, and every pass that finds something down, is logged to
 # <pcq>\logs\service-watchdog.log.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\pcq\service-watchdog.ps1 [-DryRun]
@@ -100,6 +102,23 @@ else {
     Write-Log "GitHub runner in ${dirR}: no Runner.Listener.exe runs from it"
     if (-not (Test-Path $Matches.run)) { Write-Log "GitHub runner: $($Matches.run) is missing; not started"; $failed++; continue }
     if (-not (Start-Detached "cmd.exe /c $($line.Trim())" $dirR)) { $failed++ }
+  }
+}
+
+# 3. Asks waiting on Ben (tools/pcq/asks.mjs check, 5 Dec 2026): one alert for each ask open longer than an hour, and
+# the 08:00 America/New_York summary of every open ask. It sends; it starts and stops nothing.
+if (Test-Path (Join-Path $Base 'asks-alert-off')) { Write-Log 'asks-alert-off found; asks not checked' }
+elseif (-not $ProcessJson) {
+  $asks = Join-Path $PSScriptRoot 'asks.mjs'
+  $node = (Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+  if (-not (Test-Path $asks)) { Write-Log "asks: $asks is missing; not checked" }
+  elseif (-not $node) { Write-Log 'asks: node.exe not found; not checked'; $failed++ }
+  else {
+    $askArgs = @($asks, 'check'); if ($DryRun) { $askArgs += '--dry-run' }
+    $out = & $node @askArgs 2>&1
+    $rc = $LASTEXITCODE
+    foreach ($l in @($out)) { if ("$l".Trim()) { Write-Log "asks: $l" } }
+    if ($rc -ne 0) { Write-Log "asks: check exited $rc"; $failed++ }
   }
 }
 exit ([int]($failed -gt 0))
