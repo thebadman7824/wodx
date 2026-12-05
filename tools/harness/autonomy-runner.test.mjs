@@ -14,7 +14,8 @@ import {Store, cacheKey, saveVerdict, findVerdict, snapshot, changesSince, resto
 import {signBundle, signatureProblems, newKeyPair, verifyFields} from "../autonomy/runner/bundle.mjs";
 const K1 = newKeyPair(), K2 = newKeyPair();
 import {healthiestPc, otherWorkCanGoOn, everyLaneBlocked, limitProblems} from "../autonomy/runner/pcs.mjs";
-import {runJob, drain} from "../autonomy/runner/run.mjs";
+import {runJob, drain, intake, INBOX_MAX_BYTES} from "../autonomy/runner/run.mjs";
+import {spawnSync} from "node:child_process";
 import * as V from "../autonomy/proof.mjs";
 import * as A from "../autonomy/spot-audit.mjs";
 
@@ -268,7 +269,7 @@ fs.writeFileSync(s + "/a.txt", "changed"); fs.writeFileSync(s + "/new.txt", "N")
   W(p("plans", "p-none.json"), JSON.stringify({id: "p-none", approval: {by: "Ben"}}));
   const cfg = {rulesFile: p("rules.yaml"), planDirs: [p("plans")], stateFiles: [p("no-state.json")], keyFile: p("key"), publicKeyFile: p("key.pub"), ledger: p("status", "ledger.jsonl"),
     store: p("status", "store"), proofs: p("proofs"), outputs: p("status", "out"), maxSnapshotBytes: 10_000_000, defaultTimeoutSec: 60,
-    pc: "main", repoRoots: [p("repo")]};
+    pc: "main", repoRoots: [p("repo")], inbox: p("inbox"), queue: p("queue"), verifyBundles: false};
   const job = (id, cls, extra = {}) => ({schema: 1, id, class: cls, plan: PLAN, pc: "main", ...extra});
   const states = id => new Ledger(cfg.ledger, keys).entries().entries.filter(e => e.id === id).map(e => e.state);
   const verifyCtx = () => ({rules, plans: new Map([[PLAN, plan]]), manifestRows: [], root: d, rerun: () => 0, readLog: {ok: true, problems: [], entries: []},
@@ -339,8 +340,9 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   for ( const [j, why] of refusals ) {
     const r = runJob(j, w.cfg);
     assert.equal(r.state, "refused", j.id); assert.match(r.reason, why, j.id);
-    assert.deepEqual(w.states(j.id), ["queued", "refused"], j.id);
-    assert.match(new Ledger(w.cfg.ledger, w.keys).entries().entries.filter(e => e.id === j.id).at(-1).reason, why);
+    assert.deepEqual(w.states(j.id), ["refused"], `${j.id}: one refused line, nothing before it`);
+    const line = new Ledger(w.cfg.ledger, w.keys).entries().entries.filter(e => e.id === j.id).at(-1);
+    assert.match(line.reason, why); assert.match(line.jobSha256, /^[0-9a-f]{64}$/);
   }
   const plansCfg = {...w.cfg}; W(w.p("rules2.yaml"), JSON.stringify({...w.rules, classes: {...w.rules.classes, "t-copy": {...w.rules.classes["t-copy"], runner: {...w.rules.classes["t-copy"].runner, plans: ["p-none"]}}}}));
   plansCfg.rulesFile = w.p("rules2.yaml");
@@ -348,7 +350,9 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   const dup = runJob(ex1, w.cfg);
   assert.equal(dup.state, "refused"); assert.match(dup.reason, /already in the ledger/);
   assert.match(fs.readFileSync(path.join(w.cfg.proofs, "refused.jsonl"), "utf8"), /already in the ledger/);
-  assert.equal(runJob(ex1, {...w.cfg, keyFile: w.p("no-key")}).state, "refused");
+  // a fault of the runner, not of the job: the job is held (tried again on the next drain), never refused for good
+  assert.equal(runJob(ex1, {...w.cfg, keyFile: w.p("no-key")}).state, "held");
+  assert.equal(runJob(w.job("r-nopub2", "t-copy"), {...w.cfg, publicKeyFile: w.p("no-pub")}).state, "held");
   assert.match(runJob(w.job("r-nopub", "t-copy"), {...w.cfg, publicKeyFile: w.p("no-pub")}).reason, /no committed public key/);
   W(w.p("other.pub"), K2.pub);
   assert.match(runJob(w.job("r-otherpub", "t-copy"), {...w.cfg, publicKeyFile: w.p("other.pub")}).reason, /does not match the committed public key/);
@@ -387,19 +391,101 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   assert.deepEqual(overdueJobs(new Ledger(w.cfg.ledger, w.keys).entries().entries, new Date(Date.now() + 864e5).toISOString()), [], "nothing is left unfinished");
 });
 
-test("drain runs every queued job file once, in name order, and moves each to done", () => {
-  const w = world(), q = w.p("queue");
-  W(path.join(q, "002-b.json"), JSON.stringify(w.job("q-b", "t-copy", {inputs: [w.p("in", "extra.txt")]})));
-  W(path.join(q, "001-a.json"), JSON.stringify(w.job("q-a", "t-copy")));
-  W(path.join(q, "003-bad.json"), "{not json");
-  const res = drain(w.cfg, q);
+test("drain takes every inbox job file once, runs them in name order, and moves each to done or refused", () => {
+  const w = world(), inbox = w.p("inbox"), q = w.p("queue");
+  W(path.join(inbox, "002-b.json"), JSON.stringify(w.job("q-b", "t-copy", {inputs: [w.p("in", "extra.txt")]})));
+  W(path.join(inbox, "001-a.json"), JSON.stringify(w.job("q-a", "t-copy")));
+  W(path.join(inbox, "003-bad.json"), "{not json");
+  const res = drain(w.cfg);
   assert.deepEqual(res.map(r => [r.file, r.state]), [["001-a.json", "passed"], ["002-b.json", "passed"], ["003-bad.json", "refused"]]);
-  assert.deepEqual(fs.readdirSync(q).filter(f => f.endsWith(".json")), []);
-  assert.deepEqual(drain(w.cfg, q), [], "nothing runs twice");
-  W(path.join(q, "001-a.json"), JSON.stringify(w.job("q-a", "t-copy")));
-  const again = drain(w.cfg, q);
+  assert.deepEqual(fs.readdirSync(inbox), [], "the inbox copies are gone");
+  assert.deepEqual(fs.readdirSync(path.join(q, "taken")), []);
+  assert.deepEqual(fs.readdirSync(path.join(q, "done")).sort(), ["001-a.json", "002-b.json"]);
+  assert.deepEqual(fs.readdirSync(path.join(q, "refused")), ["003-bad.json"]);
+  assert.deepEqual(drain(w.cfg), [], "nothing runs twice");
+  W(path.join(inbox, "001-a.json"), JSON.stringify(w.job("q-a", "t-copy")));
+  const again = drain(w.cfg);
   assert.equal(again[0].state, "refused"); assert.match(again[0].reason, /already in the ledger/);
-  assert.equal(fs.readdirSync(path.join(q, "done")).length, 4);
+  assert.equal(fs.readdirSync(path.join(q, "refused")).length, 2, "both names kept");
+});
+
+test("lock-down intake: the taken copy is a new file with the taken folder's rights, and the inbox copy is gone", {skip: process.platform !== "win32" && "folder rights are Windows ACLs"}, () => {
+  const w = world(), inbox = w.p("inbox"), src = W(path.join(inbox, "j.json"), JSON.stringify(w.job("acl-1", "t-copy")));
+  // an explicit right on the inbox file that the taken folder does not give: Everyone may read it
+  const g = spawnSync("icacls", [src, "/grant", "*S-1-1-0:(R)"], {encoding: "utf8"});
+  assert.equal(g.status, 0, g.stdout + g.stderr);
+  assert.match(spawnSync("icacls", [src], {encoding: "utf8"}).stdout, /Everyone:\(R\)/);
+  const ino = fs.statSync(src).ino;
+  assert.deepEqual(intake(w.cfg).map(x => x.state), ["taken"]);
+  const taken = w.p("queue", "taken", "j.json");
+  assert.ok(!fs.existsSync(src), "the inbox copy is deleted");
+  assert.notEqual(fs.statSync(taken).ino, ino, "a new file, not the inbox file renamed");
+  assert.doesNotMatch(spawnSync("icacls", [taken], {encoding: "utf8"}).stdout, /Everyone/, "the inbox file's own rights did not come along");
+});
+
+test("lock-down intake: links, hard links and big files are left in the inbox, noted once, and nothing is written to the ledger", () => {
+  const w = world(), inbox = w.p("inbox");
+  W(w.p("elsewhere", "real.json"), JSON.stringify(w.job("ln-1", "t-copy")));
+  fs.mkdirSync(inbox, {recursive: true});
+  fs.linkSync(w.p("elsewhere", "real.json"), path.join(inbox, "hard.json"));
+  W(path.join(inbox, "big.json"), JSON.stringify({...w.job("big-1", "t-copy"), why: "x".repeat(INBOX_MAX_BYTES)}));
+  let sym = false; try { fs.symlinkSync(w.p("elsewhere"), path.join(inbox, "dir.json"), "junction"); sym = true; } catch {}
+  const r1 = intake(w.cfg);
+  assert.deepEqual(r1.filter(x => x.state === "left").map(x => x.file).sort(), ["big.json", ...(sym ? ["dir.json"] : []), "hard.json"].sort());
+  assert.match(r1.find(x => x.file === "hard.json").reason, /2 hard links/);
+  assert.match(r1.find(x => x.file === "big.json").reason, /over the 65536 byte limit/);
+  intake(w.cfg);
+  const notes = readLines(w.p("proofs", "refused.jsonl")).map(l => JSON.parse(l));
+  assert.equal(notes.length, sym ? 3 : 2, "each left file is noted once, not on every drain");
+  assert.ok(fs.existsSync(path.join(inbox, "hard.json")) && fs.existsSync(path.join(inbox, "big.json")), "left where they are");
+  assert.deepEqual(readLines(w.cfg.ledger), [], "no ledger line");
+});
+
+test("lock-down: a bad job writes nothing to the outbox and one refused line; a waiting job stays in taken; a job left unfinished by a crash is not run again", () => {
+  const w = world(), at = "2026-12-05T12:00:00.000Z", clock = {now: () => at};
+  // Main is unhealthy, so a good job would move to the outbox; the bad one must not
+  const cfg = {...w.cfg, healthDir: w.p("health"), outbox: w.p("outbox"), waitingFile: w.p("waiting.json")};
+  const reading = (pc, o = {}) => ({schema: 1, pc, at: new Date(Date.parse(at) - 30 * 60000).toISOString(), drives: [{drive: "D:", freeGb: 900}], ram: {usedPct: 40}, gpu: null, tasks: [], links: {}, offSwitches: [], queue: 0, ...o});
+  W(w.p("health", "main.json"), JSON.stringify(reading("main")));
+  W(w.p("inbox", "bad.json"), JSON.stringify(w.job("bad-1", "t-copy", {sudo: true})));
+  W(w.p("inbox", "wait.json"), JSON.stringify(w.job("wait-1", "t-copy")));
+  const d = drain(cfg, clock);
+  assert.deepEqual(d.map(x => [x.file, x.state]), [["bad.json", "refused"], ["wait.json", "waiting"]]);
+  assert.ok(!fs.existsSync(w.p("outbox")), "no outbox file");
+  assert.deepEqual(w.states("bad-1"), ["refused"]);
+  assert.deepEqual(w.states("wait-1"), [], "waiting writes no ledger line");
+  assert.deepEqual(fs.readdirSync(w.p("queue", "taken")), ["wait.json"], "the waiting job stays in taken, never back in the inbox");
+  assert.ok(!fs.existsSync(w.p("inbox", "wait.json")));
+  // a crash: a queued line and no end line, and the file still in taken
+  new Ledger(cfg.ledger, w.keys).append("crash-1", "queued", {jobSha256: "0".repeat(64), class: "t-copy"}, at);
+  W(w.p("queue", "taken", "crash.json"), JSON.stringify(w.job("crash-1", "t-copy")));
+  const d2 = drain({...cfg, healthDir: undefined}, clock);
+  const c = d2.find(x => x.file === "crash.json");
+  assert.equal(c.state, "unfinished"); assert.match(c.reason, /drain closes it once its time limit passes/);
+  assert.deepEqual(w.states("crash-1"), ["queued"], "no refused line for it while it is inside its limit");
+  assert.ok(fs.existsSync(w.p("queue", "done", "crash.json")));
+  // two hours on, past its limit: the next drain closes it with one terminal line carrying a failed verdict
+  drain({...cfg, healthDir: undefined}, {now: () => "2026-12-05T14:00:00.000Z"});
+  assert.deepEqual(w.states("crash-1"), ["queued", "refused"]);
+  const closed = new Ledger(cfg.ledger, w.keys).entries().entries.at(-1);
+  assert.equal(closed.verdict.pass, false); assert.match(closed.reason, /closed by the runner: unfinished \(queued\)/);
+  assert.equal(overdueJobs(new Ledger(cfg.ledger, w.keys).entries().entries, "2026-12-05T15:00:00.000Z", {defaultSec: 3600}).length, 0, "nothing stays open");
+  assert.deepEqual(A.ledgerUnverified(cfg.ledger), [], "the spot audit sees no unverified job");
+  // a runner fault holds a job in taken; it runs once the fault is gone
+  W(w.p("inbox", "hold.json"), JSON.stringify(w.job("hold-1", "t-copy")));
+  assert.deepEqual(drain({...cfg, healthDir: undefined, keyFile: w.p("no-key")}, clock).map(x => [x.file, x.state]), [["hold.json", "held"]]);
+  assert.ok(fs.existsSync(w.p("queue", "taken", "hold.json")));
+  assert.equal(drain({...cfg, healthDir: undefined}, clock).find(x => x.file === "hold.json").state, "passed");
+});
+
+test("every bundle the runner writes gets a verdict file from proof.mjs verify", () => {
+  const w = world();
+  const r = runJob(w.job("vf-1", "t-copy"), {...w.cfg, verifyBundles: true});
+  assert.equal(r.state, "passed");
+  const vf = r.bundleFile.replace(/\.json$/, ".verdict.json");
+  assert.equal(r.verifier.verdictFile, vf);
+  const v = JSON.parse(fs.readFileSync(vf, "utf8"));
+  assert.equal(v.bundleSha256, crypto.createHash("sha256").update(fs.readFileSync(r.bundleFile)).digest("hex"), "the verdict is for this very bundle");
 });
 
 test("review fixes: duplicate plan ids, the wrong PC, a repo path's tier, an error mid-job and a forged cache bundle", () => {
@@ -470,7 +556,7 @@ test("the health gate: no job starts on an unhealthy PC; it moves to the healthi
   assert.deepEqual(classProblems("t-move", rules.classes["t-move"], {jobSchema: loadJobSchema()}), []);
   const bad = structuredClone(rules.classes["t-book"]); bad.runner.pcs = ["new"];
   assert.match(classProblems("t-book", bad, {jobSchema: loadJobSchema()}).join(), /book-text class runs on Main only/);
-  const cfg = {...w.cfg, healthDir: w.p("health"), outbox: w.p("outbox"), queue: w.p("queue"), waitingFile: w.p("status", "waiting.json")};
+  const cfg = {...w.cfg, healthDir: w.p("health"), outbox: w.p("outbox"), waitingFile: w.p("status", "waiting.json")};
 
   // Main's reading is stale: the movable job goes to the healthiest allowed PC, with a "moved" ledger line
   put("main", reading("main", {at: ago(30)})); put("new", reading("new", {queue: 3})); put("secondary", reading("secondary", {queue: 1}));
@@ -486,12 +572,12 @@ test("the health gate: no job starts on an unhealthy PC; it moves to the healthi
   assert.deepEqual(A.ledgerUnverified(cfg.ledger), [], "a moved job is finished here, not an unverified one");
 
   // the book-text job may not leave Main: it waits in the queue with no ledger line
-  W(w.p("queue", "bk-1.json"), JSON.stringify(w.job("bk-1", "t-book")));
-  W(w.p("queue", "mv-2.json"), JSON.stringify(w.job("mv-2", "t-move")));
-  const d1 = drain(cfg, cfg.queue, clock);
+  W(w.p("inbox", "bk-1.json"), JSON.stringify(w.job("bk-1", "t-book")));
+  W(w.p("inbox", "mv-2.json"), JSON.stringify(w.job("mv-2", "t-move")));
+  const d1 = drain(cfg, clock);
   assert.deepEqual(d1.map(x => [x.file, x.state]), [["bk-1.json", "waiting"], ["mv-2.json", "moved"]]);
   assert.match(d1[0].reason, /^main fails its health gate \(the reading is 30 min old, over 10\); its class may run only on main$/);
-  assert.ok(fs.existsSync(w.p("queue", "bk-1.json")), "the waiting job is back in the queue");
+  assert.ok(fs.existsSync(w.p("queue", "taken", "bk-1.json")), "the waiting job stays in taken");
   assert.deepEqual(w.states("bk-1"), [], "waiting writes no ledger line, so the id is still free");
   assert.deepEqual(JSON.parse(fs.readFileSync(cfg.waitingFile, "utf8")).waiting.map(x => x.id), ["bk-1"]);
 
@@ -501,7 +587,7 @@ test("the health gate: no job starts on an unhealthy PC; it moves to the healthi
 
   // Main comes back healthy: it rejoins on its own, and the waiting job runs on the next drain
   put("main", reading("main"));
-  const d2 = drain(cfg, cfg.queue, clock);
+  const d2 = drain(cfg, clock);
   assert.deepEqual(d2.map(x => [x.file, x.state]), [["bk-1.json", "passed"]], "it ran on Main once Main was healthy");
   assert.equal(w.states("bk-1")[0], "queued");
   assert.deepEqual(JSON.parse(fs.readFileSync(cfg.waitingFile, "utf8")).waiting, []);

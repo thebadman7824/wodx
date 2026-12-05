@@ -14,11 +14,11 @@
  *   jobs          gh: open pc-job issues
  *   alerts        gh: open pc-alert issues
  *   nightly       gh: the newest nightly-gates issue
- *   proofs        D:\WoDX\proofs and <repo>/proofs: proof bundles and verifier verdicts (once they exist)
+ *   proofs        D:\WoDX\proofs, <repo>/proofs, runner proofs: proof bundles and verifier verdicts (once they exist)
  *   readLog       D:\WoDX\status\read-log.jsonl             read receipts (tools/autonomy/read.mjs): count, chain head,
  *                 and whether the chain is intact (4 Dec plan, step 2)
  *   spotAudit     D:\WoDX\status\spot-audit-*.json          the newest weekly spot audit: picks, failures, canaries (step 4)
- *   runner        D:\WoDX\status\job-ledger.jsonl and runner-queue   the job runner: when a job last finished, how many
+ *   runner        ledger, inbox and queue\taken from runner/config.json   the job runner: when a job last finished, how many
  *                 are runnable (unfinished in the ledger, or waiting in the queue), and whether the ledger's signatures,
  *                 chain and anchor verify with the committed public key. The freshness alarm (tools/autonomy/
  *                 freshness.mjs) reads the "- Job runner:" line, so its form is fixed (step 7). A second line counts
@@ -50,13 +50,20 @@ import {buildDone} from "./done-list.mjs";
 import {evaluate, loadHealthLimits, readReadings} from "./health.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../..");
+/** The job runner's own paths, from runner/config.json (or WODX_RUNNER_CONFIG): since the 5 Dec lock-down they live
+ * under D:/WoDX/runner, and this file is where every reader takes them from (no reader hard-codes them). */
+export function runnerConfig(file = process.env.WODX_RUNNER_CONFIG ?? path.join(HERE, "runner", "config.json")) {
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; }
+}
+const RUNNER = runnerConfig();
 export const DEFAULTS = {
   manifest: "D:/WoDX/book-text/MANIFEST.tsv", intake: "D:/WoDX/book-text/INTAKE-LOG.tsv",
-  overlap: "D:/WoDX/reports/overlap/SUMMARY.tsv", proofDirs: ["D:/WoDX/proofs", path.join(ROOT, "proofs")],
+  overlap: "D:/WoDX/reports/overlap/SUMMARY.tsv", proofDirs: ["D:/WoDX/proofs", path.join(ROOT, "proofs"), ...(RUNNER.proofs ? [RUNNER.proofs] : [])],
   out: "D:/WoDX/status", repo: "thebadman7824/wodx",
   readLog: "D:/WoDX/status/read-log.jsonl", readKey: "D:/WoDX/status/keys/read-log.key", spotDir: "D:/WoDX/status",
-  ledger: "D:/WoDX/status/job-ledger.jsonl", runnerQueue: "D:/WoDX/status/runner-queue",
-  runnerPub: path.join(ROOT, "registry", "keys", "runner-ed25519.pub"), runnerWaiting: "D:/WoDX/status/runner-waiting.json",
+  // the jobs not yet finished wait in the inbox (not taken yet) and in queue/taken
+  ledger: RUNNER.ledger ?? null, runnerQueue: [RUNNER.inbox, RUNNER.queue ? path.join(RUNNER.queue, "taken") : null].filter(Boolean),
+  runnerPub: path.join(ROOT, "registry", "keys", "runner-ed25519.pub"), runnerWaiting: RUNNER.waitingFile ?? null,
   healthDir: "D:/WoDX/status/health", rulesFile: path.join(ROOT, "registry", "autonomy.yaml"),
 };
 
@@ -316,7 +323,7 @@ export function collect({paths = DEFAULTS, offline = false, now = new Date().toI
     return {raw: JSON.stringify(readings), value: summariseHealth(readings, limits, now)}; });
   if ( paths.ledger ) src.runner = readSource(() => {
     const lines = readLines(paths.ledger);
-    const queue = fs.existsSync(paths.runnerQueue ?? "") ? fs.readdirSync(paths.runnerQueue).filter(f => f.endsWith(".json")).sort() : [];
+    const queue = [paths.runnerQueue ?? []].flat().filter(d => fs.existsSync(d)).flatMap(d => fs.readdirSync(d).filter(f => f.endsWith(".json"))).sort();
     const r = summariseRunner(lines, queue, readKey(paths.runnerPub), readAnchor(paths.ledger));
     let waiting = null; try { waiting = JSON.parse(fs.readFileSync(paths.runnerWaiting, "utf8")); } catch {}
     r.moves = summariseMoves(lines, waiting);

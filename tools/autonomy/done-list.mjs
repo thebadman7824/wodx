@@ -16,7 +16,9 @@ import {fileURLToPath} from "node:url";
 import {signatureProblems, readKey} from "./runner/bundle.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../..");
-export const PROOF_DIRS = ["D:/WoDX/proofs", path.join(ROOT, "proofs")];
+// the runner's proof folder comes from runner/config.json (since the 5 Dec lock-down it is outside D:/WoDX/proofs)
+const runnerProofs = (() => { try { return JSON.parse(fs.readFileSync(process.env.WODX_RUNNER_CONFIG ?? path.join(HERE, "runner", "config.json"), "utf8")).proofs ?? null; } catch { return null; } })();
+export const PROOF_DIRS = ["D:/WoDX/proofs", path.join(ROOT, "proofs"), ...(runnerProofs ? [runnerProofs] : [])];
 export const RUNNER_PUB = path.join(ROOT, "registry", "keys", "runner-ed25519.pub");
 const sha256 = buf => crypto.createHash("sha256").update(buf).digest("hex");
 const walk = d => fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]) : [];

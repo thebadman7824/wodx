@@ -149,8 +149,8 @@ function newestAgeMin(dir, now, depth = 2) {
 /** %VAR% in a path, from this process's environment; an unknown variable is left as it is. */
 export const expandVars = (p, env = process.env) => String(p).replace(/%([A-Za-z_][A-Za-z0-9_]*)%/g, (m, k) => env[k] ?? m);
 
-/** Collects this PC's reading. `local`: {ocrOutput, offSwitches: [paths], heartbeatPs1, queueDir, pcNames} from the
- * runner config. */
+/** Collects this PC's reading. `local`: {ocrOutput, offSwitches: [paths], heartbeatPs1, queueDirs, pcNames} from the
+ * runner config; queueDirs are the runner's inbox and queue/taken, where its unfinished jobs wait. */
 export function collect(pc, local, now = new Date().toISOString()) {
   const ps = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS], {encoding: "utf8", timeout: 120000, windowsHide: true});
   let s = {}; try { s = JSON.parse(ps.stdout.trim()); } catch {}
@@ -163,7 +163,7 @@ export function collect(pc, local, now = new Date().toISOString()) {
   const short = n => local.pcNames?.[n.toUpperCase()] ?? "unnamed peer";
   const links = Object.fromEntries(peers.filter(p => p.name.toUpperCase() !== me).map(p => [short(p.name), {wire: tcp(p.wire, 22), tailscale: tcp(p.ts, 22)}]));
   const offSwitches = (local.offSwitches ?? []).map(expandVars).filter(f => fs.existsSync(f)).map(f => ({name: path.basename(f), ageHours: Math.round((Date.parse(now) - fs.statSync(f).mtimeMs) / 360000) / 10}));
-  const queue = local.queueDir && fs.existsSync(local.queueDir) ? fs.readdirSync(local.queueDir).filter(f => f.endsWith(".json")).length : 0;
+  const queue = (local.queueDirs ?? []).filter(d => d && fs.existsSync(d)).reduce((n, d) => n + fs.readdirSync(d).filter(f => f.endsWith(".json")).length, 0);
   return {schema: 1, pc, at: now, drives: s.drives ?? [], ram: {usedPct: s.ramUsedPct ?? null, freeGb: s.ramFreeGb ?? null}, cpuPct: s.cpuPct ?? null,
     gpu, tasks: Array.isArray(s.tasks) ? s.tasks : null, ocr: local.ocrOutput ? {newestAgeMin: newestAgeMin(local.ocrOutput, now)} : null, links, offSwitches, queue};
 }
@@ -198,7 +198,7 @@ function main() {
   const dir = opt("dir") ?? cfg.healthDir ?? HEALTH_DIR, pc = opt("pc") ?? cfg.pc ?? "main", now = new Date().toISOString();
   const limits = loadHealthLimits(JSON.parse(fs.readFileSync(path.join(ROOT, "registry", "autonomy.yaml"), "utf8")));
   if ( args[0] === "reading" ) {
-    const r = collect(pc, {ocrOutput: cfg.ocrOutput ?? null, offSwitches: limits.offSwitchFiles ?? [], heartbeatPs1: cfg.heartbeatPs1, queueDir: cfg.queue, pcNames: cfg.pcNames}, now);
+    const r = collect(pc, {ocrOutput: cfg.ocrOutput ?? null, offSwitches: limits.offSwitchFiles ?? [], heartbeatPs1: cfg.heartbeatPs1, queueDirs: [cfg.inbox, cfg.queue ? path.join(cfg.queue, "taken") : null], pcNames: cfg.pcNames}, now);
     fs.mkdirSync(dir, {recursive: true});
     fs.writeFileSync(path.join(dir, `${pc}.json.tmp`), JSON.stringify(r, null, 1) + "\n"); fs.renameSync(path.join(dir, `${pc}.json.tmp`), path.join(dir, `${pc}.json`));
     const e = evaluate(r, limits, now);

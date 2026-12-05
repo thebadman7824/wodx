@@ -2,6 +2,8 @@
  * The job ledger (4 Dec 2026 autonomy plan, step 1): one append-only JSONL file, one line per state a job enters.
  *
  *   queued > validated > running > checked > passed | failed        and refused from queued or validated
+ *   a job file that fails its checks gets one refused line and nothing else (lock-down plan v3.1: the checks run
+ *   before any other line is written)
  *   validated > checked is allowed only for a cache hit (the line names the cache key)
  *
  * A line is {v, id, state, at, ...details, prev, sig}: prev is the sha256 of the line before (64 zeros for the first),
@@ -18,7 +20,7 @@ import {ZERO} from "../read.mjs";
 import {signFields, verifyFields} from "./bundle.mjs";
 
 // moved (step 6): the job left this PC for a healthier one before it was validated; it is finished here
-export const NEXT = {"": ["queued"], queued: ["validated", "refused", "moved"], validated: ["running", "checked", "refused"], running: ["checked", "failed"], checked: ["passed", "failed"]};
+export const NEXT = {"": ["queued", "refused"], queued: ["validated", "refused", "moved"], validated: ["running", "checked", "refused"], running: ["checked", "failed"], checked: ["passed", "failed"]};
 export const TERMINAL = new Set(["passed", "failed", "refused", "moved"]);
 const sha = t => crypto.createHash("sha256").update(t).digest("hex");
 
