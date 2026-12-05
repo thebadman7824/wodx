@@ -47,6 +47,7 @@
    "creds": {"words": "Restrict them", "at": "2026-12-04T16:41:23Z"},
    "allow": {"words": "Draft and test on Main", "at": "2026-12-04T16:41:36Z"},
    "runner": {"words": "Investigate, then use wodxrun", "at": "2026-12-04T16:41:40Z"},
+    "runner-account": {"words": "New account, wodx-runner", "at": "2026-12-05T13:01:16Z", "by": "Ben", "via": "decision card", "confirmed": {"messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLPBrtrFPjn4t2pTesmx73NN", "at": "2026-12-05T13:02:15Z", "words": "A, new account wodx-runner"}, "replaces": "runner", "why": "the 4 Dec 07:50 wodxrun logon was not explained by the Security log; a separate account keeps the runner signing key from the phone watcher, which runs as wodxrun"},
    "green": {"words": "Keep suspended", "at": "2026-12-04T16:42:00Z"},
    "scope": {"words": "Confirm 4 Dec onward", "at": "2026-12-04T16:42:12Z"}
   }
