@@ -1,0 +1,134 @@
+{
+ "schema": 1,
+ "id": "autonomy-step1",
+ "class": "repo-change",
+ "tier": "RED",
+ "plan": "autonomy-plan-2026-12-04",
+ "pc": "Main PC (DESKTOP-MRKCMRG)",
+ "started": "2026-12-04T18:45:21Z",
+ "ended": "2026-12-05T03:06:42Z",
+ "result": "pass",
+ "commit": "b536173f",
+ "base": "34272b27",
+ "inputs": [],
+ "outputs": [
+  {
+   "path": "changes/pending-review/autonomy-step1.md",
+   "sha256": "cfff96d818af3ae111f1f635eafaf9ad7cb0ab05e2582af6fd9904d0fa7ee0f4"
+  },
+  {
+   "path": "registry/autonomy.yaml",
+   "sha256": "157a03705f79616772279b03c044526b3550ac3d81b5abb193dbe3b01d2d94c1"
+  },
+  {
+   "path": "tools/autonomy/proof.mjs",
+   "sha256": "e49037955b1b8ff0b92cfefb7f790fc44a05589c35fe813beabb4c6d89e35b6a"
+  },
+  {
+   "path": "tools/autonomy/runner/bundle.mjs",
+   "sha256": "1718b79ed14d2dd4688451f83b24f057ca577ffe75bfa788ea9ff9e3dc4c1aa1"
+  },
+  {
+   "path": "tools/autonomy/runner/classes.mjs",
+   "sha256": "fd46d9e37b0ffbedfb0722495aeeb89749fbbc1147856aab24f6e08f2bbe10d6"
+  },
+  {
+   "path": "tools/autonomy/runner/config.json",
+   "sha256": "0ae05acf900b4e87ec9896cb3b471f71a704dd567d22ff6427f005809da22699"
+  },
+  {
+   "path": "tools/autonomy/runner/job.schema.json",
+   "sha256": "12c0ff43e4751fcaec2e8817ce5c8215a0b2a1bc8b056cbcfcb80dc091cbb186"
+  },
+  {
+   "path": "tools/autonomy/runner/ledger.mjs",
+   "sha256": "9b96bbbd4423ec90b9f33789d968a03fd1783b9ad2528d694b7d99fc94d317c1"
+  },
+  {
+   "path": "tools/autonomy/runner/ops/make-key.mjs",
+   "sha256": "374c8f7c247dc3d1e543f77350f0f70d30aabf241256cacfb9be5c2f307f01d5"
+  },
+  {
+   "path": "tools/autonomy/runner/ops/remove-marker.mjs",
+   "sha256": "5ff847189d0615c6a930d0322a321ab9a716e42bc4f0714e445197d51e01b7be"
+  },
+  {
+   "path": "tools/autonomy/runner/ops/restart.mjs",
+   "sha256": "4192303f7718ac68b34eb78aa571e0ccea6dbd3142244443ac005f601bc2d69f"
+  },
+  {
+   "path": "tools/autonomy/runner/pcs.mjs",
+   "sha256": "5b2017b70e8143bdbf0ed843ba360a6da4c88e097c24baed690f6d5e64cf674c"
+  },
+  {
+   "path": "tools/autonomy/runner/run.mjs",
+   "sha256": "904ccd62ab22f0f1fccc0bf44d493f839df7a0b8f4118ebba64f587b1fcc9a9d"
+  },
+  {
+   "path": "tools/autonomy/runner/schema.mjs",
+   "sha256": "f32dd3197898f7077a66d4c30da77092791aa7f8202126cb722ddf5c02282a13"
+  },
+  {
+   "path": "tools/autonomy/runner/store.mjs",
+   "sha256": "975f86f531278d9c107105c6cda2c3a8573b6349d6c225a8c120b4ef643dd44f"
+  },
+  {
+   "path": "tools/autonomy/spot-audit.mjs",
+   "sha256": "df52845fc1913b3754c08240a3f7857b1e982dafb0356a95abe47e1584615463"
+  },
+  {
+   "path": "tools/harness/autonomy-runner.test.mjs",
+   "sha256": "b72b674d5cc475de3c668f097df54a47fc3afd53e1710b56ffea5f4100acbccb"
+  }
+ ],
+ "checks": [
+  {
+   "name": "tests",
+   "command": "node --test autonomy-runner.test.mjs autonomy-proof.test.mjs (in tools/harness)",
+   "exit": 0,
+   "log": "proofs/2026-12/logs/autonomy-step1/tests.log",
+   "logSha256": "21c5f91c24188ec36759885b623d910289e0fec4c7e68c4ccdf8a33fdf5261fc"
+  },
+  {
+   "name": "merge-rules",
+   "command": "node tools/release/merge-rules.mjs --base origin/main",
+   "exit": 0,
+   "log": "proofs/2026-12/logs/autonomy-step1/merge-rules.log",
+   "logSha256": "1f22602f7df11566d5826b0c957488345c3054f88eb3a6c2533b77cb9d05071a"
+  }
+ ],
+ "pagesOpened": [],
+ "claims": [
+  {
+   "text": "36 of 36 runner and proof tests pass on b536173f",
+   "label": "verified",
+   "source": "proofs/2026-12/logs/autonomy-step1/tests.log"
+  },
+  {
+   "text": "merge rules exit 0 on b536173f, book gates ok",
+   "label": "verified",
+   "source": "proofs/2026-12/logs/autonomy-step1/merge-rules.log"
+  },
+  {
+   "text": "wodx/books is success on PR 2789 head b536173f, posted 2026-12-04T20:17:05Z: No new book overlap. no page refs added",
+   "label": "verified",
+   "source": "GitHub API repos/thebadman7824/wodx/commits/b536173f/statuses, read 2026-12-05T03:00Z"
+  },
+  {
+   "text": "CI on b536173f: Checks runs 47414374164, 47414663080 and 47417012474 and PC gates run 47414374019 all completed with success",
+   "label": "verified",
+   "source": "gh run list --commit b536173f1c92e4d00f4674528ac50c750ea8082e, read 2026-12-05T03:03Z"
+  },
+  {
+   "text": "CI on the step 1 head b13c8eaa: Checks run 47404887394 and PC gates run 47404887427 success",
+   "label": "verified",
+   "source": "gh run list --commit b13c8eaa, read 2026-12-05T03:03Z"
+  },
+  {
+   "text": "the runner refuses every job on the PCs until the wodxrun key steps (BEN-RUN-THESE items 9 to 12) are done",
+   "label": "inferred",
+   "source": "changes/pending-review/autonomy-step1.md"
+  }
+ ],
+ "report": "Tests: 36 of 36 pass [V] tests.log\nMerge rules exit 0, book gates ok [V] merge-rules.log\nwodx/books success on b536173f at 20:17:05Z [V] GitHub statuses\nCI: Checks 47414374164, 47414663080, 47417012474 and PC gates 47414374019 success on b536173f [V] gh run list\nCI: Checks 47404887394 and PC gates 47404887427 success on b13c8eaa [V] gh run list"
+}
