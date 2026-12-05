@@ -12,7 +12,8 @@
  * Down for missPasses passes in a row (process gone, or endpoint not answering) -> restarted with its exact command
  * through Win32_Process Create (WMI), so it does not belong to this script or to an SSH session. A worker whose log
  * ends in its doneMarker ("ALL DONE") finished and is never restarted. A process that runs but whose log stopped moving
- * only raises an alert: the watchdog never stops or kills anything.
+ * only raises an alert: the watchdog never stops or kills anything. A reader with an idleFlag file that exists is idle
+ * by design (it finished a batch and waits for the next), so a still log is not called stale; a dead process is still restarted.
  * After an endpoint reader is restarted, the files its sideMove globs name that were written since it was last seen
  * alive go to a side folder (so the pages they hold are read again).
  * More than maxRestartsPerHour restarts of one reader in an hour -> no more restarts; it raises a pc-alert issue and
@@ -86,6 +87,7 @@ export function decide(r, obs, st0 = {}, now = Date.now()) {
       const grew = obs.log && st.lastSize !== undefined && obs.log.size > st.lastSize;
       const recent = obs.log?.time !== null && obs.log?.time !== undefined && now - obs.log.time < r.staleMinutes * 60000;
       st.lastSize = obs.log?.size;
+      if ( obs.idle ) { st.lastAlive = now; return {action: "ok", reason: `idle: ${r.idleFlag} exists`, st}; }
       if ( !grew && !recent ) return {action: "stale", reason: `running but ${r.log} has not moved for ${r.staleMinutes} minutes`, st};
     }
     st.lastAlive = now;
@@ -194,7 +196,7 @@ export async function pass({host, cfg, base, dry = false, now = Date.now(), io =
   state.readers ??= {}; state.pending ??= [];
   const list = procs();
   for ( const r of readersFor(cfg, host) ) {
-    const obs = {procs: list, log: r.log ? readLog(r.log, r.pattern ?? null) : null};
+    const obs = {procs: list, log: r.log ? readLog(r.log, r.pattern ?? null) : null, idle: r.idleFlag ? fs.existsSync(r.idleFlag) : false};
     if ( r.alive === "endpoint" ) obs.endpoint = await endpoint(r.url, r.model ?? null);
     const d = decide(r, obs, state.readers[r.id], now);
     state.readers[r.id] = d.st;

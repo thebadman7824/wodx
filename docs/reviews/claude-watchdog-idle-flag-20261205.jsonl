@@ -1,0 +1,4 @@
+{"file":"tools/pcq/reader-watchdog.mjs","verdict":"working","how":"node --test tools/harness/reader-watchdog.test.mjs: 13/13 pass incl. idle flag decide + pass cases; diff read line by line","hash":"e484b622d86f","at":"2026-12-05T20:51Z"}
+{"file":"tools/pcq/readers.json","verdict":"working","how":"node --test tools/harness/reader-watchdog.test.mjs: 13/13 pass incl. idle flag decide + pass cases; diff read line by line","hash":"35a0e74b7e2f","at":"2026-12-05T20:51Z"}
+{"file":"tools/harness/reader-watchdog.test.mjs","verdict":"working","how":"node --test tools/harness/reader-watchdog.test.mjs: 13/13 pass incl. idle flag decide + pass cases; diff read line by line","hash":"fd63353e86a3","at":"2026-12-05T20:51Z"}
+{"file":"changes/pending-review/watchdog-idle-flag.md","verdict":"working","how":"node --test tools/harness/reader-watchdog.test.mjs: 13/13 pass incl. idle flag decide + pass cases; diff read line by line","hash":"e31dba303d25","at":"2026-12-05T20:51Z"}
