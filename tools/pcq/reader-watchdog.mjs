@@ -19,6 +19,10 @@
  * waits for a person. Alerts that cannot reach GitHub (no internet) wait in the state file and are sent next pass.
  *
  *   node tools/pcq/reader-watchdog.mjs [--host <name>] [--config <readers.json>] [--base <pcq folder>] [--dry-run]
+ * Re-OCR pipeline events (--events <file>, default D:\WoDX\net\pipeline-events.tsv when it exists): one alert per
+ * READY-TO-SEND / prep failed / vote failed / chain finished line and per stall (tools/pcq/pipeline-events.mjs), each
+ * also recorded as an ask in asks.jsonl (already alerted, so asks.mjs never alerts it twice). On that PC the pass then
+ * runs asks.mjs check, because it has no service watchdog to send the asks' morning summary.
  * Off switch: <base>/reader-watchdog-off. State: <base>/logs/reader-watchdog-state.json. Log: <base>/logs/reader-watchdog.log.
  */
 import fs from "node:fs";
@@ -27,6 +31,8 @@ import path from "node:path";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {OWNER, REPO_NAME, LABEL, alertMark} from "./jobs.mjs";
+import * as pipe from "./pipeline-events.mjs";
+import * as asks from "./asks.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const HOUR = 3600000;
@@ -177,7 +183,7 @@ export async function raiseAlert(host, key, title, detail, {by = "Reader watchdo
   return (await res.json()).number;
 }
 
-export async function pass({host, cfg, base, dry = false, now = Date.now(), io = {}}) {
+export async function pass({host, cfg, base, dry = false, now = Date.now(), io = {}, events = null, asksFile = asks.ASKS_FILE}) {
   const {procs = processes, endpoint = endpointUp, start = startDetached, alert = raiseAlert, move = sideMove} = io;
   const logs = path.join(base, "logs"), stateFile = path.join(logs, "reader-watchdog-state.json"), logFile = path.join(logs, "reader-watchdog.log");
   const lines = [];
@@ -207,13 +213,31 @@ export async function pass({host, cfg, base, dry = false, now = Date.now(), io =
     if ( !st.alerted ) { state.pending.push({key: r.id, title: d.action === "giveup" ? `${r.id} keeps dying; restarts stopped` : `${r.id}: ${d.reason}`, detail: lines.join("\n")}); st.alerted = true; }
   }
   for ( const r of readersFor(cfg, host) ) { const st = state.readers[r.id]; if ( st?.alerted && st.misses === 0 && st.lastAlive === now ) st.alerted = false; }
+  const piped = events && fs.existsSync(events);
+  if ( piped ) {
+    state.pipeline ??= {seen: []};
+    const seen = new Set(state.pipeline.seen);
+    for ( const a of pipe.due(pipe.readEvents(events), seen, now) ) {
+      log(`pipeline: ${a.title}`);
+      if ( dry ) { log(`would raise alert and record ask ${a.ask}`); continue; }
+      try { if ( !asks.fold(asks.readEvents(asksFile)).open.has(a.ask) ) { asks.add(asksFile, a.ask, "re-OCR pipeline (" + host + ")", a.title, new Date(now).toISOString()); asks.markAlerted(asksFile, a.ask, "reader watchdog pending queue", new Date(now).toISOString()); } }
+      catch (e) { log(`pipeline: ask ${a.ask} not recorded: ${e.message}`); }
+      state.pending.push({key: `pipe/${a.key}`, title: a.title, detail: a.detail, by: "Re-OCR pipeline"});
+      seen.add(a.key);
+    }
+    state.pipeline.seen = [...seen].slice(-1000);
+  }
   const left = [];
   for ( const a of state.pending ) {
     if ( dry ) { log(`would raise alert: ${a.title}`); continue; }
-    try { const n = await alert(host, a.key, a.title, a.detail); log(`alert #${n}: ${a.title}`); }
+    try { const n = a.by ? await alert(host, a.key, a.title, a.detail, {by: a.by, source: "tools/pcq/pipeline-events.mjs", note: "Recorded as an ask too: clear it with asks.mjs clear once handled."}) : await alert(host, a.key, a.title, a.detail); log(`alert #${n}: ${a.title}`); }
     catch (e) { log(`alert waits (GitHub not reached: ${e.message}): ${a.title}`); left.push(a); }
   }
   state.pending = left;
+  if ( piped ) {
+    const send = (key, title, detail) => alert(host, key, title, detail, {by: "Waiting on Ben", source: "tools/pcq/asks.mjs", note: "Close this issue once it is answered; clear the ask with asks.mjs clear."});
+    try { for ( const l of await asks.check(asksFile, {now, send, dry}) ) log(`asks: ${l}`); } catch (e) { log(`asks: check failed: ${e.message}`); }
+  }
   if ( !dry ) { fs.mkdirSync(logs, {recursive: true}); fs.writeFileSync(stateFile, JSON.stringify(state, null, 1)); if ( lines.length ) fs.appendFileSync(logFile, lines.join("\n") + "\n"); }
   return {lines, state};
 }
@@ -223,5 +247,6 @@ if ( process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.m
   const host = (opt("host") ?? os.hostname()).toLowerCase();
   const cfg = JSON.parse(fs.readFileSync(opt("config") ?? path.join(HERE, "readers.json"), "utf8"));
   const base = opt("base") ?? (fs.existsSync("D:/WoDX/pcq") ? "D:/WoDX/pcq" : process.env.WODX_PCQ_HOME ?? "C:/WoDX/pcq");
-  pass({host, cfg, base, dry: a.includes("--dry-run")}).then(() => process.exit(0), e => { console.error(e.message); process.exit(1); });
+  const events = opt("events") ?? pipe.EVENTS_FILE, asksFile = opt("asks") ?? process.env.WODX_ASKS_FILE ?? asks.ASKS_FILE;
+  pass({host, cfg, base, dry: a.includes("--dry-run"), events, asksFile}).then(() => process.exit(0), e => { console.error(e.message); process.exit(1); });
 }

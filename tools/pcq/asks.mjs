@@ -51,6 +51,12 @@ export function add(file, id, thread, text, at = new Date().toISOString()) {
   return append(file, {at, op: "add", id, thread: String(thread), text: String(text).slice(0, 1000)});
 }
 
+/** Marks an open ask as alerted, for a tool that raises (and retries) its own alert, so check() never sends a second. */
+export function markAlerted(file, id, where, at = new Date().toISOString()) {
+  if ( !fold(readEvents(file)).open.has(id) ) throw new Error(`no open ask ${id}`);
+  return append(file, {at, op: "alerted", id, where: String(where)});
+}
+
 export function clear(file, id, at = new Date().toISOString()) {
   if ( !fold(readEvents(file)).open.has(id) ) throw new Error(`no open ask ${id}`);
   return append(file, {at, op: "clear", id});
