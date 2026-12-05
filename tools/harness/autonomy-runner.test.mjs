@@ -350,7 +350,9 @@ test("end to end: two example jobs pass, a refused job, a cache hit, a spot audi
   const dup = runJob(ex1, w.cfg);
   assert.equal(dup.state, "refused"); assert.match(dup.reason, /already in the ledger/);
   assert.match(fs.readFileSync(path.join(w.cfg.proofs, "refused.jsonl"), "utf8"), /already in the ledger/);
-  assert.equal(runJob(ex1, {...w.cfg, keyFile: w.p("no-key")}).state, "refused");
+  // a fault of the runner, not of the job: the job is held (tried again on the next drain), never refused for good
+  assert.equal(runJob(ex1, {...w.cfg, keyFile: w.p("no-key")}).state, "held");
+  assert.equal(runJob(w.job("r-nopub2", "t-copy"), {...w.cfg, publicKeyFile: w.p("no-pub")}).state, "held");
   assert.match(runJob(w.job("r-nopub", "t-copy"), {...w.cfg, publicKeyFile: w.p("no-pub")}).reason, /no committed public key/);
   W(w.p("other.pub"), K2.pub);
   assert.match(runJob(w.job("r-otherpub", "t-copy"), {...w.cfg, publicKeyFile: w.p("other.pub")}).reason, /does not match the committed public key/);
@@ -459,10 +461,21 @@ test("lock-down: a bad job writes nothing to the outbox and one refused line; a 
   W(w.p("queue", "taken", "crash.json"), JSON.stringify(w.job("crash-1", "t-copy")));
   const d2 = drain({...cfg, healthDir: undefined}, clock);
   const c = d2.find(x => x.file === "crash.json");
-  assert.equal(c.state, "unfinished"); assert.match(c.reason, /overdue check reports it as failed/);
-  assert.deepEqual(w.states("crash-1"), ["queued"], "no refused line for it");
+  assert.equal(c.state, "unfinished"); assert.match(c.reason, /drain closes it once its time limit passes/);
+  assert.deepEqual(w.states("crash-1"), ["queued"], "no refused line for it while it is inside its limit");
   assert.ok(fs.existsSync(w.p("queue", "done", "crash.json")));
-  assert.equal(overdueJobs(new Ledger(cfg.ledger, w.keys).entries().entries, "2026-12-05T14:00:00.000Z", {defaultSec: 3600}).filter(j => j.id === "crash-1").length, 1);
+  // two hours on, past its limit: the next drain closes it with one terminal line carrying a failed verdict
+  drain({...cfg, healthDir: undefined}, {now: () => "2026-12-05T14:00:00.000Z"});
+  assert.deepEqual(w.states("crash-1"), ["queued", "refused"]);
+  const closed = new Ledger(cfg.ledger, w.keys).entries().entries.at(-1);
+  assert.equal(closed.verdict.pass, false); assert.match(closed.reason, /closed by the runner: unfinished \(queued\)/);
+  assert.equal(overdueJobs(new Ledger(cfg.ledger, w.keys).entries().entries, "2026-12-05T15:00:00.000Z", {defaultSec: 3600}).length, 0, "nothing stays open");
+  assert.deepEqual(A.ledgerUnverified(cfg.ledger), [], "the spot audit sees no unverified job");
+  // a runner fault holds a job in taken; it runs once the fault is gone
+  W(w.p("inbox", "hold.json"), JSON.stringify(w.job("hold-1", "t-copy")));
+  assert.deepEqual(drain({...cfg, healthDir: undefined, keyFile: w.p("no-key")}, clock).map(x => [x.file, x.state]), [["hold.json", "held"]]);
+  assert.ok(fs.existsSync(w.p("queue", "taken", "hold.json")));
+  assert.equal(drain({...cfg, healthDir: undefined}, clock).find(x => x.file === "hold.json").state, "passed");
 });
 
 test("every bundle the runner writes gets a verdict file from proof.mjs verify", () => {

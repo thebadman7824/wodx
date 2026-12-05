@@ -137,22 +137,25 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
     fs.appendFileSync(proofsRefused, JSON.stringify({at: now(), id, jobSha256: raw ? sha256(raw) : null, reason}) + "\n");
     return {id, state: "refused", reason};
   };
+  // a fault of the runner, not of the job (no key, a key that does not match, a broken ledger, unreadable health
+  // limits): the job is held in queue/taken and tried again on the next drain, never refused for good
+  const hold = (reason, id = null) => ({id, state: "held", reason});
   let raw = null, job;
   if ( typeof jobIn === "string" ) {
     try { raw = fs.readFileSync(jobIn); job = JSON.parse(raw.toString("utf8")); } catch (e) { return early(`the job file is not readable JSON: ${e.message}`, null, raw); }
   } else { job = jobIn; raw = Buffer.from(JSON.stringify(jobIn)); }
-  if ( !keys ) return early(`no runner key at ${cfg.keyFile}; the runner signs nothing without it`, job?.id ?? null, raw);
-  if ( !committed ) return early(`no committed public key at ${cfg.publicKeyFile}, so nobody could check what the runner signs`, job?.id ?? null, raw);
-  if ( keyIdOf(committed) !== keyIdOf(keys.pub) ) return early(`the runner's key does not match the committed public key ${cfg.publicKeyFile}`, job?.id ?? null, raw);
+  if ( !keys ) return hold(`no runner key at ${cfg.keyFile}; the runner signs nothing without it`, job?.id ?? null);
+  if ( !committed ) return hold(`no committed public key at ${cfg.publicKeyFile}, so nobody could check what the runner signs`, job?.id ?? null);
+  if ( keyIdOf(committed) !== keyIdOf(keys.pub) ) return hold(`the runner's key does not match the committed public key ${cfg.publicKeyFile}`, job?.id ?? null);
   const id = job?.id;
   if ( typeof id !== "string" || !/^[a-z0-9][a-z0-9._-]{2,80}$/.test(id) ) return early("the job has no usable id", null, raw);
   const ledger = new Ledger(cfg.ledger, keys);
   let entries;
-  try { entries = ledger.entries().entries; } catch (e) { return early(e.message, id, raw); }
+  try { entries = ledger.entries().entries; } catch (e) { return hold(e.message, id); }
   const before = latest(entries).get(id);
   // a job a stopped runner left unfinished (its file still in queue/taken) is not run again and not refused as a reused
   // id: the ledger's overdue check closes it as failed once its time limit passes, and reports it (lock-down plan v3.1)
-  if ( before && !TERMINAL.has(before.state) ) return {id, state: "unfinished", reason: `job ${id} was left at ${before.state} by a runner that stopped; it is not run again, and the overdue check reports it as failed once its time limit passes`};
+  if ( before && !TERMINAL.has(before.state) ) return {id, state: "unfinished", reason: `job ${id} was left at ${before.state} by a runner that stopped; it is not run again; drain closes it once its time limit passes`};
   if ( before ) return early(`job id ${id} is already in the ledger; ids are never reused`, id, raw);
 
   // 1. validation, before any other ledger line, health-gate move or outbox file (lock-down plan v3.1): a job that
@@ -202,7 +205,7 @@ export function runJob(jobIn, cfg, {now = () => new Date().toISOString()} = {}) 
   // when none is allowed and healthy, waits in queue/taken with no ledger line, so it runs here once this PC is healthy
   if ( cfg.healthDir ) {
     let limits;
-    try { limits = loadHealthLimits(rules); } catch (e) { return early(`the health limits cannot be read: ${e.message}`, id, raw); }
+    try { limits = loadHealthLimits(rules); } catch (e) { return hold(`the health limits cannot be read: ${e.message}`, id); }
     const at = now(), readings = readReadings(cfg.healthDir);
     const g = gate(readings[here] ?? null, limits, at);
     if ( !g.ok ) {
@@ -323,16 +326,16 @@ function readAll(fd, size) { const b = Buffer.alloc(size); let n = 0; while ( n 
 /** Why an inbox entry cannot be taken (null when it can), and its bytes. Only a plain file with a single link, at most
  * INBOX_MAX_BYTES, is taken; the file read is checked to be the one looked at, so a swap between the two is refused. */
 function inboxBytes(src) {
-  let st; try { st = fs.lstatSync(src); } catch { return {gone: true}; }
+  let st; try { st = fs.lstatSync(src, {bigint: true}); } catch { return {gone: true}; }
   if ( !st.isFile() ) return {st, problem: "it is not a plain file (a folder, junction or link)"};
-  if ( st.nlink !== 1 ) return {st, problem: `it has ${st.nlink} hard links`};
-  if ( st.size > INBOX_MAX_BYTES ) return {st, problem: `it is ${st.size} bytes, over the ${INBOX_MAX_BYTES} byte limit`};
+  if ( st.nlink !== 1n ) return {st, problem: `it has ${st.nlink} hard links`};
+  if ( st.size > BigInt(INBOX_MAX_BYTES) ) return {st, problem: `it is ${st.size} bytes, over the ${INBOX_MAX_BYTES} byte limit`};
   let fd;
   try {
     fd = fs.openSync(src, "r");
-    const s2 = fs.fstatSync(fd);
-    if ( s2.ino !== st.ino || s2.dev !== st.dev || s2.nlink !== 1 || !s2.isFile() || s2.size > INBOX_MAX_BYTES ) return {st, problem: "it changed while it was being taken"};
-    return {st, bytes: readAll(fd, s2.size)};
+    const s2 = fs.fstatSync(fd, {bigint: true});
+    if ( s2.ino !== st.ino || s2.dev !== st.dev || s2.nlink !== 1n || !s2.isFile() || s2.size > BigInt(INBOX_MAX_BYTES) ) return {st, problem: "it changed while it was being taken"};
+    return {st, bytes: readAll(fd, Number(s2.size))};
   } catch (e) { return {st, problem: `it cannot be read: ${e.message}`}; }
   finally { if ( fd !== undefined ) fs.closeSync(fd); }
 }
@@ -347,7 +350,7 @@ export function intake(cfg, {now = () => new Date().toISOString()} = {}) {
   fs.mkdirSync(taken, {recursive: true});
   const noted = new Set(readLines(log).map(l => { try { return JSON.parse(l).inboxFingerprint; } catch { return null; } }).filter(Boolean));
   const note = (f, st, problem) => {
-    const fp = `${f}|${st?.size}|${st?.mtimeMs}|${st?.ino}`;
+    const fp = `${f}|${st?.size}|${st?.ino}`;
     out.push({file: f, state: "left", reason: problem});
     if ( noted.has(fp) ) return;
     fs.mkdirSync(cfg.proofs, {recursive: true});
@@ -367,11 +370,31 @@ export function intake(cfg, {now = () => new Date().toISOString()} = {}) {
   return out;
 }
 
+/** Closes every job a stopped runner left unfinished past its time limit (overdueJobs): one terminal ledger line, "failed"
+ * from running or checked, "refused" from queued or validated (the moves the ledger allows), with the reason. Without
+ * it such a job stays open for good and fails every spot audit. Its write paths are not put back: the snapshot of a
+ * job that never finished is not trusted. Returns the ids closed. */
+export function closeOverdue(cfg, {now = () => new Date().toISOString()} = {}) {
+  const keys = loadKeys(cfg.keyFile);
+  if ( !keys || !fs.existsSync(cfg.ledger) ) return [];
+  const ledger = new Ledger(cfg.ledger, keys);
+  let entries; try { entries = ledger.entries().entries; } catch { return []; }
+  const closed = [];
+  for ( const j of overdueJobs(entries, now(), {defaultSec: cfg.defaultTimeoutSec}) ) {
+    const state = ["running", "checked"].includes(j.state) ? "failed" : "refused", at = now();
+    ledger.append(j.id, state, {reason: `closed by the runner: ${j.problem}`, verdict: {pass: false, problems: [j.problem]}, verdictAt: at}, at);
+    closed.push(j.id);
+  }
+  return closed;
+}
+
 /** One drain: the inbox is taken into <queue>/taken, then every job file in taken/ runs, oldest name first. A finished
  * job's file moves to <queue>/done, a refused one's to <queue>/refused (with its outcome in the ledger), so a file is
- * never run twice; a job waiting for a healthy PC stays in taken/ and is looked at again on every drain. */
+ * never run twice; a job waiting for a healthy PC, or held by a fault of the runner itself, stays in taken/ and is
+ * looked at again on every drain. Jobs a stopped runner left unfinished past their limit are closed first. */
 export function drain(cfg, opts = {}) {
   if ( !cfg.queue ) return [];
+  closeOverdue(cfg, opts);
   intake(cfg, opts);
   const taken = path.join(cfg.queue, "taken"), done = path.join(cfg.queue, "done"), refusedDir = path.join(cfg.queue, "refused"), out = [];
   for ( const d of [taken, done, refusedDir] ) fs.mkdirSync(d, {recursive: true});
@@ -380,7 +403,7 @@ export function drain(cfg, opts = {}) {
     const src = path.join(taken, f);
     // one job that throws (a broken ledger, a lock) is reported, its file stays in taken/, and the rest still run
     let res; try { res = {file: f, ...runJob(src, cfg, opts)}; } catch (e) { res = {file: f, state: "error", reason: e.message}; }
-    if ( res.state === "waiting" ) waiting.push({file: f, id: res.id, why: res.reason});
+    if ( res.state === "waiting" || res.state === "held" ) waiting.push({file: f, id: res.id, why: res.reason});
     else if ( res.state !== "error" ) fs.renameSync(src, freeName(res.state === "refused" ? refusedDir : done, f));
     out.push(res);
   }
