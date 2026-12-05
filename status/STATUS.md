@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-05T18:00:04.629Z by tools/autonomy/status.mjs. Content hash 6781d2eee810eb53.
+Generated 2026-12-05T18:15:04.458Z by tools/autonomy/status.mjs. Content hash 148d843a290ca18d.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-05T02:43:56.1948933Z on main 53a538c: exit 1, failing runs 221, 2.9 min (7 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 9838 min old, over 30)
+- laptop: no reading (the newest is 9853 min old, over 30)
 - main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: no reading (the newest is 4684 min old, over 30)
-- secondary: no reading (the newest is 894 min old, over 30)
+- newpc: no reading (the newest is 4699 min old, over 30)
+- secondary: no reading (the newest is 909 min old, over 30)
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -32,7 +32,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2793 | yes | success | none | success |  |
 - Open PC jobs: 9, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 6 (#1532, #2666, #2667, #2766, #2767, #2790)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 250 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 250.2 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -54,14 +54,14 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: none in this report (an audit from before canaries)
 
 ## Sources
-- alerts: read, sha256 42e0fe837d28c1d1
+- alerts: read, sha256 f59c5ff220f4638f
 - health: read, sha256 f1634c8d4da270e7
 - intake: read, sha256 e8713d51d6d7e742
 - jobs: read, sha256 3d175ef4edc5a26e
 - manifest: read, sha256 e1102109282dc02c
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 40ef49d6e7159a3e
-- pcStatus: read, sha256 180b3d50ee553de3
+- pcStatus: read, sha256 5d1a6321e083b171
 - proofs: read
 - prs: read, sha256 6754ba932745d512
 - readLog: read, sha256 e3b0c44298fc1c14
