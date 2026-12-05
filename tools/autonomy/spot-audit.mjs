@@ -50,7 +50,7 @@ import {readKey} from "./runner/bundle.mjs";
 
 export const MAX_FAILURES = 1;
 export const STATE_PC = path.join(DEFAULTS.out, "autonomy-state.json");
-export const LEDGER = path.join(DEFAULTS.out, "job-ledger.jsonl");
+export const LEDGER = DEFAULTS.ledger;  // from runner/config.json (status.mjs runnerConfig)
 const LIMIT_MS = 280000;  // each re-run command stops after this
 
 /** A deterministic shuffle from a hex seed: the same seed and the same list give the same pick. */
