@@ -19,6 +19,10 @@
  *   node tools/autonomy/cite-gate.mjs <file> [...]        every line of those files
  *   --enforce   exit 1 unless every ref agrees (left off until Ben takes decisions A, B and E)
  *   --text <dir> book text (default D:/WoDX/book-text)
+ *   --root <dir> check another repository's lines (step 5 of the 4 Dec plan: the Godot repository); --changed and
+ *                file paths are then taken in that folder
+ *   --folders a,b  the folders --changed reads (default modules, docs, system, worlds, registry; with --root, every
+ *                top-level folder of it)
  * Output: file, line, book, page and verdict only, never the book's words.
  */
 import fs from "node:fs";
@@ -48,9 +52,12 @@ export function encyOffsets(root = ROOT) {
   return R.offsetsFrom(refs);
 }
 
-/** Lines a change adds: [{file, line, text}], from git diff -U0. Only text files under the published folders. */
-export function addedLines(base, root = ROOT) {
-  const out = execFileSync("git", ["-C", root, "diff", "-U0", "--no-color", `${base}...HEAD`, "--", "modules", "docs", "system", "worlds", "registry"],
+export const FOLDERS = ["modules", "docs", "system", "worlds", "registry"];
+/** Text files whose lines are read: this repository's, and the Godot repository's code, scenes and resources. */
+export const TEXT_EXT = /\.(m?js|json|md|hbs|html|txt|cs|gd|tscn|tres)$/i;
+/** Lines a change adds: [{file, line, text}], from git diff -U0. Only text files under `folders`. */
+export function addedLines(base, root = ROOT, folders = FOLDERS) {
+  const out = execFileSync("git", ["-C", root, "diff", "-U0", "--no-color", `${base}...HEAD`, "--", ...folders],
     {encoding: "utf8", maxBuffer: 256 * 1024 * 1024});
   const lines = []; let file = null, n = 0;
   for ( const l of out.split("\n") ) {
@@ -58,10 +65,11 @@ export function addedLines(base, root = ROOT) {
     const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)/); if ( h ) { n = Number(h[1]); continue; }
     if ( file && l.startsWith("+") && !l.startsWith("+++") ) { lines.push({file, line: n, text: l.slice(1)}); n++; }
   }
-  return lines.filter(x => /\.(m?js|json|md|hbs|html|txt)$/i.test(x.file) && !/encyclopedia\/index\.json$/.test(x.file));
+  return lines.filter(x => TEXT_EXT.test(x.file) && !/encyclopedia\/index\.json$/.test(x.file));
 }
 
-export const allLines = files => files.flatMap(f => fs.readFileSync(f, "utf8").split(/\r?\n/).map((text, i) => ({file: f, line: i + 1, text})));
+/** Every line of the files; with `root`, each path is read in that folder and reported as given. */
+export const allLines = (files, root = null) => files.flatMap(f => fs.readFileSync(root ? path.resolve(root, f) : f, "utf8").split(/\r?\n/).map((text, i) => ({file: f, line: i + 1, text})));
 
 /** Page refs on the given lines; a book carries from line to line within a file as the audit does. */
 export function refsOf(lines) {
@@ -124,10 +132,14 @@ export function run(refs, {manifestRows, textRoot, rule, offsets, min, graderPro
 function main() {
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : null; };
   const textRoot = opt("text") ?? "D:/WoDX/book-text";
-  const valued = new Set(["--changed", "--json", "--text", "--preview", "--files-from"]);
+  const valued = new Set(["--changed", "--json", "--text", "--preview", "--files-from", "--root", "--folders"]);
   const files = args.filter((a, i) => !a.startsWith("--") && !valued.has(args[i - 1]));
   if ( opt("files-from") ) files.push(...fs.readFileSync(opt("files-from"), "utf8").split("\n").map(s => s.trim()).filter(Boolean));
-  const lines = opt("changed") ? addedLines(opt("changed")) : allLines(files);
+  const root = opt("root") ? path.resolve(opt("root")) : null;
+  if ( root && !fs.existsSync(root) ) { console.error(`--root ${root} does not exist`); process.exit(2); }
+  const folders = opt("folders") ? opt("folders").split(",").map(s => s.trim()).filter(Boolean)
+    : root ? fs.readdirSync(root).filter(e => !e.startsWith(".") && !["node_modules", "bin", "obj"].includes(e)).sort() : FOLDERS;
+  const lines = opt("changed") ? addedLines(opt("changed"), root ?? ROOT, folders) : allLines(files, root);
   const rules = loadRules();
   let manifestRows;
   try { manifestRows = parseTsv(fs.readFileSync(path.join(textRoot, "MANIFEST.tsv"), "utf8")); }

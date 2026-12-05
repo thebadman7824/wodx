@@ -1,0 +1,24 @@
+# Freshness alarm (4 Dec 2026 autonomy plan, step 7). Every 30 minutes, from GitHub and never from a PC: reads the
+# status push (autonomy-status branch), each PC's own status file (pc-status branch) and the job runner line in
+# STATUS.md, against the limits in registry/autonomy.yaml "freshness". Opens or updates one issue labelled pc-alert,
+# titled "Freshness alarm", while anything is stale, and closes it once everything is fresh again.
+name: Freshness alarm
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check freshness and open, update or close the alarm issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/autonomy/freshness.mjs --issue

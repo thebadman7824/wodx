@@ -1,0 +1,44 @@
+✔ a complete bundle passes (3.2135ms)
+✔ a changed input, a missing output and a changed log fail (1.2989ms)
+✔ a failed check, a missing required check and a result other than pass fail (3.7933ms)
+✔ a rerun check runs the class's command, not the bundle's, and its failure fails the bundle (1.4089ms)
+✔ an unknown plan or one with no full approval record fails (3.1559ms)
+✔ opened pages fail while the clean rule waits on decision A, and pass once it is met (6.0195ms)
+✔ decision A: a re-OCR grade is clean only with an intake proof of the grader's output (0.1818ms)
+✔ every claim needs a label, verified claims a source, and report numbers a label (1.5229ms)
+✔ a broken bundle file gets a failing verdict written beside it (5.6338ms)
+✔ the tier is worked out again: a different or uncovered tier fails (5.3439ms)
+✔ B8206: a re-check with record off leaves the job's own verdict as it was (5.7536ms)
+✔ the repo's own rules file and plan records load and are well formed (1.1626ms)
+✔ a good job file passes the schema; an unknown field is refused, not ignored (1.1637ms)
+✔ the validator refuses a schema keyword it does not enforce (0.0944ms)
+✔ every runner class in registry/autonomy.yaml is well formed, with two examples that pass the schema (1.5382ms)
+✔ a shell string, an unanchored pattern and a non-WoDX task name are refused (1.0284ms)
+✔ write paths: a drive-letter or POSIX absolute path is accepted on any system, a relative one is not (0.2229ms)
+✔ a cached class may not write outside {out} (0.145ms)
+✔ the ledger allows only the state machine's moves and detects a changed line (30.1718ms)
+✔ the ledger's signed anchor shows lines cut off its end; a stale lock is cleared (20.5023ms)
+✔ an unfinished job older than its timeout is overdue; a finished one never is (0.2881ms)
+✔ the spot audit counts every overdue ledger job as a failure, picked or not (1.3981ms)
+✔ the store keeps each content once by its hash and notices damage (1.6909ms)
+✔ the cache key changes with the class version, the command and any input, not with input order (0.2803ms)
+✔ a cached verdict is used only when signed with the key, passing and with its outputs in the store (6.028ms)
+✔ a snapshot puts changed, new and removed files back exactly (7.4522ms)
+✔ a runner signature verifies only unchanged, with the same key (0.7817ms)
+✔ the healthiest PC passes every limit; ties go to the shortest queue, then free GPU memory, then the fixed order (0.305ms)
+✔ other work can go on: only jobs that need a blocked item wait, and waiting carries through (0.169ms)
+✔ every lane blocked only when no lane is open (0.1831ms)
+✔ end to end: two example jobs pass, a refused job, a cache hit, a spot audit past the cache, a rollback and a timeout (2526.5125ms)
+✔ drain runs every queued job file once, in name order, and moves each to done (293.4741ms)
+✔ review fixes: duplicate plan ids, the wrong PC, a repo path's tier, an error mid-job and a forged cache bundle (552.9438ms)
+✔ a timeout ends the command's own children too, before the rollback (6469.9317ms)
+✔ make-key writes an Ed25519 pair the runner accepts, never overwrites one, and proof.mjs reads only the committed public key (16.677ms)
+✔ the health gate: no job starts on an unhealthy PC; it moves to the healthiest allowed PC, or waits and runs once the PC rejoins (319.253ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10337.3376

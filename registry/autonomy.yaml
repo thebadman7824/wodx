@@ -173,6 +173,661 @@
      "rerun": true
     }
    ]
+  },
+  "ocr-local-check": {
+   "about": "A read-only check of the canonical book text on the Main PC: verify.py over D:/WoDX/book-text with its three inventories (the book-intake verify-manifest command). Writes only its own output folder. Not cached: the cache key would hash only the manifest and inventories, not the book files verify.py reads.",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "C:/Python315/python.exe",
+     "-I",
+     "verify.py",
+     "D:/WoDX/book-text",
+     "inventory-main.tsv",
+     "inventory-sec.tsv",
+     "inventory-shared.tsv"
+    ],
+    "cwd": "D:/WoDX/book-text-work",
+    "params": {},
+    "read": [
+     "D:/WoDX/book-text",
+     "D:/WoDX/book-text-work"
+    ],
+    "write": [],
+    "inputs": [
+     "D:/WoDX/book-text/MANIFEST.tsv",
+     "D:/WoDX/book-text-work/verify.py",
+     "D:/WoDX/book-text-work/inventory-main.tsv",
+     "D:/WoDX/book-text-work/inventory-sec.tsv",
+     "D:/WoDX/book-text-work/inventory-shared.tsv"
+    ],
+    "stdoutTo": "{out}/verify.txt",
+    "checks": [],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "exit"
+    },
+    "timeoutSec": 1800,
+    "cache": false,
+    "actions": [],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-ocr-local-check-1",
+      "class": "ocr-local-check",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Nightly manifest check"
+     },
+     {
+      "schema": 1,
+      "id": "example-ocr-local-check-2",
+      "class": "ocr-local-check",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Check after an intake batch"
+     }
+    ]
+   }
+  },
+  "grading": {
+   "about": "One run of the auto grading step (D:/WoDX/pcq/ops/grading/run-grading.ps1, what the WoDX auto grading task runs). It may write MANIFEST.tsv (book-text action), so it is snapshot and put back if its log check fails. Files it moves out of the Taildrop inbox are not in the snapshot (the inbox is too large); they stay in grade-in.",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "powershell.exe",
+     "-NoProfile",
+     "-NonInteractive",
+     "-ExecutionPolicy",
+     "Bypass",
+     "-File",
+     "D:/WoDX/pcq/ops/grading/run-grading.ps1"
+    ],
+    "cwd": "D:/WoDX/pcq/ops/grading",
+    "params": {},
+    "read": [
+     "D:/WoDX/pcq/ops/grading",
+     "D:/WoDX/pcq/grade-in",
+     "D:/WoDX/book-text"
+    ],
+    "write": [
+     "D:/WoDX/pcq/grade-state",
+     "D:/WoDX/pcq/ops/grading/state",
+     "D:/WoDX/book-text/MANIFEST.tsv"
+    ],
+    "inputs": [
+     "D:/WoDX/pcq/ops/grading/run-grading.ps1"
+    ],
+    "stdoutTo": "{out}/grading.txt",
+    "checks": [],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "exit"
+    },
+    "timeoutSec": 3600,
+    "cache": false,
+    "actions": [
+     "book-text"
+    ],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-grading-1",
+      "class": "grading",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Hourly grading pass"
+     },
+     {
+      "schema": 1,
+      "id": "example-grading-2",
+      "class": "grading",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Grading pass after a Secondary batch arrives"
+     }
+    ]
+   }
+  },
+  "status-push-restart": {
+   "about": "Restarts the Main PC's status push (stops node ...\\pcq\\gpu-tools\\status-push.mjs, then runs the WoDX pcq status push task) through tools/autonomy/runner/ops/restart.mjs.",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "{node}",
+     "D:/WoDX/pcq/repo/tools/autonomy/runner/ops/restart.mjs",
+     "status-push"
+    ],
+    "params": {},
+    "read": [],
+    "write": [],
+    "inputs": [],
+    "checks": [],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "json",
+     "file": "{out}/restart.json",
+     "field": "running.length",
+     "min": 1
+    },
+    "timeoutSec": 120,
+    "cache": false,
+    "actions": [],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-status-push-restart-1",
+      "class": "status-push-restart",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Status file stale for 30 minutes"
+     },
+     {
+      "schema": 1,
+      "id": "example-status-push-restart-2",
+      "class": "status-push-restart",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Restart after a Main PC sign-in"
+     }
+    ]
+   }
+  },
+  "gh-runner-restart": {
+   "about": "Restarts the Main PC's self-hosted GitHub runner (D:/WoDX/gh-runner/main-1) through ops/restart.mjs.",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": false,
+    "why": "the runner is started by the Startup entry WoDX-gh-runner.cmd as Ben's user, and the step 0 watchdog (tools/pcq/service-watchdog.ps1) already restarts it from that line; started by the job runner it would run as wodx-runner over Ben's runner folder, so it stays off until that is decided",
+    "argv": [
+     "{node}",
+     "D:/WoDX/pcq/repo/tools/autonomy/runner/ops/restart.mjs",
+     "gh-runner"
+    ],
+    "params": {},
+    "read": [],
+    "write": [],
+    "inputs": [],
+    "checks": [],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "json",
+     "file": "{out}/restart.json",
+     "field": "running.length",
+     "min": 1
+    },
+    "timeoutSec": 120,
+    "cache": false,
+    "actions": [],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-gh-runner-restart-1",
+      "class": "gh-runner-restart",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Runner offline in GitHub"
+     },
+     {
+      "schema": 1,
+      "id": "example-gh-runner-restart-2",
+      "class": "gh-runner-restart",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "why": "Runner stuck on a job"
+     }
+    ]
+   }
+  },
+  "wodx-task-enable": {
+   "about": "Enables one WoDX scheduled task (names start with WoDX)",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    },
+    {
+     "name": "query",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "schtasks.exe",
+     "/Change",
+     "/TN",
+     "\\{task}",
+     "/ENABLE"
+    ],
+    "params": {
+     "task": {
+      "pattern": "^WoDX[A-Za-z0-9 ._-]{1,80}$",
+      "wodxTask": true
+     }
+    },
+    "read": [],
+    "write": [],
+    "inputs": [],
+    "checks": [
+     {
+      "name": "query",
+      "argv": [
+       "schtasks.exe",
+       "/Query",
+       "/TN",
+       "\\{task}",
+       "/FO",
+       "LIST"
+      ],
+      "stdoutTo": "{out}/task.txt"
+     }
+    ],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "regex",
+     "file": "{out}/task.txt",
+     "pattern": "Status:\\s+(Ready|Running)"
+    },
+    "timeoutSec": 60,
+    "cache": false,
+    "actions": [
+     "scheduled-task"
+    ],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-wodx-task-enable-1",
+      "class": "wodx-task-enable",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX stuck rows"
+      },
+      "why": "Enables one WoDX scheduled task (names start with WoDX) (example)"
+     },
+     {
+      "schema": 1,
+      "id": "example-wodx-task-enable-2",
+      "class": "wodx-task-enable",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX daily digest"
+      },
+      "why": "Enables one WoDX scheduled task (names start with WoDX) (example)"
+     }
+    ]
+   }
+  },
+  "wodx-task-disable": {
+   "about": "Disables one WoDX scheduled task (names start with WoDX)",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    },
+    {
+     "name": "query",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "schtasks.exe",
+     "/Change",
+     "/TN",
+     "\\{task}",
+     "/DISABLE"
+    ],
+    "params": {
+     "task": {
+      "pattern": "^WoDX[A-Za-z0-9 ._-]{1,80}$",
+      "wodxTask": true
+     }
+    },
+    "read": [],
+    "write": [],
+    "inputs": [],
+    "checks": [
+     {
+      "name": "query",
+      "argv": [
+       "schtasks.exe",
+       "/Query",
+       "/TN",
+       "\\{task}",
+       "/FO",
+       "LIST"
+      ],
+      "stdoutTo": "{out}/task.txt"
+     }
+    ],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "regex",
+     "file": "{out}/task.txt",
+     "pattern": "Status:\\s+Disabled"
+    },
+    "timeoutSec": 60,
+    "cache": false,
+    "actions": [
+     "scheduled-task"
+    ],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-wodx-task-disable-1",
+      "class": "wodx-task-disable",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX nightly overlap"
+      },
+      "why": "Disables one WoDX scheduled task (names start with WoDX) (example)"
+     },
+     {
+      "schema": 1,
+      "id": "example-wodx-task-disable-2",
+      "class": "wodx-task-disable",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX outside check"
+      },
+      "why": "Disables one WoDX scheduled task (names start with WoDX) (example)"
+     }
+    ]
+   }
+  },
+  "wodx-task-start": {
+   "about": "Starts one WoDX scheduled task now (names start with WoDX); the task itself is not changed",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    },
+    {
+     "name": "query",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "schtasks.exe",
+     "/Run",
+     "/TN",
+     "\\{task}"
+    ],
+    "params": {
+     "task": {
+      "pattern": "^WoDX[A-Za-z0-9 ._-]{1,80}$",
+      "wodxTask": true
+     }
+    },
+    "read": [],
+    "write": [],
+    "inputs": [],
+    "checks": [
+     {
+      "name": "query",
+      "argv": [
+       "schtasks.exe",
+       "/Query",
+       "/TN",
+       "\\{task}",
+       "/FO",
+       "LIST"
+      ],
+      "stdoutTo": "{out}/task.txt"
+     }
+    ],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "regex",
+     "file": "{out}/task.txt",
+     "pattern": "Status:\\s+(Ready|Running)"
+    },
+    "timeoutSec": 60,
+    "cache": false,
+    "actions": [],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-wodx-task-start-1",
+      "class": "wodx-task-start",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX status file"
+      },
+      "why": "Starts one WoDX scheduled task now (names start with WoDX); the task itself is not changed (example)"
+     },
+     {
+      "schema": 1,
+      "id": "example-wodx-task-start-2",
+      "class": "wodx-task-start",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX auto grading"
+      },
+      "why": "Starts one WoDX scheduled task now (names start with WoDX); the task itself is not changed (example)"
+     }
+    ]
+   }
+  },
+  "wodx-task-stop": {
+   "about": "Stops one running WoDX scheduled task (names start with WoDX); the task itself is not changed",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    },
+    {
+     "name": "query",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "schtasks.exe",
+     "/End",
+     "/TN",
+     "\\{task}"
+    ],
+    "params": {
+     "task": {
+      "pattern": "^WoDX[A-Za-z0-9 ._-]{1,80}$",
+      "wodxTask": true
+     }
+    },
+    "read": [],
+    "write": [],
+    "inputs": [],
+    "checks": [
+     {
+      "name": "query",
+      "argv": [
+       "schtasks.exe",
+       "/Query",
+       "/TN",
+       "\\{task}",
+       "/FO",
+       "LIST"
+      ],
+      "stdoutTo": "{out}/task.txt"
+     }
+    ],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "regex",
+     "file": "{out}/task.txt",
+     "pattern": "Status:\\s+(Ready|Disabled)"
+    },
+    "timeoutSec": 60,
+    "cache": false,
+    "actions": [],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-wodx-task-stop-1",
+      "class": "wodx-task-stop",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX nightly copy"
+      },
+      "why": "Stops one running WoDX scheduled task (names start with WoDX); the task itself is not changed (example)"
+     },
+     {
+      "schema": 1,
+      "id": "example-wodx-task-stop-2",
+      "class": "wodx-task-stop",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "task": "WoDX lane reset"
+      },
+      "why": "Stops one running WoDX scheduled task (names start with WoDX); the task itself is not changed (example)"
+     }
+    ]
+   }
+  },
+  "marker-remove": {
+   "about": "Removes one .lock, .stale or .marker file from D:/WoDX/pcq or D:/WoDX/status (ops/remove-marker.mjs). Holds such as runner-hold, runner-off and nightly-off are not of that form and cannot be removed this way.",
+   "checks": [
+    {
+     "name": "command",
+     "rerun": false
+    }
+   ],
+   "runner": {
+    "version": 1,
+    "enabled": true,
+    "argv": [
+     "{node}",
+     "D:/WoDX/pcq/repo/tools/autonomy/runner/ops/remove-marker.mjs",
+     "{dir}",
+     "{name}"
+    ],
+    "params": {
+     "dir": {
+      "enum": [
+       "D:/WoDX/pcq",
+       "D:/WoDX/status"
+      ]
+     },
+     "name": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\\.(lock|stale|marker)$"
+     }
+    },
+    "read": [],
+    "write": [
+     "{dir}/{name}"
+    ],
+    "inputs": [],
+    "checks": [],
+    "minOutputs": 1,
+    "threshold": {
+     "kind": "json",
+     "file": "{out}/removed.json",
+     "field": "bytes",
+     "min": 0
+    },
+    "timeoutSec": 60,
+    "cache": false,
+    "actions": [
+     "delete-with-rule"
+    ],
+    "plans": [
+     "autonomy-plan-2026-12-04"
+    ],
+    "examples": [
+     {
+      "schema": 1,
+      "id": "example-marker-remove-1",
+      "class": "marker-remove",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "dir": "D:/WoDX/status",
+       "name": "status-file.lock"
+      },
+      "why": "Lock left by a status run that died"
+     },
+     {
+      "schema": 1,
+      "id": "example-marker-remove-2",
+      "class": "marker-remove",
+      "plan": "autonomy-plan-2026-12-04",
+      "pc": "main",
+      "params": {
+       "dir": "D:/WoDX/pcq",
+       "name": "lane3.stale"
+      },
+      "why": "Stale lane marker"
+     }
+    ]
+   }
   }
  },
  "merge": {
@@ -181,5 +836,34 @@
   "held": [
    1763
   ]
+ },
+ "freshness": {
+  "_about": "Freshness alarm (4 Dec 2026 autonomy plan, step 7; tools/autonomy/freshness.mjs, run by .github/workflows/freshness-alarm.yml on GitHub, never on a PC). One issue labelled pc-alert, titled \"Freshness alarm\", is opened or updated when any limit below is passed, and closed when everything is fresh again.",
+  "statusPushMaxMin": 30,
+  "pcReadingMaxMin": {
+   "default": 30
+  },
+  "runnerIdleMaxHours": 6
+ },
+ "health": {
+  "_about": "PC health limits (4 Dec 2026 autonomy plan, step 6; tools/autonomy/health.mjs evaluate). Blocks (the runner starts no job on a PC that fails one, and moves its queued jobs to the healthiest PC allowed to run their class): a reading older than readingMaxMin, a drive under its free-space minimum (minDriveFreeGb.<pc>.<drive>, else .<drive>, else .default), RAM in use over maxRamUsedPct, GPU memory over maxGpuMemPct, GPU over maxGpuTempC. A figure that was not read fails its limit. Alarms (shown in the status file, jobs still run): a WoDX task's failed last result, a run missed by more than missedRunGraceMin, an off switch older than offSwitchMaxHours, OCR output older than ocrOutputMaxMin.<pc>, a link down, the runner task not run within runnerMaxMin. offSwitchFiles may use %VAR% (expanded on the PC).",
+  "readingMaxMin": 10,
+  "minDriveFreeGb": {
+   "default": 20,
+   "D:": 50
+  },
+  "maxRamUsedPct": 90,
+  "maxGpuMemPct": 95,
+  "maxGpuTempC": 85,
+  "offSwitchMaxHours": 24,
+  "offSwitchFiles": [
+   "D:/WoDX/pcq/runner-hold",
+   "D:/WoDX/pcq/runner-off",
+   "%LOCALAPPDATA%/FoundryVTT/wodx-repo/lanes-clone/tools/lanes/nightly-off"
+  ],
+  "missedRunGraceMin": 15,
+  "runnerTask": "WoDX job runner",
+  "runnerMaxMin": 10,
+  "ocrOutputMaxMin": {}
  }
 }

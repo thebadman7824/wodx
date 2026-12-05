@@ -20,6 +20,10 @@
  *   --allow "<note>"  add every failing run's hash to the allowlist with this note (after a person has checked that
  *                     each one is a term), then pass
  *   --json <file>     write the failures as JSON (file, line, hash, book, page; no words)
+ *   --root <folder>   check another repository's content (step 5 of the 4 Dec plan: the Godot repository). Paths,
+ *                     --changed and the default folders are then taken in that folder; with no paths given, its
+ *                     top-level folders are checked (dot folders, node_modules and packs left out). The terms list
+ *                     and the allowlist stay this repository's.
  * Exit 0: no failing run (or skipped). Exit 1: failing runs. Exit 2: usage or setup error.
  */
 import fs from "node:fs";
@@ -33,7 +37,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(H
 export const TERMS_FILE = path.join(HERE, "overlap-terms.json"), ALLOW_FILE = path.join(HERE, "overlap-allow.json");
 /** The folders of the repository that are published (everything but .git, node_modules and Foundry packs). */
 export const PUBLIC = ["modules", "system", "docs", "worlds", "tools", "registry", "changes", "README.md", "NOTICE.md"];
-const EXT = /\.(m?js|json|md|hbs|html|txt|csv|ya?ml|css)$/i, SKIP = new Set(["node_modules", ".git", "packs"]);
+// cs, gd, tscn, tres and cfg: the Godot repository's code, scenes and resources (step 5)
+export const EXT = /\.(m?js|json|md|hbs|html|txt|csv|ya?ml|css|cs|gd|tscn|tres|cfg)$/i;
+const SKIP = new Set(["node_modules", ".git", "packs", "bin", "obj"]);
 
 /** The hash kept on the allowlist: the first 16 hex digits of the run's SHA-256. */
 export const runHash = run => crypto.createHash("sha256").update(run).digest("hex").slice(0, 16);
@@ -80,16 +86,23 @@ export function collect(paths, root = ROOT) {
   return out;
 }
 
-function changedSince(base) {
-  const mb = execFileSync("git", ["merge-base", base, "HEAD"], {cwd: ROOT, encoding: "utf8"}).trim();
-  const names = execFileSync("git", ["diff", "--name-only", "--diff-filter=d", mb], {cwd: ROOT, encoding: "utf8"}).split("\n").filter(Boolean);
-  const untracked = execFileSync("git", ["ls-files", "--others", "--exclude-standard"], {cwd: ROOT, encoding: "utf8"}).split("\n").filter(Boolean);
-  return [...new Set([...names, ...untracked])].filter(f => PUBLIC.some(p => f === p || f.startsWith(`${p}/`)));
+/** Files changed since `base` in the repository at `root`, under `folders`. */
+export function changedSince(base, root = ROOT, folders = PUBLIC) {
+  const mb = execFileSync("git", ["merge-base", base, "HEAD"], {cwd: root, encoding: "utf8"}).trim();
+  const names = execFileSync("git", ["diff", "--name-only", "--diff-filter=d", mb], {cwd: root, encoding: "utf8"}).split("\n").filter(Boolean);
+  const untracked = execFileSync("git", ["ls-files", "--others", "--exclude-standard"], {cwd: root, encoding: "utf8"}).split("\n").filter(Boolean);
+  return [...new Set([...names, ...untracked])].filter(f => folders.some(p => f === p || f.startsWith(`${p}/`)));
+}
+
+/** The folders checked by default: this repository's published ones, or every top-level entry of another root. */
+export function defaultFolders(root) {
+  if ( path.resolve(root) === ROOT ) return PUBLIC;
+  return fs.readdirSync(root).filter(e => !e.startsWith(".") && !SKIP.has(e)).sort();
 }
 
 function main() {
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : null; };
-  const valued = new Set(["text", "changed", "allow", "json"]);
+  const valued = new Set(["text", "changed", "allow", "json", "root"]);
   const pos = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(args[i - 1].slice(2))));
   const text = opt("text") ?? process.env.WODX_BOOK_TEXT ?? "/mnt/project-files/book-text";
   const lists = loadLists();
@@ -98,12 +111,15 @@ function main() {
     console.log(`Book overlap: skipped, no book text under ${text}.`);
     process.exit(args.includes("--require") ? 2 : 0);
   }
-  const base = opt("changed");
-  const files = collect(base ? changedSince(base) : pos.length ? pos : PUBLIC);
+  const base = opt("changed"), root = opt("root") ? path.resolve(opt("root")) : ROOT;
+  if ( !fs.existsSync(root) ) { console.error(`--root ${root} does not exist`); process.exit(2); }
+  const folders = defaultFolders(root);
+  const files = collect(base ? changedSince(base, root, pos.length ? pos : folders) : pos.length ? pos : folders, root);
   if ( !files.length ) { console.log("Book overlap: no files to check."); return; }
   const t0 = Date.now(), hits = overlap(files, books, {n: SHINGLE});
   const {fail, passed} = judge(hits, lists);
   const note = opt("allow");
+  if ( note !== null && fail.length && root !== ROOT ) { console.error("--allow writes this repository's allowlist; run it without --root, after a person has checked each run"); process.exit(2); }
   if ( note !== null && fail.length ) {
     const raw = lists.allowRaw;
     raw.runs ??= {};
