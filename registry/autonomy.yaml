@@ -187,6 +187,7 @@
     "enabled": true,
     "argv": [
      "C:/Python315/python.exe",
+     "-B",
      "-I",
      "verify.py",
      "D:/WoDX/book-text",
@@ -250,7 +251,8 @@
    ],
    "runner": {
     "version": 1,
-    "enabled": true,
+    "enabled": false,
+    "why": "lock-down plan v3.1 Part 2 (Ben go 5 Dec 2026 13:54Z): grading sends its batches with wire-send.py on blebr's SSH key or with Taildrop, which wodx-runner has neither of, and blebr keeps Modify on pcq/ops/grading/state; it stays with the WoDX auto grading task",
     "argv": [
      "powershell.exe",
      "-NoProfile",
@@ -319,10 +321,11 @@
    ],
    "runner": {
     "version": 1,
-    "enabled": true,
+    "enabled": false,
+    "why": "lock-down plan v3.1 Part 2: it ends and restarts a blebr process; the step 0 service watchdog (as blebr) already restarts status-push",
     "argv": [
      "{node}",
-     "D:/WoDX/pcq/repo/tools/autonomy/runner/ops/restart.mjs",
+     "D:/WoDX/runner/code/tools/autonomy/runner/ops/restart.mjs",
      "status-push"
     ],
     "params": {},
@@ -377,7 +380,7 @@
     "why": "the runner is started by the Startup entry WoDX-gh-runner.cmd as Ben's user, and the step 0 watchdog (tools/pcq/service-watchdog.ps1) already restarts it from that line; started by the job runner it would run as wodx-runner over Ben's runner folder, so it stays off until that is decided",
     "argv": [
      "{node}",
-     "D:/WoDX/pcq/repo/tools/autonomy/runner/ops/restart.mjs",
+     "D:/WoDX/runner/code/tools/autonomy/runner/ops/restart.mjs",
      "gh-runner"
     ],
     "params": {},
@@ -432,7 +435,8 @@
    ],
    "runner": {
     "version": 1,
-    "enabled": true,
+    "enabled": false,
+    "why": "lock-down plan v3.1 Part 2: changing a scheduled task is RED (scheduled-task); it stays with a person or a session",
     "argv": [
      "schtasks.exe",
      "/Change",
@@ -517,7 +521,8 @@
    ],
    "runner": {
     "version": 1,
-    "enabled": true,
+    "enabled": false,
+    "why": "lock-down plan v3.1 Part 2: changing a scheduled task is RED (scheduled-task); it stays with a person or a session",
     "argv": [
      "schtasks.exe",
      "/Change",
@@ -602,7 +607,8 @@
    ],
    "runner": {
     "version": 1,
-    "enabled": true,
+    "enabled": false,
+    "why": "lock-down plan v3.1 Part 2: Task Scheduler checks the task's own security descriptor; off until wodx-runner is granted Read and Run on one task and /Run is tested",
     "argv": [
      "schtasks.exe",
      "/Run",
@@ -684,7 +690,8 @@
    ],
    "runner": {
     "version": 1,
-    "enabled": true,
+    "enabled": false,
+    "why": "lock-down plan v3.1 Part 2: Task Scheduler checks the task's own security descriptor; off until wodx-runner is granted Read and Run on one task and /End is tested",
     "argv": [
      "schtasks.exe",
      "/End",
@@ -765,7 +772,7 @@
     "enabled": true,
     "argv": [
      "{node}",
-     "D:/WoDX/pcq/repo/tools/autonomy/runner/ops/remove-marker.mjs",
+     "D:/WoDX/runner/code/tools/autonomy/runner/ops/remove-marker.mjs",
      "{dir}",
      "{name}"
     ],

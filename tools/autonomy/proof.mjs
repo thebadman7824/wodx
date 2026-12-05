@@ -116,9 +116,15 @@ export function pageInList(list, page) {
   return String(list).split(",").some(part => { const [a, b] = part.split("-").map(Number); return b ? page >= a && page <= b : page === a; });
 }
 
+/** The job runner's proof folder, from runner/config.json (or WODX_RUNNER_CONFIG). Since the 5 Dec lock-down it is
+ * D:/WoDX/runner/proofs, outside D:/WoDX/proofs, so it is named here rather than found under that folder. */
+export function runnerProofsDir() {
+  try { return JSON.parse(fs.readFileSync(process.env.WODX_RUNNER_CONFIG ?? path.join(HERE, "runner", "config.json"), "utf8")).proofs ?? null; } catch { return null; }
+}
+
 /** Books whose re-OCR grade is backed by the grader's own output (decision A): every book listed in a passed
  * book-intake bundle that carries a passing grader-output check. */
-export function graderProofBooks(dirs = ["D:/WoDX/proofs", path.join(ROOT, "proofs")]) {
+export function graderProofBooks(dirs = ["D:/WoDX/proofs", path.join(ROOT, "proofs"), runnerProofsDir()].filter(Boolean)) {
   const out = new Set();
   const walk = d => fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
   for ( const f of dirs.flatMap(walk) ) {
