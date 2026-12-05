@@ -1,0 +1,27 @@
+{
+ "id": "nightly-overlap",
+ "standing": true,
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLBmG1omYVFSZZzgNpNwX8BM",
+  "at": "2026-12-05T19:57:00Z",
+  "words": "I approve the standing plans",
+  "earlier": "desk pick 'standing' = 'Approve all six', https://claude.ai/artifact/88czjy7U4fupfbn1zgGRGB, 2026-12-04T16:39:59Z"
+ },
+ "title": "Nightly book-overlap check of main against the canonical copy",
+ "pc": "Main PC",
+ "class": "overlap-run",
+ "commands": [
+  "powershell -File D:/WoDX/reports/overlap/nightly-overlap.ps1"
+ ],
+ "schedule": "daily 02:41 UTC (needs the scheduled task, RED)",
+ "checks": [
+  "overlap-gate"
+ ],
+ "job": {
+  "actions": [],
+  "paths": [
+   "D:/WoDX/reports/overlap/**"
+  ]
+ }
+}
