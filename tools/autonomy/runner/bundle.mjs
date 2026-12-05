@@ -1,7 +1,7 @@
 /**
  * Runner signatures (4 Dec 2026 autonomy plan, step 1). Everything the job runner vouches for (its proof bundles,
  * ledger lines, the ledger's anchor and cached verdicts) is signed with one Ed25519 key pair:
- *   - the private key (config keyFile) is readable only by the wodxrun account, so only the runner can sign;
+ *   - the private key (config keyFile) is readable only by the wodx-runner account (and SYSTEM), so only the runner can sign;
  *   - the public key is committed at registry/keys/runner-ed25519.pub, so anyone (any account, CI) can check, and
  *     checking needs no secret.
  * Each kind of record is signed under its own domain ("wodx-runner-bundle\n" + canonical JSON, and so on), so a

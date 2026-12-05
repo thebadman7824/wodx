@@ -5,7 +5,7 @@
  *   node tools/autonomy/runner/ops/make-key.mjs <private key file> <public key file>
  *
  * Writes the private key (PKCS#8 PEM) and the public key (SPKI PEM). It never overwrites either file: an existing key
- * stays as it is and the command stops. Run it as the wodxrun account, then lock the private key to wodxrun alone
+ * stays as it is and the command stops. Run it from an admin window (setup-runner-account.ps1), which then locks the private key to wodx-runner and SYSTEM
  * (BEN-RUN-THESE.md); the public key file is committed at registry/keys/runner-ed25519.pub so anyone can check what
  * the runner signs. Prints the key id (first 16 hex of the public key's sha256), never the private key.
  */
