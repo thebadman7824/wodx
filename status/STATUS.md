@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-05T20:45:08.959Z by tools/autonomy/status.mjs. Content hash b7eb5a848fac327b.
+Generated 2026-12-05T21:02:25.350Z by tools/autonomy/status.mjs. Content hash 7943434135fe679d.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-05T02:43:56.1948933Z on main 53a538c: exit 1, failing runs 221, 2.9 min (7 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 10003 min old, over 30)
-- main: reading 4 min old, runner up, lanes 4/5 up, 0 busy, GPU 1%
-- newpc: no reading (the newest is 4849 min old, over 30)
-- secondary: no reading (the newest is 1059 min old, over 30)
+- laptop: no reading (the newest is 10020 min old, over 30)
+- main: reading 5 min old, runner up, lanes 4/5 up, 0 busy, GPU 99%
+- newpc: no reading (the newest is 4867 min old, over 30)
+- secondary: reading 2 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 14122 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -29,9 +29,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2693 | yes | failure | none | failure |  |
 | #2765 | yes | failure | none | success |  |
 | #2786 | yes | failure | none | failure |  |
+| #2804 | yes | success | none | pending |  |
 - Open PC jobs: 9, oldest opened 2026-11-28T05:00:04Z
-- Open PC alerts: 6 (#1532, #2666, #2667, #2766, #2767, #2790)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 252.7 h ago
+- Open PC alerts: 12 (#1532, #2666, #2667, #2766, #2767, #2790, #2800, #2801, #2802, #2803, #2805, #2806)
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 253 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -53,16 +54,16 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: none in this report (an audit from before canaries)
 
 ## Sources
-- alerts: read, sha256 adef50d20fd1960f
+- alerts: read, sha256 5e7af675c808bb5d
 - health: read, sha256 f1634c8d4da270e7
 - intake: read, sha256 fd200767c68b5ca6
 - jobs: read, sha256 3d175ef4edc5a26e
 - manifest: read, sha256 633fd6dd9a745c5a
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 40ef49d6e7159a3e
-- pcStatus: read, sha256 c2036904220f87ab
+- pcStatus: read, sha256 32ff3839e1f6184e
 - proofs: read
-- prs: read, sha256 60b7873a1aa65fb1
+- prs: read, sha256 d7963ba3d978b3b3
 - readLog: read, sha256 e3b0c44298fc1c14
 - runner: read, sha256 e3b0c44298fc1c14
 - spotAudit: read
