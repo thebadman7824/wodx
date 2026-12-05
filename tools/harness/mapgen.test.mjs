@@ -631,7 +631,7 @@ print("redrawn", n, "faults", len(f), sorted({x["kind"] for x in f}))`;
   assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /redrawn 27 faults 26 \['outside', 'slot', 'yard'\]/);
 });
 
-test("mapgen: the Inside Plan Redraw desk's picks: no slot crosses a wall or another, and outdoor parts sit on the street map clear of every building (B8297)", {skip: !py && "needs Python 3"}, () => {
+test("mapgen: the Inside Plan Redraw desk's picks: no slot crosses a wall or another, and outdoor parts sit on the street map clear of every building, dry parts off roads and rivers and wet parts on the water, and the tannery's narrow yard (B8297, B8298)", {skip: !py && "needs Python 3"}, () => {
   const sites = join(gen, "sites", "rothenstein");
   const code = `
 import json, sys
@@ -653,11 +653,32 @@ for pid in desk["move_out"]:
             x, y, w, h = r["rect"]
             assert 0 <= x and 0 <= y and x + w <= cw and y + h <= ch, (pid, r["id"])
             assert not [b["id"] for b in host["buildings"] if RD.FT_overlap(r["rect"], b["rect"])], (pid, r["id"])
+            # B8298: dry parts keep off roads, rivers and the street plan's own rooms; wet parts touch a river
+            if pid in desk["wet"]:
+                assert any(RD.ground_gap(r["rect"], g) < 1e-6 for g in host.get("ground", []) if g["kind"] == "river"), (pid, r["id"])
+                assert not [g["label"] for g in host.get("ground", []) if g["kind"] != "river" and RD.ground_gap(r["rect"], g) < 1e-6], (pid, r["id"])
+            elif k == "rooms":
+                assert not [g["label"] for g in host.get("ground", []) if RD.ground_gap(r["rect"], g) < 1e-6], (pid, r["id"])
+                assert not [o["id"] for o in host["rooms"] if not o.get("from_inside") and RD.FT_overlap(r["rect"], o["rect"])], (pid, r["id"])
             moved += 1
+# B8298: the tannery's yard, squeezed along its north side: on dry land, touching the building, slots in their rooms
+sq = 0
+for pid, side in desk["squeeze"].items():
+    s = P[pid]; host = P[s["on"]]; b = next(o for o in host["buildings"] if o["id"] == s["building"])
+    assert side == "N" and "stream" not in json.dumps(s["rooms"]).lower(), pid
+    parts = [r for k in ("rooms", "slots") for r in host[k] if r.get("from_inside") == pid]
+    rooms = [r for r in parts if r in host["rooms"]]
+    for r in parts:
+        x, y, w, h = r["rect"]
+        assert not [g["label"] for g in host.get("ground", []) if RD.ground_gap(r["rect"], g) < 1e-6], (pid, r["id"])
+        assert not [o["id"] for o in host["buildings"] if RD.FT_overlap(r["rect"], o["rect"])], (pid, r["id"])
+        assert r in rooms or any(RD.FT_overlap(r["rect"], o["rect"]) and x >= o["rect"][0] and x + w <= o["rect"][0] + o["rect"][2] for o in rooms), (pid, r["id"])
+    for r in rooms: assert abs(r["rect"][1] + r["rect"][3] - b["rect"][1]) < 1e-3, (pid, r["id"])
+    assert not [r for k in ("rooms", "slots") for r in s[k] if r["rect"][1] < 0], pid
+    sq += len(parts) + sum(1 for w in host["walls"] if w.get("from_inside") == pid)
 left = json.load(open(${JSON.stringify(join(sites, "redraw-faults.json"))}, encoding="utf-8"))["left"]
-print("moved", moved, "left", [x.split(":")[0] for x in left])`;
-  // the tannery's yard (with its 33-square stream) has no clear place beside it, and waits for the owner's pick
-  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /moved 5 left \['in-tannery'\]/);
+print("moved", moved, "left", [x.split(":")[0] for x in left], "squeezed", sq)`;
+  assert.match(execFileSync(py, ["-c", code], {encoding: "utf8", timeout: 300000}), /moved 5 left \[\] squeezed 9/);
 });
 
 /* The later ages' building types (latertypes.py) and the settlement record (settle.py, ddsettle.py), 2026-11-12 */

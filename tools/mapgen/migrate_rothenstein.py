@@ -281,11 +281,20 @@ def main(argv):
     for pid in desk["nudge"]:
         moved, stuck = RD.nudge(built[pid])
         if stuck: raise SystemExit(f"{pid}: no free spot in its room for {', '.join(stuck)}")
+    for pid, ids in desk.get("drop", {}).items():   # B8298: parts the owner chose to leave off the map
+        s = built[pid]
+        gone = [r for r in s["rooms"] if r["id"] in ids]
+        if len(gone) != len(ids): raise SystemExit(f"{pid}: drop names a room the plan does not have")
+        s["rooms"] = [r for r in s["rooms"] if r["id"] not in ids]
+        s["redrawn"]["dropped"] = [r.get("label", r["id"]) for r in gone]
     for pid in desk["move_out"]:
         s = built[pid]; host = built[s["on"]]
-        try: RD.move_out(s, host, next(b for b in host["buildings"] if b["id"] == s["building"]))
+        try: RD.move_out(s, host, next(b for b in host["buildings"] if b["id"] == s["building"]), wet=pid in desk.get("wet", []))
         except ValueError as e: redraw_left.append(str(e))     # stays on the inside plan, listed for the owner
-    for pid in desk["nudge"] + desk["move_out"]:
+    for pid, side in desk.get("squeeze", {}).items():   # B8298: a narrow yard along one side of the building
+        s = built[pid]; host = built[s["on"]]
+        RD.squeeze(s, host, next(b for b in host["buildings"] if b["id"] == s["building"]), side)
+    for pid in desk["nudge"] + desk["move_out"] + list(desk.get("squeeze", {})):
         probs = SP.check(built[pid], all_types) + SP.check(built[built[pid]["on"]], all_types)
         if probs: raise SystemExit(f"{pid}: " + "; ".join(probs))
     for pid, s in built.items():
