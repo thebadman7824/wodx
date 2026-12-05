@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-05T20:01:46.989Z by tools/autonomy/status.mjs. Content hash 343fb3b692f2e053.
+Generated 2026-12-05T20:18:00.816Z by tools/autonomy/status.mjs. Content hash 8dce667b8c760114.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-05T02:43:56.1948933Z on main 53a538c: exit 1, failing runs 221, 2.9 min (7 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 9960 min old, over 30)
-- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: no reading (the newest is 4806 min old, over 30)
-- secondary: no reading (the newest is 1016 min old, over 30)
+- laptop: no reading (the newest is 9976 min old, over 30)
+- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 95%
+- newpc: no reading (the newest is 4822 min old, over 30)
+- secondary: no reading (the newest is 1032 min old, over 30)
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -29,12 +29,12 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2693 | yes | failure | none | failure |  |
 | #2765 | yes | failure | none | success |  |
 | #2786 | yes | failure | none | failure |  |
-| #2793 | yes | success | none | success |  |
 | #2794 | yes | success | none | pending |  |
-| #2795 | yes | none | none | pending |  |
+| #2795 | yes | success | none | success |  |
+| #2796 | yes | success | none | pending |  |
 - Open PC jobs: 9, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 6 (#1532, #2666, #2667, #2766, #2767, #2790)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 252 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 252.3 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -56,16 +56,16 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: none in this report (an audit from before canaries)
 
 ## Sources
-- alerts: read, sha256 80714d82e4ada5e9
+- alerts: read, sha256 41e0cfbf4d38313b
 - health: read, sha256 f1634c8d4da270e7
 - intake: read, sha256 fd200767c68b5ca6
 - jobs: read, sha256 3d175ef4edc5a26e
 - manifest: read, sha256 633fd6dd9a745c5a
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 40ef49d6e7159a3e
-- pcStatus: read, sha256 e930ae8eb3a2b78c
+- pcStatus: read, sha256 44526d27a06a3545
 - proofs: read
-- prs: read, sha256 cfbc9dddf3303e77
+- prs: read, sha256 fdb6ef79a9028446
 - readLog: read, sha256 e3b0c44298fc1c14
 - runner: read, sha256 e3b0c44298fc1c14
 - spotAudit: read
