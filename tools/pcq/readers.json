@@ -13,7 +13,7 @@
      "command": "{python} -I -W ignore D:\\WoDX\\overlap\\local-check.py", "cwd": "D:\\WoDX\\overlap"},
     {"id": "prefetch-glm", "alive": "process+log", "match": ["prefetch-glm.py"], "log": "D:\\WoDX\\overlap\\localcheck\\local-check.log", "pattern": "prefetch:",
      "command": "{python} -I -W ignore D:\\WoDX\\overlap\\prefetch-glm.py", "cwd": "D:\\WoDX\\overlap"},
-    {"id": "settle", "alive": "process+log", "match": ["settle.py"], "log": "D:\\WoDX\\overlap\\localcheck\\settle.log",
+    {"id": "settle", "alive": "process+log", "match": ["settle.py"], "log": "D:\\WoDX\\overlap\\localcheck\\settle.log", "idleFlag": "D:\\WoDX\\overlap\\localcheck\\settle-idle.flag",
      "command": "{python} -I -W ignore D:\\WoDX\\overlap\\settle.py", "cwd": "D:\\WoDX\\overlap"},
     {"id": "drive-local", "alive": "process+log", "match": ["q392\\drive.py", " local"], "log": "D:\\WoDX\\overlap\\q392\\_drive-local.txt", "doneMarker": "ALL DONE",
      "command": "{python} -I -W ignore D:\\WoDX\\overlap\\q392\\drive.py local", "cwd": "D:\\WoDX\\overlap\\q392"},

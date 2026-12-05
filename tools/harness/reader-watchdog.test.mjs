@@ -122,6 +122,7 @@ test("pass: the off switch stops everything", async () => {
 test("decide: idleFlag present means a still log is idle, not stale; a dead process is still restarted", () => {
   const r = readersFor(CFG, "benjamin-pc").find(x => x.id === "local-check");
   assert.equal(r.idleFlag, "D:\\WoDX\\overlap\\localcheck\\idle.flag");
+  assert.equal(readersFor(CFG, "benjamin-pc").find(x => x.id === "settle").idleFlag, "D:\\WoDX\\overlap\\localcheck\\settle-idle.flag");
   const procs = [{CommandLine: "py -I -W ignore D:\\WoDX\\overlap\\local-check.py"}];
   const old = {size: 100, last: "x", time: T0 - 2 * HOUR};
   const d = decide(r, {procs, log: old, idle: true}, {lastSize: 100}, T0);
