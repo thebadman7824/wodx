@@ -1,0 +1,3 @@
+{"file":"tools/pcq/readers.json","verdict":"working","how":"node --test tools/harness/reader-watchdog.test.mjs: 13/13 pass, settle idleFlag asserted; JSON parses; diff read","hash":"6ec165155d0b","at":"2026-12-05T21:34Z"}
+{"file":"tools/harness/reader-watchdog.test.mjs","verdict":"working","how":"node --test tools/harness/reader-watchdog.test.mjs: 13/13 pass, settle idleFlag asserted; JSON parses; diff read","hash":"65d4465b8121","at":"2026-12-05T21:34Z"}
+{"file":"changes/pending-review/watchdog-idle-flag.md","verdict":"working","how":"node --test tools/harness/reader-watchdog.test.mjs: 13/13 pass, settle idleFlag asserted; JSON parses; diff read","hash":"d9777a49505e","at":"2026-12-05T21:34Z"}
