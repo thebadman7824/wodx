@@ -1,6 +1,6 @@
 {
  "host": "secondary",
- "time": "2026-12-06T15:46:48.943Z",
+ "time": "2026-12-06T15:51:53.280Z",
  "runnerUp": true,
  "lanes": [
   {
@@ -20,7 +20,7 @@
  "ocr": {
   "workers": 0,
   "loopUp": false,
-  "lastOutputMin": 15248,
+  "lastOutputMin": 15253,
   "memWait": false,
   "gaveUp": false,
   "stopped": false
