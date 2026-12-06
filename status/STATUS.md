@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-06T12:45:04.789Z by tools/autonomy/status.mjs. Content hash bb37d02bc7b77a56.
+Generated 2026-12-06T13:00:04.917Z by tools/autonomy/status.mjs. Content hash 1f41f7baf83b57f7.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-06T02:43:21.9566125Z on main fa765ed: exit 1, failing runs 263, 2.3 min (8 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 10963 min old, over 30)
+- laptop: no reading (the newest is 10978 min old, over 30)
 - main: reading 3 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: no reading (the newest is 5809 min old, over 30)
-- secondary: reading 1 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 15066 min ago
+- newpc: no reading (the newest is 5824 min old, over 30)
+- secondary: reading 1 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 15081 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 11, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 21 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 268.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 269 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -53,14 +53,14 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: none in this report (an audit from before canaries)
 
 ## Sources
-- alerts: read, sha256 962cc478a3bea6c1
+- alerts: read, sha256 4d5b3aacca31f131
 - health: read, sha256 f1634c8d4da270e7
 - intake: read, sha256 3fa30d73439bf67e
 - jobs: read, sha256 46db8b8b129d7821
 - manifest: read, sha256 7d596a10230db76d
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 165aecd1a56d22dd
-- pcStatus: read, sha256 c9a8049ab1f4ed77
+- pcStatus: read, sha256 d767452d3af45197
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
