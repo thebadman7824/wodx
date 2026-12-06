@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-06T03:15:04.567Z by tools/autonomy/status.mjs. Content hash c2158e8cf7d48bd8.
+Generated 2026-12-06T03:30:04.446Z by tools/autonomy/status.mjs. Content hash d7641385aeb6e284.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-06T02:43:21.9566125Z on main fa765ed: exit 1, failing runs 263, 2.3 min (8 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 10393 min old, over 30)
-- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 100%
-- newpc: no reading (the newest is 5239 min old, over 30)
-- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 61%, OCR workers 0, last OCR output 14492 min ago
+- laptop: no reading (the newest is 10408 min old, over 30)
+- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 97%
+- newpc: no reading (the newest is 5254 min old, over 30)
+- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 14507 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 9, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 15 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 259.2 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 259.5 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -60,7 +60,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - manifest: read, sha256 6c2651c1512b2558
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 165aecd1a56d22dd
-- pcStatus: read, sha256 bd5c7a91ddfda86d
+- pcStatus: read, sha256 d0751b492be6ab50
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
