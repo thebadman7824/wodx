@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-06T23:00:04.122Z by tools/autonomy/status.mjs. Content hash c89c976a1b0f48e2.
+Generated 2026-12-06T23:15:04.624Z by tools/autonomy/status.mjs. Content hash 40923b8b318655fb.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-06T02:43:21.9566125Z on main fa765ed: exit 1, failing runs 263, 2.3 min (8 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 11578 min old, over 30)
-- main: reading 5 min old, runner up, lanes 4/5 up, 0 busy, GPU 100%
-- newpc: no reading (the newest is 6424 min old, over 30)
-- secondary: reading 1 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 15681 min ago
+- laptop: no reading (the newest is 11593 min old, over 30)
+- main: reading 5 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: no reading (the newest is 6439 min old, over 30)
+- secondary: reading 1 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 15696 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 11, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 23 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819, #2820, #2821)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 279 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 279.2 h ago
 
 ## Proof bundles
 - Bundles 27: pass 24, fail 2, not yet verified 1
@@ -60,7 +60,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - manifest: read, sha256 19ed72960781713a
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 165aecd1a56d22dd
-- pcStatus: read, sha256 a22e22b6c6652fa2
+- pcStatus: read, sha256 42602a129a7021ab
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
