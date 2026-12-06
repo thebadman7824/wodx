@@ -1,6 +1,6 @@
 {
  "host": "secondary",
- "time": "2026-12-06T06:54:14.050Z",
+ "time": "2026-12-06T06:59:18.457Z",
  "runnerUp": true,
  "lanes": [
   {
@@ -9,10 +9,10 @@
   }
  ],
  "gpu": {
-  "tempC": 79.3,
-  "loadPct": 90,
+  "tempC": 80.2,
+  "loadPct": 92,
   "vramPct": 48,
-  "warning": "ok",
+  "warning": "warn",
   "jobHeld": true,
   "waiting": 0,
   "class": "other"
@@ -20,7 +20,7 @@
  "ocr": {
   "workers": 0,
   "loopUp": false,
-  "lastOutputMin": 14716,
+  "lastOutputMin": 14721,
   "memWait": false,
   "gaveUp": false,
   "stopped": false
@@ -28,5 +28,5 @@
  "laneBusy": {
   "8": false
  },
- "issues": 0
+ "issues": 1
 }
