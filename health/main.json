@@ -1,0 +1,190 @@
+{
+ "schema": 1,
+ "pc": "main",
+ "at": "2026-12-07T00:02:22.721Z",
+ "drives": [
+  {
+   "freeGb": 105.6,
+   "drive": "C:",
+   "totalGb": 464.9
+  },
+  {
+   "freeGb": 1898.3,
+   "drive": "D:",
+   "totalGb": 3726
+  },
+  {
+   "freeGb": 910.1,
+   "drive": "E:",
+   "totalGb": 931.5
+  },
+  {
+   "freeGb": 1797.2,
+   "drive": "G:",
+   "totalGb": 1862.9
+  },
+  {
+   "freeGb": 293.2,
+   "drive": "H:",
+   "totalGb": 931.4
+  }
+ ],
+ "ram": {
+  "usedPct": 62.3,
+  "freeGb": 24.1
+ },
+ "cpuPct": 11,
+ "gpu": {
+  "memUsedMb": 9046,
+  "memTotalMb": 12288,
+  "tempC": 65
+ },
+ "tasks": [
+  {
+   "nextRun": "2026-12-07T00:02:53.0000000Z",
+   "name": "WoDX approval watcher",
+   "lastRun": "2026-12-07T00:01:54.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T00:05:11.0000000Z",
+   "name": "WoDX auto grading",
+   "lastRun": "2026-12-05T02:35:12.0000000Z",
+   "lastResult": 0,
+   "state": "Disabled"
+  },
+  {
+   "nextRun": "2026-12-07T00:04:16.0000000Z",
+   "name": "WoDX ComfyUI idle free",
+   "lastRun": "2026-12-06T23:59:17.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T12:00:00.0000000Z",
+   "name": "WoDX daily digest",
+   "lastRun": "2026-12-06T12:00:01.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T00:07:21.0000000Z",
+   "name": "WoDX health heartbeat",
+   "lastRun": "2026-12-07T00:02:22.0000000Z",
+   "lastResult": 267009,
+   "state": "Running"
+  },
+  {
+   "nextRun": "2026-12-07T00:03:22.0000000Z",
+   "name": "WoDX job runner",
+   "lastRun": null,
+   "lastResult": 267011,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T09:40:00.0000000Z",
+   "name": "WoDX lane reset",
+   "lastRun": "2026-12-06T09:40:01.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T15:00:00.0000000Z",
+   "name": "WoDX live backup pull",
+   "lastRun": "2026-12-04T15:00:01.0000000Z",
+   "lastResult": 0,
+   "state": "Disabled"
+  },
+  {
+   "nextRun": null,
+   "name": "WoDX lock at sign-in",
+   "lastRun": null,
+   "lastResult": 267011,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T09:30:00.0000000Z",
+   "name": "WoDX nightly copy",
+   "lastRun": "2026-12-06T09:30:01.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T02:41:00.0000000Z",
+   "name": "WoDX nightly overlap",
+   "lastRun": "2026-12-06T02:41:01.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-13T14:00:00.0000000Z",
+   "name": "WoDX outside check",
+   "lastRun": "2026-12-06T14:00:00.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": null,
+   "name": "WoDX pcq runner at logon",
+   "lastRun": "2026-11-22T00:35:37.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": null,
+   "name": "WoDX pcq status push",
+   "lastRun": "2026-12-05T02:36:39.0000000Z",
+   "lastResult": 267009,
+   "state": "Running"
+  },
+  {
+   "nextRun": "2026-12-07T00:06:50.0000000Z",
+   "name": "WoDX service watchdog",
+   "lastRun": "2026-12-07T00:01:51.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T00:15:00.0000000Z",
+   "name": "WoDX status file",
+   "lastRun": "2026-12-07T00:00:01.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T11:30:00.0000000Z",
+   "name": "WoDX stuck rows",
+   "lastRun": "2026-12-06T11:30:01.0000000Z",
+   "lastResult": 1,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T03:00:00.0000000Z",
+   "name": "WoDX weekly spot audit",
+   "lastRun": "2026-11-30T03:00:00.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  },
+  {
+   "nextRun": "2026-12-07T00:03:43.0000000Z",
+   "name": "WoDX wire heartbeat",
+   "lastRun": "2026-12-06T23:58:44.0000000Z",
+   "lastResult": 0,
+   "state": "Ready"
+  }
+ ],
+ "ocr": null,
+ "links": {
+  "secondary": {
+   "wire": true,
+   "tailscale": true
+  },
+  "new": {
+   "wire": true,
+   "tailscale": true
+  }
+ },
+ "offSwitches": [],
+ "queue": 0
+}
