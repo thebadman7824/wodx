@@ -212,6 +212,10 @@ test("rule 5 (B7067): decision numbers come only from a block this branch claime
   assert.deepEqual(R.decisionProblems([frag(7060, 7079, [7062], "improve")], [], onMain, claims), []);
   assert.match(R.decisionProblems([frag(7060, 7079, [7061], "improve")], [], onMain, claims).join(), /B7061 is already written on main/);
   // the taken list reads index rows and headings
+  // a rewritten or moved index row or heading is no new number; a new one still counts (weekly archive, B2722, B6243)
+  const diff = "--- a/docs/DECISIONS.md\n+++ b/docs/DECISIONS.md\n-| B1-B99 | Phases | old |\n+| B1-B99 | Phases | archive |\n-## B5. Moved\n-| B6 | 2026 | row |\n+## B5. Moved again\n+| B7020-B7029 | New | x |\n+## B7021. New\n";
+  assert.deepEqual(R.decisionsAddedIn(diff).map(a => [a.lo, a.hi]), [[7020, 7029], [7021, 7021]]);
+  assert.deepEqual(R.decisionsAddedIn("+| B1-B99 | a |\n+| B1-B99 | b |\n-| B1-B99 | c |\n").map(a => [a.lo, a.hi]), [[1, 99]]);
   assert.deepEqual(R.decisionsTaken("| B7000-B7009 | Merge rules | tools |\n## B7001. x\n"), [{lo: 7000, hi: 7009}, {lo: 7001, hi: 7001}]);
 });
 
