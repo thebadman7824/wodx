@@ -1,0 +1,1 @@
+{"file":"registry/keys/runner-ed25519.pub","verdict":"working","how":"Copied from D:/WoDX/runner/keys/runner-ed25519.pub made by setup-runner-account.ps1 step 11 on 6 Dec; keyIdOf() on the committed file gives 0f2c48d0ea369582, the id the setup run printed; a valid SPKI Ed25519 PEM; private key read as blebr is denied","hash":"370c7c848ce9","at":"2026-12-07T00:04Z"}
