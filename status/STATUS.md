@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-07T00:16:36.839Z by tools/autonomy/status.mjs. Content hash f3b13f8aae72fe79.
+Generated 2026-12-07T00:30:05.100Z by tools/autonomy/status.mjs. Content hash abfd1b6724c0cbf4.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-06T02:43:21.9566125Z on main fa765ed: exit 1, failing runs 263, 2.3 min (8 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 11655 min old, over 30)
-- main: reading 0 min old, runner up, lanes 4/5 up, 0 busy, GPU 100%
-- newpc: no reading (the newest is 6501 min old, over 30)
-- secondary: reading 1 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 15757 min ago
+- laptop: no reading (the newest is 11668 min old, over 30)
+- main: reading 3 min old, runner up, lanes 4/5 up, 0 busy, GPU 2%
+- newpc: no reading (the newest is 6514 min old, over 30)
+- secondary: reading 5 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 15767 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -29,20 +29,19 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2693 | yes | failure | none | failure |  |
 | #2765 | yes | failure | none | success |  |
 | #2786 | yes | failure | none | failure |  |
-| #2822 | yes | success | none | pending |  |
 - Open PC jobs: 11, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 23 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819, #2820, #2821)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 280.2 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 280.5 h ago
 
 ## Proof bundles
-- Bundles 27: pass 24, fail 2, not yet verified 1
+- Bundles 28: pass 25, fail 2, not yet verified 1
 
 ## Job runner
-- Job runner: last finished none; runnable 0 (ledger 0, queue 0); ledger lines 0, signatures nothing to check
+- Job runner: last finished 2026-12-07T00:21:26.327Z; runnable 0 (ledger 0, queue 0); ledger lines 5, signatures verified
 - Job moves: 0 moved to another PC; waiting for a healthy PC: 0
 
 ## PC health
-- main: jobs may run (reading 4 min old); alarms: task "WoDX job runner" last result 1 (0x1); task "WoDX stuck rows" last result 1 (0x1)
+- main: jobs may run (reading 3 min old); alarms: task "WoDX stuck rows" last result 1 (0x1)
 - new: BLOCKED (no job starts here): no reading
 - secondary: BLOCKED (no job starts here): no reading
 
@@ -55,15 +54,15 @@ Every line below is read from a source file or GitHub; nothing is written by han
 
 ## Sources
 - alerts: read, sha256 c800de9ab3dc1b55
-- health: read, sha256 4dd5e5ac984bf170
+- health: read, sha256 7bd9265983ab6eb4
 - intake: read, sha256 d3506641a86e1107
 - jobs: read, sha256 46db8b8b129d7821
-- manifest: read, sha256 e65d3df7aa157aba
+- manifest: read, sha256 65827b4e4fd12505
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 165aecd1a56d22dd
-- pcStatus: read, sha256 dbb1a4378f8038a6
+- pcStatus: read, sha256 ddf156254137c7c8
 - proofs: read
-- prs: read, sha256 aeb533ff1dfa5c5a
+- prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
-- runner: read, sha256 e3b0c44298fc1c14
+- runner: read, sha256 dfa652636c7f3f42
 - spotAudit: read
