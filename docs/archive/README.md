@@ -28,3 +28,15 @@ Finished checklists, moved here on 12 November 2026 (stale design review, item m
 - [PHASE-7D-CHECKLIST.md](PHASE-7D-CHECKLIST.md)
 - [PHASE-7E-CHECKLIST.md](PHASE-7E-CHECKLIST.md)
 - [PHASE-8-CHECKLIST.md](PHASE-8-CHECKLIST.md)
+
+## Build log by month
+
+Build log entries more than a month old, moved each Monday (B2722).
+
+- [build-log-2026-11.md](build-log-2026-11.md)
+
+## Decisions by month
+
+Decision text more than a month old, moved each Monday from docs/DECISIONS.md (B6243). The index of blocks stays there.
+
+- [decisions-2026-11.md](decisions-2026-11.md)

@@ -1,33 +1,6 @@
 # WoDX build log
 
-## Phase 0, 2026-11-06
-
-- Repository started from the installed system, byte-identical to upstream 7.3.2 (tag `upstream-7.3.2`).
-- Fork baseline 7.3.2-wodx.1: new title and description, manifest and download removed, `flags.wodx`, version compare fix in wod.js, no-delete fix in module/migration.js, WODX-NOTICE.md.
-- Backed up the Rothenstein world (146 files) and system 7.3.2 to `Backups\wodx-phase0`.
-- Cloned the world database into `rothenstein-wodx`. All 23 stores opened and every record parsed (0 errors). Counts are in PHASE-0-CHECKLIST.md.
-- Note: the cloud workspace's output folder can't host a LevelDB store (directory sync isn't supported), so the clone was compacted in scratch space and then copied.
-- Created `wodx-template` (world.json only; Foundry creates the database on first launch).
-- Installed the fork into `Data\systems\worldofdarkness`. The installed files were checked against upstream 7.3.2 before the overwrite.
-- Private use only; nothing here is for distribution or sale.
-- Gate passed: Ben restarted Foundry and opened all three worlds. The server log for the clone shows 252 actors, 2,242 items and 211 scenes, matching the original.
-
-## Phase 1, 2026-11-06
-
-- Rule added (B8): a thorough error and bug check at every phase completion and major version change. Checklist in QUALITY-GATE.md; automatic part in `tools/quality-check.sh`, which now runs a mock-Foundry harness (`tools/harness`).
-- Built `wodx-chronicle` 0.1.0: calendar (JDN-based, Julian to Gregorian per country), Chronicle Clock, era profiles and resolver, house rules and the Chronicle Rules journal, approval queue, X-card, lines and veils, Session Zero, era test.
-- Checked against the installed Foundry 14.369 source: CalendarData and its config, CONFIG.time formatters, GameTime (created after init, so the calendar is set in init), ApplicationV2 actions and form handler, DialogV2 prompt and confirm callbacks, keybindings, scene controls (record form, "tokens" control), Users.activeGM, Game.togglePause, getRoute and randomID.
-- Checked against the upstream system: era settings and CONFIG defaults are read at actor creation (`_preCreate`); ability sets exist for mortal and vampire (5 eras), werewolf (3) and mage (2), which the profiles respect.
-- Bugs found and fixed during the check: settings could have registered after an await (moved house rules into a JS module so init is synchronous); two journal writes at first launch could create two Chronicle Rules journals (writes now run one at a time); a missing world eras file would log a 404 (now opt-in by flag); a player could send an automation-type proposal (players' proposals are now always plain requests); a second house-rules window would clash on id (unique ids).
-- Installed to `Data\modules\wodx-chronicle`.
-- Gate passed. The era test in wodx-template passed 44 of 44, with a different ability count per era set. The approval flow worked at 1347, lines and veils were recorded without a name, and rothenstein-wodx is set to 1200 under Dark Ages.
-- Log review (quality gate step 4). Nothing came from WoDX. Explained:
-  - "Failed to parse URL from undefined", then "No system update ... available": Foundry's update check finds no manifest URL. This is expected since decision B4 removed it.
-  - "cannot start in this directory which is already locked" (22:36:03): a second copy of Foundry was started while one was running. It also happened at 18:51, before WoDX.
-  - "Cannot read properties of undefined (reading 'semaphore')" (20:18, 22:06, 22:36): Foundry core's server, when a browser tab still connected sends a change while a world is closing during a restart. The first one is from before the fork was installed.
-  - One failed administrator password at 22:36:12.
-- Found in review and fixed in 0.1.1: the Chronicle Rules journal kept the date it was first written (1 January 1197 in rothenstein-wodx, before the opening date was set). Setting the date now rewrites it, and the stamp reads "Updated (in-game date)". 0.1.1 is a patch release, so only the automatic checks were rerun; all pass.
-- Phase 1 complete.
+Entries more than a month old move each Monday to docs/archive/build-log-<year>-<month>.md (see docs/archive/README.md).
 
 ## Phase 2, 2026-11-07
 
@@ -484,7 +457,6 @@ Ben approved the four gate people in the queue; gate 7a part 2 passed 4/4: the s
 - Tests: sheets2 (6); 321 pass. Gate sheet 4: 13/13. The world is in the Dark Ages, so the gate gives each test character the later-era sheet by the flag and puts it back.
 - Seen in Foundry: the system asked for a sheet type the first time two older test characters opened. General wraith was chosen for Ada (6e) and General vampire for Ilse (6e). Putting the flag back re-rendered sheets the gate had just closed, so they were closed by hand. The gate now puts the flag back before closing.
 
-
 ### Design notes, 2026-11-08 (after Phase 6)
 - Era advancement and the passage of time: a living doc, "WoDX: Carrying a Character Across Eras". It extends Pass the Years (WoDX Creation, Phase 4) with one advancer per line. Thick blood, mortal decline, morality drift and experience for the years are optional switches, each marked WoDX's choice where the books are silent. It includes the Dark Ages Ability and Road conversion tables and a list of decisions for Ben.
 - Auto-targeting: a living doc, "WoDX: Auto-Targeting Feasibility". The idea is feasible. Foundry 14's setTargets, WoDX NPC's enemies and allies, and WoDX Combat's reach already exist. The gap is an intent and range tag on about 1,020 powers. The proposal is a WoDX Targeting module with Off, Suggest and Automatic modes.
@@ -564,6 +536,7 @@ Ben approved the four gate people in the queue; gate 7a part 2 passed 4/4: the s
 - New test tools/harness/text-cleanup.test.mjs scans every module's strings for he/she/him/her/his and for em-dashes in prose, so new text keeps to the rule. 341 pass, the Otherworlds tests pass, and the quality check passes. Rebased on main after PR 2 (7c) merged: 358 pass, with the 7c text clean too.
 - Text only, no version bumps: the new wording reaches Foundry with each module's next deploy.
 - Second pass (Ben: repeating the project's instructions in body text is also a tell). In-game strings no longer carry decision numbers (B40, B42, B55, B83, B85, B86, B99), phase names ("Used from Phase 5", "the Phase 4 gate"), Ben's name as a rule's source, or notes that a summary is "in WoDX's own words" or "mechanics only". "WoDX choice" now reads "house rule", which is what a Storyteller would call it. The guard test gained a third check for these. 388 pass.
+
 ### Phase 7d, 2026-11-08: WoDX NPC 0.3.0, WoDX Actions 3.11.2 (B98 to B102)
 - Factions: each has a kind, a leader, members, places held (from 7c), goals, Backgrounds as assets (Herd, Influence by sphere, Resources, Status, Domain, Retainers, Contacts) and a standing of -3 to +3 with each other faction. The Factions window lists them, with a search box, and edits them; one button sets up Rothenstein's ten factions from the chronicle's own people and places (B102).
 - Faction turns (B98, B99): once a week of world time, at the end of a session, at each week of a time skip (at most twelve) or when the clock passes a week. Each faction picks expand, defend, scheme, recruit, hunt or lie low from its goals and the moment, and rolls its leader's Attribute plus the move's Background; a move against a rival is contested. Picks and dice are seeded (B52). In Suggest (the default) every result waits in the approval queue; in Auto small results apply at once with an Undo on the turn's card and big ones (a place, a member, a new faction, a breach rising) wait (B86).
@@ -612,6 +585,7 @@ Ben approved the four gate people in the queue; gate 7a part 2 passed 4/4: the s
 - Tests: checks.test.mjs (11: the list, the pool choice, the kinds, and the roller on a stand-in for Foundry with fixed dice); 473 harness tests pass. UI fit covers the Common checks window and the free roll opened on a check.
 - Gate: tools/gate/gatechecks.mjs, for rothenstein-wodx (one mortal of its own, deleted with its cards).
 - 2026-11-09: deployed to the PC (57 files, MD5 checked; it reaches the Live world too, which Ben allowed). The first gate run scored 7 of 9 because the gate set its mortal's Perception value but not the stored total, so it rolled Perception 1 (fixed in PR 26). The second run passed 9 of 9 in rothenstein-wodx.
+
 ### Older gates fixed, 2026-11-09: gates 6b, 6c and Sheets 1 (gate scripts only)
 After the 7e, Interactables and Targeting deploy, three older gates failed in rothenstein-wodx. Each failure came from the gate script, not from a module. No module changes.
 - Gate 6b, silver by form (16/18): the module was right. In Crinos the silver hit was aggravated and unsoakable, and in breed form it soaked at 6 with the rest lethal (Dark Ages era, DA:W p. 102). The gate reset bashing and lethal damage but never aggravated, so Wilhelm kept each earlier run's silver wound and stood at 7 aggravated. The card then ran past the 600 characters the gate read, so the silver note was cut off. The gate now clears all damage before each hit and checks the whole card.
@@ -688,6 +662,7 @@ After the 7e, Interactables and Targeting deploy, three older gates failed in ro
 ### Sheets past the first page, 2026-11-09: WoDX Sheets 0.6.0 (B127)
 - Gap review item 12. sheet-rules.mjs: page2 filled for all sheets but faeDA and wr20 (already had theirs). main.mjs: new blocks combat, gear, fetishes, rotes, description, with weaponLine() and armorLine(). block.hbs: an items block can carry a note.
 - Tests: sheets3.test.mjs (4). 544 harness tests pass. Gate: tools/gate/gatesheet5.mjs (13 steps).
+
 ### Interactables 0.7.0, Combat 3.7.6, 2026-11-09: fire and hazards (B151)
 - Hazards on tiles: fire, a brazier, lamp or candle stand to knock over, broken glass or caltrops, a live wire. The tile config gains a Hazard section: kind, the fire's size and heat, burning, knocked over, the glass's dice, swept aside, the current, power on, damage type, players only.
 - A live hazard hurts whoever walks into it, and in combat whoever starts a turn in a fire or on a live wire (the updateCombat hook). Damage goes through WoDX Combat's soak, with Undo. Fire follows WoDX Actions' fire table (V20 Dark Ages pp. 355-360). Glass gets a careful-step roll first.
@@ -762,6 +737,7 @@ After the 7e, Interactables and Targeting deploy, three older gates failed in ro
 - Remembered answers were never kept: the memory key held the place id (`s.<scene id>`), and Foundry reads a dot in a flag key as a path, so each entry was split apart on save. memoryKey() now swaps dots for underscores. A new test expands dotted keys the way Foundry does.
 - At dawn and dusk the light ignored the scene's darkness level, so a fully dark room read "dark" instead of pitch. lightLevel() now takes the scene darkness, and at 0.75 or more dawn and dusk count as night. Sight answers also count the light level in their fingerprint, so a new light lets the character look again.
 - 609 harness tests pass.
+
 ### Interactables 0.12.0, 2026-11-09: pictures, markers and map events (B160)
 - Step 1 of the design note "Responsive Maps for WoDX". scripts/state-rules.mjs (pure: states by kind, the look for a state, event kinds, the map event, feedback) and scripts/states.mjs (picture swaps on the active Storyteller's client from updateTile and updateWall, markers drawn on each client in the interface layer, tied ambient sounds, the event from each card's create or update, the socket that plays the moment on every client, the tile config's "pictures and sounds" part).
 - Watch points and mounts (0.10.0, 0.11.0) now send their events through states.publish, in the same shape as a card's: object is the tile id, objectKind the kind (window, bell, cart), place the NPC place. New event kinds: watch, call, mount, dismount, crash, ride. A card on a watch point or mount sends no second event.
@@ -1056,6 +1032,7 @@ From the Cataclysm study Ben approved (all eight fits; the poor fits are never t
 ## 2026-11-09: lasting changes on the paperdoll (Paperdoll 0.5.0, B386)
 - doll-rules.mjs: changesToDraw (the record's changes that show, one per drawn part) and changeLayers (marks inside the face outline: a stitched seam on the cheek, brow ridges, tinted or glowing eyes, marks at the mouth, veins from the jaw, a tint over the face), laid under the health marks. bakeKey adds the changes only when there are some. main.mjs reads flags.wodx-storyteller.body straight from the flags and re-bakes when it changes.
 - Tests: paperdoll.test.mjs (4 new). Gate: gatepaperdoll on the PC when it is back, with a look at a token that has changes.
+
 ## 2026-11-09: the Encyclopaedia's full form (Library 0.4.0, B285)
 - ency-rules.mjs: tiers rumour (Might be true) and open (Unknown); claim.versions (books that differ, each sourced); entry editions [{edition, text, refs}] and wodx {text, rule}. checkEntry checks every part; entryText (overlap) covers them. toJournal renders them; unchanged output for entries without them.
 - shelves.mjs: Shelf select in the Library window (data-fixed). CSS for tiers, versions, editions. Manual news line.
@@ -1107,13 +1084,11 @@ From the Cataclysm study Ben approved (all eight fits; the poor fits are never t
 - Release stamp: release.json in the system and every wodx- module, marked export-subst in .gitattributes, so git archive writes the commit and its date. tools/release/stamp.mjs stamps a copy made any other way. Chronicle shows the build to the GM in the Settings sidebar, logs it, and warns when packages come from different commits.
 - Tests: 936 harness pass (9 new). Not gated in Foundry yet.
 
-
 ## 2026-11-10: adopt a generated map (Interactables 0.19.0)
 
 - The farmstead generator (tools/mapgen/ddfarm.py, Dungeondraft edition) now also writes kessler-steading.wodx.json: 10 doors and shutters, 8 things (a locked chest, two box beds and three heaps of hay to hide in, the bread oven as a light, the well as a rope climb), the longhouse as a home and the barn as a workplace, and trigger regions on the track and the footbridge. A copy is in tools/mapgen/samples/.
 - Interactables 0.19.0: adopt-rules.mjs (read and check the file, place it on the scene, match the imported door walls, build the plan) and adopt.mjs (the scene's right-click menu: Adopt a generated map, and Undo the map adoption). B404.
 - Tests: 947 harness pass (11 new in adopt.test.mjs). Not gated in Foundry yet: the gate imports the farmstead with the Universal Battlemap Importer and adopts it in rothenstein-wodx.
-
 
 ## 2026-11-10: a container's fill starts from where it sits (Interactables 0.20.0)
 
@@ -1195,6 +1170,7 @@ From the Cataclysm study Ben approved (all eight fits; the poor fits are never t
 - Checked: every module version in MODULES.md against its module.json; every file, test and gate path the docs name exists; the settings the Storyteller's guide names exist. All matched.
 - Found: Actions, Senses and Storyteller load rule files straight from sibling folders that their module.json does not require. MODULES.md now says to install every WoDX module together (a sibling may be off, not missing), and cross-imports.test.mjs checks that each of the 109 cross-module imports finds its file and names.
 - Live release checklist: docs/LIVE-RELEASE-CHECKLIST.md (before, release, after), walked once as a dry run on the cloud side; nothing released.
+
 ## 2026-11-10: everyday goods, more building types, the village and town generator (Interactables 0.21.0, Library 0.5.0)
 
 - Everyday goods by era: modules/wodx-library/data/goods.mjs, 160 goods (food, drink, kitchen things, cloth, tools, light, money, papers, things of faith, medicine, keepsakes, valuables, vices, gadgets), each with its first and last era and a weight for each fill place. Fill by place and era now draws gear, goods or both; a good goes in as a plain line of text. Goods work even before Gear by era is built. B570.
@@ -1229,6 +1205,7 @@ From the Cataclysm study Ben approved (all eight fits; the poor fits are never t
 - Ben: buildings must never stand on a path or road, since NPCs with daily rounds will walk them. A check over 15 towns found 218 overlaps, almost all with alleys: the old test measured only a building's corners against each way, so an alley could cross a long wall between them. One market tavern also moved when its variant would not furnish.
 - organic.py now measures whole walls against every way band (geom.seg_poly_dist), checks gardens too, re-finds a spot for a plain tavern or chapel, and stops with an error if any building or garden is on a way (check_ways), as the farmstead generator does. After the fix: 0 overlaps over the same 15 towns. B581.
 - Samples schondorf and linberg redrawn.
+
 ## 2026-11-10: Era item lists (Library 0.6.0, B590-B592)
 - data/goods.mjs grows from 160 goods to 681, in 21 kinds and 80 sub-categories, covering the prologue ages, 1197 and every era to the Time of Future Judgement. Rows give years in use; eras are derived from Chronicle's era years.
 - Every good carries tags.category, tags.era and tags.value (tier per era, 0 Trifle to 5 Treasure, set against Resources). VALUES, SOURCES, SUBS, ERA_YEARS, valueAt() exported.
@@ -1258,17 +1235,18 @@ From the Cataclysm study Ben approved (all eight fits; the poor fits are never t
 - Fire history: villages 20%, towns 40%, cities 60% have had a great fire in one block. One burned-out plot is left with charred timbers (sidecar region burned-N) and the block's houses were rebuilt in stone. B588.
 - Samples schondorf and linberg redrawn.
 
-
 ## 2026-11-10: dates for Encyclopaedia events (Library 0.5.4)
 - Entries may carry `date` {from, to, label, approx, refs}: years with BCE negative, the date as the book writes it, and its page. The format check tests it; the journal shows it under When; the journal flags carry year and yearTo.
 - Ben asked for dates on every event, from the OCR'd books where they give one. 206 entries checked (195 events and 11 lore entries that tell of a war, battle, fall or treaty); the text of each cited page and the pages either side was searched for dates on the PC. 84 now carry a date. The rest have none on or near their pages, or their books are novels with no text on the PC (B593).
 - The table of dates and the script that writes them: tools/encyclopedia/event-dates.py.
+
 ## 2026-11-10: river stairs and water gates (map tools)
 - Ben's report: the river lay over the end of one path, and the wall had no opening for the water. B589.
 - The river course now also counts dead ends in the water and gates by the water against it. Ways that still reach the water stop on the bank with stone river stairs (region landing-N). Alleys are not cut toward the river. check_ways() stops the generator if a way runs into the river.
 - Water gates: the wall is cut where the river passes, an iron grate spans the stream, and a tower stands on each bank (region water-gate-N). No wall tower stands in the water.
 - Plan view draws the river as wide as the Dungeondraft map does. Fixed a duplicate road-trigger id when one road leaves by the same side twice.
 - Sample linberg redrawn.
+
 ## 2026-11-10: lighter sheet saves and redraws (fork 7.3.2-wodx.7, WoDX Sheets 0.6.2)
 - From the character sheet review (https://claude.ai/artifact/9HMVrBciCtp9WQCAZiDSrW), steps 1 and 2.
 - After-save recompute: only the client that made the change runs it, and it writes the changed values only (module/scripts/wodx-save.js, `systemChanges`). The item-change recompute does the same. B600.
@@ -1280,12 +1258,14 @@ From the Cataclysm study Ben approved (all eight fits; the poor fits are never t
 - Ben asked for all nine suggested sheet features. On every WoDX sheet: in-play strip; Possessions tab (containers, stacks with split and merge, concealment sizes, out-of-era flags, value for the time, money by era, search and filter, give, leave on the map); Ties tab (domitor and ghouls filled in from the lineage); Storyteller's notes in a Storyteller-only journal; search on long power lists; History window with Undo; Print. B602-B606.
 - Pure parts in extras-rules.mjs and extras-html.mjs; harness sheet-extras.test.mjs. Full suite 1042 pass.
 - Sample shown to Ben before any testbed deploy: https://claude.ai/artifact/UcwShGByyLddqUGKWYRD9d
+
 ## 2026-11-10: the RPG Builder ideas (Chronicle 0.14.0, NPC 0.9.0, Interactables 0.23.0, Atmosphere 0.11.0, Storyteller 0.20.0)
 - From the RPG Builder review (https://claude.ai/artifact/MvqiV7QLsQP3KJcd6uukXz), every idea, approved by Ben 2026-11-10 23:18Z.
 - WoDX Chronicle: scripts/when-rules.mjs (the language, pure) and scripts/when.mjs (the world and character read into a context; outcomes; the Storyteller's checker). API: game.wodx.chronicle.when.check / run / context / checker. B620, B621.
 - WoDX NPC: Trigger regions have "Only when" and "Then also" (B622); behaviour window has Phases (npc-rules parsePhases, phaseNow, withPhase; B623).
 - Same PR, the rest of the review's ideas: NPC households, talk sheets and faction standing toward characters (B624, B630, B632); Interactables 0.23.0 stock lists, restocking, "Opens for", plain names handed over, the Fill button wired in the tile window (it was looked for in the wall window) (B625-B627); Atmosphere 0.11.0 Mood regions (B628); Storyteller 0.20.0 Ledger objectives and recipes for long tasks (B629, B631).
 - Harness: when.test.mjs, rpgb-batch.test.mjs; interactables.test.mjs now expects a plain name to be handed over. 1055 of 1055 pass. Gate: tools/gate/gatewhen.mjs (9 steps).
+
 ## 2026-11-10: part lines that miss the market and houses; era layers (map tools)
 - Part lines are planned before any building goes down, along streets and round the market, which now stays whole on one map. A house a line passes over is drawn whole on its own part only, and the plan shows the line stepping round it. B650.
 - Era layers: ddtown.py --year grows the medieval town through every later age up to that year (eras.py). Railway (track path), station with a stone platform, quays and embankments in stone, ring road on the old wall line, courts, cemetery, park, boulevards, suburbs, bomb sites or car parks, offices in old warehouses. Sidecar era from Chronicle's eras.json; new regions tagged with an area kind. B651.
@@ -1309,11 +1289,13 @@ From the Cataclysm study Ben approved (all eight fits; the poor fits are never t
 - money-rules.mjs: monies by region and year (Moravia default; German, English, American, French), monthly wages, allowance ladder x1.5, prices from goods value tiers, selling, fencing, credit, haggling, savings carried across a change of money.
 - money.mjs: a purse per actor (carried, bank, debt, log, undo), pay day each month on the Storyteller's monthly card, pay/receive/transfer/price/cashIn in the Storyteller API (api.money), carried and bank editable in the Money by era window.
 - Item Review Desk shows each good's price in Moravia by era.
+
 ## 2026-11-11: the NPC topic menu (NPC 0.10.0)
 Players talk to NPCs from a topic menu, in the manner of Daggerfall and Morrowind (B661 to B663). The Talk button in the token tools (and, once built, Talk in WoDX Actions) opens a window for the targeted person (with nobody targeted, the nearest one in reach): their greeting, Ask about (what this person can be asked that the character knows or is offered), Local talk (news, rumours, work, directions), and the answers so far. The line comes from the NPC's talk sheet, then their household, faction, scene and everyone sheets (NPC panel, Shared talk), picked on the Storyteller's client by "Only when" tests, so a 1197 and a 2097 answer can sit side by side. A line can teach a topic, give a codex page, be said aloud, or run any Chronicle outcome; the Storyteller's copy has Undo for what was taught. "Ask me first" on an NPC sends the Storyteller a card instead. talk-rules.mjs, talk.mjs; tests talk-menu.test.mjs; gate tools/gate/gatetalk.mjs; UI fit adds the Talk and Shared talk windows.
 
 ## 2026-11-11: stock talk (NPC 0.11.0)
 NPCs now have things to say before the Storyteller writes a line (B664, B665). About 370 stock lines by era and by how the NPC regards the character: greetings, brush-offs, everyday gossip, news, work and directions. Asked for rumours, an NPC passes on the newest rumour it has heard on the WoDX Storyteller rumour network, in a lead-in that fits how it feels about the character; a hated character gets nothing. Storyteller lines always come first. World setting "Stock talk" and a per-NPC "No stock talk" box. Tests stock-talk.test.mjs; gatetalk gains a stock talk step.
+
 ## 2026-11-11: Dealing with NPCs, part A (Actions 3.20.0, NPC 0.12.0, Chronicle 0.15.0)
 
 Ben asked how the Actions menu could drive dealing with NPCs (design: https://claude.ai/artifact/Ted6jfh7nS7smhvqJsBvsf), then to build it as recommended. Part A: "With this person" in every line's Act group opens a window on the targeted NPC (or the nearest in talking reach): Talk opens WoDX NPC's topic window, and Persuade, Fast-talk, Deceive, Intimidate quietly, Threaten openly, Question them and Bribe are resisted rolls from V20's social systems (pp. 265-266). Charm or seduce runs the three-stage Seduction; Use a power opens the line's menu with the NPC targeted. The NPC's roll is a blind whisper to the Storyteller (B672). Each NPC now has its own attitude toward each character (B670), seeded from household or faction standing at the first meeting and moved by how the characters treat that NPC; it shifts social difficulties and goes through the approval queue when a player's roll moves it. A won roll leaves a sway note for an hour, and Chronicle's "Only when" lists gain "attitude >= welcome" and "persuaded [by <name>]" (B674). Book notes: docs/research/social-book-checks.md. Tests: social.test.mjs, talk-menu.test.mjs. Parts B (lift and plant), C (trade on the Storyteller's money) and D (seduction feeding) follow.
@@ -1321,6 +1303,7 @@ Ben asked how the Actions menu could drive dealing with NPCs (design: https://cl
 ## 2026-11-11: Markets, the living economy's first build (Storyteller 0.26.0, Interactables 0.24.1, B599)
 
 Ben approved the living economy study's recommendations. Built steps 1 and 2: markets per settlement with a price index and supply per goods category, set by hand in a Markets window (Upkeep, Storyteller only); all prices read the index. Traders link an NPC and a stock container to a market; a stock draw is thinned or filled by supply and paid from the NPC's purse at half price. Interactables fires wodxStockFilter and wodxStockDrawn around a stock draw. New rules file market-rules.mjs, window markets.mjs, tests markets.test.mjs. The weekly market turn is not built yet.
+
 ## 2026-11-11: Dealing with NPCs, parts B and D: lift and plant, seduction and feeding (Actions 3.21.0)
 
 "With this person" gains Lift something and Plant something (B675): Dexterity + Larceny (Legerdemain in the Dark Ages) against the mark's Perception + Alertness, who notices only by beating the thief. Only pocket or jacket sized things come off the person; coins come off the Storyteller module's purse when it is there. The card says where people keep things in that year, from a belt purse in 1197 to a cred chip after 2020. The take and being caught go through the approval queue; caught raises the scene's alarm and costs standing and attitude. Also fixed from the first testbed run of gatesocial: the window's content was a form inside the dialog's form, which browsers drop, so the window showed no buttons; and "persuaded by <name>" now matches the NPC's actor name as well as the token's. Part D (B676): Charm or seduce takes the NPC's attitude into each stage, and a Kindred whose seduction wins is offered the feeding window at once, as the Siren hunts.
@@ -1338,8 +1321,10 @@ The second testbed run of gatesocial found two faults and UI fit one. Lift and p
 
 ## 2026-11-11: realm maps (Otherworlds 0.8.0)
 Ben asked how maps in Umbral realms are formed, then for a study of the Umbra's reflection, the Deep Umbra and the Underworld, and map logic for every realm outside the Near Umbra (B730-B733). Study doc: https://claude.ai/artifact/WrAho8YW73inRyAjAVo8Vz. Built: realm-maps-rules.mjs, a catalogue of 34 realms (Werewolf's Umbral Realms, Mage's Horizon, Shade, Shard and Paradox Realms, the Deep Umbra, the Digital Web and Autochthonia, Wraith's Tempest, Stygia, Labyrinth, Far Shores and Dark Kingdoms, Enoch, Yomi, the Yellow Springs, Duat, the Abyss of the Fallen, the Far and Deep Dreaming) in seven layouts, each with landmarks, hazards, ways in, sources and era spans from 1197 to the World of Future Darkness. A seeded generator makes the cells, walls and regions (arrival, ways out, landmarks, hazards) and an SVG drawn at night. realm-maps.mjs draws a realm as a scene in WoDX realms (art in Data/wodx-assets/realms), redraws it, sends the selected tokens there and brings them back. Storyteller toolbar button "Realm maps". Tests: realm-maps.test.mjs (every realm in 11 years, both branches, two sizes: everything joins up).
+
 ## 2026-11-11: building designs by era (B659)
 Ben asked for building designs for each era, informed by real or speculative models, then approved them. The map generator now has 23 era building types from the Renaissance to the World of Future Darkness, each named after its Moravian or speculative model (Telč arcades to Nakagin capsules), with rooms and furniture from Forgotten Adventures, Tyger's modern packs and Mog's sci-fi pack. A town given --year is rebuilt era by era: houses and shops are replaced in each era's style, and town halls, manufactories, mills, tenements, schools, department stores, houses of culture, panel estates, supermarkets, capsule towers and vertical farms go up when their time comes. Maps after 1840 grow room outside the walls. Samples of one town, Linberg, in 1500, 1750, 1900, 1970 and 2050: /mnt/project-files/maps/era-buildings/. Test: "every era building type furnishes, and a 1950 town is rebuilt with era types".
+
 ## 2026-11-11: More stock talk (NPC 0.14.0)
 
 Ben asked for every kind of NPC line suggested after the stock talk library (B740-B742). About 500 new lines in data/stock-talk-more.mjs, wired in: greetings now carry one aside (a wound, a debt, what the character is, a rumour about them, small talk on the feast, fast, weather or season), a remembered visit replaces a stock hello, and Goodbye says a farewell. Voices for thirteen kinds of people come from the behaviour window or from faction and household names. NPCs remark as their routine changes and cry out on alarms and when hurt, as speech bubbles by default. api.talk.stock(kind, {npc, pc}) gives WoDX Actions trade and social-roll lines. Harness 1125 pass (stock-talk-more.test.mjs, 6 tests).
@@ -1427,7 +1412,6 @@ Ben asked for every kind of NPC line suggested after the stock talk library (B74
 ## 2026-11-11: fuller furniture for the later eras (B659)
 Ben saw the plans page (https://claude.ai/artifact/MK8nkv4MRBxncvF6A2QoKo) and asked for the bare later-era rooms to be furnished. 31 more Tyger and Mog pieces were measured on the PC and added: whole kitchens and living rooms for the Baťa house, functionalist villa, panel-block flats and entrepreneur's house; shop aisles, freezers and checkouts for the department store, supermarket and petrol station; rows of seats in the house of culture; capsules with desks, sinks and lockers; growing rows in the vertical farm. A new furniture rule, at:x:y, puts a piece on a fixed spot so aisles and seat rows come out in lines; a spot that will not take it stays empty.
 
-
 ## 2026-11-11: trait effect table, step 1 (Chronicle 0.18.0, B800-B803)
 Ben approved Traits With Teeth (https://claude.ai/artifact/4QwnLur2u6kmHPQSMjTgn4) as recommended; this is its step 1.
 - data/trait-effects.mjs: PATTERNS (P1-P20), BACKGROUND_HOOKS, MERITS_FLAWS (162 V20 entries: cost, printed and pdf page, patterns, holders, against, aliases, effects for step 2), BACKGROUNDS (71 from fourteen books with pages), BOOKS_DONE.
@@ -1451,12 +1435,12 @@ Ben approved the first group of building types from the Cataclysm: Dark Days Ahe
 
 ## 2026-11-11: older forms of hospitals, gaols, banks and the rest (B668)
 19 older forms of the first group's kinds, drawn from Moravian models (tools/mapgen/firstgroup.py), from the lazar house and charnel house of the Dark Ages to the grand hotel and dance hall of the 1870s and 1880s. Towns grown through the eras put each up once and keep it; a 1900 small town now has its gaol, lazar house, general hospital, cemetery chapel, savings bank, gendarmerie, coffeehouse and the like. The plans page shows them with their era. A new harness test checks they furnish and that a 1900 town has them.
+
 ## 2026-11-11: one effect keyword roster (WoDX Actions 3.30.0, B781)
 - Ben approved the keyword coverage review. effects-rules.js KEYWORDS: 34 keywords (15 new), POOLS, BOOSTS, KINDS, resistOf, passive.
 - Widened Harm, Charge or Drain, Mend, Ward, Fear, Sway; the Cast window gains the matching options and choice lists; Undo restores a pool.
 - Ten Dark Ages rotes and six path powers carry their keyword (still the Storyteller's call).
 - Page check queued: /mnt/project-files/jobs/keyword-roster-book-check-2026-11-11.md (122 Dark Ages powers, then eight lines' power lists).
-
 
 ## 2026-11-11: map keywords for realm maps (B745)
 Ben found the realms too alike and asked for map keywords. Otherworlds 0.11.0: 22 keywords (forest, marsh, peaks, caves, sea, ash, ice, chasm, stars, ruins, towers, machines, web, tombs, gardens, fire, rot, storm, shifting, nihil, bones, crystal), each a cell step and a drawn mark; every realm has two to four; island form, caverns and a square city follow from the keywords; the age and some eras add keywords; an Extra keywords field in the Realm maps window, kept on the scene for redraws; the scene note lists them. Five new harness tests (realms sharing keywords share marks, unrelated ones share none, other seeds differ).
@@ -1466,14 +1450,15 @@ Ben asked for every realm to have a unique layout that captures its essence, eac
 
 ## 2026-11-11: fights that start by themselves (B807-B810)
 Ben asked whether combat could begin by itself when conditions are met. Combat 3.9.0: one fight starter (start.js, start-rules.js), world settings "Start fights by themselves" (Off, Suggest by default, Auto with Undo; Light touch holds it at Suggest) and "A hostile NPC sees this far" (30 yards, a third at night); it joins a running fight or starts one, with the NPC's household within call; frenzy outside a fight and attacks outside a fight call it. NPC 0.15.0: fight-rules.mjs; Hostile or Hunted NPCs on sight and guards on alarm (same noticing roll as Reaction regions), an attitude that falls to Hostile, a Reaction region's Fight (carried out in Auto when fights start by themselves); api kinNear. Chronicle 0.18.1: the "fight" outcome for doors, regions and dated events. Harness fight-start.test.mjs (9). Gate tools/gate/gatefight.mjs (11 steps) queued for the PC. Off on Live until Ben says. The V20 p. 274 ambush rule waits for a book check.
+
 ## 2026-11-11: the Storyteller's effect and saved rituals (WoDX Actions 3.31.0, B782)
 - Token tools button "Apply an effect or ritual" (Storyteller only): any keyword, strength, length, area, options, casting time, note; card applies with Undo.
 - Summon places tokens of a chosen actor where the Storyteller clicks; Make gives a chosen item; Undo deletes both.
 - Rituals saved by name in the world setting stRituals; api.effects.storyteller, rituals, saveRitual, forgetRitual, stItems.
 
-
 ## 2026-11-11: failed layouts, the hospital, cellars and upper floors (B669)
 Five more Cataclysm layouts convert (bar, motel, mansion, two empty warehouses; 26 in all), with the converter now reading nested rooms, palettes beside their maps and turned tiles. Towns that cannot fit the hospital clear houses for it, or put up a hospital entrance whose region names its own map. ddsite.py gains --kind building (any type on its own grounds) and --kind floors (every level of a building as its own map, stair in one spot, index file). A harness test furnishes every level of every building type and checks the stair lines up.
+
 ## 2026-11-11: keywords for the modern lines' powers (WoDX Actions 3.32.0, B783)
 - power-keywords-lines.js: 837 powers across V20, W20, C20, Hunter, Demon, Mummy and Orpheus name their effect keywords.
 - keywordsOf takes a name or slug for these sets; new api.effects.powersWith and lineSets. Test added in effects.test.mjs.
@@ -1483,10 +1468,12 @@ Five more Cataclysm layouts convert (bar, motel, mansion, two empty warehouses; 
 
 ## 2026-11-11: fight on sight reads where tokens stand (NPC 0.15.1)
 gatefight on the testbed: 9/11, the Suggest card on sight never came. The sight check ran 0.9 s after a move and read the token as drawn, still walking from 38 yards off, so the guard was out of range. It now reads the document's resting place for range and walls, and watchFoes returns why each pair was skipped (the gate records it). Ambush book check (PC): V20 printed p. 274 (pdf 282), Dexterity + Stealth against Perception + Alertness, a win gives one free attack with the extra successes as dice, a tie lets the ambusher go first but the target may defend, anyone already fighting cannot be ambushed; V20 Dark Ages printed p. 345, the same roll, a win gives one free action the target cannot oppose, no margin bonus. Not built yet.
+
 ## 2026-11-11: Games by Hyper ideas (Storyteller 0.25.0, NPC 0.16.0, Interactables 0.24.0)
 - Reviewed the Games by Hyper template docs for ideas. Two of the six picks were already built (Atmosphere's weather by season and era; place alarms carried by era), so those became a link (hardship follows the sky, B840) and nothing.
 - Standing that spills over (B841), calls to passers-by (B842), a clue's first look fills the codex (B843), bodies left behind (B844). All house rules, all off by default.
 - Harness: passing-world.test.mjs.
+
 ## WoDX NPC 0.17.0: founding factions in play (2026-11-11)
 - Found from its members (Storyteller, Factions window) and Found a faction (players, the Factions button on the token tools): dots pooled from the founders' own Backgrounds (B831). Players' requests go to the approval queue.
 - Player-run factions: owners, and orders for each turn from the players (B835).
@@ -1501,6 +1488,7 @@ Ben asked for examination and descriptions on items, as in Cataclysm DDA. All 79
 ## 2026-11-11: Plain item names, details on a closer look (Library 0.7.1, B609)
 
 Ben asked that names and descriptions say only what a thing is. 67 goods renamed with their ids kept; origins and hidden features moved into per-good details opened by Look closer. The desk shows each good's details and its old name.
+
 ## 2026-11-11: ownership, holdings, recipes and buildings (WoDX Storyteller 0.27.0, Interactables 0.24.2, B850-B856)
 
 Ben approved the ownership proposal (all five parts). Numbered 0.27.0 because main took 0.25.0 (hardship weather, bodies) and the markets branch 0.26.0. Built on the markets branch, since it needs the goods list and the purse.
@@ -1516,6 +1504,7 @@ Ben approved the ownership proposal (all five parts). Numbered 0.27.0 because ma
 ## 2026-11-11: Description folds in Possessions (Sheets 0.8.2, B610)
 
 The Possessions tab shows each item's description in a fold under its row, closed by default, opened with an info button by the name.
+
 ## 2026-11-11: the ambush (B836)
 Ben asked for the ambush rule, then a Live release. Combat 3.11.0: ambush-rules.js; the attack dialog and the quick attack roll the ambush first when the attacker is sneaking, Obfuscated or hidden and neither side is fighting (V20 p. 274; V20 Dark Ages p. 345 before 1450). Harness ambush.test.mjs (4). gatefight step 12.
 
@@ -1548,6 +1537,7 @@ Ben approved all 291 timeline cards and asked for a deconfliction. docs/research
 - main.js: Lucky in resolveAction (action and quick check), feedResolve (Efficient Digestion, Prey Exclusion), resolveSpend (Thin Blood), daytime (Deep and Light Sleeper; the daytime flag's uncapped).
 - Chronicle: HANDLED; describe lists every way a trait is carried out.
 - Tests: trait-pools.test.mjs (4). Gate: gatetraits step 18.
+
 ## 2026-11-11: bug check of the finished work
 Ben asked for a bug check of everything done so far. The harness passed 1,286 of 1,286 on main d8933e8. Two gate faults traced to one cause: Foundry 14 can hand back a batch of new actors out of order, so gatefight sometimes set the guard's attitude on the wrong actor (the "attitude 0 on a cold start" fault), and gaterivals sometimes gave the wolf's kind to the leech (the "fails after gateeffects" fault). Nine gates now match new actors to their data by name (createActors), gateoworld does the same for its two scenes, and gateeffects finds its Move token by name. The play code never makes actors in a batch like that, so Live is not affected. One real bug found on the way: a Mage Move and its Undo used a plain x/y update, which Foundry 14 stops at walls. Actions 3.35.1 jumps the token with a "displace" move and keeps the plain update as a fallback. New harness checks cover both.
 
@@ -1561,7 +1551,6 @@ Ben asked for a bug check of everything done so far. The harness passed 1,286 of
 - Storyteller: night pulls (seeded per character), the aid for Oracular Ability, night prompts on approval; Ledger syncTraits (setting ledgerTraits remembers ids).
 - Actions: feeding prompt.
 - docs/HOOKS.md: wodxSocial and wodxFightStarted now heard. Tests: trait-moments.test.mjs (6). Gate: gatetraits step 19.
-
 
 ## 2026-11-11: trait effects, step 8 (Chronicle 0.23.0, B888)
 - data BG_WORLD; trait-rules worldPlan, describe names it for backgrounds. New scripts/bg-world.mjs (madeOf, plan, makeReal: People through WoDX Creation, attitude through WoDX NPC, regions owned through WoDX Storyteller). Trait effects window: Make them real button.
@@ -1598,6 +1587,7 @@ Ben found the burgher palace too bare. ddcore.dress() now dresses every furnishe
 
 ## 2026-11-11: which way things face
 Ben saw chairs facing random ways and the hearth facing its wall. ddcore.orient() turns every piece after dressing. Seats face their nearest table, or else the middle of the room, in quarter turns. Pieces against a wall (beds, ovens, shelves, cupboards, mirrors) put their backs to it, keeping their footprint. Ovens, whose picture is half their 2 by 2 square deep, are moved flush to their wall. Only the pictures move: the WoDX files mark the same spots, and town features keep their footprint turn.
+
 ## 2026-11-12: animals with their own ways (WoDX NPC 0.21.0)
 Ben approved the NPC behaviour archetypes brainstorm and asked for animals first. animal-rules.mjs holds 16 animals, each with a temperament, a ready routine by day, night and season, the kinds of place it belongs in and the years it is found there in Moravia. The fight scorer and the reactions read three new traits (herd, territory, hunger) and four new tactics (swarm, scatter, scavenge, stalk). Animals shy from wraiths but not from Kindred, by Ben's ruling. Passers-by animals pick up their archetype from the token flag; other beasts from a flag or their name. PLACE_KINDS gains alley, yard, docks, park, sewer, hospital and station; routine blocks can name months. Decisions B1000 to B1004.
 - Tests: animals.test.mjs (13).
@@ -1627,7 +1617,6 @@ Ben asked for recipes after Cataclysm: Dark Days Ahead and approved the design w
 ## 2026-11-12: clan features, Vampire first
 Ben approved the Splat Features Desk: a feature of its own for every clan, tribe, auspice, Tradition, kith, guild, Amenti, House, Dharma and shade. Chronicle 0.25.0 adds the table (data/signatures.mjs), the pure rules (signature-rules.mjs) and the Foundry side (signatures.mjs) for four clans: the Toreador Muse, the Setite Corruption ledger, the Brujah Cause and the Gangrel marks. Cards carry an Undo for the Storyteller; a player's move on someone else's sheet waits in the approval queue. Harness test signatures.test.mjs. Decisions B1120 to B1124. The other clans and lines follow.
 
-
 ## 2026-11-12: four more clans
 Chronicle 0.27.0 adds the Tzimisce's native soil (a night without it halves every pool), the Lasombra's empty frame (cameras of the era, a house rule), the Ravnos vice (one Self-Control prompt a night, the pull rising with weeks unfed and a long stay) and the Caitiff's odd gifts (a thin-blooded Caitiff rolls once a year). Decisions B1126 to B1129. Harness signatures.test.mjs 12 tests; gate gatesigs adds steps 10 to 13.
 
@@ -1649,30 +1638,36 @@ Chronicle 0.29.0 gives 27 bloodlines, castes and Laibon legacies a feature of th
 
 ## 2026-11-12: ghouls and revenant families
 Chronicle 0.30.0 adds ghouls and revenant families. A ghoul loses a blood point for each month without vitae. The Bratovitch, Grimaldi, Obertus and Zantosa families have rows, and new families can be founded in play: the Storyteller approves them, and they are kept in the sigFamilies setting. Decisions B1158 and B1159. Harness signatures.test.mjs: 21 tests. gatesigs: 20 steps.
+
 ## 2026-11-12: Hunter, Mummy, Demon, Kuei-jin and Orpheus features (Chronicle 0.36.0)
 Chronicle 0.36.0 finishes the lines of the Splat Features Desk. The Hunter creeds, mortal hunters and the Inquisition get rows by era, and so do the Mummy Amenti, the Demon Houses and factions, the Kuei-jin Dharmas and the Orpheus projectors and Shades. Most rows borrow engines already built. Fight dice against monsters count only when the target is not mortal. Decisions B1507 to B1510. Gate tools/gate/gatesmall.mjs, 7 steps. The harness passes. Not on Live.
+
 ## 2026-11-12: Wraith features (Chronicle 0.35.0)
 Chronicle 0.35.0 builds the Wraith part of the Splat Features Desk. The sixteen Guilds, the eight legions and five factions of the dead get rows. The sheet has no field for them, so they are picked in the feature window, and the legion is suggested by the manner of death. The rows borrow engines already built: the riddle of the next event, leverage and the mad ear. The Emerald luck is new. Decisions B1504 to B1506. Gate tools/gate/gatedead.mjs, 7 steps. The harness passes. Not on Live.
+
 ## 2026-11-12: Changeling features (Chronicle 0.34.0)
 Chronicle 0.34.0 builds the Changeling part of the Splat Features Desk. A changeling stacks a kith, a seeming, a court and a sidhe House row. The system's whole kith list is covered, the Hsien included. The new engines are revels, the Pooka's truth, the Selkie's coat and the court in power by the season; oaths reuse the Hippolyta engine. The release also fixes a Werewolf bug: a Fianna Galliard got no Wisdom for a tale (testbed gatewolf step 9). Decisions B1500 to B1503. Gate tools/gate/gatefae.mjs, 9 steps. The harness passes. Not on Live.
+
 ## 2026-11-12: Mage features (Chronicle 0.33.0)
 Chronicle 0.33.0 builds the Mage part of the Splat Features Desk. Every Tradition, Craft and Convention has a row, along with the Order of Reason's conventions, the Hermetic Houses, the sorcerers, the Marauders and the Nephandi. Each row shows the group's old name for the year. The new engines are the Akashic dawn, the Euthanatos Good Death and Jhor, certámen, Hippolyta oaths and the Watchers of the New World Order; other groups borrow engines already built. Decisions B1165 to B1167. Gate tools/gate/gatemage.mjs, 11 steps. The harness passes. Not on Live.
+
 ## 2026-11-12: Werewolf features (Chronicle 0.31.0)
 Chronicle 0.31.0 builds the Werewolf part of the Splat Features Desk. A Garou stacks a tribe, an auspice and a breed row, and the other Changing Breeds, Kinfolk, the lost tribes and the Beast Courts get rows too. The new engines are the Black Fury's guarded place, the Child of Gaia's truce, Shadow Lord leverage, the Stargazer's sky reading, tales and scars for Renown, Philodox and Nagah rulings, the Ahroun first against the Wyrm, metis deformities and harm to Kinfolk. Signature roll effects now reach the dice through the traits api. Decisions B1160 to B1164. Gate tools/gate/gatewolf.mjs, 13 steps. The harness passes. Not on Live.
+
 ## 2026-11-12: Lifepaths for every line and splat (Creation 0.11.0, Storyteller 0.34.1)
 Improvement Desk cr1. A Lifepath button on every owned character sheet and in the Creation window opens a step-by-step wizard: birth, youth and adult life in one of fourteen era bands (1197 to the World of Future Darkness, with the plague years, the Hussite wars, the White Mountain, Austerlitz, 1848, both world wars, 1948, 1968, 1989 and the arcologies), then the turn into the line, a scene for the splat (281 of them, across all twelve lines and mortals) and the first years after. Choices set flags that weight, rule out or name the next scene, as Princes of Darkness chains its education events. The end screen keeps or drops each suggestion and makes ticked people into NPCs. The lifepath rides through a change of state and appears in the Storyteller's prelude journal. Decisions B1310 to B1313. Harness lifepaths.test.mjs (12 tests) and lifepath-app.test.mjs (2).
-
 
 ## 2026-11-12: rolls and fights at the table
 
 From Ben's Improvement Desk picks a1, a2, t1, cb1, cb2 and se1 (B1300 to B1330, and B1340). WoDX Actions 3.43.0: the odds before a roll, worked out exactly from the roller's own rules, with each modifier named; pinned and lately used actions on the character. WoDX Targeting 0.2.0: area shapes drawn on the map, and whoever stands inside suggested. WoDX Combat 3.14.0: the after-action card and the Use the room button. WoDX Interactables 0.27.0: lamps knocked over, chandeliers brought down, curtains and windows that let the sun in, sprinklers, each with Undo. WoDX Senses 0.7.0 and Otherworlds 0.13.1: colour-blind safe rings and words with every colour. Harness: tools/harness/table-fights.test.mjs. Gate: tools/gate/gatetable.mjs.
+
 ## 2026-11-12: how NPCs read a character's look
 Library 0.14.0 adds the look (look-rules.mjs, look.mjs, api.look). It covers station from worn dress by era, dress out of its time, blood, wounds, filth, a drawn weapon, Appearance, Status, sides shown by worn habits and uniforms, and disguises set in Examine notes. NPC 0.32.0 uses it at first meetings (held to 2, with traits to 3), as a scene-only step for blood at later meetings, for guards (blood alarms, a worn livery passes) and for sides worn openly. Chronicle 0.32.0 adds the "Only when" tests dressed, wears, station, out of time, bloody, disguised and seen through. Actions 3.44.0 adds Pass as someone else and quality prices in trade. Storyteller 0.36.0 finds made things by name with their quality tag and records the maker. Decisions B1400 to B1407. Harness look.test.mjs and made-quality.test.mjs: 15 tests. Design doc: https://claude.ai/artifact/WkMTJvYu77gpYukQ9cHchM
-
 
 ## 2026-11-12: testbed fixes for the table and fight groups
 
 The testbed gate (gatetable 6/9 on 752ca8b) found two code faults and one gate fault. WoDX Actions 3.45.1: the odds line was put into the form beside a field that sits in the window's content box, so it never showed; it now goes beside the field. WoDX Combat 3.15.1: the after-action card's start snapshots were stored under actor ids, whose dot Foundry splits into nested flags, so the card read "?: took NaN levels"; they are kept as pairs now, and written only when a fighter is new. WoDX Targeting 0.2.1: no area preview without PIXI. The gate's area step uses the area tag a.v:b3. Harness 1529 pass, 0 fail (mapgen left out, as before).
+
 ## 2026-11-12: what a character can tell about a stranger
 NPC 0.34.0 builds a stranger line for unmet NPCs' nameplates from their look, routine and manner. Actions 3.46.0 adds Look them over and Ask around about them to With this person. Library 0.15.0 lets players dress as someone else in their own clothes. Decisions B1408 to B1411. Harness stranger.test.mjs: 4 tests.
 
@@ -1682,6 +1677,7 @@ Chronicle 0.37.0 builds the four ideas taken from the Princes of Darkness mod, w
 ## WoDX Voices 0.1.0, 2026-11-12
 
 - New module wodx-voices: NPC talk cards are read aloud with the browser's own speech, a steady voice per NPC, heard only by the people who see the line (B2100-B2105). Off by default. Harness voices.test.mjs (7 tests).
+
 ## 2026-11-12: the Legends book
 From the Improvement Desk (item c1, Ben approved as described): WoDX Chronicle 0.40.0 adds the Legends book, a journal "Legends of the Chronicle" open to everyone, one page per century, and a Legends window (a book button with the token tools, hideable per player) that filters by kind, person, place, faction and years. Written from dated events, actors' chronology and lineage, Creation's archive, NPC court seats, Storyteller owner records and the Ledger, when a session ends, around time skips and on demand. B1700 to B1702. Harness legends.test.mjs 9 tests; gate gatelegends.
 
@@ -1699,6 +1695,7 @@ The rest of the Followers Review Desk. Errands as long tasks on the follower's o
 ## 2026-11-12: lifepath threads as story chains, and a guest in a prelude (Creation 0.14.0, Chronicle 0.44.0)
 
 Improvement Desk 2026-11-12b items cr2 and bf1, approved by Ben. Creation reads a kept lifepath for open threads (an enemy, a rival, a debt either way, a secret, someone lost, a promise, a kept Flaw such as Hunted) and gives them to Chronicle through api.lifepathThreads. With Story chains on, Chronicle puts each character's threads to the approval queue one at a time (two weeks in, then a month apart); an approved thread runs as a three-step story chain naming the person the lifepath made, written for the year of play, with an heir for the long dead and news by era (B2300 to B2304). The story chains window lists Threads from the past with Start now. In the prelude runner, A guest in this scene asks another player's character in where their lifepath years allow (as a mortal, turned, an elder or a ghost); their player plays one beat on a chat card, or the Storyteller writes it, and it goes to troupe ties and the prelude log with Undo (B2305 to B2307). Harness lifepath-threads.test.mjs.
+
 ## 2026-11-12: the Followers window and descriptions that spread (NPC 0.41.0, Library 0.16.0, Sheets 0.12.0)
 
 From the Improvement Desk (Ben approved fo1 and cw1 as described). One Followers window per character, from the Relationships tab, the token tools or api.openFollowers: every ghoul, retainer, ally, herd member, contact or follower with where they are, the order or errand, loyalty and its last change with the reason, the blood bond step and open trouble, and the everyday orders as buttons for those on the scene (B1820-B1822). A description of a culprit is written from the look when a breach, a crime on the map or a fight has witnesses, heard at once where it happened, carried on by the place's Alert zones, heard in the rest of town after the hours the year's means take (the hue and cry in 1197 to face matching in the World of Future Darkness) and forgotten in time; NPCs who have heard it and see the culprit test it against how they look now, and the Storyteller gets the roll and a Raise the alarm button (B1823-B1827). Library adds api.look.describe. Harness: followers-window.test.mjs.
@@ -1731,7 +1728,6 @@ The living economy study (approved 2026-11-11) had its first two steps built: ma
 ## 2026-11-12: faction moves on markets, traders going broke, caravans (Storyteller 0.49.0, Interactables 0.33.0)
 The three things the weekly market turn left from the living economy study. Factions tax, corner, smuggle and raid: market-moves-rules.mjs (viewOf reads a WoDX NPC faction, can, pickMove, planMoves, weekMoves, rollRaid, raidMarket) and market-moves.mjs (before and after the turn, the approval type wodx-storyteller.marketMove, moves by hand). Traders: tradeFactor, shopWeek and traderWeeks in the same rules file; a market's trader record keeps behind, shut, shutWeeks and backer, and a shut shop draws no stock. Caravans: caravan-rules.mjs and caravans.mjs, world settings caravans and caravanState, a Caravans window, api.upkeep.caravans. The weekly turn takes shift, blocked, defer and onWay from the runner, so with those left out it runs as it did in 0.48. market-rules.mjs normMarket keeps moves and unsafe (closed roads, both ends). core.travel tells caravans.onTrip. Interactables living tiles gain the condition "a caravan in town". Hooks wodxCaravan, wodxMarketMove and wodxTraderBroke are extension points. Tests market-moves.test.mjs (17); decisions B2380 to B2389. Gate tools/gate/gatemarketmoves.mjs. Not built: a faction gaining Resources from its taxes, traders' debts in the Ledger, a country map drawn as a scene with caravans on it. Not on Live.
 
-
 ## 2026-11-12: The Lone Chronicle, first step
 Ben asked how one person could play WoDX alone and picked from the Solo Play Desk (https://claude.ai/artifact/GDP2Z5nHQ9ZbDjyJbnQtFy): a hidden browser in the Storyteller's seat, the player as a real player. WoDX Solo 0.1.0 is the first step, for the testbed: the one switch, the watcher with its log, and the seat following the player's scene (B2400 to B2405). tools/solo/seat.mjs signs the seat in; tools/gate/gatesolo.mjs runs in two browsers through gate-two.mjs and writes a stall report. The clock is not moved by the gate. Later steps are listed in B2405.
 
@@ -1743,7 +1739,6 @@ Ways of moving (11 November) left three things open: riding outside a chase, the
 
 ## 2026-11-12: the layout pass (Sheets 0.15.0, Chronicle 0.45.2, fork 7.3.2-wodx.9)
 Ben reported crowded and cut-off options, parts darker than the rest of a sheet, and "(deprecated)" beside the new actors. The last was the system's own type names (B2490). For the rest, tools/gate/gateuisnap.mjs saved all 57 kinds of sheet on the testbed as drawn; they were redrawn in the cloud with Foundry's stylesheet and measured with tools/gate/fit-audit.mjs: 317 findings before, none after, in light and dark mode. The fixes are arrangement only, in modules/wodx-sheets/styles/wodx-layout.css (B2491, B2492). The same checks now run in tools/harness/ui-fit.mjs over every module window: 182 windows had a finding at first, almost all a pick cut to a third of its row, fixed once in the shared Chronicle stylesheet (B2493). WODX_FIT_SIZES=1366x768 runs the fit check at one screen size while fixing. On the testbed with Sheets 0.15.0 loaded (a new module version needs a real server restart; the first run still had 0.14.0 and showed the old layout), gateuisnap found 0 problems on 47 sheets, after two late fixes: the weapon ability pick was 8 px short of its longest entry, and the Paperdoll title bar button took the Paperdoll window's own flex rule because both carry the class wodx-paperdoll.
-
 
 ## 2026-11-12: the settlement generator and the later ages' buildings (NPC 0.48.0, Interactables 0.35.2)
 
@@ -1762,6 +1757,7 @@ Realm world maps (B2556 to B2559, 2026-11-13, Ben's go-ahead after the 34 sample
 Realm world maps, more places (B2630, 2026-11-13, overnight): extrasOf() in realm-worlds-rules.mjs reads each realm's catalogue entry for its ways in and out (map.arrival, back, on), its dangers that sit in one spot and any landmark the plan had no spot for; build() stands them on free ground at least 15 squares from other places, and the arrival is the catalogue's way in where it names one. Otherworlds 0.22.0. One new test.
 
 Realm world maps, named places from the books (B2631, 2026-11-13, overnight): the PC lookup (/mnt/project-files/world-map/otherworlds/realm-places-lookup.json) became modules/wodx-otherworlds/scripts/realm-places.mjs (PLACES 188, LAYOUT 95, CHANGE 83), read by extrasOf() and build(); places of the books stand on firm ground, the room between places shrinks as the map fills, svg() moves a name that would cover another. Otherworlds 0.23.0. One new test (7 in all).
+
 ## 2026-11-13: the five daily prayers, Ramadan and houses of worship (NPC 0.50.0, Senses 0.9.0, Interactables 0.35.3, Otherworlds 0.23.1)
 
 From the open list of the global rule (docs/GLOBAL.md), priority 1. A Muslim NPC on a ready routine now stops five times a day for twenty minutes, at times laid on the Chronicle's sunrise and sunset, so the dawn prayer moves with the season and the latitude. A prayer block whose place is "same" keeps the NPC wherever the next fitting block puts them, so the noon prayer is said at the shop and the dawn prayer at home; a prayer leader leads all five at the mosque. In Ramadan the meal before dawn, breaking the fast, the night prayers and a late night out are laid on top. The routine window gains Daily prayers and does not show the laid-over blocks, so saving it never turns them into the NPC's own hours. Mosque, synagogue and temple are kinds of place of their own; the church role reads the NPC's faith to find the right one, then falls back on a plain church. Senses gained authored lines for the three. New test tools/harness/prayers.test.mjs (10 tests). Decisions B2660 to B2662. Not on Live.
@@ -1782,11 +1778,9 @@ Map furnishing (B2590 to B2595, 2026-11-13, Ben's ask: interiors were bare and t
 
 Ben's picks from the Improvement Desk (ia2) and the Stale Design Desk (e3). The anachronism card's "On the maps" part has a Bring forward button, and each row one of its own: map things turn into their nearest equal in the card's year (B2720), and container goods into everyday goods of that year where the scene stands, keeping their count (B2721). A result card lists the changes, names what has nothing like it (sprinklers, live wires, gear by era lines), and has Undo. Sheets 0.17.0 follows the damage doll's 0.16.0. tools/docs/archive-build-log.mjs moves build log entries more than a month old to docs/archive/build-log-<year>-<month>.md each Monday (B2722); nothing is due until 14 December. Harness: bring-forward.test.mjs (9) and build-log-archive.test.mjs (5), with checks across every era's first and last year. Testbed gate: gatebringforward, job file in the project's jobs folder.
 
-
 ## 2026-11-13: the faith calendar and the hunt; black powder (NPC 0.54.0, Actions 3.58.0, Combat 3.24.0, Chronicle 0.51.1)
 
 Two picks from the improvement desk of 13 November. fa1, the full version: a hunt reads the day of every faith's year where the scene stands, and each feast, fair, fast, day of rest, curfew and blackout changes the difficulty by name (B2710, B2711); the hunt window gained the odds before the roll. cb4: hand cannon, matchlock, wheellock and flintlock guns misfire on a botch and on any 1 in the wet, heavy rain puts out a match and wets the powder, and a gun with no lock named takes the year's lock (B2712 to B2714). Harness: hunt-calendar.test.mjs (13), powder.test.mjs (8). Testbed gate job jobs/hunt-powder-deploy-2026-11-13.md.
-
 
 ## 2026-11-13: the character wizard (Creation 0.24.0)
 
@@ -1809,7 +1803,6 @@ Second look (Ben found a torch hung behind the big oven and a chest pushed under
 Ben's answers (14 November). The floor inside a door is kept clear for 1.5 squares; a room under 4 squares across the door, or one too crowded to take its pieces after half its tries, keeps 1.1. A chest goes at the foot of a bed while a foot is free, and the hospital ward set piece puts its chests at the beds' feet. A bed stands at least 2 squares from an open fire (cooking pit, fire pit, hearth) and 1.5 from an oven, stove or brazier, in a building's own list and in set pieces; check_map.py reports a bed by the fire, measured on the pieces' real outlines. The guardroom keeps one weapon rack so its bed and brazier fit apart. Small things (a basket, a bucket, a broom) are left out of a room with no space for them rather than stopping it. Lean-tos, coal, flour and beer stores and the vestry now count as stores, and the smith's room as a living room. Town tests read Rotheim part A2, which holds the chapel.
 
 Rules from Ben's reference maps (14 November). Chairs go round a dining table in set places, one to each free side of a small table and facing pairs down a long one, before the room's other pieces. A living room, taproom or hall puts a rug and a seat facing the fire in front of its hearth, and the hearth set pieces carry a rug. A bar stands a square off its wall with kegs behind it (the last square left open to walk in) and stools in a row in front; the bar set piece does the same. Kitchens always try for a centre work table laid with food and a shelf of pots. Stored goods score best touching other stored goods, corner first, and a new store-cluster set piece stacks five together. Beds score best in a row half a square apart. Tables, counters and bars in taprooms and kitchens carry at least two things. A crowded room drops these after half its tries. A basket under a window is no longer redrawn as a crate, and the plain dressing keeps stored goods out from under windows.
-
 
 ## 2026-11-13: the Traits that follow from the others (Creation 0.26.0, B3000-B3004)
 
