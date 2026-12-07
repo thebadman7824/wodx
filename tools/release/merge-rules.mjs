@@ -156,17 +156,37 @@ export function decisionsTaken(text) {
   return ranges;
 }
 
-/** B7067: B numbers the branch's diff adds to docs/DECISIONS.md (headings and index rows). */
+/**
+ * B7067: B numbers the branch's diff adds to docs/DECISIONS.md (headings and index rows). A heading or row whose same
+ * range the diff also removes is a rewrite or a move (the weekly archive points an index row at its archive file,
+ * B6243), not a new number, so it is skipped, one removed line for one added line.
+ */
 export function decisionsAdded(g, base, head) {
-  const diff = g.run("diff", "--no-renames", "-U0", base, head, "--", "docs/DECISIONS.md");
-  const out = [];
-  for ( const line of diff.split("\n") ) {
-    if ( !line.startsWith("+") || line.startsWith("+++") ) continue;
-    const t = line.slice(1);
+  return decisionsAddedIn(g.run("diff", "--no-renames", "-U0", base, head, "--", "docs/DECISIONS.md"));
+}
+
+/** decisionsAdded's work on the diff text itself. */
+export function decisionsAddedIn(diff) {
+  const range = t => {
     const h = /^#+ B(\d+)/.exec(t);
-    if ( h ) { out.push({lo: +h[1], hi: +h[1], line: t.slice(0, 80)}); continue; }
+    if ( h ) return {kind: "#", lo: +h[1], hi: +h[1]};
     const r = /^\| B(\d+)(?:-B(\d+))? \|/.exec(t);
-    if ( r ) out.push({lo: +r[1], hi: +(r[2] ?? r[1]), line: t.slice(0, 80)});
+    return r ? {kind: "|", lo: +r[1], hi: +(r[2] ?? r[1])} : null;
+  };
+  const removed = new Map(), added = [];
+  for ( const line of String(diff ?? "").split("\n") ) {
+    if ( line.startsWith("+++") || line.startsWith("---") ) continue;
+    const sign = line[0], x = (sign === "+" || sign === "-") ? range(line.slice(1)) : null;
+    if ( !x ) continue;
+    const key = `${x.kind}${x.lo}-${x.hi}`;
+    if ( sign === "-" ) removed.set(key, (removed.get(key) ?? 0) + 1);
+    else added.push({key, lo: x.lo, hi: x.hi, line: line.slice(1, 81)});
+  }
+  const out = [];
+  for ( const a of added ) {
+    const n = removed.get(a.key) ?? 0;
+    if ( n > 0 ) { removed.set(a.key, n - 1); continue; }
+    out.push({lo: a.lo, hi: a.hi, line: a.line});
   }
   return out;
 }
