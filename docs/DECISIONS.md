@@ -8,10 +8,12 @@ Each block of numbers, what it covers and the modules it touches. Claim a block 
 
 Next free block: B8300
 
+Decisions more than a month old move each Monday to docs/archive/decisions-<year>-<month>.md; the index names the file for each block whose text has moved (see docs/archive/README.md).
+
 <!-- decision-index:start -->
 | Block | Feature | Modules |
 |---|---|---|
-| B1-B99 | Phases 0 to 7c: the fork, eras and the clock, lineage, the Embrace, experience costs, search boxes, the turn conductor | System fork, Chronicle, Creation, Actions, Combat, NPC |
+| B1-B99 | Phases 0 to 7c: the fork, eras and the clock, lineage, the Embrace, experience costs, search boxes, the turn conductor (text in [decisions-2026-11](archive/decisions-2026-11.md), the rest in this file) | System fork, Chronicle, Creation, Actions, Combat, NPC |
 | B100-B107 | Phase 7d factions and 7e the open world | NPC, Storyteller |
 | B108-B112 | Doors, locks and forcing | Interactables |
 | B113-B115 | Targeting and common checks | Targeting, Actions |
@@ -501,18 +503,6 @@ Next free block: B8300
 
 | # | Date | Decision | Why |
 |---|------|----------|-----|
-| B1 | 2026-11-06 | Pre-launch review accepted: a minimal template world and the Rothenstein rebuild move into Phase 0. Phase 8 only finishes the template. | Gives every later phase a real world to test against. |
-| B2 | 2026-11-06 | Rothenstein is rebuilt by cloning its database into a new world, `rothenstein-wodx`, not by reinstalling from the omnibus. The original world stays untouched as the archive. | Keeps PCs, history, scenes, journals and settings exactly as played. |
-| B3 | 2026-11-06 | The clone keeps loading art and sound from the original world's `assets` folder. | Avoids copying about 600 files; the original folder must stay in place. |
-| B4 | 2026-11-06 | The system keeps the id `worldofdarkness`; version becomes `7.3.2-wodx.1`; manifest and download URLs are removed. | Worlds and compendia keep working, and Foundry can't offer an upstream update that would overwrite the fork. |
-| B5 | 2026-11-06 | Systems are global in Foundry, so the archive world also runs on the fork. Phase 0 changes are safety-only, so this is harmless. From Phase 1 on, any change that alters data must be gated by a WoDX world flag. | One install per system id. |
-| B6 | 2026-11-06 | When module work starts, WoDX modules get new ids (`wodx-actions`, `wodx-combat`). `vtda20-actions` and `vtda20-combat` stay frozen at 2.2.1 for the archive world. | Modules are global too; new ids let the two worlds run different code. |
-| B7 | 2026-11-06 | Migration safety: the fork never deletes items of an unknown type, and compares only the upstream part of its version. | Upstream deleted invalid items during migration; the version suffix would otherwise trigger a migration on every load. |
-| B8 | 2026-11-06 | Every phase completion and every major version change gets a thorough error and bug check, with fixes, before it is called done. Checklist: QUALITY-GATE.md; automatic part: `tools/quality-check.sh`. | Ben's rule. |
-| B9 | 2026-11-06 | World time 0 is 1 January 1197 (Julian). Components keep Foundry's meaning (year counted from 0), so durations still work; `yearZero` 1197 gives the real year. | One fixed epoch for every WoDX world. |
-| B10 | 2026-11-06 | Mages use upstream's Victorian ability set before 1837, and every line uses the Victorian set in the Great War. Marked in the profiles as WoDX choices. | Upstream has no Dark Ages set for Mage and no 1910s set for anyone. |
-| B11 | 2026-11-06 | Between eras (such as 1601 to 1836), the last era's rules stay in force and the clock says "between eras"; the Storyteller can lock another profile. | No era book covers those years. |
-| B12 | 2026-11-06 | Players can only send free-form requests to the approval queue; automation proposals come from the GM's own client. | A player must not be able to propose an era change or similar. |
 | B13 | 2026-11-07 | Gauntlet charts: Dark Ages: Werewolf before 1601; Wyld West book in the Wild West; W20 for the Victorian age, the Great War and later, since W20 is the basis book for those years. Values a book does not give are marked as WoDX choices and recorded in Chronicle Rules. | Settles the plan's open risk about Victorian, Wild West and Great War values without inventing a new chart. |
 | B14 | 2026-11-07 | Ratings live on scenes (flags), and a region behavior overrides its scene. | Tagging 211 scenes by hand would be slow; most maps are one kind of place throughout. |
 | B15 | 2026-11-07 | When a caught Garou succeeds, or a packmate's roll frees them, they arrive on the far side. | W20 doesn't say where a freed traveler ends up. |
@@ -775,18 +765,14 @@ Ben found the 0.6.0 mouths out of keeping with the art (soft gradients on a flat
 ## B401. Natural lips, neutral faces, and lips by gender (2026-11-09)
 Ben: the lips looked like lipstick and the faces too happy. Lips are about 30% thinner and their colour is drawn 35% toward the skin, with a softer light; the ink line gives the shape. Smiles are quieter, and a random face gets only the resting mouths (no broad smile, no frown); frowns, grimaces and the snarl come from the health track and frenzy as before. A look now records how the face is drawn (woman, man, nonbinary, or not stated, the default): women's lips about 16% fuller, men's about 12% thinner, a nonbinary face either way by its seed, and no facial hair is rolled for women. People made by WoDX Creation keep the sex it rolled in their flags, and the paperdoll reads it when it rolls their face. Not deployed (Ben's hold on the art style).
 
-
 ## B402. NPCs hear loud watch point, mount and climb events (2026-11-10)
 Events from watch points, mounts and climbs used to go out before the hearing check, so nobody reacted to a rider thrown in the yard or a horse at full gallop. They now wait for the check. A loud one (a crash, a fall, a gallop, a bell) carries the NPCs who heard it, and they react as they do to a forced door. A quiet one (mounting, a look from a window) carries nobody, so a quiet act never sets off a guard on its own. Interactables 0.18.1.
-
 
 ## B403. Release checks: letter-case paths and a build stamp (2026-11-10)
 The live server is Linux, so a path that differs in case from its file works on the PC and breaks on release. A harness test now fails on any such path in the system, the modules or the world files. Each package carries release.json, filled in by git archive (export-subst) or by tools/release/stamp.mjs, and WoDX Chronicle shows the GM which commit the server runs, in the Settings sidebar, with a warning when packages differ. Players do not see it and their clients do not read the stamps. Chronicle 0.10.0.
 
-
 ## B404. Adopt a generated map from a WoDX sidecar file (2026-11-10)
 A map generator writes a second file beside its map, name.wodx.json, saying what each thing is: doors and shutters, chests, beds and hay to hide in, an oven, a well, the places NPC routines use, and trigger regions where a track comes in. Positions are in grid squares from the map's corner, so the import scale does not matter. In Foundry the Storyteller right-clicks the imported scene and chooses Adopt a generated map. The door walls the import made are matched by position (the nearest door wall running the same way, within half a square), and a door with no wall gets a new door wall. Tiles have no picture of their own, because the map already shows the thing. Shutters and doors get their bar on the inside, not set. NPC places and trigger regions need WoDX NPC: without it the places are still tagged and the triggers are left out, with a note. Adopting again skips what is already there; Undo removes everything it made and puts the door walls back. The first generator is the farmstead (tools/mapgen/ddfarm.py). Interactables 0.19.0.
-
 
 ## B405. A container's fill starts from where it sits (2026-11-10)
 Fill by place and era used to start at "a home" whatever the container's surroundings. It now starts from a first guess: the container's own Usual contents setting (a new field in its config, which a generated map's file can set), else the WoDX NPC place tag of the smallest tagged region it sits in, else the scene's tag, else a home. Home, haven and tavern fill as a home; workplace and market as a workshop; church as a church; gate and castle as an armoury; wilds as a camp; street, caern and other give no guess. The Storyteller still picks the place and checks the draw. Gear by era holds only weapons, armour, shields and cyberware, so everyday goods (food, tools, cloth, coin, papers) are a separate Library job, added to the Master Plan the same day. Interactables 0.20.0.
@@ -844,6 +830,7 @@ With the branch on, the 2004 Time of Judgment era never comes, even with its swi
 
 ## B509. The imbued on the Future Darkness branch (2026-11-10)
 The first imbued wake in 2023 on the branch, so hunters use The Hunters Hunted II rules from 1999 to 2022 there, with chrome. The classic timeline keeps the 1999 Reckoning. House rule.
+
 ## B520. Bites without fangs (2026-11-10)
 V20's aggravated bite is for vampires and fanged creatures such as werewolves (pdf 284 / p. 276); the book gives no bite for anyone else. House rule: a mortal, ghoul or other creature without fangs bites for bashing damage, as a punch. Kindred bite for aggravated; shapechangers by form, as before. Vicissitude's Bonecraft (3) now gives lethal bone talons and Protean 2 aggravated claws; Vicissitude 1 no longer claws (V20 pdf 250 / p. 242).
 
@@ -897,6 +884,7 @@ Busy wards build their frontages as rows of houses almost touching, with wings o
 
 ## B581. Ways stay clear (2026-11-10)
 No building, wing or garden may touch a street, road or alley band; the generator stops rather than write a town that breaks this, because townsfolk on scheduled rounds will walk every way.
+
 ## B590. Era item lists: three tags on every good (2026-11-10)
 Ben asked for long item lists for every era, everyday things as well as loot, each with a backend tag for category, era and value. Library's data/goods.mjs is extended rather than replaced: 681 goods in 21 kinds and 80 sub-categories (money, food, drink, drugs, vices, kitchen, household, clothes, grooming, tools, light, papers, faith, occult curios, medicine, keepsakes, toys and music, valuables, everyday arms and ammunition, travel, machines). Each row now gives the years the good was in use; its eras are worked out from those years against Chronicle's era years, so an item reaches exactly the eras it belongs to (the Wild West no longer copies the Victorian list wholesale). good.tags = {category "kind/sub", era [ids], value {era: tier}}. Weapons and armour with stat lines stay in Gear by era; the arms kind holds only things with no book stats.
 
@@ -960,11 +948,12 @@ A walled town's fields at a gate become a suburb 85% of the time, with an inn an
 ## B588. Fire history (2026-11-10)
 Villages 20%, towns 40%, cities 60% have had one great fire: one block rebuilt in stone, with one burned-out plot left among the new houses.
 
-
 ## B593. Dates for Encyclopaedia events (2026-11-10)
 An event gets a date only where a book near its cited pages gives one; an entry whose book gives no year stays undated rather than taking a date from outside the books. A date from another WoDX source book may stand in when the entry's own book is silent (the Iron Hag's waking, 1990, from Changing Breeds). Decades, centuries and "around" dates are marked approx. Lore entries that tell of one war, battle, fall or treaty were checked too; overviews of whole ages were left undated.
+
 ## B589. Ways stop at the river bank; water gates in the wall (2026-11-10)
 Ben, 2026-11-10: a river must not lie over a path, and where the river passes the town wall there should be grates to let the water through. The river course is scored so a way that ends in the water, or a gate by the water, costs far more than one crossed by a bridge. Any way that still runs into the water without crossing stops on the bank, with stone river stairs down to the water (sidecar region landing-N, kept clear like a way). Alleys are not cut toward the river. Where the river passes the wall, the wall is cut and an iron grate (Cell-Bars wall texture) spans the water, with a tower on each bank (sidecar region water-gate-N, place kind gate, a note trigger). A self-check stops the generator if any way still runs into the water.
+
 ## B600. One client recomputes after a save (2026-11-10)
 The system's after-save recompute (totals, wound levels, movement) runs only on the client that made the change, and writes back only the values it changed instead of the whole character. Before, the Storyteller's and the owning player's browsers could both write the full actor after each change.
 
@@ -985,6 +974,7 @@ They live in one journal entry only the Storyteller owns, a page per character, 
 
 ## B606. Sheet history is kept in memory (2026-11-10)
 The History window lists this session's edits on that computer only, so recording costs no saves. A reload clears it.
+
 ## B620. One language for "Only when" (2026-11-10)
 From the RPG Builder review (https://claude.ai/artifact/MvqiV7QLsQP3KJcd6uukXz), approved by Ben 2026-11-10. Any map piece that asks who, when and in what state uses the same short tests, held in WoDX Chronicle (when-rules.mjs): one test a line or separated by ";", every line must pass, "not" turns a line round, "any of:" or "2 of:" opens a group. The tests cover every era: era, year, before and from, hour, night, moon, church feast, fast and season, the Future Darkness branch. Who: player or not, kind (WoDX Combat's kinds, with the books' names accepted), clan, tribe, Tradition and the other sheet fields, faction, name. State: pools and ratings with a comparison, wounds by health level name, frenzy, Rötschreck, Obfuscate, any WoDX condition. Has: an item, a codex page. A list with a mistake never passes, so a typo cannot open a door.
 
@@ -1023,19 +1013,25 @@ A long task can say what the character must carry, where it is done (a forge or 
 
 ## B632. Talk sheets (2026-11-10)
 An NPC's behaviour window holds the Storyteller's own talk sheet: lines of what they will say or do, each with an optional "Only when" list about the character they talk to. A HUD button shows the lines that fit the targeted character. WoDX writes none of it (standing rule 11).
+
 ## B650. Part lines planned before the town is built (2026-11-10)
 Ben, 2026-11-10: a town split into part maps must not cut off distinct areas (the market had its tip cut off and houses were split between parts). Now the part lines are chosen first, from the street plan: a line pays most for crossing the market (400), then a park, cemetery or bomb site, a bridge, a well or the cross, and for each stretch of building land it runs through, so lines follow streets and open ground. The cheapest set over the whole side is found exactly, each part 24 to --part squares wide. A house a line still passes over belongs whole to the part its middle is in: that part's map reaches past the line to hold it, and the neighbouring map leaves it out. The plan view draws each part line stepping round such houses. (Forbidding houses on the lines was tried and lost a fifth of the houses.)
+
 ## B651. Era layers (2026-11-10)
 Ben approved the town planning doc's era layers. ddtown.py --year Y (organic layout) builds the medieval town, then applies each later age up to Y, with dates from London's history (a house rule): 1667 brick rebuilding, 1690 quays and warehouses, 1780 cottages in back plots (courts), 1800 wall pulled down for a ring road, 1832 cemetery, 1838 railway and station (houses pulled down in its way), 1840 public park, 1853 boulevards (cities), 1865 embankment (cities), 1920 suburbs on the farms by the roads out, 1940 bomb sites (car parks from 1960), 1975 warehouses to offices. The stocks go from 1837 and the washing place from 1900. The sidecar era is the Chronicle era for the year (the Wild West left to American maps; a gap year takes the era before it). New regions carry an "area" kind from the area catalogue in eras.py. Buildings stay medieval types until later building packs exist.
 
 ## B660. Teleport to the cursor (2026-11-11)
 Ben asked for a button that teleports a player or NPC token to where the cursor is. A toolbar button can't read the cursor's spot on the map (the cursor is on the button), so the button arms a click: the next left click on the map is the spot. A key (Alt+Shift+P, rebindable) uses the cursor where it is. Storyteller only. Several selected tokens keep their offsets around the point; tokens stay inside the scene; walls are ignored (displacement move). Nothing goes to the story log.
+
 ## B652. Single-site maps: castle, mine, arcology deck (2026-11-11)
 Ben asked for sample maps of a castle, a mine and an arcology. tools/mapgen/ddsite.py --kind castle|mine|arcology writes the Dungeondraft map, sidecar and plan like the town generator. Castle: an eight-sided curtain wall with round towers, a gatehouse across the south wall, a moat and drawbridge, and in the bailey a keep to the north, great hall beside it, chapel, kitchen, barracks, stables, smithy, store and well, every door facing into the bailey and the gate-to-keep way kept clear. Mine: a drift mine with the pithead yard (cottages, smithy, store) outside, an adit, a haulage gallery with rails and timber sets, cross-cuts to working faces with two squares of rock between workings, a sump, a miners' rest, a tool and powder store and a shaft bottom with a ladder feature. Arcology deck (future darkness era, the start of the future settlements recommendation): a square hull round a planted atrium with a four-car lift core, ring, axial and perimeter corridors, and four quarters (housing pods, hydroponics, market commons, services) whose rooms all open on a corridor or service lane; a maglev platform on the east axis. The furniture packs are medieval, so later-era kit is stood in for until later packs exist. New regions carry the area kind (park, corridor, transit, gallery, stope, shaft, sump).
+
 ## B661. NPC topic menu (2026-11-11)
 Ben, 2026-11-11, asked for NPC talk in the manner of Daggerfall and Morrowind: approach someone and pick from a menu of topics. WoDX NPC 0.10.0 does it on the talk sheet NPC 0.9.0 already had (B632). A line that starts with a [topic] is that person's answer when a player asks about it; [greet], [none] and [offer] are the greeting, the answer when nothing fits, and topics the person brings up. Tests before "=>" are WoDX Chronicle's "Only when" list, so the era, the night, standing and what the character carries pick the line. After " | ": teach a topic, codex a page, aloud, or any Chronicle outcome. Household, faction, scene and everyone sheets answer what the NPC's own does not. Every line is the Storyteller's (standing rule 11). Study: https://claude.ai/artifact/Wk9pzdaPmZS4JN76KjdKyC
+
 ## B662. Answers come at once (2026-11-11)
 Ben picked it from the study's options: the Storyteller's line is sent as soon as a player picks a topic, decided on the active Storyteller's client so no sheet reaches a player. An NPC ticked "Ask me first" waits: the Storyteller gets a card with the lines that fit and sends one, or none and speaks for them. A GM must be logged in for anyone to answer.
+
 ## B663. What the topic list holds (2026-11-11)
 Ask about lists the topics some sheet in the chain has a line for that the character knows (taught by a talk line, or a codex page of that name, which covers Encyclopaedia pages), plus the topics the sheets offer. News, Rumours, Work and Directions are always there. A topic no sheet mentions stays off the list. Talking needs the character within 2 squares (a world setting) and in sight; answers are whispered to the asking player and the Storyteller unless the line says aloud. Ben, 2026-11-11: with nobody targeted, Talk picks the nearest person the Storyteller plays within reach and in sight.
 
@@ -1047,9 +1043,9 @@ Ben asked for a metropolis size. ddtown.py --size metropolis (organic layout onl
 
 ## B664. Stock talk (2026-11-11)
 Ben, 2026-11-11, asked for a large body of NPC speech that changes with how NPCs regard a character, tied to rumours and news, so NPCs have plenty to say before the Storyteller steps in. WoDX NPC 0.11.0 adds about 370 lines (data/stock-talk.mjs): greetings for six spans of years (1197-1499, 1500-1799, the 1800s, 1900-1979, 1980-2025, 2026 on or the Future branch) and five levels of regard (hate, dislike, neutral, like, love), brush-offs, rumour lead-ins and refusals, everyday gossip, news and work by era, and directions by regard. Regard is the NPC's own attitude toward the character when set (the per-NPC attitude being designed in the Actions-menu thread), else the mean standing of the NPC's factions, else neutral. Rumours: the NPC passes on the newest rumour from the WoDX Storyteller rumour network that it has heard and the character has not, and the character is marked as having heard it; with none, everyday gossip. The Storyteller's own lines (a topic line, then a [none] line, on any sheet in the chain) always come first. A world setting and a per-NPC box switch stock talk off. The Storyteller's copy of a stock answer says it was stock.
+
 ## B665. NPC dialogue may be written by WoDX (2026-11-11)
 Ben lifted standing rule 11 (no AI-written NPC dialogue) by decision card: WoDX may write stock NPC dialogue, including topic answers. Storyteller-written lines always take precedence.
-
 
 ## B655. Rivers bend like real ones (2026-11-11)
 Ben asked for the river to follow the river research doc. pick_river() now lays the middle line with the sine-generated curve (Langbein and Leopold) plus Kinoshita's skew and flattening: bends about 11 water widths apart, the swing set by a sinuosity of 1.5 to 1.7 by size, each bend varied by about 15% so no two match. A loop that grows back to within two widths of itself is cut off across its neck. The old loop is kept as an oxbow lake where no way comes near it, else as a wet-meadow hollow (old river bed) that ways may cross; both are sidecar regions with an area kind. Buildings keep off oxbows as they keep off the river. The floodplain, tributaries, fishponds and mill races from the research doc are not built yet.
@@ -1062,6 +1058,7 @@ Ben asked for a study of how landforms are made and for the generator to use it 
 
 ## B658. Bridges only where needed (2026-11-11)
 Ben asked that bridges be made only where they are needed. A road through the town keeps its bridge unless another road's bridge is within half the long walk. A lesser street gets one only when no bridge stands within the long walk: 40 squares in a village, 60 in a town, 90 in a city and 120 in a metropolis. A way that crosses the river twice is weighed at each crossing. This also fixes a fault in B656, where a street cut at the river was split exactly on the water and so kept its bridge. A river must now run at least 0.7 of the map's width inside the map, so it no longer just clips a corner. Also fixed: the oxbow regions in the sidecar no longer break the part window.
+
 ## B670. NPC attitude toward each character (2026-11-11)
 Ben asked for an attitude track per NPC, in addition to faction standing (03:05Z). Each NPC regards each character on the standing steps (Hunted to Honoured). The first meeting takes the character's standing with the NPC's household (a faction of that name or key), else the first faction the NPC belongs to, else Unknown. After that it moves only on how the characters treat that NPC. Stored on the NPC's world actor, flags["wodx-npc"].attitude {character id: {step, log}}; changes from players go through the approval queue as wodx-npc.attitude. WoDX NPC 0.12.0, attitude-rules.mjs and attitude.mjs.
 
@@ -1082,7 +1079,6 @@ WoDX Actions 3.21.0 adds Lift something and Plant something to "With this person
 
 ## B676. Charm or seduce with this person (2026-11-11)
 "With this person" runs V20's three-stage Seduction (p. 266) with the NPC's attitude shifting each stage's difficulty. A won seduction leaves a "charmed" note and raises the attitude a step; a botch lowers it. For Kindred, a won seduction offers to feed at once, as the Siren hunts (V20 pp. 259-260); feeding opens the usual window, so Masquerade, Humanity and the vessel's blood work as before.
-
 
 ## B700. Travel by distance and the year's ways (2026-11-11)
 Ben approved the open world study (all recommendations). A travel place may carry a distance in km and a kind of road (track, country road, main road, motorway, town streets, railway line, water). The trip's time comes from the fastest way the year allows on that road, or the way the player picks: on foot, on horseback, by cart or coach (to 1945), by boat, by tram or bus (from 1869), by train (from 1839, on a railway line), by car (from 1900), and transit pods on the Future Darkness branch (from 2040). A motorway counts as a main road before 1971 and a railway line before 1839. Hand-typed minutes on a route or place still win, so places set up before keep their times. House figures; the books give no travel speeds. Code: Storyteller road-rules.mjs, world-rules.mjs tripPlan.
@@ -1136,6 +1132,7 @@ The Storyteller sends the selected tokens into a drawn realm from the Realm maps
 Ben asked for building designs for each era, drawn from real models where they exist, and approved them (04:23Z). tools/mapgen/eratypes.py adds 23 building types, each with its model and its years: arcaded house (Telč), sgraffito house (Slavonice), town hall (Olomouc, Brno), house in the Jewish quarter (Mikulov, Třebíč), baroque burgher house (Brno), post inn, cloth manufactory, courtyard tenement with pavlač, textile mill, villa, school, war hut, Baťa house (Zlín, the 6.15 m module), functionalist villa (Tugendhat), department store (Baťa), panel block (Brno-Lesná T06B), house of culture, supermarket, petrol station, entrepreneur's house, printed house, capsule tower (Nakagin) and vertical farm (Despommier). Study: https://claude.ai/artifact/8wr9zkAABKd9Bnoz7tba43.
 With --year, eras.py rebuilds the town at each era's start (1450 Renaissance 30%, 1601 Age of Reason 30%, 1837 Victorian 25%, 1919 mid-century 12%, 1990 modern 8%, 2010 Future Darkness 15%): a house or shop comes down and an era type of the same role goes up on its front line. Big types go near the market, on the roads out, or as an estate on open ground (panel blocks, supermarkets). Houses of the Jewish quarter stand in one cluster, in about half of towns. Maps given a year from 1840 get room outside the old town (6, 12, then 18 cells of margin); maps with no year are unchanged. Modern items come from Tyger's packs and future ones from Mog's Sci-Fi pack; their sizes in cells come from each image at 256 px a cell, measured on the PC.
 With --year, eras.py rebuilds the town at each era's start (1450 Renaissance 30%, 1601 Age of Reason 30%, 1837 Victorian 25%, 1919 mid-century 12%, 1990 modern 8%, 2010 Future Darkness 15%): a house or shop comes down and an era type of the same role goes up on its front line. Big types go near the market, on the roads out, or as an estate on open ground (panel blocks, supermarkets). Houses of the Jewish quarter stand in one cluster, in about half of towns. Maps given a year from 1840 get room outside the old town (6, 12, then 18 cells of margin); maps with no year are unchanged. Modern items come from Tyger's packs and future ones from Mog's Sci-Fi pack; their sizes in cells are guesses until checked on the PC.
+
 ## B740. More stock talk: ten new kinds (2026-11-11)
 Ben asked for every suggested kind of NPC line. NPC 0.13.0 adds data/stock-talk-more.mjs (about 500 lines, house writing): what a mortal notices about the character (kind, wounds, frenzy), voices for thirteen kinds of people (clergy, noble, merchant, soldier, criminal, scholar, servant, peasant, corporate from 1980, street from 1900, child, beggar, drunk), small talk on feasts, fasts, the weather and the season, talk of the character when a rumour names them, open Ledger debts, remembering the last visit (within 30 days or after a year), farewells by era, remarks as a routine changes, cries of alarm and pain, and trade and social-roll lines that WoDX Actions reads through api.talk.stock(kind, {npc, pc}).
 
@@ -1144,6 +1141,7 @@ The greeting is the Storyteller's [greet] line, else a stock one (a remembered v
 
 ## B742. Remarks and cries, with limits (2026-11-11)
 World setting "NPCs remark and cry out": speech bubbles (default), bubbles and chat, or off. A remark comes one time in three when an NPC's routine moves to a new activity, at most once in 90 seconds per NPC and two in any 10 seconds anywhere. A place alarm makes one or two awake mortals there cry out; a hurt mortal or ghoul NPC cries out. "Quiet" in the behaviour window stops one NPC; "No stock talk" stops all of it for them.
+
 ## B734. Umbral twins from the town generator (2026-11-11)
 Ben approved (04:27Z) the recommended next step: a map made by the WoDX town generator is reflected in its Penumbra and Shadowlands levels. The generator's file beside the map (name.wodx.json) now records what each place means (type, wealth, dirty trade, rebuilt) and the buildings later ages pulled down, with the year and why. WoDX Otherworlds 0.9.0 reads it and puts one overlay tile on each twin level and regions for the marks that matter in play. A scene with no twin levels gets plain tinted ones. Rules in reflect-rules.mjs.
 
@@ -1215,12 +1213,12 @@ Light-touch mode said it turned off every WoDX proposal, but only the era check 
 ## B791. The years between eras are named in the Chronicle Rules journal (2026-11-11)
 Years no era book covers keep the last era's rules (1902 to 1913 keep Victorian; on the Future branch 2004 to 2009 keep Modern). The Era and calendar page now lists each such span and the era it keeps, worked out from the loaded profiles, the region and the branch rules.
 
-
 ## B666. Present-day layouts adapted from Cataclysm (2026-11-11)
 Ben asked for Cataclysm: Dark Days Ahead's building code to be used where it helps. Its layouts are converted, not redrawn: tools/mapgen/cdda.py reads the map data and writes cdda_types.json, kept in the repository with Cataclysm's CC BY-SA 3.0 credit (tools/mapgen/CDDA-CREDIT.md), so the source checkout is needed only to convert again. One Cataclysm square (1 m) is 1/1.524 of a WoDX cell (5 ft). The street side is turned to the bottom. A layout whose outer wall has gaps is left out (the first bar, the empty warehouses, the lock-ups, the motel and the mansion). Furniture goes on the squares Cataclysm gives it, from Tyger's modern packs, shrunk to fit where needed; a piece that will not fit is left out. A door or window standing alone inside gets a short wall of its own (a glass screen or a counter door).
 
 ## B667. Where the present-day public buildings stand (2026-11-11)
 They are present-day buildings, so they appear from 1960. In a town grown to 1960 or later each kind goes up once, in one of its variants: police station, bank, library and bar near the market; funeral home, warehouse and pumping station on the roads out; a music club, museum, gallery and hospital in some towns. No new churches, synagogue or cathedral are placed, since few were built in Czechoslovakia after 1948; those layouts are there for a Storyteller to place. The hospital needs open ground of about 47 by 37 cells and is left out where there is none (most town and city maps).
+
 ## B800. One trait effect table for every merit, flaw and background (2026-11-11)
 Ben approved the Traits With Teeth design (https://claude.ai/artifact/4QwnLur2u6kmHPQSMjTgn4) as recommended, at priority 2 beside Interactables. WoDX Chronicle 0.18.0 holds the table (data/trait-effects.mjs): all 162 V20 merits and flaws with cost, printed and pdf page, one or more of twenty patterns, the kinds that can hold each one and the kinds it works on; and the 71 backgrounds found across fourteen books, each with the kind of hook it gets. Names come from the PC book checks of 2026-11-11; no book text is copied. Other books' merits and flaws join in step 11 (BOOKS_DONE).
 
@@ -1253,6 +1251,7 @@ An NPC whose attitude falls past Hostile while the character is in sight and in 
 
 ## B810. A "fight" outcome for doors, regions and dated events (2026-11-11)
 WoDX Chronicle 0.18.1 adds `fight [names or households]` to the Then outcomes. Blank, it brings in the NPCs within range who regard the character at Distrusted or worse; with names, the NPCs by name or household. A Reaction region's Fight now goes through the starter too, and in Auto it is carried out without waiting when fights start by themselves.
+
 ## B668. Older forms of the first group (2026-11-11)
 Cataclysm's layouts are present-day, so tools/mapgen/firstgroup.py draws the older forms of the same kinds for WoDX, each after a real Moravian kind: lazar house (1197 to 1786), charnel house (1197 to 1784), town gaol (1197 to 1850), monastery library (1197 to 1782), counting house (1450), synagogue (1550, only in towns with a Jewish quarter), burgher palace (1600), granary (1650), coffeehouse (1700), general hospital (1786), cemetery chapel and mortuary (1784), museum (1817), railway goods shed (1839), gendarmerie post (1849 to 1918), savings bank (1852), public library (1860), grand hotel (1870), waterworks (1872) and dance hall (1880). In a town grown with --year each goes up once, in the first era layer after its first year, and stays up after its kind stops being built; the rarer ones (palace, museum, hotel, waterworks, monastery library, dance hall, granary) stand in some towns only. The Dark Ages forms show only in grown towns: a town map with no year is unchanged.
 
@@ -1260,6 +1259,7 @@ Cataclysm's layouts are present-day, so tools/mapgen/firstgroup.py draws the old
 Ben approved all three (13:36Z). The converter now reads palettes kept beside their maps, sets in chunks of furniture placed by mark or by position (Cataclysm's "nested" rooms), turns the tiles of a big special by the way each faces, and treats floor open to the map's edge (a yard, a car park, a patio) as outside; the first bar, the motel, the mansion (the 3 by 3 tile special) and both empty warehouses now convert, and rooms Cataclysm leaves bare get a kit of tables, beds or crates on fixed spots. The lock-ups are left out: two rows of open garages either side of a drive, not one building.
 The hospital: where no open ground takes it, eras.py pulls down up to 30 houses outside the old town for it, never a kept building, a street or the mill; where even that fails (most maps, because roads cross every big enough patch), a hospital entrance block stands on the town map instead, its region carrying site {kind: building, type: cdda-hospital}, and the full hospital is its own map: ddsite.py --kind building --type cdda-hospital draws any building type on its own grounds with a path to the road and, from 1950, a car park.
 Cellars and upper floors (floors.py, ddsite.py --kind floors --type KEY): each level keeps the ground floor's outline and inner walls and is its own map, listed in <name>-levels.json, with the stair in the same spot on every level (a corner of the biggest closed room clear of the doors, also drawn on the ground floor of that set) and a climb feature for it. Upper floors: one for each storey up to five; outer doors become windows; rooms become bedrooms (homes), guest rooms (inns) or offices, small ones store rooms; a court or yard stays open. Cellars: under every building but barns, coops, huts, sheds, granaries and warehouses; inner doors become doorways, no windows; a crypt under churches and synagogues, a vault under banks, counting houses and palaces, a morgue under hospitals and funeral homes, else cellars with barrels, crates and sacks (shelves after 1919). House rules.
+
 ## B783. Keywords for the lines with no power data yet (2026-11-11)
 The page check of 2026-11-11 listed the powers of seven lines this module holds no power data for. Each now names its effect keywords in power-keywords-lines.js, keyed by a slug of the power name: V20 Disciplines and Thaumaturgy paths (150), W20 Gifts (361 by name, gifts that share a name with a Dark Ages Gift take its label), C20 Arts (88; realms are targets, not powers, so they are left out), Hunter Edges (35), Demon Lores (70 whose names came through the scan whole), Mummy Hekau (123) and Orpheus Horrors (10). Kindred of the East waits on a better scan, since the page index came back unreadable. The labels are house readings of what each power does, not book text. api.effects.keywordsOf(set, nameOrSlug) reads them; powersWith(set, key) lists a line's powers by keyword.
 
@@ -1343,9 +1343,9 @@ Working places with a goods category (a smithy tools, a tavern drink, a mill clo
 
 ## B856. NPC factions build (2026-11-11)
 A faction may propose a building once a month (the approval queue); approved, its leader runs the build, rolling the faction's Resources + Retainers, and the finished place joins the faction's places. Builds for a faction can also be started from the Put up a building window.
+
 ## B836. The ambush (2026-11-11)
 WoDX Combat 3.11.0. An attacker who is sneaking, Obfuscated or hidden by the Storyteller, striking someone not already in a fight, first rolls Dexterity + Stealth against the target's Perception + Alertness, both at 6. V20 (printed p. 274, pdf 282): more successes give a free attack with no defence and the extra successes as dice; a tie strikes first with a defence; fewer means no blow, and the fight starts on initiative. Before 1450, V20 Dark Ages (printed p. 345): a win is a free action the target cannot oppose, with no extra dice; the book names no tie, so a tie works as in V20 (house rule). An attack in plain sight is not an ambush.
-
 
 ## B826. The rivalry rows after the book check (2026-11-11)
 The PC book check (gates/gaterivals-result-2026-11-11-38424b7.md) found no war between the Shadow Lords and the Tzimisce (Werewolf: The Dark Ages only rumours Shadow Lords dealing with Leeches), so that row is gone and the general Garou against Kindred row applies. Sorcerers Crusade puts the official start of the Ascension War at the fall of Mistridge in 1210, so the war row now runs 1210 to 1999 and the quarrel before it to 1209. Sense Wyrm is a Perception + Occult roll (W20 p. 156), not automatic. The years 1394 (Anarch Revolt), 1231 (Inquisition), 1885 (Arcanum) and 1444 (Giovanni) were not found in the books on the PC and stay house readings, marked so in docs/RIVALRIES.md.
@@ -1382,9 +1382,9 @@ Anything lifted is marked stolen, and a trader gives the fence's share for it (S
 
 ## B898. Cheap goods fetch at least the smallest coin (2026-11-11)
 Storyteller's sell price is half the price rounded down, so 340 of the 797 goods sell for nothing. When a character sells or barters a good that has a price, the trader gives at least the smallest coin of the money in use. House rule, in PENDING-REVIEW. Coins themselves are money and are counted into the purse, not sold.
+
 ## B887. Flaws on the map, in the night's draw, in the Ledger and on the Storyteller's queue (2026-11-11)
 Step 7 of Traits With Teeth (patterns P4, P8, P10, P11). On the map (WoDX Interactables 0.25.0): Can't Cross Running Water, Garlic, Crosses, Light-Sensitive and a Phobia go off when the character's move crosses a tile title or region name holding one of the trait's words (a Phobia uses the words in brackets on the item, as in "Phobia (rats)"). The first three hold a player's move where it began; the Storyteller's own moves go through. Each sends a card to the Storyteller and the character's owners, with the roll the book calls for where the check file names one (Crosses: Willpower at 9, V20 p. 495 printed). World setting "Flaws go off on the map". In the night's draw (WoDX Storyteller 0.29.0): ten flaws such as Hunted, Enemy and Haunted each add a line on a share of nights (a fifth to a third, house rule), and Oracular Ability draws an augury into the queue. In the Ledger: eleven merits and flaws open one entry each, once, with a fixed id (Boon and Prestigious Sire as boons owed to the character, Narc and Infamous Sire as debts the character owes, Dark Secret and Old Flame as consequences with a reveal date 90 to 180 nights out, house rule); an entry the Storyteller deletes stays deleted. Prompts (WoDX Chronicle 0.22.0): thirteen flaws send one queue card a character at their moment (feeding, a social act, a fight starting, the night's draw approved); approving posts the reminder to the Storyteller, dismissing drops it. The reminders are reminders: the Storyteller still decides what the flaw does.
-
 
 ## B888. Backgrounds made into things in the world (2026-11-11)
 Step 8 of Traits With Teeth, in WoDX Chronicle 0.23.0. The Trait effects window gives the Storyteller a "Make them real" button when a character's backgrounds call for things the world does not hold yet. People backgrounds (Allies, Contacts, Retainers, Mentor, Followers, Cult, Kinfolk, Pacts, Retinue) make one NPC sheet a dot, five at most (house rule; Mentor makes one, of the holder's own kind), through WoDX Creation's People when it is on. A Kindred's retainers are made ghouls of that Kindred. Each sheet carries flag wodx-chronicle.bound and starts at an attitude toward the character in WoDX NPC: Retainers Honoured, Allies, Mentor, Followers, Cult and Retinue Welcome, Contacts, Kinfolk and Pacts Tolerated. Place backgrounds (Domain, Node, Haunt, Holdings, Sanctum, Chantry, Tomb) make a square region on the scene the character is on, two squares plus two a dot across, owned by the character in WoDX Storyteller. What was made is kept on the background item, so a grown background makes only the new ones, and a sheet deleted since is made again. Demesne stays out: it is a realm of the mind, not a place on a map.
@@ -1406,7 +1406,6 @@ Ben, 2026-11-11 20:35 UTC: a good is named as the thing itself, and it is found 
 Ben approved all 1,136 items on the New Items Desk, picked from the item list of Cataclysm: Dark Days Ahead as a reference for what exists. Two were already goods (a shoulder holster, sardines), so 1,134 rows join ROWS in modules/wodx-library/data/goods.mjs with source "cdda", each with its own short description in goods-text.mjs. Names, years, values and text are our own; nothing of CDDA's weight, volume or wear rules comes across. "Chinese checkers" became "a star checkers set" under the plain-names rule. Bowl, plate, cup, glass and tank join the container words of B905, so "a glass of gin and tonic" is "gin and tonic (in a glass)". Library 0.8.0.
 
 Reverse: delete the rows after the "ADDED FROM THE NEW ITEMS DESK" comment and their description lines.
-
 
 ## B910. Chases and pursuit (2026-11-11, book check 2026-11-11)
 WoDX Interactables 0.26.0, aligned with the book in 0.26.1 (scripts/chase-rules.mjs, scripts/chase.mjs). A chase is the books' pursuit (V20 core printed pp. 261-262, pdf 269-270; V20 Dark Ages printed p. 335, pdf 336): an extended roll each turn, the totals racing. The quarry starts with one free success for each 2 yards of lead on foot, or each 10 yards on horseback or in a vehicle. A pursuer whose total passes the quarry's has caught up. A pursuer's botch loses the quarry at once; a quarry's botch is a stumble or a dead end (its total goes to nothing). Pools: Dexterity + Athletics on foot or on a bicycle, Dexterity + Ride (Animal Ken when the sheet has no Ride) mounted or with a team, Dexterity + Drive in a motor vehicle, capped at the vehicle's Maneuver (V20 core printed p. 259), Stamina + Athletics at the oars. Difficulty 6 (the books give none); riding or driving fast to lose pursuers +3, rough ground +1. The Storyteller rolls for everyone from the Chase window in the Storyteller's hand. Revised was not checked (no Revised core text on the PC). W20's own pursuit (printed p. 272) is not used: one rule for every line.
@@ -1513,6 +1512,7 @@ Still house rules, with no book rule found: an easier close attack on someone pr
 A flight power now sets the token's way of moving to Fly before it rises, and a fall sets it back to Walk; the token lookup finds unlinked tokens too.
 
 Reverse: FLY_SPEEDS, BREATH_SECONDS, drownType and STANCES in wodx-combat movement-rules.js; jumpReach in wodx-actions checks-rules.js.
+
 ## B1000. Animal archetypes (2026-11-12)
 Ben asked for NPC behaviour archetypes by kind and era and approved the brainstorm, animals first. WoDX NPC 0.21.0 adds 16 animals in animal-rules.mjs: stray dog, guard dog, hunting hound, cat, rats, pigeons and town birds, crows and ravens, horse, cattle, pigs, sheep and goats, poultry, wolf, bear, boar and bats. Each is a template beside the line templates and a ready routine of the same name. Years and places follow Moravia: wolves gone from about 1850 and back in the hills from 1995, bears to 1800, hounds to 1914, horses in town streets to 1950, cattle at town markets to 1900, pigs in the lanes to 1850, poultry in town yards to 1900, strays fewer after 1900. Blood follows the passers-by crowd (rats and birds a quarter point, cats 1, dogs and wolves 2, livestock and bears 5); boar 3 is a house reading. All house readings, in PENDING-REVIEW.
 
@@ -1605,8 +1605,6 @@ A Marauder's turn takes one of its scored options by chance (the same for the sa
 
 Reverse: erratic on the marauder template.
 
-
-
 ## B980. Who an act startles: breach, startled or calm, for every line (2026-11-12)
 
 Ben asked that Masquerade witnesses depend on who is looking: a Cainite is calm at another Cainite's Discipline, but startled by a Crinos or an apocalyptic form. modules/wodx-actions/scripts/witness-rules.js names the secret an act shows (the actor's profile) and sorts each onlooker. Mortals and hunters who do not know are breach witnesses; creatures of another kind are startled; their own kind, Kindred and ghouls for each other, Kinfolk for the Garou, and anyone the Storyteller has marked as knowing are calm. Ben ruled on the uncertain pairs on the witness desk (2026-11-12): animals are startled rather than breach witnesses (calm at vulgar magick), and wraiths, demons, mummies and spirits are never startled.
@@ -1636,6 +1634,7 @@ Reverse: make breaksPeace return false.
 Not every Discipline shows, so after one is used where breach witnesses or other kinds can see, the Storyteller gets a card asking whether it showed, with a button to record who saw (setting "Ask who saw a Discipline", on by default). Feeding, a Crinos, the apocalyptic form and vulgar magick tell at once. A startled card has a button that marks those onlookers as knowing that kind from then on (world flag wodx.knows); unlinked tokens such as passers-by are skipped, since they share an actor. Each onlooker is startled by the same creature once a scene. Hook wodxSecretSeen {by, secret, seen, event}.
 
 Reverse: set witnessAsk off; drop the knows button.
+
 ## B970. Passers-by: who walks the street, by year and hour (2026-11-11)
 Ben asked whether WoDX can spawn simple NPCs for flavour, such as a crowd a vampire can hunt in. WoDX NPC 0.27.0 fills a scene the Storyteller turns on with people of the year: six ages of the street (medieval to 1499, early modern, industrial from 1800, twentieth century from 1914, modern from 1980, the Future Darkness from 2025), each with its own kinds of people and clothes. Crowd sizes by part of the day are house readings: medieval nights are nearly empty under the curfew, gaslight and then late bars fill the night more and more, and the Future Darkness street is a little thinner and warier than the modern one. The scene's hunting ground (V20 p. 334, through WoDX Storyteller) sets how busy it is, from slums to patrolled streets.
 
@@ -1889,7 +1888,6 @@ V20 pdf 69 gives one derangement that never heals. House rule from the desk: onc
 
 Reverse: DERANGEMENTS and GLIMPSE_THEMES in data/signatures.mjs; the hearAs call in wodx-npc talk.mjs.
 
-
 ## B1126. Tzimisce native soil (2026-11-12)
 V20 pdf 79 and V20 Dark Ages pdf 66: a Tzimisce must rest with two handfuls of native soil, or every dice pool is halved (pdf 447) until they do. Built: carrying an item flagged as soil (or named native soil or earth) counts as resting on it; each night without it posts a card and the trait effects show pools halved. "Take native soil" in the clan feature window makes the item. A thief who lifts it makes the next night hard.
 
@@ -1909,6 +1907,7 @@ Reverse: RAVNOS_VICES in data/signatures.mjs; ravnosDifficulty in signature-rule
 V20 pdf 40: Caitiff have no clan weakness. House rule from the desk: a Caitiff with the Thin Blood flaw rolls once a year, one chance in ten, for an odd gift (walks at dusk and dawn, keeps down a little food, passes for mortal for a scene, one less die from sunlight). The card goes to the Storyteller with an Undo. Status that needs a sponsor in Camarilla courts waits for faction politics.
 
 Reverse: ODD_GIFTS and ODD_GIFT_CHANCE in data/signatures.mjs.
+
 ## B1130. Ben's Item Uses desk picks applied (2026-11-12)
 The 53 cells Ben decided on the Item Uses desk are rulings (PICKS and RULINGS in wodx-library/scripts/use-rules.mjs), and no cell asks the Storyteller any more:
 - "As for a mortal": demons and mummies eat, drink, sleep, take drugs and get first aid as mortals do.
@@ -1925,6 +1924,7 @@ Holy water harms demons and vampires of the Baali and the Followers of Set (read
 From Ben's notes on the desk: a patch is put on the skin and its drug is taken (a dermal patch of street stims is a stimulant); the syringe's Inject picks something held (heroin, morphine, ketamine, penicillin and the like) and takes it; heroin needs a spoon and a flame as well as the syringe. From the food marked Fix: milk and shakes are drunk, so they feed and quench thirst; sauces, honey and grapes can be eaten as they are; anything a recipe uses also gets Cook with it.
 
 Reverse: HOLY_HARM and DAMNED_CLANS in use-rules.mjs; the inject case in use.mjs.
+
 ## B953. Taking things apart for parts (2026-11-12)
 Ben approved the item-links study, which puts Cataclysm's reversible recipes on the recipe machine. A thing is taken apart through Use ("Take apart for parts"). Rules in Library data/recipes.mjs SALVAGE: by name and category, what parts come out (metal, wood, hide, wire, scrap electronics, a chip, plastic, wax, a hinge, a buckle, cordage, tubing), each the first good in use in the year (steel bar stock after 1850, iron bar stock before). One more of each part at value tier 3 and up. Food, drink, drugs, medicine, coin, papers, books, maps, seeds, fuel, materials, valuables, faith, occult and hygiene goods are not taken apart.
 It needs a tool that cuts, pries or hammers (for electronics, one that turns screws or solders; Library link-rules qualities serve too), and a V20 simple action: Dexterity + Crafts, or Technology for electronics from 1900, difficulty 6 (7 at tier 4 and up). Cheap things need no roll when the pool is at least the difficulty (as B948). No successes: still whole. A botch: spoiled, nothing kept. House rule.
@@ -1999,6 +1999,7 @@ Reverse: fitting and gateOf in talk-rules.mjs.
 Ben picked "Build it as described". For the Storyteller only, under each talk card and on an NPC's Relationships tab: the first meeting and each change since, summed by cause, so the steps add up to the attitude; then what else is on the NPC's mind: boons kept or broken between them, debts still open, a fight between them (WoDX NPC now notes on the NPC who fought them when a combat ends), a tie (sire, childe, bond, kin, rival), a secret one found on the other, the same clan, tribe or Tradition, and a rival side. These do not move the attitude by themselves.
 
 Reverse: reasonsFor in opinion-rules.mjs; onRenderMessage and onCombatEnd in people.mjs.
+
 ## B1155. Bloodlines come before clans in the table (2026-11-12)
 The bloodlines, castes and Laibon legacies have rows of their own, placed before the clans so that "True Brujah", "Salubri antitribu", "Old Clan Tzimisce" and "Assamite vizier" each find their own row first. Each is a "line" feature with three possible parts:
 - roll effects (for example True Brujah Empathy -1 die, Daughters of Cacophony Perception +1 difficulty, Gargoyles resisting Dominate +2 difficulty, Osebo and Akunanse resisting frenzy +1 difficulty, Guruhi deceit +1 difficulty)
@@ -2121,6 +2122,7 @@ Reverse: the also and feature fields on each row.
 Bane mummies, the Earthbound, the Wan Xian and the Cabiri have rows for the Storyteller's NPCs, with a lore page or a card where the desk asked for one.
 
 Reverse: those rows in data/signatures.mjs.
+
 ## B1511. City Masquerade exposure (2026-11-12)
 Each city keeps one exposure track. A breach recorded by the witness rules adds 1, plus 1 for each witness past the first (2 more at most), plus 1 from 1605 when printed news carries it, plus 2 when the scene is marked watched by a camera. A breach kept in a closed place (spread off) gets no print point. Each 7 quiet days take 1 off. The bands are Quiet 0, Whispers 3, Talk 6, Watched 10 and Hunted 15. A Storyteller card comes when a band is crossed upward. Hunted starts a big rumour through the Storyteller module. Idea from the Princes of Darkness mod; numbers are a house rule.
 
@@ -2186,7 +2188,6 @@ Up to three named people are ticked by default. Anyone more than 70 years before
 
 Reverse: PEOPLE_DEFAULT and PEOPLE_ALIVE_SPAN in lifepath-rules.mjs.
 
-
 ## B1300. Area shapes and their sizes (2026-11-12)
 Ben approved the Improvement Desk item "Area shapes for powers". An area power's tag may carry a shape and size in yards after a colon (a.v:b10): a burst round the user, a circle where it is aimed, a cone (60 degrees) or a line (1 yard wide). With none in the tag, a size named in the power's own text is used; with none there, the range band sets it: touch a 1-yard burst, reach 2, voice the voice range, sight a 5-yard circle. House rule: the books give few sizes.
 Reverse: areaShape() in wodx-targeting target-rules.mjs; the area branch of attach() in main.mjs.
@@ -2226,6 +2227,7 @@ Reverse: ELECTRIC_FROM in interact-rules.mjs.
 ## B1330. Colour-blind safe colours (2026-11-12)
 Ben approved "Colours readable by everyone". A player setting in WoDX Senses swaps the sight rings to the Okabe and Ito palette with a thicker line, and every ring shows its words on the map (a second setting can hide them). The aura overlay of Read the Soul names its colour. V20's aura colours keep their names; only the drawing changes.
 Reverse: settings colourSafe and ringWords; SAFE in sight-rules.mjs.
+
 ## B1400. Made things keep their quality in trade, Examine and use (2026-11-12)
 A made thing's quality tag ("a sword (fine work)") no longer hides the good from price lookups. Traders buy and sell it at its quality price (x1.25 good, x1.5 fine, x2 masterwork). Examine reads the crafted quality and the maker's name unless the Storyteller's notes say otherwise. A fine or masterwork thing gives -1 difficulty on its Use checks.
 
@@ -2285,6 +2287,7 @@ Reverse: remove the renderChatMessageHTML and renderCombatTracker hooks in faces
 When WoDX Actions reports that a creature of another kind saw someone for what they are (the "Seen by another kind" card), the active Storyteller's WoDX NPC keeps it on that witness (flags.wodx-npc.seenAs). From then on that NPC can tell what the other is (B1380). Mortal witnesses are already kept in the Masquerade records. Player characters are not marked. At most 200 sightings are kept per NPC. Missed Connections Desk item x9, first half; the fed-on vessel waits on Actions adding the vessel to the hunt hook.
 
 Reverse: remove the wodxSecretSeen hook in wodx-npc rivalry.mjs.
+
 ## B1408. The stranger line (2026-11-12)
 With Faces on, an unmet NPC's nameplate reads what a character can see before they meet: dress by station ("a well dressed stranger"), a side worn openly ("in livery"), blood or wounds, a weapon drawn, what their routine has them doing, and their manner toward the viewer's character as words ("wary of you"). Animals read as their kind. The Storyteller's own stranger text wins. House rule.
 
@@ -2374,6 +2377,7 @@ Reverse: TIE_QUESTIONS, ring; sendTies, saveTie in first-night-prelude.mjs.
 Once any character in the world is signed off, a new character's hub says the chronicle is under way, and the prelude runner starts in short mode. The forecast reads the current year as for everyone. Desk t2.
 
 Reverse: underWay in first-night-prelude-rules.mjs.
+
 ## B2100. NPC voices: the engine (2026-11-12)
 Ben picked the recommendations on the NPC Voices Desk (12 November 2026). NPCs are voiced by a new module, WoDX Voices. The engine is Kokoro (Apache 2.0 model, run in the Storyteller's browser, no network), rendered once and played to the people who see the line; the browser's own speech is the fallback and is the whole of the first build. Cloud services are not used.
 
@@ -2458,46 +2462,60 @@ Reverse: unset the scene flags; describeAt falls back to the chronicle latitude.
 The Storyteller guide's clock section now covers personal time, Convene, time apart, fights, journeys, a scene's own place and the table's clock.
 
 Reverse: nothing to undo.
+
 ## B1700. The Legends book (2026-11-12)
 Ben approved the Improvement Desk item "A Legends book for this chronicle" as described. WoDX Chronicle 0.40.0 keeps a book of what has really happened, in the world setting wodx-chronicle.legends, written from records WoDX already keeps and never changing them: dated events that fired, deaths on actors' chronologies and in Creation's archive, Embraces and ghoulings with the sire or domitor, seats in WoDX NPC courts won and lost, havens and holdings (WoDX Storyteller owner records, and the older NPC place tags) that changed hands, and boons, oaths and debts the Ledger marked kept or broken. Rules in legends-rules.mjs.
 Players see a new line of each kind as follows (a house rule, line by line in the window): dated events, deaths, seats, holdings and boons are shown; Embraces, ghoulings, oaths and debts, and the seats of a secret faction, wait for the Storyteller. Lines dated after today's date are the Storyteller's only.
 Reverse: SHOWN_BY_DEFAULT in legends-rules.mjs.
+
 ## B1701. When the book is written (2026-11-12)
 The book is brought up to date when a session ends in WoDX Storyteller (its session setting changes), just before each time skip moves the clock and again when it ends, the first time the world loads, and when the Storyteller presses Bring it up to date. Seats and holdings have no history of their own, so each build compares them with the last build and dates a change to the day of the build; the first build records who holds each seat and place "when this book began", dated by the owner record's own year where it has one.
 Reverse: the hooks in Chronicle main.mjs (updateSetting, wodxSkipStart, wodxSkipEnd, ready).
+
 ## B1702. The book across the eras (2026-11-12)
 One chapter (journal page) per century that has lines, oldest first, from 1197 to the World of Future Darkness, dated on the Chronicle Clock's calendar. Setting the clock back takes a dated event out again, as the dated events do; other lines stay but count as after today's date, so players stop seeing them until the clock passes them again. The book keeps 5000 lines, dropping the oldest.
 Reverse: LEGENDS_CAP and merge() in legends-rules.mjs.
+
 ## B1710. Progress clocks (2026-11-12)
 Ben approved the Improvement Desk item "Progress clocks" as described. WoDX Storyteller 0.41.0 shows long work and slow threats as segmented clocks (after Blades in the Dark). Clocks read from records WoDX keeps: long tasks (successes of the goal), heat on a hunting ground (of 10), ties that need tending (shown once half the time has gone), Ledger objectives (steps done) and open Ledger entries with a due date (time gone between made and due). The Storyteller makes clocks of their own (4, 6, 8, 10 or 12 segments) for a faction's plan or a hunter closing in. Rules in clock-rules.mjs; stored in the world setting wodx-storyteller.clocks.
 Reverse: remove the Clocks tool and the dashboard section.
+
 ## B1711. Who sees a clock (2026-11-12)
 Every clock starts as the Storyteller's only. The Storyteller shows a clock to everyone or to the players of chosen characters, read clocks included. A house rule.
 Reverse: normClock's shown default in clock-rules.mjs.
+
 ## B1712. Clocks that fill by themselves (2026-11-12)
 An own clock can fill by hand only (the default), one segment each faction turn, one each session's end, or one each full week of game time (counted from when the setting is chosen; setting the clock back starts the count again). When a clock fills, the Storyteller gets a whispered card; what happens is theirs to decide.
 Reverse: TICKS and tickAll in clock-rules.mjs.
+
 ## B1713. A fight goes in the Storyteller's log (2026-11-12)
 When WoDX Combat starts a fight (wodxFightStarted), the Storyteller's log gets a note "A fight began on <scene>." It feeds the pacing note and the session report.
 Reverse: the wodxFightStarted listener in night.mjs registerNight.
+
 ## B1714. The pacing note on the night's draw (2026-11-12)
 Ben chose the lighter version of the pacing dial: a note for the Storyteller only, on the night's draw window and its queue entry, that never changes what the draw picks. It reads the last seven nights of the log (a night runs noon to noon): a night is hard when it had a fight, a frenzy, a death or torpor, a Masquerade breach, Diablerie or a road encounter. The note says, first that matches: three or more hard nights of the last four; a hard night just past; three or more quiet nights in a row. Rules in pacing-rules.mjs.
 Reverse: pacingNow in night.mjs.
+
 ## B1720. Standing with the spirit courts (2026-11-12)
 Ben approved the Improvement Desk item "Standing with the spirit courts" as described. WoDX Otherworlds 0.16.0 keeps, on each character who deals with spirits (Garou and the other Changing Breeds, Kinfolk, mages, mortal shamans), a standing from -5 to +5 with seven courts: Bird, Beast, Elementals, Wyld, Weaver, Wyrm and the character's totem. The books give chiminage, Bans and spirits who remember; the number is a house rule. Stored on flags.wodx-otherworlds.spirits; rules in spirit-rules.mjs.
 Reverse: remove the Spirits tool; the flag can stay.
+
 ## B1721. What moves standing (2026-11-12)
 House rule: chiminage paid +1 with the spirit's court; chiminage owed and not paid -2; a Bane destroyed +1 with the Wyld and the totem and -1 with the Wyrm; a spirit bound or slain against its will -2 with its court; the totem's Ban kept through a hard test +1; the Ban broken -3; a favour +1 and a slight -1 with a chosen court; or the Storyteller moves a court by hand. WoDX Actions' Chiminage, when the Storyteller records a debt paid with a court picked, moves it by itself.
 Reverse: MOVES in spirit-rules.mjs.
+
 ## B1722. What standing does (2026-11-12)
 House rule: +3 or more is -1 difficulty to summon a spirit of the court, to be taught a Gift by one, or to bind one into a fetish or talen; +5 is -2. -3 or less is +1 difficulty, -5 is +2 and the court may refuse outright. WoDX Actions applies it to Summon a spirit and Perform a rite when a court is picked, and shows the standing when learning a Gift.
 Reverse: effect() in spirit-rules.mjs; courtField in Actions garou.js.
+
 ## B1723. What players see of standing (2026-11-12)
 Players see their own characters' standing in words (honoured, well regarded, known kindly, unknown, mistrusted, resented, scorned), not the number or what moved it.
 Reverse: spiritsDialog in Otherworlds spirits.mjs.
+
 ## B1724. The courts across the eras (2026-11-12)
 The Storyteller's window gives a house note for the era from the clock's year: the Weaver's spirits gather where people build before 1800, spread with mills, rail and wire after, and take the Net from 1990; the Wyrm's feed on war and plague, then on industry; the Wyld's draw back from the cities. In the World of Future Darkness the courts of the machines and the Net are the Storyteller's to name, kept under Weaver spirits.
 Reverse: eraNotes in spirit-rules.mjs.
+
 ## B1800. One tie for followers (2026-11-12)
 An NPC serves every character named by any of four ties: flags.wodx-npc.serves, flags.wodx-chronicle.bound.actor (a background made real), flags.wodx-creation.lineage.domitor (a ghoul, {id, name}) and flags.wodx-creation.ally.patron. Each tie stays with the module that keeps it; the orders tool reads all four.
 
@@ -2835,6 +2853,7 @@ Reverse: remove changesHtml from decorate and installChanges from setup in extra
 Each line names its causes, up to four: "a card: <its title>" when a chat card button was pressed in the four seconds before, "the time skip" while Chronicle's time skip runs, "Undo", "the Storyteller" for the Storyteller's own edits, or "<player>, by hand". The client that makes a change tags it and the active Storyteller's client keeps the causes by kind of change, saving at most once for each new cause, so play costs almost no extra saves.
 
 Reverse: drop the tag hooks; lines then show without causes.
+
 ## B2106. Kokoro runs offline from the Data folder (2026-11-12)
 WoDX Voices loads kokoro-js 1.2.1 (its web build), the ONNX runtime wasm and the Kokoro-82M model (quantized) from Data/wodx-voices-engine, which tools/voices/fetch-engine.mjs fills once on the PC. The library asks for its files at their online home; a narrow fetch shim on the Storyteller's client answers only those requests from the folder. Nothing goes in the module bundle. Licences in the folder's NOTICE.txt (Apache 2.0; the phonemizer is espeak-ng, GPL 3, fine for private use).
 
@@ -2941,7 +2960,6 @@ Reverse: spotAt in country-rules.mjs; the encounter block in travel().
 tools/mapgen/ddtown.py takes --at town or town:km:DIR, the same way a place is put on the country map in Foundry. The landform the town is drawn on and whether a river crosses the map then come from the country at that spot (river meadows and plain draw as plain, the Drahany Highlands as karst, a river within 5 km puts a river on the map), unless --land or --river says otherwise. The sidecar gains a country block and a transit list naming where a paid ride is taken from on that map in that year: the tavern as the coach stand to 1945, the railway station once the town has one. Without --at nothing changes, so earlier maps come out byte for byte as before. The grid reaches Python as tools/mapgen/country.json, written by export_country.mjs; the harness fails when it is out of date.
 
 Reverse: leave --at off; the block after parse_args in ddtown.py.
-
 
 ## B2340. Warrens are put together from our own kit of pieces (2026-11-12, Ben's pick, house rule)
 tools/mapgen/ddwarren.py --kind warren lays a warren from a kit of 24 square pieces drawn for WoDX (PIECES in that file; nothing is taken from any game's data): passages, bends, junctions, chambers, a store vault, two dens, four flooded pieces, a fall, two ways up and two caps. A piece is ten squares a side and opens only through the middle two squares of a side, so any two fit. The pieces go on a grid as one connected run: the ways up first, joined by wandering ways, then side runs until the count asked for (--pieces; 10 under a village, 18 a town, 28 a city) and a few ways round. A chamber may be laid where fewer ways are needed than it has, and the way that leads nowhere is capped. Dens fall farthest from the ways up. A den holds a nest to hide in and a hoard filled as a den of thieves; a vault holds a chest filled as a home; the fall is a crawl. The check in check_kit() stops the run if a piece opens anywhere it does not say.
@@ -3187,6 +3205,7 @@ Reverse: none needed; files can be added to the repo later if a licence allows i
 WoDX · Asset credits is readable by everyone at the table, and only the Storyteller edits it. It also lists files a kit's credits.json names that no playlist holds, such as music heard in the scene.
 
 Reverse: set the journal's default ownership back to None.
+
 ## B2440. Riding and driving in a fight (2026-11-12, Master Plan leftover, priority 3; house rule)
 Ways of moving left three things open; this is the first. Outside a chase a token at the reins of a mount or vehicle tile now moves at the mount's pace in a fight, not its own: the same full pace a chase gives that way in that year (a horse 50 yards a turn, a car by its chart), held by the ground's caps (30 for hooves in town streets). The ground is the scene's last chase ground, else flags.wodx-interactables.ground on the scene, else town streets; a boat is always on the water. With no dot in Ride, Drive or (for oars) Athletics the limit is half. The rider's wounds do not slow the mount, and the walk-and-attack limit does not apply. A passenger is carried and spends none of their own movement; moving on their own is getting off, as before. The books give speeds only for chases, so the fight figures are a house reading of them.
 
@@ -3217,96 +3236,80 @@ The PC read the books (project-files ride-load-book-check.md). Taken up: in the 
 
 Reverse: have rideCapOf in movement.js return its plain answer.
 
-
 ## B2470. The campaign around a siege (2026-11-12, Master Plan leftover of Battles and sieges, priority 3)
 Battles and sieges left foraging, keeping order, sapping in yards and the siege engines open. WoDX Storyteller 0.50.0 adds them as a campaign a siege can carry (Set up the campaign in the Battles window; nothing changes for a siege without one). Everything is rolled with the week of siege and comes back with its Undo. Book basis: Spoils of War pp. 40-42 (printed; pdf = printed + 1) for foraging, order, sapping, countermining and building and using engines, and pp. 33-34 (printed) for the siege weapon and fortification tables, read on the PC on 12 November 2026 (project files battle-book-check.md, book-checks-2026-11-12b.md). Naval battle waits on a reading of the ship table.
 
 Reverse: remove the campaign field from normBattle and the W.week call in battles.mjs week(); old sieges keep working.
-
 
 ## B2471. A week's foraging and the besiegers' food (2026-11-12, house reading)
 The book has each foraging team's leader roll Perception + Survival twice a day; WoDX rolls one leader's pool 14 times a week for all the foragers, each success times the foragers being man-days of food, at the book's 4 to 9 by the land. The besiegers need 7 man-days a man a week. A supply line carries a share of that by the year (house rule): wagon trains half, boats three quarters, the railway from 1840, lorries from 1915, an airlift from 1940 and drone convoys on the Future Darkness branch all of it. A surplus fills the camp's stores in days; a shortfall eats them; with none left the camp is hungry and loses a point of resolve that week, as the garrison does.
 
 Reverse: set the supply line to nothing and turn foraging off in the campaign.
 
-
 ## B2472. Keeping order by pay and supply (2026-11-12)
 Spoils of War p. 40: a weekly Charisma + Leadership (or Manipulation + Intimidation, typed in as the pool) at 6, needing 1 success well paid and supplied, 2 normal, 4 poorly; each success short adds 1 to every army roll the next week. WoDX keeps that as the side's unrest, added to the commanders' battle rolls and the siege works. Rolled at the end of each week for the week to come. By default the supply follows how the side was fed that week (a hungry camp or an empty storehouse is poorly supplied) and the pay box; the Storyteller can set it. A botch counts as no success (house rule).
 
 Reverse: turn order off in the campaign; unrest goes back to 0 with Undo.
-
 
 ## B2473. Mines and countermines in yards (2026-11-12)
 Spoils of War pp. 41-42 as read: planning on Intelligence + Leadership at 6 (7 or 8 for bad ground), digging Strength + Crafts weekly at 50, 25 or 10 yards a success by ground, the charge rolling Intelligence + Leadership plus a die per planning success for 3 unsoakable health levels a success; listening each day at 2 per 10 yards; countermining as sapping, twice as fast without shoring when any failure brings it down. House readings: the dig roll is at 6 (the book gives none); a botch in a mine loses a quarter of it, at least a week's worth; a mine fires by itself when it reaches the walls; the countermine has to cover the yards between the wall and the mine's head; powder adds 2 dice to the charge from the Hussite age and high explosive 4 from 1860.
 
 Reverse: give up the mine in the window; the charge dice are chargeDice() in siege-works-rules.mjs.
 
-
 ## B2474. Siege engines and guns (2026-11-12)
 Building and using follow Spoils of War p. 41: materials Perception + Crafts at 7 each day until the successes reach the engine's damage, then Intelligence + Crafts at 7 each week to the same number, a botch wrecking it; an engine shoots with Intelligence + Leadership at 6 plus its step, damage its dice plus the extra successes, against the walls' soak where each soak success counts as 2. House readings: one telling attack a day per engine (the book's turns are too fine for a week of siege); a Greek fire spigot against a wooden wall meets half soak; an engine can be marked ready when it was brought in built. The engines of the book stay to 1450-1650; the bombard (1380), siege cannon (1500), mortar (1550), rifled siege gun (1860), heavy howitzer (1914), bombers (1936), guided missiles (1990) and the Future Darkness railgun battery (2030) are WoDX figures.
 
 Reverse: remove the engine from the list; the figures are ENGINES in siege-works-rules.mjs.
-
 
 ## B2475. Walls and the breach clock (2026-11-12, house rule)
 The walls come from the fortification table of Spoils of War p. 34 (soak and health levels), and the siege starts with walls by where the garrison stands: field works a palisade, a walled town a medium wall, a castle a heavy wall, a bastion fort the star fort's bastion and curtain, bunkers a concrete bunker line. The bastion trace (1530), earth ramparts (1600), concrete bunkers (1914) and reinforced concrete (1940) are WoDX figures. Damage from engines and mines fills the breach clock in proportion to the walls' health levels, on top of the works roll the siege already had.
 
 Reverse: pick no walls in the campaign; the breach then moves by the works roll alone.
 
-
 ## B2476. A ditch or moat (2026-11-12, house rule)
 The book says a ditch or moat stops engines and troops until it is filled. WoDX has the first 4 successes of the works go into the ditch before the breach moves, and keeps rams, mice and crows from the walls until it is full. Mines go under it.
 
 Reverse: untick the ditch in the campaign.
-
 
 ## B2477. What the campaign leaves for later (2026-11-12)
 Not built: scouting and the campaign strategy roll (pp. 40-41), siege towers, the defenders' boiling oil, quicklime and sand at the walls during an assault (p. 33), and filled towers. Logged in PENDING-REVIEW.md. Naval battle was built afterwards as Ships at sea (B2480-B2487).
 
 Reverse: nothing to reverse.
 
-
 ## B2480. Ships at sea, its own window (2026-11-12)
 A fight between two ships is its own window, "Ships at sea", on the Storyteller's hand, kept in the world setting wodx-storyteller.naval, and not a kind of battle: the steps are minutes and hours, not phases and weeks, and the numbers are a ship's, not an army's. Each step posts a card in words for everyone and the dice for the Storyteller, keeps a snapshot for Undo, and nothing moves the world clock until "Let the time pass". Rules in naval-rules.mjs (pure), window in naval.mjs.
 
 Reverse: remove the hand tool; stored fights stay in the setting.
-
 
 ## B2481. The ships (2026-11-12, book and house rule)
 The seven ships of Spoils of War p. 40 (longship, the small and large cog, dromon, sagitta, tarida, qayiq) with the book's Speed, Maneuverability, crew, arms, soak and health levels, offered until 1300 to 1450. After them WoDX figures: a gun galley with a ram (1450-1720), carrack, galleon, ship of the line, frigate, steam ironclad with a ram, torpedo boat, destroyer, dreadnought, cruiser, motor torpedo or patrol boat, missile frigate, a small boat for every era, and a drone corvette on the Future Darkness branch from 2030. Guns are sized to the Great War's: culverins, broadsides and carronades roll by the bank, shell guns and turrets by the barrel.
 
 Reverse: change SHIPS and GUNS in naval-rules.mjs.
 
-
 ## B2482. The chase and the turn for position (2026-11-12, book)
 Every 4 hours each captain rolls Wits + Seamanship at 7 and adds the ship's Speed; each point the chaser wins by closes 500 yards (Spoils of War p. 42). Oars are rowed at most 12 hours a day, each point of extra oar Speed costing 3 more hours (p. 40). The turn for position is resisted Intelligence + Seamanship at 8 less Maneuverability, the net going to initiative. Navigation is Intelligence + Seamanship at 6 in sight of land and 9 out of it, 1 less each for a compass and a pilot's book. House rule: a quarry 5,000 yards off is lost from sight and gets away.
 
 Reverse: change PURSUIT_YARDS or LOST_AT.
-
 
 ## B2483. Shooting (2026-11-12, book and house rule)
 The book's engines on a ship shoot with Dexterity + Archery at 6 plus the engine's step, with its damage from the siege table of p. 33. Guns follow Wraith: The Great War p. 77 read for the living world: Heavy Weaponry at 6, 7 or 8 for short, medium and long range, one roll per bank or barrel, 1 easier with central fire direction (destroyers and later). Torpedoes hit at 7, the target dodges with Wits + Seamanship at 8, and their damage rolls at 4 (p. 78). Damage is the weapon's dice plus the extra successes; the ship soaks at 6 (house rule), and fire from an engine with aggravated damage is not soaked.
 
 Reverse: change GUNS, or the soak line in fire().
 
-
 ## B2484. Damage, flooding and sinking (2026-11-12, book)
 Each health level lost costs a point of Speed and of Maneuverability. Below 0 Speed the ship floods a level every quarter hour; at 0 health levels it sinks and the fight ends (Spoils of War pp. 40, 43).
 
 Reverse: nothing to reverse; these are the book's.
-
 
 ## B2485. Ramming and breaking away (2026-11-12, book and house rule)
 From Wraith: The Great War p. 79-80: only from alongside, opposed Wits + Seamanship at 6 (the book's helm Ability read as Seamanship for ships of the living world); the rammed ship takes 3 dice a net success, 5 from a ship built to ram; damage rolls at 5. The rammer takes 3 dice a net success, or 1 when built to ram (house rule; the book only says such ships suffer badly). Breaking away or holding alongside is the first to 5 successes at 6. Spoils of War has no ramming: the galley's beak is a boarding hook, so only the gun galley and the ironclad are built to ram.
 
 Reverse: change the ram flags in SHIPS.
 
-
 ## B2486. Repair and boarding (2026-11-12, book and house rule)
 Repair is an extended roll every quarter hour, needing successes equal to the damage, and mends a level when it gets there (Spoils of War p. 43); WoDX rolls it at 6 with the carpenter's dice and a die for each of up to 6 helpers. Boarding is fought with the usual combat; the Storyteller enters who is down, and the defenders yield once half of them are out and they are outnumbered two to one (pp. 42-43).
 
 Reverse: change the repair roll in quarter().
-
 
 ## B2487. What ships at sea leaves for later (2026-11-12)
 Not built: fleets (more than two ships, moving at the slowest ship's speed, split pools), spotting range and the watch, special shot (chain shot, fire), the Shadowlands' relic ships of the Tempest, Umbral ships, and ships tied to battle maps or tokens. Logged in PENDING-REVIEW.md.
@@ -3338,42 +3341,35 @@ tools/gate/fit-audit.mjs holds checks that run on any drawn window: a control cu
 
 Reverse: remove the audit call in ui-fit.mjs.
 
-
 ## B2495. WoDX tab buttons take the line's tile colours (2026-11-12)
 The Relationships and Body tab buttons were plain glyphs beside the line's own tab buttons, which are a white glyph on a tile in the line's colour, so they read as darker. WoDX Sheets 0.15.1 reads the tile and glyph colours from the sheet's own first tab button and gives them to its buttons, so every line and skin matches without a list of colours. The fit check reports a module tab button whose tile differs from the sheet's own.
 
 Reverse: remove section 6 of wodx-layout.css and the colour lines in extras.mjs.
-
 
 ## B2500. The residents of a generated town (2026-11-12, Master Plan leftover of maps and a town generator)
 A map adopted from the town or village generator keeps each building's household as roles only (B620s, Interactables 0.21.0). WoDX NPC 0.46.0 turns them into people: "Seed the residents" on the scene's right-click menu or in the Storyteller's hand shows every household with the names it would give, the Storyteller ticks the ones to make, and each person gets a sheet from WoDX Creation's People generator, a routine and their household. The routines then put each resident where the hour says, by the same engine as every other NPC. Names follow the year and homeland in play, so the same town seeded in 1197 and in 1995 gives other people. Households already seeded are skipped; Draw again gives other names.
 
 Reverse: leave the menu entries unused, or take "residents" out of main.mjs.
 
-
 ## B2501. The routine each role keeps (2026-11-12, house reading)
 The first person is the master and keeps the routine of the trade: a priest the canonical hours, an innkeeper the tavern, a merchant or shopkeeper the market day, a guard the watch, a nurse the hospital shift (from 1780), a physician the rounds, a pensioner stays at home, everyone else the labourer's or craftsman's day. A trade kept at home (the crafts, farming, a tavern, a shop, or any building tagged a workplace) has the building as workplace too; later trades such as factory hand, clerk, driver or teacher go out to work at a place of the fitting kind. A partner keeps the master's shop or tavern, else works in the house or goes out; children keep the child's day (school from 1500); elders stay at home; servants keep the household's hours; apprentices and farmhands work in the building; lodgers live there and work elsewhere. Every routine follows the year's hours (B704 to B706).
 
 Reverse: change presetForTrade and planRole in resident-rules.mjs.
-
 
 ## B2502. Names in a household (2026-11-12, house reading)
 The household's family name is drawn as a man's, so its male form is known, and each member of the family takes the form for their sex: Czech and Slovak -ý to -á and -ová otherwise (Novák and Nováková, Černý and Černá, Jelínek and Jelínková), a German medieval byname "der Schmied" to "die Schmiedin", others unchanged. Servants, apprentices, farmhands, lodgers and clerks keep their own names. In a medieval Jewish household the master is ben or bat the household's name and the children ben or bat the master, when the master is a man. A partner is of the other sex nine times in ten. Only names follow sex; every text about a resident stays gender-neutral (B48).
 
 Reverse: change nameHousehold, kinFamily and czechFeminine in resident-rules.mjs.
 
-
 ## B2503. Ghoul households and the building's owner (2026-11-12)
 Any household can be made the ghouls of one Cainite in the Actors list, through WoDX Creation's ghoul change (V20 Dark Ages ghoul rules in every era, rule 12). The master's name is written as the owner of the building's place when it had none, so trespass, ownership and Match owners read it.
 
 Reverse: pick Mortals for every household; clear the owner on the place.
 
-
 ## B2504. Remove the residents (2026-11-12)
 "Remove the residents" deletes the sheets one seeding made on that scene and their tokens on every scene, clears the regions' record and an owner it filled in, after a confirmation that names how many. Only actors carrying the scene's resident record are touched.
 
 Reverse: nothing to reverse.
-
 
 ## B2505. Clergy fit their church (2026-11-12, house reading)
 The testbed seeded a chapel's priest as "Bella bat David", because the People generator draws any origin and sex. Residents now draw again, up to eight times, until the person fits the role: Catholic priests, monks, friars, deacons and canons are Christian men; nuns, abbesses and prioresses Christian women; rabbis Jewish (men before 1990); Protestant parsons, vicars and ministers men before 1950, either after. The household's name comes from a man of the master's own origin, and kin keep the household's faith (Jewish or Christian) until 1946. When no draw fits, the last one stands.
@@ -3466,6 +3462,7 @@ Reverse: drop the prologue test in checkEra (eras.mjs).
 The timeline's 300-event floor applies to each of the seven prologue eras: Before the Flood 303, The Age of Living Gods 302, The Age of Burning Palaces 302, The Age of Oracles 312, The Age of Silk and Eagles 312, The Age of Fallen Thrones 300, The Age of Gathering Darkness 303. The new events are mostly real history from every region, with house readings for the lines where they fit.
 
 Reverse: remove the blocks marked "to 300 events" in r3/living-gods.txt and r3/classical.txt.
+
 ## B2520. Building types for the later ages (2026-11-12, Master Plan leftover of maps and a town generator)
 tools/mapgen/latertypes.py adds sixteen building types so that every age from 1650 to World of Future Darkness has a house, a shop and an inn of its own being built, with the public buildings a town of the age needs: the passage house, the tolerance prayer house, the workers' colony house, the shop house, the pub with its hall, the bus station, the co-operative store, the family house built to one plan, the corner shop, the distribution shed, and for the future the vending hall, counter bar, street clinic, security post, pod station and data hall. Each is modelled on a kind of building that stood in Moravia in its years, drawn from general knowledge of the type, not from any one plan. The era layers place the public ones from their first year.
 
@@ -3514,7 +3511,6 @@ Reverse: remove the settlement under Settlements.
 ## B2529. Left open (2026-11-12)
 The generator's building types, ages, trades and offices are those of Moravia and the Bohemian crown lands; the record says so (region) and the review tells the Storyteller. WoDX covers the whole world (Ben, 2026-11-12), so other regions are open work: each needs its own building types, ages and trade tables in tools/mapgen, chosen with --region. Also not built: the generator's markets and factions for a new settlement (WoDX Storyteller's markets read hand-set scenes), sheets for the hidden folk themselves, and ties inside one block of flats beyond those the record gives. The population the generator reaches still falls short of the figure it aims at for small places; that is the older layout's behaviour and is left as it is.
 
-
 ## B2530. A global World of Darkness: the world's regions (2026-11-12, Ben's rule)
 Ben: the whole world is within WoDX's scope, and no work may look only at Moravia, Germany or Europe. WoDX Chronicle 0.48.0 adds world-rules.mjs: 44 regions on every inhabited continent, each with a typical city (latitude and longitude), a climate, a money region and the peoples who live there by age. A Homeland setting picks the chronicle's region and sets the latitude, the part of the world and the people's culture; money is left alone because purses hold sums in the old money. A scene's place flag may name a region; the scene then takes its latitude, and the people generator and the weather follow it there. The rule, the audit and what is still open are in docs/GLOBAL.md.
 
@@ -3561,6 +3557,7 @@ Reverse: set Whose holy days the chronicle keeps to The Western church and leave
 Atmosphere 0.15.0. A scene that stands in another region has that region's weather for the night, rolled with its own seed, so Cairo is dry while Rothenstein has snow. The table's weather (posts, hunting, travel) is that of the active scene; each viewed scene shows and sounds its own. Weather the Storyteller sets on a scene abroad is kept for that region and night only.
 
 Reverse: clear the scene's region in Where this scene stands.
+
 ## B2540. The whole Earth as one coarse grid (2026-11-12, Ben asked for a rough map of the Earth made the way Daggerfall makes its land)
 WoDX Storyteller 0.55.0 carries the world as 360 by 180 squares, one for each degree (about 100 km at the equator): each square's ground (sea, lake, ice, mountains, plateau, desert, tundra, plain, wetland, other land), the great rivers, and the named ranges, deserts and seas. tools/mapgen/world/build_world.py makes it from Natural Earth, which is in the public domain; nothing comes from a game. It is the far view only. WoDX is global (Ben, 2026-11-12), so this is the base every region's maps and trips can stand on.
 
@@ -3623,11 +3620,9 @@ Reverse: untick the land.
 ## B2553. Left open (2026-11-13)
 Not built: years before 1197 use the same from-of-old lists, so the prologue eras show too much as known; the Norse voyages to Vinland and other finds that were lost again; a share of the map for the players (the window is the Storyteller's); an expedition as a thing to play (ships, crews, a roll to find a coast); knowledge by faction or by supernatural kind rather than by homeland; Travel places inside one country, which needs no such rule.
 
-
 ## B2554. India is hidden from Europe until 1498; lands open by year (2026-11-13, Ben's call)
 Ben decided the two questions B2550 and B2551 left with him. India is beyond Europe's known world until 1498, as in the games, and not reachable by the Levant and the Red Sea before then; with it, the lands reached past it by sea open only when Europe's ships get there (Southeast Asia 1509, the islands of Nusantara 1511). China stays known from 1245 by the roads across Asia. India in turn learns of Europe in 1498, as before. North Africa, the Near East, East Asia and Africa keep their own old knowledge of India. Lands open by their exact year as the chronicle's clock moves, not in a block at the start of an era. This replaces the sentence on India in B2551.
 Reverse: put india, southeast-asia and nusantara back to their earlier years in Europe's row of CIRCLES.
-
 
 ## B2555. Nothing beyond India opens before India (2026-11-13, Ben's call)
 Ben: China and the lands with it should not open to Europe until India opens. China is beyond Europe's known world until 1513, when Europe's ships first reach it, and Tibet and the Himalaya until 1624; with Southeast Asia 1509, Nusantara 1511, Japan 1543 and Korea 1593, every land east of India now opens after 1498. The roads across Asia no longer carry a chronicle from Europe to China before then. East Asia in turn learns of Europe in 1513, not 1290. North Africa, the Near East and Central Asia stay known to Europe from of old, and keep their own old knowledge of India and China. A chronicle that travels the old roads early marks the land found under Discoveries. This replaces the years for China and Tibet in B2550 and the sentence on China in B2554.
@@ -3709,7 +3704,6 @@ Not built: windows, doors and rooms that differ by age beyond their finish (a ro
 ## B2596. Doors and windows follow the age (2026-11-13, Ben's go-ahead on the design's proposal)
 Every door, double door, doorway, arch and window takes the age's wood finish (Ashen to 1449, Light to 1780, Dark after), a finer door for a richer owner, and metal-framed windows from 1919 (palettes.portals, passed to wall_with_portals as textures). Widths stay those of ddcore.PORTALS.
 Reverse: leave the building's portal_tex unset; the Ashen set returns.
-
 
 ## B2582. Every attack rolled plays, with the move that fits the weapon (2026-11-13)
 WoDX Combat 3.22.0 calls `wodxAttackRolled` after each attack card (attacker, target, the weapon's name, ranged, brawl, bite, hit, botch). Paperdoll 0.9.0 plays the attacker's sprite move for it, hit or miss: a bite for a bite, a shot for a ranged weapon, hand or claw for brawling, a thrust for a pointed weapon by name, a swing for the rest; a sprite that lacks the move plays the nearest it knows. Harm applied with an attacker but no attack roll in the last four seconds still plays the first move (B2581). Any module can show a power being worked with `Hooks.callAll("wodxPowerShown", actor, {target})`; no module calls it yet, so powers rolled from the sheet do not play.
@@ -3840,10 +3834,10 @@ Reverse: remove a region's block from its file, or drop the Object.assign line i
 Orbit and the high colonies, the Moon and Mars are lands a lifepath can name, under a choice "Beyond Earth". They are not world regions of the chronicle (no weather, money or markets); they exist for lifepaths only (OFFWORLD in modules/wodx-creation/data/lifepath-drill.mjs). A land is open when the chronicle's own year is 2023 or later and the birth or stage year is no earlier than the land's first year: orbit 1999 (the year after the first townships are lifted), the Moon 2009 (after the war in orbit shows a colony there), Mars 2022 (after the first finished base). The years and the dated events follow WoDX's future timeline (docs/research/era-timelines/r3/future-darkness.txt). People born there are named with the Storyteller after their family's people on Earth.
 Reverse: remove the "Beyond Earth" row from CONTINENTS; lifepaths already written keep their text.
 
-
 ## B2624. The years after the change by line (2026-11-13, Ben: "Yes. Do this.")
 Every line that changes (vampire, ghoul, revenant, werewolf, mage, changeling, wraith, hunter, mummy, demon, Kuei-jin, Orpheus) has its own ways of spending an age after the turn, in modules/wodx-creation/data/lifepath-since-lines.mjs, ten to thirteen each, written in WoDX's own words from each line's Revised or 20th anniversary books. On a first draw one of each tone comes first, as for a land's dated marks, and the shared list fills the rest. Rows tied to an age carry years (the Technocracy from 1850, the Order of Reason before; the Fallen from 1999; Orpheus firms from 1990; the Inquisition's burning years 1231 to 1700).
 Reverse: empty a line's list, or the whole SINCE_LINES object, and the shared list is drawn as before.
+
 ## B2630. Ways in and out and located dangers are places on a realm's map (2026-11-13)
 Ben asked that work keep moving overnight; the coordinator passed on that realms should get more places, only from material that can be cited. The realm catalogue, which the book check gave page refs for, already names more than its landmarks: the way a traveller arrives, the way back and the way on, and dangers that sit in one spot (a Nihil, a crater field, a Pattern Spider's web, a guardian engine). These now stand on each realm's map as places of their own kind, drawn in their own colours, and a landmark the plan had no spot for is placed too. Where the catalogue names the way a traveller arrives or comes back by, that way is the place known on arrival. Dangers that are a state of the whole realm (the Void, smog, the Maelstrom) are not spots and stay off the map. Nothing new is taken from the books here and nothing is invented but the spot each place stands on, which is our own as before (B2556). More named places wait for a book lookup on the PC.
 Reverse: empty extrasOf() in realm-worlds-rules.mjs.
@@ -3887,6 +3881,7 @@ Reverse: pick another land in the setting; CHRONICLE_COINS and coinsFromMoney in
 ## B2631. Named places from the book lookup stand on the realm maps (2026-11-13)
 The PC read the books for each of the 34 realms and gave back 229 named places with pages, 95 notes on how the realms lie and 83 on how they change, all in our own words. 188 places went onto the maps, each with a line on what it is and its page; the window shows that line for the two ends of a journey and in Found places, and never for a place not yet found. Left out: beings and weather, roads and gates the maps already have, places the catalogue already names, and places that lie outside the realm (the outposts and conquered lands of the Yellow Springs, the other Dark Kingdoms, the Egyptian Shadowlands). A named place stands on firm ground while the map has room. The notes on lie and change are kept with each map and can be opened in the window; the maps do not yet follow them place by place, and the dated changes (Yomi 1945 and 1998, the Yellow Springs 1945, 1949 and 1997) are not yet steps of the maps. The lookup also put three page refs right: the Far Dreaming and the Deep Dreaming are Changeling 20th pdf 55 and 307 to 308, and Enoch no longer cites Sins of the Blood. One finding is left for Ben: The Thousand Hells calls Ti Yu, the Earth Prison, a made copy that belongs to the Yellow Springs, while Dark Kingdom of Jade, which the realm maps follow, sets the hells round it; nothing was moved.
 Reverse: empty PLACES in modules/wodx-otherworlds/scripts/realm-places.mjs.
+
 ## B2632. The realm maps follow the books' notes on how each realm lies; Ti Yu stays in Yomi (2026-11-13, Ben's call)
 Ben approved the recommendations of 13 November. Ti Yu, the Earth Prison, stays at the heart of Yomi, as Dark Kingdom of Jade has it, and Yomi's note now says the Kuei-jin hold it to be a copy made for the Yellow Springs (The Thousand Hells pdf 6 to 10). The maps follow the layout notes of the book lookup where one flat map can: a table of hints (HINTS in realm-worlds-rules.mjs) ties a place to a part of the map (centre, inner, middle, outer, edge, a compass side) or to another place, and a place with a hint is put on a square that fits, also when a shifting realm is made anew. Travellers arrive where the books say in Malfeas (the Central Duchy courtyard), a Battleground (the Signpost), the Summer Country (the Forest of Longing) and Erebus (Cerberus at the border). Our own reading: up is north; a book's above and below is laid out across the map (the CyberRealm's Computer Web north and its Pit south, the Dream Zone's descent from west to east). Not followed, because the map's own plan says otherwise: the Tempest keeps Stygia at its heart, where Wraith 20th sets the Labyrinth at the centre. B2558 said the books give no distances; the lookup found some. The Far Shores lie about an hour from one another by byway, and the Far Shores map now takes about seven hours to cross, not 50 days. The Tempest's own times (Stygia to the nearest Necropolis port 2 hours, to the Labyrinth a week, to the Far Shores two weeks, by major byway) are shown with the map's notes, and the map's times do not match them yet.
 Reverse: empty HINTS and ARRIVE in realm-worlds-rules.mjs; take the last sentence off Yomi's era note in realm-maps-rules.mjs.
@@ -3978,7 +3973,6 @@ WoDX Interactables 0.36.0. Fill by place and era reads the scene's region (its o
 
 Reverse: clear the scene's region in Where this scene stands, or set Fill to Gear by era only.
 
-
 ## B2690. The damage doll (2026-11-13)
 Ben asked (13 November 2026) for a doll outline on the body map that changes with the body plan and with damage, as in Project Zomboid, and approved the sample desk as recommended. Sheets 0.16.0 draws a 64 by 80 pixel figure at the top of the Body tab, in the manner of the token sprites, on its own night plate: one pose for each body plan (person, four-legged beast, bat, bird, snake, fish, spider), bulkier for Glabro, Crinos, Zulo and Chiropteran shapes, with parts added by Vicissitude and the like. Colours: purple for bashing, red for lethal, charred black with an ember edge for aggravated, deeper with more levels. Lost parts show as a dotted outline, inner parts (the heart) and eyes only when struck.
 Reverse: drop dollHtml from bodyHtml and wireDoll from extras.mjs.
@@ -3998,6 +3992,7 @@ Reverse: give FERA_ANIMAL a Mokole entry again and drop animal from bodyOf.
 ## B2694. False limbs by era (2026-11-13)
 A lasting change "A false limb" with a part named in its "Part lost" field draws that part again as a false limb, in wood and iron before 1900, steel and plastic to 2022, and chrome in the World of Future Darkness, by the chronicle's year. The rules are unchanged: the part still counts as lost.
 Reverse: drop fakes from dollOf in extras.mjs.
+
 ## B2700. Letters take the world map's journey time (2026-11-13)
 WoDX Storyteller 0.59.0, from Improvement Desk item ms1 (Ben picked Build it as described). A letter records the part of the world it is sent from (the scene holding the sender's token, else the homeland) and where it is going (the recipient's scene, else what the sender picks). Between two parts of the world the time comes from the world map's journey between their middles for the year, with the known world: a land the homeland does not know yet cannot be written to. A messenger rides land legs at half the journey's days (a lone rider with fresh horses against a traveller with baggage) and takes sea legs at the ship's pace, or flies when an airliner is quicker. The post takes the journey (or air mail when flying is quicker) plus two days at the posts before 1840 and one after. Inside one land the old near and region times stand. House figures; the books give no delivery times.
 
@@ -4057,6 +4052,7 @@ Reverse: drop "secret" from TOPICS, or filter it in factionTopic.
 The words that change with the place and the year are symbols by way of life (WoDX Chronicle sphereFor for the scene's region and year) and era band: a short oath, who keeps order (the yamen runners in Ming China, the kotwal's men in Delhi, the reeve's men in Brno, the corporate patrols in the future), the market (the souk, the night market, the great market of Tenochtitlan), how goods come in, and how word came (Chronicle mediaFor: at the well, a printed sheet, the paper, the wireless, online, the net). Money is the region's own that year from WoDX Storyteller (the small coin before 1900, the main one after). The staple at the market follows the way of life (bread, rice, millet, maize, potatoes, taro). The Storyteller's grammar journal can add overheard:<topic> and overheard:reply:<topic> lines.
 
 Reverse: edit SYMBOLS in data/grammar/overheard.mjs, or write lines in the "WoDX talk grammar" journal.
+
 ## B2710. The faith calendar changes the hunt (2026-11-13, Ben's pick fa1 on the improvement desk, the full version)
 WoDX NPC 0.54.0 (hunt-calendar-rules.mjs), Actions 3.58.0, Chronicle 0.51.1. Under the Feast and fast days house rule, a hunt reads the day of the town's own faith (WoDX Chronicle church.on for the scene) in every faith's year: a fair -1, a night of revel -1 after dark (Ramadan nights among them), a fast kept strictly +1, Good Friday, Great Friday and Yom Kippur +2 kept strictly and +1 by custom, and by day in the market or merchant streets a holy day or the day of rest +1 (the Muslim Friday only at the noon prayer). The total is held to 2 either way. The hunt window shows each change by name in a number the Storyteller can change, and faction hunts use the same changes in place of the single feast-or-fast step. A house reading for play; the books give no such table.
 
@@ -4146,6 +4142,7 @@ Reverse: take "recheck" out of STEPS in first-night-rules.mjs.
 The prelude runner read Willpower at system.willpower, which the system does not have, so the gain always said the sheet had none. It now reads and writes system.advantages.willpower.permanent.
 
 Reverse: none needed.
+
 ## B2790. Talking faces drawn on a 64 pixel grid (2026-11-13)
 WoDX Paperdoll 0.16.0. Ben approved the look on 13 November 2026 ("I like this very much. Proceed with this.") after samples at 96 and 64 pixels; he picked 64 as enough detail while far easier to draw. A face is drawn pixel by pixel in the browser from a seed (face64-rules.mjs): head, hair, eyes, brows, nose, mouth, beard and clothes, with four tones of each colour and an outline only where one part meets another. Nothing is baked or uploaded, so a face costs nothing until it is shown. The layered Lorelei portraits and the earlier vector drawings stay as they were.
 
@@ -4205,6 +4202,7 @@ Reverse: Change viewerSees in face64.mjs or the mien() wrapper in face64-feature
 With any feature on, blinking and speaking change only the eyes, brows and mouth rows, so a feature never flickers while the face talks; tested for all 110.
 
 Reverse: None needed; a harness test guards it.
+
 ## B2810. Beginner and Full views (2026-11-13)
 Ben approved the Player UI Desk (13 November 2026, every item, in the desk's order). Each player has a view: Beginner or Full. The player's own pick (My view) wins, then the Storyteller's pick for that player (Player toolbar buttons), then the world default, which is Full so nobody's screen changes until someone picks. The Storyteller always sees Full. Nothing is removed in either view.
 
@@ -4379,7 +4377,6 @@ Reverse: reject the estate card and divide by hand, or edit BY_SPHERE and BY_REG
 An undying owner whose will is held through false heirs passes it to themselves under a new name once every 40 years. Each jump in time that long brings one card; approving it rolls Intelligence + Finance at difficulty 6 for each passing. A failure leaves a trail someone may follow; a botch adds a secret on the owner (WoDX NPC secrets) for others to find. House rule.
 
 Reverse: untick "held through false heirs" on the will, or change FALSE_HEIR in will-rules.mjs.
-
 
 ## B2840. Bonds from the books as relationships (2026-11-13, relationships desk r1 to r9, Ben approved)
 WoDX NPC 0.56.0 (bond-rules.mjs, bonds.mjs), Sheets 0.18.0. New tie kinds in a group of their own, Oaths, packs and circles: packmate, cabal, familiar, sworn and holder of the oath, troth, Dreamer, Fetter, cellmate, pact and pact thrall, cult and cultist, wu. Each reads back from the other end, can be made by hand on the Relationships tab, and carries a line saying what it does in play, which the tab shows under the tie. The blood bond, the ghoul's need and the Kinfolk tie, which WoDX already kept, get their lines too. The ghoul's monthly drink and the neglect of Fetters and Passions stay with Storyteller upkeep, which already tends them.
@@ -4698,6 +4695,7 @@ Reverse: delete "nunnehi-council" from POLITIES and the Nunnehi line in DEFAULTS
 
 ## B2980. Daily worship of the other faiths (2026-11-13)
 WoDX NPC 0.65.0: a ready routine whose people keep a faith other than Islam with a daily rite gets it laid over the hours, first so it wins, as the five prayers are: for the Jewish year the morning service at the synagogue from ten to fifty minutes after sunrise on every day but the Sabbath, and the afternoon and evening services together around sunset on the days before Friday's eve; for the faiths of India worship at the household shrine at sunrise and the evening lamp at sunset; for the Buddhist south food given to the monks on their morning round, in the street; for Tibet the walk round the temple at dawn; for China incense at the household altar. The Western and Eastern churches get nothing new. A routine with hours of its own gets them only when Daily prayers and worship is set to Kept. House reading of the hours, rounded for play.
+
 ## B2990. The drawn portrait faces are retired (2026-11-13)
 WoDX Paperdoll 0.18.0. Ben (13 November 2026): "Close the paperdoll faces for good. We are moving permanently to the pixel art faces instead," and "Close the older drawn paperdoll portrait faces." The Paperdoll window, its sheet button and Actors menu entry, and the baking of drawn pictures onto tokens and portraits are off (DRAWN_FACES_RETIRED in main.mjs). Nothing is deleted: the code, the looks kept on actors and every picture already baked stay where they are, and a token or portrait that shows a baked picture keeps it until changed. The Figure builder for sprite tokens stays on, under the world setting now named Figure builder; the setting Faces show the health track is hidden, since the pixel faces follow the health track themselves. The gate gatepaperdoll tests the retired faces and is no longer run.
 
@@ -12042,6 +12040,7 @@ the other costs it does not count. Orpheus keeps 4 Backgrounds (2 standard and 2
 is taken to be a Group member. tools/harness/creation-totals.test.mjs pins every line's figures.
 
 Reverse: drop the cost keys marked B6443 in creation-totals.mjs and their labels in totals-check.mjs.
+
 ## B6439. A body is found when a move ends (2026-11-15)
 WoDX Storyteller. A body was found only from the updateToken hook, when the update named x or y. From Foundry 13 a
 move also ends in moveToken, after the update's workflow (a move a region pauses and carries on, or one sent through
@@ -12077,6 +12076,7 @@ riseHeal now spends the blood first and closes the wounds after it, so any clien
 paid too, and the gate waits for the blood as well and reports the time, the flag and why the sleeper cannot act.
 
 Reverse: in kindred.js riseHeal call setDamage before changeBlood again, and drop the blood test from the gate's wait.
+
 ## B6448. The api's character commands take a bare character (2026-11-15)
 WoDX Actions. Every command built with withActor (useGift, trueFaith, useDiscipline and the rest) read only o.actor,
 so a call with the character itself (game.wodxActions.useGift(actor)) found no actor and fell back to the selected
@@ -12103,6 +12103,7 @@ card came and the rating read null. The code is right to refuse. The gate now wr
 made, as gatefaith does for its seeker.
 
 Reverse: drop the Willpower update after G.make in gatetruthholy.mjs.
+
 ## B6445. Lore of Paths finds both ends of a laid path (2026-11-15)
 WoDX Actions. Conceal, Close and Warp looked for the path's other end through its teleport behaviour's destinations
 with includes, but Foundry keeps those destinations in a Set, which has no includes, so the twin was never found and
@@ -12193,6 +12194,7 @@ already theirs, and waits for the flag and the Courage card, the last write.
 
 Reverse: write heldTurn after the roll and drop heldReading in derangements.mjs heldMove; fix the dice after
 startCombat in step 12.
+
 ## B6434. A body is found from where the move ends (2026-11-15)
 WoDX Storyteller. gatehuntfollow step 6 still failed after B6439: the townsman stood one square from the drained body
 when the step read the map, yet the body's found list stayed empty and the pressure stayed at 6. Foundry 14 can call
@@ -12301,6 +12303,7 @@ ink, the grey frame, and on a dark sheet the light text and the ground of B6483.
 wears the same look as a quick roll button.
 
 Reverse: take .wodx-system-row out of the three WoDX button rules of section 3 and the B6483 rules in wodx-layout.css.
+
 ## B6485. gatetruthcombat step 3 stands up on a turn that has not started yet (2026-11-15)
 Tools. Step 3 knocked nobody down afresh: the knockdown from step 1 was still on, and step 2's two new rounds had
 already started the fallen character's turn (and rolled the stand-up, failed on the fixed 2s) whenever that character
@@ -12327,6 +12330,7 @@ NPC's Auto turn that has a Use a power option.
 
 Reverse: in gate7b1.mjs step 2 set the conductor to npc before the new round and set the turn at once; in WoDX NPC
 main.mjs fold powerContext back into powerPick and call powerPick twice in postPlan.
+
 ## B6487. A token placed in a region counts as there before it moves; the beat gate reads past the quarter (2026-11-15)
 WoDX NPC, and the gate gatefollow. Routines asked only Foundry's own list of a token's regions (TokenDocument#regions)
 whether someone stands in a place: a challenged intruder still in the yard (checkChallenges), the stay check, the
@@ -12557,6 +12561,7 @@ Reverse: galeOf and lightningCharges in fae-treasures.js.
 WoDX Actions. The powers inventory lists every book cantrip, sprite Charm and Treasure, so the guard test fails when one puts a marker on the card that nothing reads.
 
 Reverse: the three loops in tools/powers/inventory.mjs.
+
 ## B6570. The lowest difficulty is 2, and the difficulty words are V20's (2026-11-15)
 WoDX Senses. V20 core pdf 257 / printed 249 says a difficulty is always between 2 and 10, so a sense roll's difficulty stops at 2, not 3 (the earlier page note said V20 gave no floor, which was wrong). The quiet interface's words follow the same chart, so 3 is now trivial and 4 easy (they were easy and a house word, routine); 2 shares the word for 3 and 10 stays "all but impossible".
 
@@ -12931,7 +12936,6 @@ to a Bastet tribe (its sub in data/gifts-fera.json) is now its own only for that
 other Fera's groups count as before.
 
 Reverse: ownOf back to g.breed === i.feraKey in learnGift.
-
 
 ## B6729. Rules that were only text get wired: the C20 kiths, the pack form Traits, the label-only selectors (2026-11-16)
 WoDX Chronicle. The kith table had a row for each core kith and one shared row each for the Thallain, Inanimae,
@@ -13470,7 +13474,6 @@ Reverse: read b.system.destination only in modules/wodx-senses/scripts/otherworl
 WoDX Otherworlds. When WoDX Atmosphere is on and the token's scene is out of doors, the Shroud step that the night's weather gives (thick fog: -1) joins the mood-region steps in the ground under the token. It uses the same cap as before (two steps in all, Shroud 4 to 10). The weather card's house rule now does what it says. Indoors, and on nights with no fog, nothing changes.
 
 Reverse: drop the weather block from groundUnder() in modules/wodx-otherworlds/scripts/ratings.mjs.
-
 
 ## B6793. The other worlds' sound switch says when nothing will play (2026-11-16)
 WoDX Otherworlds. No loop ships, and no core Foundry or free sound fits. The "Sound of the other worlds" hint now says that nothing plays until penumbra.ogg, shadowlands.ogg, dreaming.ogg or net.ogg is in the loops folder. The first time a token stands in a world whose loop is missing, its player is told once. The loops are an asset need (PENDING-REVIEW).
@@ -14342,6 +14345,7 @@ at the caster's Willpower, and breaks free on a success. turn-rules.js gains the
 that turns.js reads from the caster's sheet. The powers bounds check now finds no each-turn text left unworked.
 The Lure of Flames' Inferno (V20 p. 218) is a fire in the world: world-effects.js lists it as a blaze, so the ground it
 burns harms whoever stands in it, like every other power that sets a place on fire.
+
 ## B7110. Fae blood and soak in the mien read the Dark Ages: Fae rules (2026-11-17)
 WoDX Actions. The feeding card adds `faeBlood` for a vampire who drinks a Dark Ages fae (its Court's gift and price, twice over for the firstborn, nothing from the inanimae; Dark Ages: Fae p. 181), next to the fae-blood high it already had. `faeSoak`, which WoDX Combat reads, now calls `soaksLethal` (p. 104) instead of repeating it.
 
@@ -15623,7 +15627,6 @@ Reverse: remove the two files and the swarm branches in main.js.
 WoDX Combat (swarm-rules.js SPIDER_DA, VENOM, spiderBite; swarm.js spider), WoDX Actions (menu row spiderOn). p. 399: Perception + Alertness at 7 to notice a spider; unnoticed, it bites; a poisonous bite does 1 to 3 lethal (the Storyteller picks) and takes 1 die off every roll for the scene, after Poison on p. 360. The book points to p. 301 for the poison; the poison rules are on p. 360.
 
 Reverse: remove the spider rules, the tool and the menu row.
-
 
 ## B7679. The manor's aspects (2026-11-23)
 WoDX Actions (domain-da-rules.js, domain-da.js; menu "Domain and manor"). V20 Dark Ages Companion pp. 108-109: the Domain Background's dots split among Area (at least 1), Defense, Prosperity and Secret Ways, kept on the holder (flag wodx-actions.domainDA). The window refuses more aspect dots than the Domain has and says how many are left to place.
