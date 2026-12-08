@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-08T17:00:04.497Z by tools/autonomy/status.mjs. Content hash dfe086d62f3e0fb0.
+Generated 2026-12-08T17:15:51.493Z by tools/autonomy/status.mjs. Content hash f274c47282aba451.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-08T02:50:36.9733618Z on main 65e143b: exit 1, failing runs 357, 7.9 min (10 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 14098 min old, over 30)
-- main: reading 5 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: no reading (the newest is 8944 min old, over 30)
-- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 1%, OCR workers 0, last OCR output 18197 min ago
+- laptop: no reading (the newest is 14114 min old, over 30)
+- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 2%
+- newpc: no reading (the newest is 8960 min old, over 30)
+- secondary: reading 5 min old, runner up, lanes 1/1 up, 0 busy, GPU 1%, OCR workers 0, last OCR output 18212 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 15, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 33 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819, #2820, #2821, #2826, #2828, #2829, #2830, #2832, #2833, #2834, #2835, #2840, #2841)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 321 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 321.2 h ago
 
 ## Proof bundles
 - Bundles 28: pass 25, fail 2, not yet verified 1
@@ -54,13 +54,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 
 ## Sources
 - alerts: read, sha256 32b013a200e1b352
-- health: read, sha256 fb4c2822a62ff9d7
+- health: read, sha256 9739704bb4223aa1
 - intake: read, sha256 472cfd9b26f2e70e
 - jobs: read, sha256 662bb3ded22d5f43
 - manifest: read, sha256 e54e3bdfe9544d66
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 392d0dbb1f71c55e
-- pcStatus: read, sha256 f1214ad9e9d5cc37
+- pcStatus: read, sha256 0e95ab84a6e279b1
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
