@@ -1,10 +1,9 @@
 # WoDX status
 
-Generated 2026-12-08T02:42:01.162Z by tools/autonomy/status.mjs. Content hash b1fc0fd4d66f4226.
+Generated 2026-12-08T02:45:03.724Z by tools/autonomy/status.mjs. Content hash 9709988e253d2050.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
-- FAILED: status file has not reported within twice its interval: last reported 2026-12-08T00:59:47.560Z, 102 min ago; due every 15 min.
 - FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 12.8 days ago; due every 24 h.
 
 ## Book text (canonical copy on the Main PC)
@@ -18,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-07T02:43:22.4724183Z on main 2b0b496: exit 1, failing runs 335, 2.3 min (9 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 13240 min old, over 30)
-- main: reading 4 min old, runner down, lanes 4/5 up, 0 busy, GPU 3%
-- newpc: no reading (the newest is 8086 min old, over 30)
-- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 1%, OCR workers 0, last OCR output 17340 min ago
+- laptop: no reading (the newest is 13243 min old, over 30)
+- main: reading 2 min old, runner down, lanes 4/5 up, 0 busy, GPU 2%
+- newpc: no reading (the newest is 8089 min old, over 30)
+- secondary: reading 2 min old, runner up, lanes 1/1 up, 0 busy, GPU 1%, OCR workers 0, last OCR output 17345 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -42,7 +41,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Job moves: 0 moved to another PC; waiting for a healthy PC: 0
 
 ## PC health
-- main: jobs may run (reading 5 min old); alarms: task "WoDX pcq status push" last result 3221225786 (0xc000013a); task "WoDX status file" last result 2147946720 (0x800710e0); task "WoDX stuck rows" last result 1 (0x1)
+- main: jobs may run (reading 3 min old); alarms: task "WoDX pcq status push" last result 3221225786 (0xc000013a); task "WoDX status file" last result 2147946720 (0x800710e0); task "WoDX stuck rows" last result 1 (0x1)
 - new: BLOCKED (no job starts here): no reading
 - secondary: BLOCKED (no job starts here): no reading
 
@@ -55,13 +54,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 
 ## Sources
 - alerts: read, sha256 6f5004d6838c086d
-- health: read, sha256 8b5fa5ebc018e38a
+- health: read, sha256 d7d488b124643f5f
 - intake: read, sha256 472cfd9b26f2e70e
 - jobs: read, sha256 7e70abcc0b094297
 - manifest: read, sha256 e54e3bdfe9544d66
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 94bab0a17984cf39
-- pcStatus: read, sha256 cbaf111ea636809f
+- pcStatus: read, sha256 c2a39c97461b94ef
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
