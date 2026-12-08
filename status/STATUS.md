@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-08T16:02:33.727Z by tools/autonomy/status.mjs. Content hash 8c2bf2d1d3bea0b0.
+Generated 2026-12-08T16:21:13.658Z by tools/autonomy/status.mjs. Content hash f969b8f923e09118.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-08T02:50:36.9733618Z on main 65e143b: exit 1, failing runs 357, 7.9 min (10 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 14041 min old, over 30)
-- main: reading 3 min old, runner up, lanes 4/5 up, 0 busy, GPU 2%
-- newpc: no reading (the newest is 8887 min old, over 30)
-- secondary: reading 3 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 18141 min ago
+- laptop: no reading (the newest is 14059 min old, over 30)
+- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: no reading (the newest is 8905 min old, over 30)
+- secondary: reading 1 min old, runner up, lanes 1/1 up, 0 busy, GPU 1%, OCR workers 0, last OCR output 18161 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 15, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 33 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819, #2820, #2821, #2826, #2828, #2829, #2830, #2832, #2833, #2834, #2835, #2840, #2841)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 320 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 320.3 h ago
 
 ## Proof bundles
 - Bundles 28: pass 25, fail 2, not yet verified 1
@@ -41,7 +41,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Job moves: 0 moved to another PC; waiting for a healthy PC: 0
 
 ## PC health
-- main: jobs may run (reading 0 min old); alarms: task "WoDX pcq status push" last result 3221225786 (0xc000013a); task "WoDX stuck rows" last result 1 (0x1)
+- main: jobs may run (reading 4 min old); alarms: task "WoDX pcq status push" last result 3221225786 (0xc000013a); task "WoDX stuck rows" last result 1 (0x1)
 - new: BLOCKED (no job starts here): no reading
 - secondary: BLOCKED (no job starts here): no reading
 
@@ -54,13 +54,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 
 ## Sources
 - alerts: read, sha256 1832cf69d1f4ab00
-- health: read, sha256 a7a4661b0bf8af02
+- health: read, sha256 416cbfb04e896743
 - intake: read, sha256 472cfd9b26f2e70e
 - jobs: read, sha256 662bb3ded22d5f43
 - manifest: read, sha256 e54e3bdfe9544d66
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 392d0dbb1f71c55e
-- pcStatus: read, sha256 7db7f78f6070b4fe
+- pcStatus: read, sha256 02b35c7746705af0
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
