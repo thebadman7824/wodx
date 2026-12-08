@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "pc": "main",
- "at": "2026-12-08T05:07:22.344Z",
+ "at": "2026-12-08T05:12:22.354Z",
  "drives": [
   {
-   "freeGb": 106.2,
+   "freeGb": 105.9,
    "drive": "C:",
    "totalGb": 464.9
   },
@@ -30,10 +30,10 @@
   }
  ],
  "ram": {
-  "usedPct": 54.3,
-  "freeGb": 29.2
+  "usedPct": 54.5,
+  "freeGb": 29.1
  },
- "cpuPct": 3,
+ "cpuPct": 2,
  "gpu": {
   "memUsedMb": 1059,
   "memTotalMb": 12288,
@@ -41,9 +41,9 @@
  },
  "tasks": [
   {
-   "nextRun": "2026-12-08T05:07:53.0000000Z",
+   "nextRun": "2026-12-08T05:12:53.0000000Z",
    "name": "WoDX approval watcher",
-   "lastRun": "2026-12-08T05:06:54.0000000Z",
+   "lastRun": "2026-12-08T05:11:54.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -55,9 +55,9 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-08T05:09:16.0000000Z",
+   "nextRun": "2026-12-08T05:14:16.0000000Z",
    "name": "WoDX ComfyUI idle free",
-   "lastRun": "2026-12-08T05:04:17.0000000Z",
+   "lastRun": "2026-12-08T05:09:17.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -69,18 +69,18 @@
    "state": "Ready"
   },
   {
-   "nextRun": "2026-12-08T05:12:21.0000000Z",
+   "nextRun": "2026-12-08T05:17:21.0000000Z",
    "name": "WoDX health heartbeat",
-   "lastRun": "2026-12-08T05:07:22.0000000Z",
+   "lastRun": "2026-12-08T05:12:22.0000000Z",
    "lastResult": 267009,
    "state": "Running"
   },
   {
-   "nextRun": "2026-12-08T05:09:22.0000000Z",
+   "nextRun": "2026-12-08T05:13:22.0000000Z",
    "name": "WoDX job runner",
-   "lastRun": "2026-12-08T05:07:23.0000000Z",
+   "lastRun": "2026-12-08T05:11:23.0000000Z",
    "lastResult": 0,
-   "state": "Running"
+   "state": "Ready"
   },
   {
    "nextRun": "2026-12-08T09:40:00.0000000Z",
@@ -139,9 +139,9 @@
    "state": "Ready"
   },
   {
-   "nextRun": "2026-12-08T05:11:50.0000000Z",
+   "nextRun": "2026-12-08T05:16:50.0000000Z",
    "name": "WoDX service watchdog",
-   "lastRun": "2026-12-08T05:06:51.0000000Z",
+   "lastRun": "2026-12-08T05:11:51.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -167,9 +167,9 @@
    "state": "Ready"
   },
   {
-   "nextRun": "2026-12-08T05:08:43.0000000Z",
+   "nextRun": "2026-12-08T05:13:43.0000000Z",
    "name": "WoDX wire heartbeat",
-   "lastRun": "2026-12-08T05:03:44.0000000Z",
+   "lastRun": "2026-12-08T05:08:44.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   }
