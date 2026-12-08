@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-08T22:45:45.460Z by tools/autonomy/status.mjs. Content hash 17898a2036e9846d.
+Generated 2026-12-08T23:00:04.658Z by tools/autonomy/status.mjs. Content hash 3896e5b47f8962c2.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-08T02:50:36.9733618Z on main 65e143b: exit 1, failing runs 357, 7.9 min (10 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 14444 min old, over 30)
-- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 2%
-- newpc: no reading (the newest is 9290 min old, over 30)
-- secondary: reading 0 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 18547 min ago
+- laptop: no reading (the newest is 14458 min old, over 30)
+- main: reading 5 min old, runner up, lanes 4/5 up, 0 busy, GPU 2%
+- newpc: no reading (the newest is 9304 min old, over 30)
+- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 18557 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 15, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 32 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819, #2820, #2821, #2826, #2828, #2829, #2830, #2832, #2833, #2834, #2835, #2841)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 326.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 327 h ago
 
 ## Proof bundles
 - Bundles 28: pass 25, fail 2, not yet verified 1
@@ -53,14 +53,14 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: 4 of 4 failed as they must
 
 ## Sources
-- alerts: read, sha256 de66771d8f5dfa9f
-- health: read, sha256 4d912db2235e2972
+- alerts: read, sha256 2c5f74f5109de244
+- health: read, sha256 37e83f9b4af14bff
 - intake: read, sha256 472cfd9b26f2e70e
 - jobs: read, sha256 662bb3ded22d5f43
 - manifest: read, sha256 e54e3bdfe9544d66
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 392d0dbb1f71c55e
-- pcStatus: read, sha256 3997bbd6d8da580c
+- pcStatus: read, sha256 f6320077dafcf40d
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
