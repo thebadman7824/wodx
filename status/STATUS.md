@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-09T03:45:04.925Z by tools/autonomy/status.mjs. Content hash 16945b61554e2efc.
+Generated 2026-12-09T04:00:04.726Z by tools/autonomy/status.mjs. Content hash d25b54f2bfca2a78.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-09T02:43:30.6728823Z on main 65e143b: exit 1, failing runs 357, 2.4 min (11 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 14743 min old, over 30)
-- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 15%
-- newpc: no reading (the newest is 9589 min old, over 30)
-- secondary: reading 0 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 18846 min ago
+- laptop: no reading (the newest is 14758 min old, over 30)
+- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: no reading (the newest is 9604 min old, over 30)
+- secondary: reading 0 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 18861 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 15, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 32 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819, #2820, #2821, #2826, #2828, #2829, #2830, #2832, #2833, #2834, #2835, #2841)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 331.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 332 h ago
 
 ## Proof bundles
 - Bundles 28: pass 25, fail 2, not yet verified 1
@@ -53,14 +53,14 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: 4 of 4 failed as they must
 
 ## Sources
-- alerts: read, sha256 86f754bb716506bb
-- health: read, sha256 651bfe5d33c1543a
+- alerts: read, sha256 d9cc673ccda32b5a
+- health: read, sha256 6a4ef75826230380
 - intake: read, sha256 472cfd9b26f2e70e
 - jobs: read, sha256 662bb3ded22d5f43
 - manifest: read, sha256 e54e3bdfe9544d66
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 f240f0b54b548323
-- pcStatus: read, sha256 55d85a931eceda5d
+- pcStatus: read, sha256 3f59c5ba4a4e5a96
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
