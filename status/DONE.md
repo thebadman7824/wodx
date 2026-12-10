@@ -1,6 +1,6 @@
 # WoDX done list
 
-Built 2026-12-10T19:46:46.804Z by tools/autonomy/done-list.mjs from proof bundles only. A job is listed as done only when its bundle's runner signature verifies with the committed public key (registry/keys/runner-ed25519.pub).
+Built 2026-12-10T20:00:08.363Z by tools/autonomy/done-list.mjs from proof bundles only. A job is listed as done only when its bundle's runner signature verifies with the committed public key (registry/keys/runner-ed25519.pub).
 
 ## Done (signature verified): 1
 
@@ -12,7 +12,7 @@ Built 2026-12-10T19:46:46.804Z by tools/autonomy/done-list.mjs from proof bundle
 
 | job | class | claimed | time | bundle sha256 | why not proven |
 |---|---|---|---|---|---|
-| bookcheck-piece5-2026-12-10 | book-check | pass | 2026-12-10T19:32:29Z | 99eb17adcf78b455b6bdf9fb95f48a05987dcd050482d07735cde1b224818de4 | the bundle carries no runner signature |
+| bookcheck-piece5-2026-12-10 | book-check | pass | 2026-12-10T20:40:00Z | 7a4d36c050605c9e4050004879ff6f0f3aad129d35d87018e2b4c980ec50110d | the bundle carries no runner signature |
 | autonomy-step1 | repo-change | pass | 2026-12-05T03:06:42Z | 2a75475e6bb4a8452ae8c3d47a9dfc90d82c89a4a623888c208ddfd237d2aec8 | the bundle carries no runner signature |
 | autonomy-step2-4 | repo-change | pass | 2026-12-04T16:45:59Z | 9ef144d2e5d3595bef8d10f5b4e90da37c5101e98879cc22ee2c3457f11d08bf | the bundle carries no runner signature |
 | autonomy-step0-3 | repo-change | pass | 2026-12-04T16:17:48Z | cc1dcb7b46b95d5fdd86fad0668f02d9f586aa2f24ef0c8142916487f205b600 | the bundle carries no runner signature |
