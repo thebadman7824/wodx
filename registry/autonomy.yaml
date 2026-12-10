@@ -7,15 +7,14 @@
   "not-checked"
  ],
  "clean": {
-  "_about": "Ben decision A (29 Nov 17:16Z, cmsg_01KdbQ42xdsXoiatTz7WdKcLXTgWGXZrGDsMvMt1YKF1oT): strict. A page is clean when its book grade starts with ok, or with re-OCR passed backed by the grader's own output in an intake proof; the page is not on the grade's flagged list; and the book is not a several-titles suspect.",
+  "_about": "Ben decision A (29 Nov 17:16Z, cmsg_01KdbQ42xdsXoiatTz7WdKcLXTgWGXZrGDsMvMt1YKF1oT): strict. A page is clean when its book grade starts with ok or with re-OCR passed; the page is not on the grade's flagged list; and the book is not a several-titles suspect. Ben retired grading on 5 and 8 Dec 2026 (a book that passes the reading vote and intake is good to use), and on 10 Dec 2026 approved removing the rule that a re-OCR grade also needs the grader's own output in an intake proof (cmsg_01KdbQ42xdsXoiatTz7WdKcLXoqxdNdXoBWx9WTm2nggmG).",
   "rule": {
    "grades": [
     "ok",
     "re-OCR passed"
    ],
    "noSuspects": true,
-   "flaggedPagesFail": true,
-   "reocrNeedsGraderProof": true
+   "flaggedPagesFail": true
   }
  },
  "cite": {
@@ -758,6 +757,15 @@
      }
     ]
    }
+  },
+  "book-check": {
+   "about": "A read-only check of claims against the canonical book text on the Main PC, inside an approved plan. It reads only manifest-clean pages, writes its answers and proof bundle on the Main PC, copies no book text off it, and changes nothing in the repo, the game or the manifest. Its check confirms every opened page is clean and present and every claim is answered. Tiered by the usual rules: GREEN inside an approved plan whose scope covers its paths (Ben, 10 Dec 2026, cmsg_01KdbQ42xdsXoiatTz7WdKcLXoqxdNdXoBWx9WTm2nggmG).",
+   "checks": [
+    {
+     "name": "pages-clean-and-present",
+     "rerun": false
+    }
+   ]
   },
   "marker-remove": {
    "about": "Removes one .lock, .stale or .marker file from D:/WoDX/pcq or D:/WoDX/status (ops/remove-marker.mjs). Holds such as runner-hold, runner-off and nightly-off are not of that form and cannot be removed this way.",

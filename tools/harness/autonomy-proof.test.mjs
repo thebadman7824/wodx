@@ -78,11 +78,11 @@ test("opened pages fail while the clean rule waits on decision A, and pass once 
   assert.ok(V.verify(b, ctx({rules: r2, manifestRows: null})).some(x => /manifest is not readable/.test(x)));
 });
 
-test("decision A: a re-OCR grade is clean only with an intake proof of the grader's output", () => {
-  const rule = {grades: ["ok", "re-OCR passed"], noSuspects: true, flaggedPagesFail: true, reocrNeedsGraderProof: true};
+test("grading retired (Ben, 10 Dec 2026): a re-OCR grade is clean with no grader proof", () => {
+  const rule = {grades: ["ok", "re-OCR passed"], noSuspects: true, flaggedPagesFail: true};
   const row = {id: "bk", interleave: "re-OCR passed (score 0.9)", suspect: ""};
-  assert.match(V.isClean(rule, row, 3).why, /no intake proof with the grader's own output/);
-  assert.equal(V.isClean(rule, row, 3, new Set(["bk"])).ok, true);
+  assert.equal(V.isClean(rule, row, 3).ok, true);
+  assert.equal(V.isClean(rule, {...row, suspect: "x"}, 3).ok, false);
   assert.equal(V.isClean(rule, {...row, interleave: "ok"}, 3).ok, true);
 });
 
@@ -126,7 +126,7 @@ test("the repo's own rules file and plan records load and are well formed", () =
   const r = V.loadRules();
   assert.equal(r.schema, 1);
   assert.deepEqual(r.labels, ["verified", "inferred", "not-checked"]);
-  assert.deepEqual(r.clean.rule, {grades: ["ok", "re-OCR passed"], noSuspects: true, flaggedPagesFail: true, reocrNeedsGraderProof: true}, "Ben's decision A: strict");
+  assert.deepEqual(r.clean.rule, {grades: ["ok", "re-OCR passed"], noSuspects: true, flaggedPagesFail: true}, "Ben's decision A, grading retired 10 Dec");
   for ( const c of Object.values(r.classes) ) for ( const k of c.checks ) assert.ok(k.name);
   const p = V.loadPlans().get("autonomy-framework");
   assert.match(p.approval.messageId, /^cmsg_/);

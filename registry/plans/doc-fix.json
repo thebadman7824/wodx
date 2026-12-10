@@ -1,0 +1,23 @@
+{
+ "id": "doc-fix",
+ "title": "Apply the 10 audit picks to the domain model and design doc; Piece 5 is a read-only book check of 7 claims on the Main PC",
+ "plan": "https://claude.ai/artifact/8CSJnvW4prDrMa3odGqYVV (Plan: apply the 10 audit picks to the domain model and design doc)",
+ "tier": "AMBER",
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLUzfsufreoysNqRvxq4PFjS",
+  "at": "2026-12-10T19:05:09Z",
+  "words": "Pressed the button \"Go, with all 3 recommendations\" (action_id: decide_0) on card cmsg_01KdbQ42xdsXoiatTz7WdKcLJsMbV8nJyEZsFdDners9Bx."
+ },
+ "excludes": [
+  "changes to book text",
+  "game code"
+ ],
+ "pc": "Main PC (DESKTOP-MRKCMRG) for Piece 5",
+ "scope": {
+  "paths": [
+   "D:/WoDX/handoff/era-groundwork/bookcheck-piece5/**",
+   "D:/WoDX/proofs/**"
+  ]
+ }
+}

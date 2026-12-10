@@ -1,0 +1,27 @@
+{
+ "id": "book-check-class",
+ "title": "Add a book-check job class and remove the retired grader-proof rule for re-OCR books from the clean rule",
+ "plan": "Coordinator ask of 10 Dec 2026 19:33Z (cmsg_01KdbQ42xdsXoiatTz7WdKcLExgpMkw1vhnKAxCnQQ7pFQ), two recommendations: add a book-check class, GREEN inside an approved plan; remove the grader-proof check so it matches Ben's grading retirement of 5 and 8 Dec 2026",
+ "tier": "RED",
+ "approval": {
+  "by": "Ben",
+  "messageId": "cmsg_01KdbQ42xdsXoiatTz7WdKcLXoqxdNdXoBWx9WTm2nggmG",
+  "at": "2026-12-10T19:36:37Z",
+  "words": "Approved one both your recommendations here.",
+  "allowsRed": [
+   "registry/autonomy.yaml",
+   "registry/plans/book-check-class.json",
+   "registry/plans/doc-fix.json"
+  ]
+ },
+ "scope": {
+  "paths": [
+   "registry/autonomy.yaml",
+   "registry/plans/book-check-class.json",
+   "registry/plans/doc-fix.json",
+   "tools/autonomy/proof.mjs",
+   "tools/harness/autonomy-proof.test.mjs",
+   "tools/harness/autonomy-receipts.test.mjs"
+  ]
+ }
+}
