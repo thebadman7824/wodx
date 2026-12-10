@@ -1,6 +1,6 @@
 # WoDX done list
 
-Built 2026-12-10T10:15:04.968Z by tools/autonomy/done-list.mjs from proof bundles only. A job is listed as done only when its bundle's runner signature verifies with the committed public key (registry/keys/runner-ed25519.pub).
+Built 2026-12-10T10:30:04.814Z by tools/autonomy/done-list.mjs from proof bundles only. A job is listed as done only when its bundle's runner signature verifies with the committed public key (registry/keys/runner-ed25519.pub).
 
 ## Done (signature verified): 1
 
