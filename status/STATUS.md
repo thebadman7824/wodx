@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-10T17:00:07.224Z by tools/autonomy/status.mjs. Content hash 8d76fd3438ef172c.
+Generated 2026-12-10T17:15:03.967Z by tools/autonomy/status.mjs. Content hash 23e8e1e0390a830b.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-10T02:43:56.3776023Z on main 65e143b: exit 1, failing runs 357, 2.3 min (12 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 16978 min old, over 30)
-- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 1%
-- newpc: reading 5 min old, runner up, lanes 4/4 up, 0 busy, GPU 4%
-- secondary: reading 2 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 21080 min ago
+- laptop: no reading (the newest is 16993 min old, over 30)
+- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 5 min old, runner up, lanes 4/4 up, 0 busy, GPU 1%
+- secondary: reading 2 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 21095 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 15, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 34 (#1532, #2666, #2667, #2766, #2767, #2800, #2801, #2802, #2803, #2805, #2806, #2807, #2808, #2809, #2810, #2812, #2815, #2816, #2817, #2818, #2819, #2820, #2821, #2826, #2828, #2829, #2830, #2832, #2833, #2834, #2835, #2841, #2842, #2843)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 369 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 369.2 h ago
 
 ## Proof bundles
 - Bundles 28: pass 25, fail 2, not yet verified 1
@@ -53,14 +53,14 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: 4 of 4 failed as they must
 
 ## Sources
-- alerts: read, sha256 cb47d7003dae940f
-- health: read, sha256 5f770848f06c24fa
+- alerts: read, sha256 d51eebcf1873642c
+- health: read, sha256 3403440c6f217f18
 - intake: read, sha256 472cfd9b26f2e70e
 - jobs: read, sha256 662bb3ded22d5f43
 - manifest: read, sha256 e54e3bdfe9544d66
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 e9c8c71aff4cc3d2
-- pcStatus: read, sha256 c059dd9eead67c2f
+- pcStatus: read, sha256 136548530c579467
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
