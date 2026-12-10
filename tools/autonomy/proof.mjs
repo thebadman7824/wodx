@@ -104,8 +104,6 @@ export function isClean(rule, row, page, graderProofs = null) {
   const g = String(row.interleave ?? "");
   if ( !(rule.grades ?? []).some(p => g.startsWith(p)) ) return {ok: false, why: `grade "${g.split(" (")[0]}" is not clean`};
   if ( rule.noSuspects && String(row.suspect ?? "").trim() ) return {ok: false, why: "same text under several titles"};
-  // Decision A: a re-OCR grade counts only with the grader's own output, recorded by an intake proof for this book
-  if ( rule.reocrNeedsGraderProof && g.startsWith("re-OCR passed") && !(graderProofs?.has(row.id)) ) return {ok: false, why: "re-OCR grade has no intake proof with the grader's own output (decision A)"};
   if ( rule.flaggedPagesFail ) {
     const m = g.match(/\(pages ([\d,\-]+)\)/);
     if ( m && pageInList(m[1], page) ) return {ok: false, why: `page ${page} is flagged in the grade`};

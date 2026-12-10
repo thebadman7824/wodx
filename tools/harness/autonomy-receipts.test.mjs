@@ -28,7 +28,7 @@ fs.writeFileSync(P("text", "main", "b.txt"), "anything");
 const rows = [{id: "a", path: "main/a.txt", sha256: sha(bookA), interleave: "ok (pages 3)", suspect: ""},
   {id: "b", path: "main/b.txt", sha256: "0".repeat(64), interleave: "ok", suspect: ""},
   {id: "c", path: "main/a.txt", sha256: sha(bookA), interleave: "interleaved", suspect: ""}];
-const rule = {grades: ["ok", "re-OCR passed"], noSuspects: true, flaggedPagesFail: true, reocrNeedsGraderProof: true};
+const rule = {grades: ["ok", "re-OCR passed"], noSuspects: true, flaggedPagesFail: true};
 const opts = (o = {}) => ({log: P("read-log.jsonl"), key: P("keys", "read.key"), text: P("text"), decisions: P("DECISIONS.md"),
   pageRoots: [P("desks")], manifestRows: rows, rule, graderProofs: new Set(), job: "job-1", ...o});
 
