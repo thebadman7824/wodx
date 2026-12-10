@@ -109,28 +109,6 @@
  "buildings": [],
  "rooms": [
   {
-   "id": "the-drying-racks",
-   "label": "The drying racks",
-   "rect": [
-    -6.214,
-    -9.505,
-    4.886,
-    9.435
-   ],
-   "use": ""
-  },
-  {
-   "id": "the-tanning-pits",
-   "label": "The tanning pits",
-   "rect": [
-    0.951,
-    -9.505,
-    10.097,
-    9.435
-   ],
-   "use": ""
-  },
-  {
    "id": "the-workshop",
    "label": "The workshop",
    "rect": [
@@ -140,77 +118,9 @@
     7.215
    ],
    "use": ""
-  },
-  {
-   "id": "the-stream",
-   "label": "The stream",
-   "rect": [
-    -15.986,
-    6.775,
-    32.571,
-    8.325
-   ],
-   "use": ""
   }
  ],
- "slots": [
-  {
-   "id": "the-drying-racks-1",
-   "obj": "rack",
-   "label": "The drying racks 1",
-   "rect": [
-    -3.971,
-    -7.746,
-    0.4,
-    1.2
-   ],
-   "facing": "W",
-   "art": "todo",
-   "auto": true
-  },
-  {
-   "id": "the-drying-racks-2",
-   "obj": "rack",
-   "label": "The drying racks 2",
-   "rect": [
-    -3.971,
-    -3.029,
-    0.4,
-    1.2
-   ],
-   "facing": "W",
-   "art": "todo",
-   "auto": true
-  },
-  {
-   "id": "the-tanning-pits-1",
-   "obj": "vat",
-   "label": "The tanning pits 1",
-   "rect": [
-    5.2,
-    -7.946,
-    1.6,
-    1.6
-   ],
-   "facing": "W",
-   "art": "todo",
-   "auto": true
-  },
-  {
-   "id": "the-tanning-pits-2",
-   "obj": "vat",
-   "label": "The tanning pits 2",
-   "rect": [
-    5.2,
-    -3.229,
-    1.6,
-    1.6
-   ],
-   "facing": "W",
-   "art": "todo",
-   "auto": true
-  }
- ],
+ "slots": [],
  "lights": [
   {
    "x": 8.931,
@@ -315,34 +225,17 @@
    49.7,
    18.7
   ],
-  "outside_walls": [
-   {
-    "c": [
-     11.75,
-     -9.75,
-     11.75,
-     0.25
-    ],
-    "kind": "fence"
-   },
-   {
-    "c": [
-     0.25,
-     0.25,
-     0.25,
-     -9.75
-    ],
-    "kind": "fence"
-   },
-   {
-    "c": [
-     0.25,
-     -9.75,
-     11.75,
-     -9.75
-    ],
-    "kind": "fence"
-   }
-  ]
+  "dropped": [
+   "The stream"
+  ],
+  "squeezed": {
+   "side": "N",
+   "rect": [
+    43.25,
+    13.219,
+    20.75,
+    5.25
+   ]
+  }
  }
 }

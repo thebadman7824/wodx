@@ -280,11 +280,40 @@ def nudge(s):
     return moved, stuck
 
 
-def move_out(s, host, b):
+def _seg_d(p, a, b):
+    vx, vy = b[0] - a[0], b[1] - a[1]
+    L = vx * vx + vy * vy
+    u = 0 if L == 0 else max(0, min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L))
+    return math.hypot(p[0] - a[0] - u * vx, p[1] - a[1] - u * vy)
+
+
+def ground_gap(r, g):
+    """How far rect r lies from the middle line of ground strip g (a road or river drawn as a path with a width), less
+    half its width: below 0 means r lies on the strip."""
+    x, y, w, h = r
+    cs = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+    best = math.inf
+    for a, b in zip(g["path"], g["path"][1:]):
+        if x <= a[0] <= x + w and y <= a[1] <= y + h: return -g["width"] / 2
+        d = min([_seg_d(c, a, b) for c in cs] + [_seg_d(a, c, e) for c, e in zip(cs, cs[1:] + cs[:1])] +
+                [_seg_d(b, c, e) for c, e in zip(cs, cs[1:] + cs[:1])])
+        # a path line that crosses the rect without an end inside it
+        for c, e in zip(cs, cs[1:] + cs[:1]):
+            d1 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+            d2 = (b[0] - a[0]) * (e[1] - a[1]) - (b[1] - a[1]) * (e[0] - a[0])
+            d3 = (e[0] - c[0]) * (a[1] - c[1]) - (e[1] - c[1]) * (a[0] - c[0])
+            d4 = (e[0] - c[0]) * (b[1] - c[1]) - (e[1] - c[1]) * (b[0] - c[0])
+            if d1 * d2 < 0 and d3 * d4 < 0: d = 0
+        best = min(best, d)
+    return best - g["width"] / 2
+
+
+def move_out(s, host, b, wet=False):
     """The named spots, slots and fences of inside plan s that lie outside its building go onto the street plan
     (host) beside building b, where the redraw put them: the inside plan's canvas sits at s["redrawn"]["at"] on the
     street plan, the same way up. Each moved spot keeps its label and gets the inside plan's id in front of its own.
-    Returns the labels moved."""
+    Parts on dry land keep off every road, river and room of the street plan; wet parts (a jetty, a quay, a mill race)
+    must touch a river and may stand on its bank's rooms (B8298). Returns the labels moved."""
     ax, ay = s["redrawn"]["at"]
     cw, ch = s["cells"][:2]
     out = lambda r: r[0] < -1e-6 or r[1] < -1e-6 or r[0] + r[2] > cw + 1e-6 or r[1] + r[3] > ch + 1e-6
@@ -300,10 +329,16 @@ def move_out(s, host, b):
     rx, ry, rw, rh = b["rect"]
     others = [o["rect"] for o in host.get("buildings", []) if o["id"] != b["id"]]
     others += [r["rect"] for k in ("rooms", "slots") for r in host.get(k, []) if r.get("from_inside")]   # moved before
+    if not wet: others += [r["rect"] for r in host.get("rooms", []) if not r.get("from_inside")]
+    rivers = [g for g in host.get("ground", []) if g["kind"] == "river"]
+    dry = [g for g in host.get("ground", []) if not wet or g["kind"] != "river"]
+    if wet and not rivers: raise ValueError(f"{s['id']}: its wet parts need a river and {host['id']} draws none")
 
     def clear(dx, dy):
         g = (gx0 + dx, gy0 + dy, gx1 - gx0, gy1 - gy0)
         if g[0] < -1e-6 or g[1] < -1e-6 or g[0] + g[2] > HW + 1e-6 or g[1] + g[3] > HH + 1e-6: return False
+        if any(ground_gap(g, o) < 1e-6 for o in dry): return False
+        if wet and not any(ground_gap(g, o) < 1e-6 for o in rivers): return False
         return not any(FT_overlap(g, o) for o in others + [list(b["rect"])])
 
     tries = [(0.0, 0.0)] + [(rx - gx1, 0.0), (rx + rw - gx0, 0.0), (0.0, ry - gy1), (0.0, ry + rh - gy0)]
@@ -335,3 +370,78 @@ def move_out(s, host, b):
 
 def FT_overlap(a, b):
     return a[0] < b[0] + b[2] - 1e-6 and b[0] < a[0] + a[2] - 1e-6 and a[1] < b[1] + b[3] - 1e-6 and b[1] < a[1] + a[3] - 1e-6
+
+
+def squeeze(s, host, b, side="N"):
+    """B8298: the outdoor parts of inside plan s go onto the street plan (host) as one narrow yard along building b's
+    `side`, on the strip of dry land touching that side with the most room (running at most half the building's length past either end) that is clear of every road, river, room and building.
+    The outdoor rooms keep their order (west to east) and share the strip by their old widths; each slot keeps its
+    size and stands in a row in its room; the fences of the old yard ring the same room again, open on the building's
+    side. Only the north side is drawn so far. Returns the labels moved."""
+    if side != "N": raise ValueError(f"{s['id']}: a narrow yard on the {side} side is not drawn yet")
+    cw, ch = s["cells"][:2]
+    out = lambda r: r[0] < -1e-6 or r[1] < -1e-6 or r[0] + r[2] > cw + 1e-6 or r[1] + r[3] > ch + 1e-6
+    rooms = sorted([r for r in s["rooms"] if out(r["rect"])], key=lambda r: r["rect"][0])
+    if not rooms: return []
+    slots = [r for r in s.get("slots", []) if out(r["rect"])]
+    HW, HH = host["cells"][:2]
+    rx, ry, rw, rh = b["rect"]
+    others = [o["rect"] for o in host.get("buildings", []) if o["id"] != b["id"]]
+    others += [r["rect"] for k in ("rooms", "slots") for r in host.get(k, [])]
+    ground = host.get("ground", [])
+    need = max(r["rect"][3] for r in slots) + 1 if slots else 1
+
+    def clear(g):
+        if g[0] < -1e-6 or g[1] < -1e-6 or g[0] + g[2] > HW + 1e-6 or g[1] + g[3] > HH + 1e-6: return False
+        if any(ground_gap(g, o) < 1e-6 for o in ground): return False
+        return not any(FT_overlap(g, o) for o in others)
+
+    best = None
+    for h4 in range(int(need * 4), 41):                      # up to 10 squares deep
+        h = h4 / 4
+        lo, hi = max(0, _q(rx - rw / 2)), min(HW, rx + rw * 1.5)      # at most half the building's length past either end
+        for x4 in range(int(lo * 4), int(hi * 4)):
+            x0 = x4 / 4
+            if x0 >= rx + rw: break
+            for w4 in range(int((hi - x0) * 4), 0, -1):
+                w = w4 / 4
+                if x0 + w <= rx: break
+                g = (x0, ry - h, w, h)
+                if clear(g):
+                    if best is None or (w * h, w) > (best[2] * best[3], best[2]): best = g    # the most yard
+                    break
+    if best is None: raise ValueError(f"{s['id']}: no dry strip touches the {side} side of {host['id']} {b['id']}")
+    gx, gy, gw, gh = best
+    total = sum(r["rect"][2] for r in rooms)
+    moved, x = [], gx
+    host_rooms = []
+    for i, r in enumerate(rooms):
+        w = gw - (x - gx) if i == len(rooms) - 1 else _q(gw * r["rect"][2] / total)
+        nr = [round(x, 3), round(gy, 3), round(w, 3), round(gh, 3)]
+        inside = [z for z in slots if FT_overlap(z["rect"], r["rect"])]
+        for j, z in enumerate(inside):                       # a row across the room, each slot at its own size
+            zw, zh = z["rect"][2:]
+            cx = x + w * (j + 1) / (len(inside) + 1)
+            host.setdefault("slots", []).append(dict(z, id=f"{s['id']}-{z['id']}", from_inside=s["id"],
+                rect=[round(_q(cx - zw / 2), 3), round(_q(gy + (gh - zh) / 2), 3), zw, zh]))
+            moved.append(z.get("label", z["id"]))
+        host_rooms.append((r, nr))
+        x += w
+    fenced = [w for w in s["redrawn"].pop("outside_walls", [])]
+    for r, nr in host_rooms:
+        host.setdefault("rooms", []).append(dict(r, id=f"{s['id']}-{r['id']}", rect=nr, from_inside=s["id"]))
+        moved.append(r.get("label", r["id"]))
+        # the old yard's fences ringed this room if they ran along its edges; ring it again, open on the building
+        x0, y0, w0, h0 = r["rect"]
+        on = lambda c: (abs(c[0] - c[2]) < 1e-6 and (abs(c[0] - x0) < 1 or abs(c[0] - x0 - w0) < 1)) or \
+                       (abs(c[1] - c[3]) < 1e-6 and (abs(c[1] - y0) < 1 or abs(c[1] - y0 - h0) < 1))
+        if fenced and all(on(f["c"]) for f in fenced) and len(fenced) >= 2:
+            a, c, d = nr[0], nr[0] + nr[2], nr[1]
+            for cc in ([a, ry, a, d], [a, d, c, d], [c, d, c, ry]):
+                host["walls"].append({"c": [round(v, 3) for v in cc], "kind": "fence", "from_inside": s["id"]})
+            moved.append("fence"); fenced = []
+    if fenced: raise ValueError(f"{s['id']}: its fences do not ring one outdoor room, so the narrow yard cannot redraw them")
+    s["rooms"] = [r for r in s["rooms"] if not out(r["rect"])]
+    s["slots"] = [r for r in s.get("slots", []) if not out(r["rect"])]
+    s["redrawn"]["squeezed"] = {"side": side, "rect": [round(v, 3) for v in best]}
+    return moved
