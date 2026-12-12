@@ -1,6 +1,6 @@
 {
  "host": "main",
- "time": "2026-12-12T09:50:47.072Z",
+ "time": "2026-12-12T09:55:51.525Z",
  "runnerUp": true,
  "lanes": [
   {
@@ -41,13 +41,13 @@
   "up": true,
   "running": 0,
   "pending": 0,
-  "lastDoneMin": 17900,
+  "lastDoneMin": 17905,
   "doneLast5": 0
  },
  "laneBusy": {
   "2": false,
   "3": false,
-  "4": true,
+  "4": false,
   "5": false,
   "6": false
  },
