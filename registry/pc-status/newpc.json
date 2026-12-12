@@ -1,0 +1,38 @@
+{
+ "host": "newpc",
+ "time": "2026-12-12T03:57:13.900Z",
+ "runnerUp": true,
+ "lanes": [
+  {
+   "id": 10,
+   "up": true
+  },
+  {
+   "id": 11,
+   "up": true
+  },
+  {
+   "id": 12,
+   "up": true
+  },
+  {
+   "id": 13,
+   "up": true
+  }
+ ],
+ "gpu": {
+  "tempC": 24,
+  "loadPct": 0,
+  "vramPct": 6,
+  "warning": "ok",
+  "jobHeld": false,
+  "waiting": 0
+ },
+ "laneBusy": {
+  "10": false,
+  "11": false,
+  "12": false,
+  "13": false
+ },
+ "issues": 0
+}

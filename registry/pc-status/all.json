@@ -1,0 +1,154 @@
+{
+ "time": "2026-12-12T04:00:39.193Z",
+ "staleAfterMin": 15,
+ "pcs": {
+  "main": {
+   "ageMin": 0,
+   "stale": false,
+   "host": "main",
+   "time": "2026-12-12T04:00:37.707Z",
+   "runnerUp": true,
+   "lanes": [
+    {
+     "id": 2,
+     "up": true
+    },
+    {
+     "id": 3,
+     "up": true
+    },
+    {
+     "id": 4,
+     "up": true
+    },
+    {
+     "id": 5,
+     "up": true
+    },
+    {
+     "id": 6,
+     "up": false
+    }
+   ],
+   "gpu": {
+    "tempC": 35,
+    "loadPct": 0,
+    "vramPct": 12,
+    "warning": "ok",
+    "jobHeld": false,
+    "waiting": 0
+   },
+   "localAgents": {
+    "runnerUp": false,
+    "queued": 0,
+    "running": 0
+   },
+   "comfy": {
+    "up": true,
+    "running": 0,
+    "pending": 0,
+    "lastDoneMin": 17550,
+    "doneLast5": 0
+   },
+   "laneBusy": {
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": false
+   },
+   "issues": 1
+  },
+  "secondary": {
+   "ageMin": 2,
+   "stale": false,
+   "host": "secondary",
+   "time": "2026-12-12T03:58:38.446Z",
+   "runnerUp": true,
+   "lanes": [
+    {
+     "id": 8,
+     "up": true
+    }
+   ],
+   "gpu": {
+    "tempC": 31.3,
+    "loadPct": 0,
+    "vramPct": 3,
+    "warning": "ok",
+    "jobHeld": true,
+    "waiting": 0,
+    "class": "other"
+   },
+   "ocr": {
+    "workers": 0,
+    "loopUp": false,
+    "lastOutputMin": 23180,
+    "memWait": false,
+    "gaveUp": false,
+    "stopped": false
+   },
+   "laneBusy": {
+    "8": false
+   },
+   "issues": 0
+  },
+  "laptop": {
+   "ageMin": 19079,
+   "stale": true,
+   "host": "laptop",
+   "time": "2026-11-28T22:02:02.152Z",
+   "runnerUp": true,
+   "lanes": [
+    {
+     "id": 7,
+     "up": true
+    }
+   ],
+   "gpu": null,
+   "issues": 0
+  },
+  "newpc": {
+   "ageMin": 3,
+   "stale": false,
+   "host": "newpc",
+   "time": "2026-12-12T03:57:13.900Z",
+   "runnerUp": true,
+   "lanes": [
+    {
+     "id": 10,
+     "up": true
+    },
+    {
+     "id": 11,
+     "up": true
+    },
+    {
+     "id": 12,
+     "up": true
+    },
+    {
+     "id": 13,
+     "up": true
+    }
+   ],
+   "gpu": {
+    "tempC": 24,
+    "loadPct": 0,
+    "vramPct": 6,
+    "warning": "ok",
+    "jobHeld": false,
+    "waiting": 0
+   },
+   "laneBusy": {
+    "10": false,
+    "11": false,
+    "12": false,
+    "13": false
+   },
+   "issues": 0
+  }
+ },
+ "anyStale": true,
+ "issues": 1
+}

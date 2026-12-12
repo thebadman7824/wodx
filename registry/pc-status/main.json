@@ -1,0 +1,55 @@
+{
+ "host": "main",
+ "time": "2026-12-12T04:00:37.707Z",
+ "runnerUp": true,
+ "lanes": [
+  {
+   "id": 2,
+   "up": true
+  },
+  {
+   "id": 3,
+   "up": true
+  },
+  {
+   "id": 4,
+   "up": true
+  },
+  {
+   "id": 5,
+   "up": true
+  },
+  {
+   "id": 6,
+   "up": false
+  }
+ ],
+ "gpu": {
+  "tempC": 35,
+  "loadPct": 0,
+  "vramPct": 12,
+  "warning": "ok",
+  "jobHeld": false,
+  "waiting": 0
+ },
+ "localAgents": {
+  "runnerUp": false,
+  "queued": 0,
+  "running": 0
+ },
+ "comfy": {
+  "up": true,
+  "running": 0,
+  "pending": 0,
+  "lastDoneMin": 17550,
+  "doneLast5": 0
+ },
+ "laneBusy": {
+  "2": false,
+  "3": false,
+  "4": false,
+  "5": false,
+  "6": false
+ },
+ "issues": 1
+}

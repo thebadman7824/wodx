@@ -1,0 +1,32 @@
+{
+ "host": "secondary",
+ "time": "2026-12-12T03:58:38.446Z",
+ "runnerUp": true,
+ "lanes": [
+  {
+   "id": 8,
+   "up": true
+  }
+ ],
+ "gpu": {
+  "tempC": 31.3,
+  "loadPct": 0,
+  "vramPct": 3,
+  "warning": "ok",
+  "jobHeld": true,
+  "waiting": 0,
+  "class": "other"
+ },
+ "ocr": {
+  "workers": 0,
+  "loopUp": false,
+  "lastOutputMin": 23180,
+  "memWait": false,
+  "gaveUp": false,
+  "stopped": false
+ },
+ "laneBusy": {
+  "8": false
+ },
+ "issues": 0
+}
