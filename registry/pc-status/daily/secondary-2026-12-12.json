@@ -2,22 +2,22 @@
  "host": "secondary",
  "day": "2026-12-12",
  "stepMin": 5,
- "samples": 193,
- "runnerUpMin": 965,
+ "samples": 194,
+ "runnerUpMin": 970,
  "lanes": {
   "8": {
-   "upMin": 965,
+   "upMin": 970,
    "busyMin": 0
   }
  },
  "gpu": {
   "busyMin": 0,
   "heldMin": {
-   "other": 965
+   "other": 970
   }
  },
  "comfyRenders": 0,
  "ocrWorkingMin": 0,
- "last": "2026-12-12T16:13:41.778Z",
+ "last": "2026-12-12T16:18:46.040Z",
  "laneBusyKnown": true
 }
