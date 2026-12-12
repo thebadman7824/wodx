@@ -2,23 +2,23 @@
  "host": "main",
  "day": "2026-12-12",
  "stepMin": 5,
- "samples": 139,
- "runnerUpMin": 695,
+ "samples": 140,
+ "runnerUpMin": 700,
  "lanes": {
   "2": {
-   "upMin": 690,
+   "upMin": 695,
    "busyMin": 5
   },
   "3": {
-   "upMin": 690,
+   "upMin": 695,
    "busyMin": 5
   },
   "4": {
-   "upMin": 695,
+   "upMin": 700,
    "busyMin": 5
   },
   "5": {
-   "upMin": 695,
+   "upMin": 700,
    "busyMin": 0
   },
   "6": {
@@ -32,6 +32,6 @@
  },
  "comfyRenders": 0,
  "ocrWorkingMin": 0,
- "last": "2026-12-12T11:42:19.525Z",
+ "last": "2026-12-12T11:47:23.896Z",
  "laneBusyKnown": true
 }
