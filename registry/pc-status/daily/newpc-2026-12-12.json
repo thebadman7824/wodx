@@ -2,23 +2,23 @@
  "host": "newpc",
  "day": "2026-12-12",
  "stepMin": 5,
- "samples": 238,
- "runnerUpMin": 1190,
+ "samples": 239,
+ "runnerUpMin": 1195,
  "lanes": {
   "10": {
-   "upMin": 1190,
+   "upMin": 1195,
    "busyMin": 0
   },
   "11": {
-   "upMin": 1190,
+   "upMin": 1195,
    "busyMin": 0
   },
   "12": {
-   "upMin": 1190,
+   "upMin": 1195,
    "busyMin": 0
   },
   "13": {
-   "upMin": 1190,
+   "upMin": 1195,
    "busyMin": 0
   }
  },
@@ -28,6 +28,6 @@
  },
  "comfyRenders": 0,
  "ocrWorkingMin": 0,
- "last": "2026-12-12T19:56:47.640Z",
+ "last": "2026-12-12T20:01:49.921Z",
  "laneBusyKnown": true
 }
