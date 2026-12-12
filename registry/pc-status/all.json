@@ -1,12 +1,12 @@
 {
- "time": "2026-12-12T04:51:26.112Z",
+ "time": "2026-12-12T04:56:30.596Z",
  "staleAfterMin": 15,
  "pcs": {
   "main": {
    "ageMin": 0,
    "stale": false,
    "host": "main",
-   "time": "2026-12-12T04:51:24.782Z",
+   "time": "2026-12-12T04:56:29.262Z",
    "runnerUp": true,
    "lanes": [
     {
@@ -31,7 +31,7 @@
     }
    ],
    "gpu": {
-    "tempC": 34,
+    "tempC": 35,
     "loadPct": 0,
     "vramPct": 12,
     "warning": "ok",
@@ -47,7 +47,7 @@
     "up": true,
     "running": 0,
     "pending": 0,
-    "lastDoneMin": 17600,
+    "lastDoneMin": 17606,
     "doneLast5": 0
    },
    "laneBusy": {
@@ -63,7 +63,7 @@
    "ageMin": 2,
    "stale": false,
    "host": "secondary",
-   "time": "2026-12-12T04:49:19.694Z",
+   "time": "2026-12-12T04:54:23.790Z",
    "runnerUp": true,
    "lanes": [
     {
@@ -72,7 +72,7 @@
     }
    ],
    "gpu": {
-    "tempC": 31,
+    "tempC": 31.2,
     "loadPct": 0,
     "vramPct": 3,
     "warning": "ok",
@@ -83,7 +83,7 @@
    "ocr": {
     "workers": 0,
     "loopUp": false,
-    "lastOutputMin": 23231,
+    "lastOutputMin": 23236,
     "memWait": false,
     "gaveUp": false,
     "stopped": false
@@ -94,7 +94,7 @@
    "issues": 0
   },
   "laptop": {
-   "ageMin": 19129,
+   "ageMin": 19134,
    "stale": true,
    "host": "laptop",
    "time": "2026-11-28T22:02:02.152Z",
@@ -112,7 +112,7 @@
    "ageMin": 4,
    "stale": false,
    "host": "newpc",
-   "time": "2026-12-12T04:47:37.076Z",
+   "time": "2026-12-12T04:52:39.367Z",
    "runnerUp": true,
    "lanes": [
     {
