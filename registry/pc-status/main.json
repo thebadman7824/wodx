@@ -1,6 +1,6 @@
 {
  "host": "main",
- "time": "2026-12-12T09:30:17.840Z",
+ "time": "2026-12-12T09:35:22.190Z",
  "runnerUp": true,
  "lanes": [
   {
@@ -26,7 +26,7 @@
  ],
  "gpu": {
   "tempC": 35,
-  "loadPct": 15,
+  "loadPct": 0,
   "vramPct": 12,
   "warning": "ok",
   "jobHeld": false,
@@ -41,7 +41,7 @@
   "up": true,
   "running": 0,
   "pending": 0,
-  "lastDoneMin": 17879,
+  "lastDoneMin": 17884,
   "doneLast5": 0
  },
  "laneBusy": {
