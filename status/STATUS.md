@@ -1,26 +1,26 @@
 # WoDX status
 
-Generated 2026-12-14T02:00:20.743Z by tools/autonomy/status.mjs. Content hash a7345db1aa8518aa.
+Generated 2026-12-14T02:15:24.157Z by tools/autonomy/status.mjs. Content hash d6c204828241e5c6.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
-- FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 18.7 days ago; due every 24 h.
+- FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 18.8 days ago; due every 24 h.
 
 ## Book text (canonical copy on the Main PC)
 - Manifest rows: 1672
 - Reading-order grades: not graded 41, ok 431, re-OCR passed 663, partly interleaved 2, interleaved 62, too little text 41, other 432
 - Same text under several titles: 306
 - Ok or re-OCR passed and not a suspect: 825 (the strict clean rule, Ben's decision A, also needs an intake proof for a re-OCR grade and an unflagged page)
-- Re-OCR intake: 1245 taken, 45833 refused, 8 not swapped; last entry 2026-12-14T01:58:27Z; last refusal 2026-12-14T01:58:27Z
+- Re-OCR intake: 1245 taken, 45992 refused, 8 not swapped; last entry 2026-12-14T02:13:55Z; last refusal 2026-12-14T02:13:55Z
 
 ## Book overlap
 - Last run 2026-12-13T02:43:35.5561357Z on main 0a3ec58: exit 1, failing runs 357, 2.5 min (15 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 273 min old, over 30)
-- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 2 min old, runner up, lanes 4/4 up, 0 busy, GPU 56%
-- secondary: reading 4 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 25938 min ago
+- laptop: no reading (the newest is 288 min old, over 30)
+- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 27%
+- newpc: reading 2 min old, runner up, lanes 4/4 up, 0 busy, GPU 0%
+- secondary: reading 3 min old, runner up, lanes 1/1 up, 0 busy, GPU 2%, OCR workers 0, last OCR output 25953 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 17, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 11 (#1532, #2666, #2667, #2766, #2767, #2810, #2847, #2848, #2849, #2850, #2851)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 450 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 450.2 h ago
 
 ## Proof bundles
 - Bundles 29: pass 26, fail 2, not yet verified 1
@@ -53,14 +53,14 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: 4 of 4 failed as they must
 
 ## Sources
-- alerts: read, sha256 18b90424e1974338
-- health: read, sha256 aa82c4896f24058d
-- intake: read, sha256 e4427421a046cc88
+- alerts: read, sha256 ac5cf9ba64bed588
+- health: read, sha256 55825003f0179007
+- intake: read, sha256 733d6a81ae181c91
 - jobs: read, sha256 8c84e12e5a2923f6
 - manifest: read, sha256 587f5a9caa70c2ec
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 2d6c498419850280
-- pcStatus: read, sha256 7cacaa9469fb85c4
+- pcStatus: read, sha256 0b971a38eb7d3b88
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
