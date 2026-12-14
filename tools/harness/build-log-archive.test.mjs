@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {dirname, join} from "node:path";
-import {readFileSync} from "node:fs";
+import {readFileSync, readdirSync} from "node:fs";
 
 /* The weekly move of old build log entries to docs/archive (B2722) */
 
@@ -64,8 +64,10 @@ test("the archive README lists each month once, after what was there", () => {
   assert.match(t2, /2026-10\.md\)\n- \[build-log-2026-11/);
 });
 
-test("the real log parses with every entry dated, so the Monday run can place each one", () => {
-  const {entries} = A.parse(readFileSync(join(root, "docs/BUILD-LOG.md"), "utf8"));
+test("the real log and its archive parse with every entry dated, so the Monday run can place each one", () => {
+  // The log itself can be empty once every entry is more than a month old, so count it together with its archive files.
+  const files = ["docs/BUILD-LOG.md", ...readdirSync(join(root, "docs/archive")).filter(f => /^build-log-\d{4}-\d{2}\.md$/.test(f)).map(f => `docs/archive/${f}`)];
+  const entries = files.flatMap(f => A.parse(readFileSync(join(root, f), "utf8")).entries);
   assert.ok(entries.length > 200);
   assert.ok(entries.every(e => e.date), "every entry has a date of its own or from the one above");
 });
