@@ -12,8 +12,23 @@
  "move_out": [
   "in-cooper",
   "in-ivo",
-  "in-tannery",
   "in-warehouse",
   "in-watermill"
- ]
+ ],
+ "drop": {
+  "in-tannery": [
+   "the-stream"
+  ]
+ },
+ "drop_by": "Ben on the tannery card, 2026-12-01T22:51Z: yard and pits beside the tannery, no stream",
+ "wet": [
+  "in-ivo",
+  "in-warehouse",
+  "in-watermill"
+ ],
+ "wet_why": "B8298: a jetty, a quay and a mill race belong on the water; every other moved part keeps off roads, rivers and rooms",
+ "squeeze": {
+  "in-tannery": "N"
+ },
+ "squeeze_by": "Ben on the tannery card, 2026-12-01T23:03Z: narrow yard on its north side"
 }
