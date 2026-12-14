@@ -4,7 +4,13 @@
   "dagrim": "dagrimoire",
   "cbassamite": "cb-assamite",
   "bloodsac": "blood-sacrifice",
-  "cp2020": "cp2020-core"
+  "cp2020": "cp2020-core",
+  "dav": "tl-wod-dark-ages-vampire-wod-vampire-the-dark-ages-vampire-revised"
+ },
+ "offsets": {
+  "_about": "pdf page minus printed page, read on the Main PC by opening pages, used ahead of the encyclopaedia offsets. dav (Dark Ages: Vampire, ISBN 1-58846-276-5, its clean copy, the same book as ocr2/dav.txt): +3. da-comp (Dark Ages Companion 2002): -25. Both confirmed 4 Dec 2026.",
+  "dav": 3,
+  "da-comp": -25
  },
  "unconfirmed": ["toj", "ascension", "apocalypse", "gehenna", "endgame", "warofages", "worldofrage", "mstc", "chibn", "montrealbn", "kotecomp", "succubus", "velvet", "vav"]
 }
