@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-16T18:00:05.570Z by tools/autonomy/status.mjs. Content hash fc445ca17b8f4249.
+Generated 2026-12-16T18:15:05.497Z by tools/autonomy/status.mjs. Content hash 4e13cd8b1fa0a0f0.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-16T02:43:26.1279812Z on main 1dae289: exit 1, failing runs 357, 2.3 min (18 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 4113 min old, over 30)
-- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
-- newpc: reading 4 min old, runner up, lanes 4/4 up, 0 busy, GPU 0%
-- secondary: reading 3 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 29778 min ago
+- laptop: no reading (the newest is 4128 min old, over 30)
+- main: reading 1 min old, runner up, lanes 4/5 up, 0 busy, GPU 5%
+- newpc: reading 4 min old, runner up, lanes 4/4 up, 0 busy, GPU 12%
+- secondary: reading 3 min old, runner up, lanes 1/1 up, 0 busy, GPU 3%, OCR workers 0, last OCR output 29794 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 21, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 14 (#1532, #2666, #2667, #2766, #2767, #2810, #2847, #2848, #2849, #2850, #2851, #2855, #2858, #2862)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 514 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 514.2 h ago
 
 ## Proof bundles
 - Bundles 29: pass 26, fail 2, not yet verified 1
@@ -54,13 +54,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 
 ## Sources
 - alerts: read, sha256 4c8c5507d3b98fa8
-- health: read, sha256 0858a0467e9957b9
+- health: read, sha256 52955393e9d0ed80
 - intake: read, sha256 43e9aad02de51bf4
 - jobs: read, sha256 2b8fbd9d65bc6ada
 - manifest: read, sha256 587f5a9caa70c2ec
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 a418eff2607fa9bd
-- pcStatus: read, sha256 5db5be783fc53416
+- pcStatus: read, sha256 7f45cb5afa3c63ea
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
