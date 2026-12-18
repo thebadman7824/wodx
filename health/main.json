@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "pc": "main",
- "at": "2026-12-18T22:34:26.280Z",
+ "at": "2026-12-18T22:37:30.951Z",
  "drives": [
   {
-   "freeGb": 31.9,
+   "freeGb": 32.5,
    "drive": "C:",
    "totalGb": 464.9
   },
@@ -30,20 +30,20 @@
   }
  ],
  "ram": {
-  "usedPct": 98.5,
-  "freeGb": 1
+  "usedPct": 76.3,
+  "freeGb": 15.1
  },
- "cpuPct": 19,
+ "cpuPct": 2,
  "gpu": {
-  "memUsedMb": 1484,
+  "memUsedMb": 1489,
   "memTotalMb": 12288,
   "tempC": 36
  },
  "tasks": [
   {
-   "nextRun": "2026-12-18T22:35:53.0000000Z",
+   "nextRun": "2026-12-18T22:37:53.0000000Z",
    "name": "WoDX approval watcher",
-   "lastRun": "2026-12-18T22:34:54.0000000Z",
+   "lastRun": "2026-12-18T22:36:54.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -69,17 +69,17 @@
    "state": "Ready"
   },
   {
-   "nextRun": "2026-12-18T22:37:21.0000000Z",
+   "nextRun": "2026-12-18T22:42:21.0000000Z",
    "name": "WoDX health heartbeat",
-   "lastRun": "2026-12-18T22:32:23.0000000Z",
+   "lastRun": "2026-12-18T22:37:23.0000000Z",
    "lastResult": 267009,
    "state": "Running"
   },
   {
-   "nextRun": "2026-12-18T22:35:22.0000000Z",
+   "nextRun": "2026-12-18T22:39:22.0000000Z",
    "name": "WoDX job runner",
-   "lastRun": "2026-12-18T22:33:23.0000000Z",
-   "lastResult": 2147946720,
+   "lastRun": "2026-12-18T22:37:23.0000000Z",
+   "lastResult": 267009,
    "state": "Running"
   },
   {
@@ -139,9 +139,9 @@
    "state": "Running"
   },
   {
-   "nextRun": "2026-12-18T22:36:50.0000000Z",
+   "nextRun": "2026-12-18T22:41:50.0000000Z",
    "name": "WoDX service watchdog",
-   "lastRun": "2026-12-18T22:31:51.0000000Z",
+   "lastRun": "2026-12-18T22:36:51.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
