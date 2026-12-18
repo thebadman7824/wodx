@@ -1,10 +1,9 @@
 # WoDX status
 
-Generated 2026-12-18T22:56:47.819Z by tools/autonomy/status.mjs. Content hash e181184df1c659b9.
+Generated 2026-12-18T23:26:05.306Z by tools/autonomy/status.mjs. Content hash f0d976827c9974df.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
-- FAILED: status file has not reported within twice its interval: last reported 2026-12-18T22:15:12.935Z, 42 min ago; due every 15 min.
 - FAILED: nightly full gates has not reported within twice its interval: last reported 2026-11-25T08:02:18Z, 23.6 days ago; due every 24 h.
 
 ## Book text (canonical copy on the Main PC)
@@ -18,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-18T02:43:09.7196150Z on main 1dae289: exit 1, failing runs 357, 2.1 min (20 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 7289 min old, over 30)
-- main: reading -1 min old, runner up, lanes 4/5 up, 0 busy, GPU 1%
-- newpc: no reading (no usable time in its file)
-- secondary: no reading (no usable time in its file)
+- laptop: no reading (the newest is 7319 min old, over 30)
+- main: reading 8 min old, runner down, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: reading 3 min old, runner up, lanes 4/4 up, 0 busy, GPU 0%
+- secondary: reading 2 min old, runner up, lanes 1/1 up, 0 busy, GPU 0%, OCR workers 0, last OCR output 32985 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -32,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 23, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 16 (#1532, #2666, #2667, #2766, #2767, #2810, #2847, #2848, #2849, #2850, #2851, #2855, #2858, #2862, #2866, #2867)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 566.9 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 567.4 h ago
 
 ## Proof bundles
 - Bundles 29: pass 26, fail 2, not yet verified 1
@@ -42,7 +41,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Job moves: 0 moved to another PC; waiting for a healthy PC: 0
 
 ## PC health
-- main: BLOCKED (no job starts here): RAM 99.9% in use, over 90%; alarms: task "WoDX job runner" last result 2147946720 (0x800710e0); task "WoDX status file" last result 2147946720 (0x800710e0); task "WoDX stuck rows" last result 1 (0x1)
+- main: jobs may run (reading 4 min old); alarms: task "WoDX stuck rows" last result 1 (0x1)
 - new: BLOCKED (no job starts here): no reading
 - secondary: BLOCKED (no job starts here): no reading
 
@@ -55,13 +54,13 @@ Every line below is read from a source file or GitHub; nothing is written by han
 
 ## Sources
 - alerts: read, sha256 77fb59e6f1d01803
-- health: read, sha256 1bf00213c6fbd792
+- health: read, sha256 8836225bde850c65
 - intake: read, sha256 43e9aad02de51bf4
 - jobs: read, sha256 62ef9e4a14f48049
 - manifest: read, sha256 587f5a9caa70c2ec
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 69364a961de7628f
-- pcStatus: read, sha256 99daf9ac81ac4bd5
+- pcStatus: read, sha256 0bc0d4c828f312fc
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
