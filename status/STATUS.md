@@ -1,6 +1,6 @@
 # WoDX status
 
-Generated 2026-12-19T11:45:04.408Z by tools/autonomy/status.mjs. Content hash bc536f5ea35ce581.
+Generated 2026-12-19T12:03:44.439Z by tools/autonomy/status.mjs. Content hash 78e389093590d8f7.
 Every line below is read from a source file or GitHub; nothing is written by hand.
 
 ## Failures
@@ -17,10 +17,10 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Last run 2026-12-19T02:45:15.0470993Z on main 1dae289: exit 1, failing runs 357, 4.1 min (21 runs recorded)
 
 ## PCs
-- laptop: no reading (the newest is 8058 min old, over 30)
-- main: reading 2 min old, runner up, lanes 4/5 up, 0 busy, GPU 2%
-- newpc: no reading (the newest is 681 min old, over 30)
-- secondary: reading 5 min old, runner up, lanes 1/1 up, 0 busy, GPU 16%, OCR workers 0, last OCR output 33722 min ago
+- laptop: no reading (the newest is 8076 min old, over 30)
+- main: reading 4 min old, runner up, lanes 4/5 up, 0 busy, GPU 0%
+- newpc: no reading (the newest is 700 min old, over 30)
+- secondary: reading 1 min old, runner up, lanes 0/1 up, 0 busy, GPU 22%, OCR workers 0, last OCR output 33744 min ago
 
 ## Pull requests and gates
 | PR | draft | checks | wodx/gates | wodx/merge-rules | labels |
@@ -31,7 +31,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 | #2786 | yes | failure | none | failure |  |
 - Open PC jobs: 23, oldest opened 2026-11-28T05:00:04Z
 - Open PC alerts: 19 (#1532, #2666, #2667, #2766, #2767, #2810, #2847, #2848, #2849, #2850, #2851, #2855, #2858, #2862, #2866, #2867, #2870, #2871, #2872)
-- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 579.7 h ago
+- Newest nightly full gate run: #2458, 2026-11-25T08:02:18Z, failed, 580 h ago
 
 ## Proof bundles
 - Bundles 29: pass 26, fail 2, not yet verified 1
@@ -41,7 +41,7 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Job moves: 0 moved to another PC; waiting for a healthy PC: 0
 
 ## PC health
-- main: jobs may run (reading 3 min old); alarms: task "WoDX pcq status push" last result 3221225786 (0xc000013a); task "WoDX stuck rows" last result 1 (0x1)
+- main: jobs may run (reading 1 min old); alarms: task "WoDX stuck rows" last result 1 (0x1); Tailscale to main down
 - new: BLOCKED (no job starts here): no reading
 - secondary: BLOCKED (no job starts here): no reading
 
@@ -53,14 +53,14 @@ Every line below is read from a source file or GitHub; nothing is written by han
 - Canaries: 4 of 4 failed as they must
 
 ## Sources
-- alerts: read, sha256 6b7560611f934d51
-- health: read, sha256 a882c93dabaeb8fc
+- alerts: read, sha256 931af2a4cf34e700
+- health: read, sha256 71926ba24c934722
 - intake: read, sha256 43e9aad02de51bf4
 - jobs: read, sha256 62ef9e4a14f48049
 - manifest: read, sha256 587f5a9caa70c2ec
 - nightly: read, sha256 19b38b06d3404319
 - overlap: read, sha256 ab122318ffa4c18c
-- pcStatus: read, sha256 355f8dff482b750d
+- pcStatus: read, sha256 848c44ee3bc426f7
 - proofs: read
 - prs: read, sha256 60b7873a1aa65fb1
 - readLog: read, sha256 e3b0c44298fc1c14
