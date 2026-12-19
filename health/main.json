@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "pc": "main",
- "at": "2026-12-19T23:47:22.335Z",
+ "at": "2026-12-19T23:52:22.327Z",
  "drives": [
   {
    "freeGb": 103.3,
@@ -31,9 +31,9 @@
  ],
  "ram": {
   "usedPct": 19.5,
-  "freeGb": 51.4
+  "freeGb": 51.3
  },
- "cpuPct": 3,
+ "cpuPct": 1,
  "gpu": {
   "memUsedMb": 631,
   "memTotalMb": 12288,
@@ -41,9 +41,9 @@
  },
  "tasks": [
   {
-   "nextRun": "2026-12-19T23:47:53.0000000Z",
+   "nextRun": "2026-12-19T23:52:53.0000000Z",
    "name": "WoDX approval watcher",
-   "lastRun": "2026-12-19T23:46:54.0000000Z",
+   "lastRun": "2026-12-19T23:51:54.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -55,7 +55,7 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-19T23:49:16.0000000Z",
+   "nextRun": "2026-12-19T23:54:16.0000000Z",
    "name": "WoDX ComfyUI idle free",
    "lastRun": "2026-12-19T18:14:17.0000000Z",
    "lastResult": 0,
@@ -69,16 +69,16 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-19T23:52:21.0000000Z",
+   "nextRun": "2026-12-19T23:57:21.0000000Z",
    "name": "WoDX health heartbeat",
-   "lastRun": "2026-12-19T23:47:22.0000000Z",
+   "lastRun": "2026-12-19T23:52:22.0000000Z",
    "lastResult": 267009,
    "state": "Running"
   },
   {
-   "nextRun": "2026-12-19T23:49:22.0000000Z",
+   "nextRun": "2026-12-19T23:53:22.0000000Z",
    "name": "WoDX job runner",
-   "lastRun": "2026-12-19T23:47:23.0000000Z",
+   "lastRun": "2026-12-19T23:51:23.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -139,7 +139,7 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-19T23:51:50.0000000Z",
+   "nextRun": "2026-12-19T23:56:50.0000000Z",
    "name": "WoDX service watchdog",
    "lastRun": "2026-12-19T18:16:51.0000000Z",
    "lastResult": 0,
@@ -167,9 +167,9 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-19T23:48:43.0000000Z",
+   "nextRun": "2026-12-19T23:53:43.0000000Z",
    "name": "WoDX wire heartbeat",
-   "lastRun": "2026-12-19T23:43:44.0000000Z",
+   "lastRun": "2026-12-19T23:48:44.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   }
