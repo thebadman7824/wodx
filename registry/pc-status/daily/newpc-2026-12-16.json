@@ -1,0 +1,33 @@
+{
+ "host": "newpc",
+ "day": "2026-12-16",
+ "stepMin": 5,
+ "samples": 250,
+ "runnerUpMin": 1245,
+ "lanes": {
+  "10": {
+   "upMin": 1250,
+   "busyMin": 0
+  },
+  "11": {
+   "upMin": 1250,
+   "busyMin": 0
+  },
+  "12": {
+   "upMin": 1250,
+   "busyMin": 0
+  },
+  "13": {
+   "upMin": 1250,
+   "busyMin": 0
+  }
+ },
+ "gpu": {
+  "busyMin": 0,
+  "heldMin": {}
+ },
+ "comfyRenders": 0,
+ "ocrWorkingMin": 0,
+ "last": "2026-12-16T23:59:23.316Z",
+ "laneBusyKnown": true
+}

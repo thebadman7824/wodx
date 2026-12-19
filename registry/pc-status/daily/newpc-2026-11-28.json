@@ -1,0 +1,35 @@
+{
+ "host": "newpc",
+ "day": "2026-11-28",
+ "stepMin": 5,
+ "samples": 285,
+ "runnerUpMin": 1425,
+ "lanes": {
+  "10": {
+   "upMin": 1425,
+   "busyMin": 0
+  },
+  "11": {
+   "upMin": 1425,
+   "busyMin": 0
+  },
+  "12": {
+   "upMin": 1425,
+   "busyMin": 5
+  },
+  "13": {
+   "upMin": 1425,
+   "busyMin": 0
+  }
+ },
+ "gpu": {
+  "busyMin": 730,
+  "heldMin": {
+   "art": 720
+  }
+ },
+ "comfyRenders": 0,
+ "ocrWorkingMin": 0,
+ "last": "2026-11-28T23:57:34.982Z",
+ "laneBusyKnown": true
+}
