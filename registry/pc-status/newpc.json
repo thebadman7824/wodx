@@ -1,6 +1,6 @@
 {
  "host": "newpc",
- "time": "2026-12-20T09:47:47.798Z",
+ "time": "2026-12-20T09:52:50.101Z",
  "runnerUp": true,
  "lanes": [
   {
@@ -21,7 +21,7 @@
   }
  ],
  "gpu": {
-  "tempC": 26,
+  "tempC": 24,
   "loadPct": 0,
   "vramPct": 0,
   "warning": "ok",
