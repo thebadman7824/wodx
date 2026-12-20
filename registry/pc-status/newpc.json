@@ -1,29 +1,29 @@
 {
  "host": "newpc",
- "time": "2026-12-19T00:23:53.444Z",
- "runnerUp": true,
+ "time": "2026-12-20T04:14:43.657Z",
+ "runnerUp": false,
  "lanes": [
   {
    "id": 10,
-   "up": true
+   "up": false
   },
   {
    "id": 11,
-   "up": true
+   "up": false
   },
   {
    "id": 12,
-   "up": true
+   "up": false
   },
   {
    "id": 13,
-   "up": true
+   "up": false
   }
  ],
  "gpu": {
-  "tempC": 23,
-  "loadPct": 0,
-  "vramPct": 10,
+  "tempC": 27,
+  "loadPct": 3,
+  "vramPct": 4,
   "warning": "ok",
   "jobHeld": false,
   "waiting": 0
@@ -34,5 +34,5 @@
   "12": false,
   "13": false
  },
- "issues": 0
+ "issues": 2
 }
