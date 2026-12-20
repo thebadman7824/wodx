@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "pc": "main",
- "at": "2026-12-20T19:47:22.709Z",
+ "at": "2026-12-20T19:52:22.704Z",
  "drives": [
   {
-   "freeGb": 103.3,
+   "freeGb": 103.2,
    "drive": "C:",
    "totalGb": 464.9
   },
@@ -33,7 +33,7 @@
   "usedPct": 20.6,
   "freeGb": 50.7
  },
- "cpuPct": 0,
+ "cpuPct": 2,
  "gpu": {
   "memUsedMb": 662,
   "memTotalMb": 12288,
@@ -41,9 +41,9 @@
  },
  "tasks": [
   {
-   "nextRun": "2026-12-20T19:47:53.0000000Z",
+   "nextRun": "2026-12-20T19:52:53.0000000Z",
    "name": "WoDX approval watcher",
-   "lastRun": "2026-12-20T19:46:54.0000000Z",
+   "lastRun": "2026-12-20T19:51:54.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -55,7 +55,7 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T19:49:16.0000000Z",
+   "nextRun": "2026-12-20T19:54:16.0000000Z",
    "name": "WoDX ComfyUI idle free",
    "lastRun": "2026-12-19T18:14:17.0000000Z",
    "lastResult": 0,
@@ -69,16 +69,16 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T19:52:21.0000000Z",
+   "nextRun": "2026-12-20T19:57:21.0000000Z",
    "name": "WoDX health heartbeat",
-   "lastRun": "2026-12-20T19:47:22.0000000Z",
+   "lastRun": "2026-12-20T19:52:22.0000000Z",
    "lastResult": 267009,
    "state": "Running"
   },
   {
-   "nextRun": "2026-12-20T19:49:22.0000000Z",
+   "nextRun": "2026-12-20T19:53:22.0000000Z",
    "name": "WoDX job runner",
-   "lastRun": "2026-12-20T19:47:23.0000000Z",
+   "lastRun": "2026-12-20T19:51:23.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -139,7 +139,7 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T19:51:50.0000000Z",
+   "nextRun": "2026-12-20T19:56:50.0000000Z",
    "name": "WoDX service watchdog",
    "lastRun": "2026-12-19T18:16:51.0000000Z",
    "lastResult": 0,
@@ -167,9 +167,9 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T19:48:43.0000000Z",
+   "nextRun": "2026-12-20T19:53:43.0000000Z",
    "name": "WoDX wire heartbeat",
-   "lastRun": "2026-12-20T19:43:44.0000000Z",
+   "lastRun": "2026-12-20T19:48:44.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   }
