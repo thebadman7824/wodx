@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "pc": "main",
- "at": "2026-12-20T10:22:22.814Z",
+ "at": "2026-12-20T10:27:22.831Z",
  "drives": [
   {
    "freeGb": 103.6,
@@ -30,10 +30,10 @@
   }
  ],
  "ram": {
-  "usedPct": 20.9,
-  "freeGb": 50.5
+  "usedPct": 21.3,
+  "freeGb": 50.2
  },
- "cpuPct": 0,
+ "cpuPct": 7,
  "gpu": {
   "memUsedMb": 662,
   "memTotalMb": 12288,
@@ -41,9 +41,9 @@
  },
  "tasks": [
   {
-   "nextRun": "2026-12-20T10:22:53.0000000Z",
+   "nextRun": "2026-12-20T10:27:53.0000000Z",
    "name": "WoDX approval watcher",
-   "lastRun": "2026-12-20T10:21:54.0000000Z",
+   "lastRun": "2026-12-20T10:26:54.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   },
@@ -55,7 +55,7 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T10:24:16.0000000Z",
+   "nextRun": "2026-12-20T10:29:16.0000000Z",
    "name": "WoDX ComfyUI idle free",
    "lastRun": "2026-12-19T18:14:17.0000000Z",
    "lastResult": 0,
@@ -69,18 +69,18 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T10:27:21.0000000Z",
+   "nextRun": "2026-12-20T10:32:21.0000000Z",
    "name": "WoDX health heartbeat",
-   "lastRun": "2026-12-20T10:22:22.0000000Z",
+   "lastRun": "2026-12-20T10:27:22.0000000Z",
    "lastResult": 267009,
    "state": "Running"
   },
   {
-   "nextRun": "2026-12-20T10:23:22.0000000Z",
+   "nextRun": "2026-12-20T10:29:22.0000000Z",
    "name": "WoDX job runner",
-   "lastRun": "2026-12-20T10:21:23.0000000Z",
+   "lastRun": "2026-12-20T10:27:23.0000000Z",
    "lastResult": 0,
-   "state": "Ready"
+   "state": "Running"
   },
   {
    "nextRun": "2026-12-21T09:40:00.0000000Z",
@@ -139,7 +139,7 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T10:26:50.0000000Z",
+   "nextRun": "2026-12-20T10:31:50.0000000Z",
    "name": "WoDX service watchdog",
    "lastRun": "2026-12-19T18:16:51.0000000Z",
    "lastResult": 0,
@@ -167,9 +167,9 @@
    "state": "Disabled"
   },
   {
-   "nextRun": "2026-12-20T10:23:43.0000000Z",
+   "nextRun": "2026-12-20T10:28:43.0000000Z",
    "name": "WoDX wire heartbeat",
-   "lastRun": "2026-12-20T10:18:44.0000000Z",
+   "lastRun": "2026-12-20T10:23:44.0000000Z",
    "lastResult": 0,
    "state": "Ready"
   }
