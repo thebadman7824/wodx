@@ -1,6 +1,6 @@
 {
  "host": "secondary",
- "time": "2026-12-20T00:22:55.316Z",
+ "time": "2026-12-20T00:27:59.340Z",
  "runnerUp": true,
  "lanes": [
   {
@@ -10,7 +10,7 @@
  ],
  "gpu": {
   "tempC": 30.7,
-  "loadPct": 3,
+  "loadPct": 16,
   "vramPct": 6,
   "warning": "ok",
   "jobHeld": false,
@@ -19,7 +19,7 @@
  "ocr": {
   "workers": 0,
   "loopUp": false,
-  "lastOutputMin": 34484,
+  "lastOutputMin": 34489,
   "memWait": false,
   "gaveUp": false,
   "stopped": false
